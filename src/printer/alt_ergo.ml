@@ -228,11 +228,39 @@ let rec print_term info fmt t =
   | Tif(t1,t2,t3) ->
      fprintf fmt "(if %a then %a else %a)"
        (print_fmla info) t1 (print_term info) t2 (print_term info) t3
-  | Tcase _ -> unsupportedTerm t
-      "alt-ergo: you must eliminate match"
   | Teps _ -> unsupportedTerm t
       "alt-ergo: you must eliminate epsilon"
   | Tquant _ | Tbinop _ | Tnot _ | Ttrue | Tfalse -> raise (TermExpected t)
+  | Tcase (subject, tb) when subject.t_ty = Some Ty.ty_bool ->
+      begin
+        try
+          match tb with
+          | [tb1;tb2] ->
+              let pat1, t1 = t_open_branch tb1 in
+              let _pat2, t2 = t_open_branch tb2 in
+              begin
+                match pat1.pat_node with
+                | Papp(ls,[]) when ls_equal ls fs_bool_true ->
+                    fprintf fmt "(if %a then %a else %a)" (print_term info) subject
+                      (print_term info) t1 (print_term info) t2
+                | Papp(ls,[]) when ls_equal ls fs_bool_false ->
+                    fprintf fmt "(if %a then %a else %a)" (print_term info) subject
+                      (print_term info) t2 (print_term info) t1
+                | _ -> raise Exit
+              end
+          | _ -> raise Exit
+        with Exit ->
+          unsupportedTerm t "alt-ergo: unsupported patterns on bool type"
+      end
+    | Tcase (t, tbs) ->
+      let print_branch fmt tb =
+        let pat, t = t_open_branch tb in
+        fprintf fmt "@[%a ->@ %a@]" (print_pattern info) pat (print_term info) t
+      in
+      let alt fmt () = fprintf fmt "@\n| " in
+      fprintf fmt "@[<v 0>match %a with@\n| %a@\nend@]" (print_term info) t
+        (print_list alt print_branch)
+        tbs
   in
   check_exit_vc_term t info.info_in_goal info.info_vc_term;
 
@@ -262,6 +290,21 @@ and print_fmla info fmt f =
   in
   check_exit_vc_term f info.info_in_goal info.info_vc_term
 
+and print_pattern info fmt p =
+  match p.pat_node with
+  | Pwild -> fprintf fmt "_"
+  | Pvar { vs_name = id } -> fprintf fmt "%a" (print_ident info) id
+  | Papp (ls, pats) -> (
+    match pats with
+    | [] -> fprintf fmt "%a" (print_ident info) ls.ls_name
+    | pats ->
+      fprintf fmt "@[%a(%a)@]" (print_ident info) ls.ls_name
+        (print_list comma (print_pattern info))
+        pats)
+  | Por (p1, p2) ->
+    fprintf fmt "%a | %a" (print_pattern info) p1 (print_pattern info) p2
+  | Pas (p, v) ->
+    fprintf fmt "%a as %a" (print_pattern info) p (print_ident info) v.vs_name
 and print_fmla_node info fmt f = match f.t_node with
   | Tapp ({ ls_name = id }, []) ->
       print_ident info fmt id
@@ -309,9 +352,37 @@ and print_fmla_node info fmt f = match f.t_node with
         (print_type info) v.vs_ty
         (print_fmla info) f2;
       forget_var info v
-  | Tcase _ -> unsupportedTerm f
-      "alt-ergo: you must eliminate match"
   | Tvar _ | Tconst _ | Teps _ -> raise (FmlaExpected f)
+  | Tcase (subject, tb) when subject.t_ty = Some Ty.ty_bool ->
+      begin
+        try
+          match tb with
+          | [tb1;tb2] ->
+              let pat1, t1 = t_open_branch tb1 in
+              let _pat2, t2 = t_open_branch tb2 in
+              begin
+                match pat1.pat_node with
+                | Papp(ls,[]) when ls_equal ls fs_bool_true ->
+                    fprintf fmt "(if %a then %a else %a)" (print_term info) subject
+                      (print_fmla info) t1 (print_fmla info) t2
+                | Papp(ls,[]) when ls_equal ls fs_bool_false ->
+                    fprintf fmt "(if %a then %a else %a)" (print_term info) subject
+                      (print_fmla info) t2 (print_fmla info) t1
+                | _ -> raise Exit
+              end
+          | _ -> raise Exit
+        with Exit ->
+          unsupportedTerm f "alt-ergo: unsupported patterns on bool type"
+      end
+  | Tcase (t, tbs) ->
+    let print_branch fmt tb =
+      let pat, t = t_open_branch tb in
+      fprintf fmt "@[%a -> %a@]" (print_pattern info) pat (print_fmla info) t
+    in
+    let alt fmt () = fprintf fmt "@\n| " in
+    fprintf fmt "@[<v 0>match %a with@\n| %a@\nend@]" (print_term info) t
+      (print_list alt print_branch)
+      tbs
 
 and print_expr info fmt =
   TermTF.t_select (print_term info fmt) (print_fmla info fmt)
@@ -329,29 +400,32 @@ and print_triggers info fmt tl =
 let print_logic_binder info fmt v =
   fprintf fmt "%a: %a" (print_ident info) v.vs_name (print_type info) v.vs_ty
 
-let print_type_decl info fmt ts = match ts.ts_args with
-  | [] -> fprintf fmt "type %a"
-      (print_ident info) ts.ts_name
-  | [tv] -> fprintf fmt "type %a %a"
+let print_type_decl ~first info fmt ts =
+  if first then fprintf fmt "type " else fprintf fmt " and ";
+  match ts.ts_args with
+  | [] -> print_ident info fmt ts.ts_name
+  | [tv] -> fprintf fmt "%a %a"
       (print_tvsymbol info) tv (print_ident info) ts.ts_name
-  | tl -> fprintf fmt "type (%a) %a"
+  | tl -> fprintf fmt "(%a) %a"
       (print_list comma (print_tvsymbol info)) tl (print_ident info) ts.ts_name
 
-let print_enum_decl info fmt ts csl =
+let print_enum_decl ~first info fmt ts csl =
   let print_cs fmt (ls,_) = print_ident info fmt ls.ls_name in
-  fprintf fmt "@[<hov 2>type %a =@ %a@]@\n@\n" (print_ident info) ts.ts_name
+  fprintf fmt "@[<hov 2>%a =@ %a@]@\n@\n" (print_type_decl ~first info) ts
     (print_list alt2 print_cs) csl
 
 let print_ty_decl info fmt ts =
   if is_alias_type_def ts.ts_def then () else
   if Mid.mem ts.ts_name info.info_syn then () else
-  (fprintf fmt "%a@\n@\n" (print_type_decl info) ts; forget_tvs info)
+  (fprintf fmt "%a@\n@\n" (print_type_decl ~first:true info) ts; forget_tvs info)
 
-let print_data_decl info d fmt = function
-  | ts, csl (* monomorphic enumeration *)
+let print_data_decl ~first info d fmt = function
+  | ts, csl
     when ts.ts_args = [] && List.for_all (fun (_,l) -> l = []) csl ->
-      print_enum_decl info fmt ts csl
-  | ts, [cs,pjl] (* records *) ->
+       (* monomorphic enumeration *)
+      print_enum_decl ~first info fmt ts csl
+  | ts, [(cs,pjl)] when List.for_all ((<>) None) pjl ->
+      (* records *)
       if Sid.mem ts.ts_name (get_used_syms_decl d) then
         unsupported "alt-ergo: recursive records are not supported";
       let field_name_ty pj ty =
@@ -371,14 +445,37 @@ let print_data_decl info d fmt = function
       let print_field fmt (pj,ty) =
         fprintf fmt "%s@ :@ %a" pj (print_type info) ty
       in
-      fprintf fmt "%a@ =@ {@ %a@ }@\n@\n" (print_type_decl info) ts
+      fprintf fmt "%a@ =@ {@ %a@ }@\n@\n" (print_type_decl ~first info) ts
         (print_list semi print_field) l
-  | _, _ -> unsupported
-      "alt-ergo: algebraic datatype are not supported"
+  | ts, csl ->
+    let print_constructor info fmt (ls, args) =
+      let print_field fmt (ty, name) =
+        let name =
+          match name with
+          (* we can't use the Why3 name because Alt-Ergo does NOT want to have
+             the same projection name several times
+             | Some ls -> Ident.id_unique info.info_printer ls.ls_name
+          *)
+          | Some _ls -> Ident.string_unique info.info_printer "_"
+          | None -> Ident.string_unique info.info_printer "_"
+        in
+        fprintf fmt "%s : %a" name (print_type info) ty
+      in
+      if List.length args = 0 then
+        fprintf fmt "%a" (print_ident info) ls.ls_name
+      else
+        let fields = List.map2 (fun a b -> (a, b)) ls.ls_args args in
+        fprintf fmt "@[%a of { @[%a@] }@]" (print_ident info) ls.ls_name
+          (print_list semi print_field)
+          fields
+    in
+    fprintf fmt "@[<v 2>%a =@\n  %a@]@\n\n" (print_type_decl ~first info) ts
+      (print_list alt2 (print_constructor info))
+      csl
 
-let print_data_decl info d fmt ((ts, _csl) as p) =
+let print_data_decl ~first info d fmt ((ts, _csl) as p) =
   if Mid.mem ts.ts_name info.info_syn then () else
-  print_data_decl info d fmt p
+  print_data_decl ~first info d fmt p
 
 let print_param_decl info fmt ls =
   let sac = if Sls.mem ls info.info_ac then "ac " else "" in
@@ -392,28 +489,30 @@ let print_param_decl info fmt ls =
   if Mid.mem ls.ls_name info.info_syn then () else
   (print_param_decl info fmt ls; forget_tvs info)
 
-let print_logic_decl info fmt ls ld =
+let print_logic_decl ~first info fmt ls ld =
   collect_model_ls info ls;
   let vl,e = open_ls_defn ld in
   begin match e.t_ty with
     | Some _ ->
         (* TODO AC? *)
-        fprintf fmt "@[<hov 2>function %a(%a) : %a =@ %a@]@\n@\n"
+        fprintf fmt "@[<hov 2>%s %a(%a) : %a =@ %a@]@\n@\n"
+          (if first then "function" else "and")
           (print_ident info) ls.ls_name
           (print_list comma (print_logic_binder info)) vl
           (print_type info) (Opt.get ls.ls_value)
           (print_term info) e
     | None ->
-        fprintf fmt "@[<hov 2>predicate %a(%a) =@ %a@]@\n@\n"
+        fprintf fmt "@[<hov 2>%s %a(%a) =@ %a@]@\n@\n"
+          (if first then "predicate" else "and")
           (print_ident info) ls.ls_name
           (print_list comma (print_logic_binder info)) vl
           (print_fmla info) e
   end;
   List.iter (forget_var info) vl
 
-let print_logic_decl info fmt (ls,ld) =
+let print_logic_decl ~first info fmt (ls,ld) =
   if Mid.mem ls.ls_name info.info_syn then () else
-  (print_logic_decl info fmt ls ld; forget_tvs info)
+  (print_logic_decl ~first info fmt ls ld; forget_tvs info)
 
 let print_info_model info =
   (* Prints the content of info.info_model *)
@@ -466,13 +565,17 @@ let print_decl vc_loc vc_attrs env printing_info info fmt d =
   match d.d_node with
   | Dtype ts ->
       print_ty_decl info fmt ts
-  | Ddata dl ->
-      print_list nothing (print_data_decl info d) fmt dl
+  | Ddata [] -> assert false
+  | Ddata (d1::dl) ->
+      print_data_decl ~first:true info d fmt d1;
+      print_list nothing (print_data_decl ~first:false info d) fmt dl
   | Dparam ls ->
       collect_model_ls info ls;
       print_param_decl info fmt ls
-  | Dlogic dl ->
-      print_list nothing (print_logic_decl info) fmt dl
+  | Dlogic [] -> assert false
+  | Dlogic (d1::dl) ->
+      print_logic_decl ~first:true info fmt d1;
+      print_list nothing (print_logic_decl ~first:false info) fmt dl
   | Dind _ -> unsupportedDecl d
       "alt-ergo: inductive definitions are not supported"
   | Dprop (k,pr,f) -> print_prop_decl vc_loc vc_attrs env printing_info info fmt k pr f
