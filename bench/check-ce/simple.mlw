@@ -1,0 +1,15 @@
+  use int.Int
+
+  type t = { mutable c : int }
+
+  val z: t
+
+  let g () : int
+    writes { z.c }
+    ensures { result > old z.c }
+  = z.c <- z.c + 1; z.c
+
+  let f () =
+    z.c <- 0;
+    let r = g () in
+    assert { r = 1 }

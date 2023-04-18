@@ -272,7 +272,7 @@ let wp_forall vl wp = t_forall_close_simp vl [] wp
 let sp_exists vl sp = t_exists_close_simp vl [] sp
 
 let t_let_close_simp env v t f =
-  let keep = env.keep_trace && relevant_for_counterexample v.vs_name in
+  let keep = env.keep_trace (* && relevant_for_counterexample v.vs_name *) in
   t_let_close_simp_keep_var ~keep v t f
 
 let wp_let env v t wp =
@@ -1428,7 +1428,7 @@ let rec sp_expr env k rdm dst = match k with
       let new_written = ref [] in
       let mk_written v =
         let n = clone_pv None Sattr.empty v in
-        if relevant_for_counterexample v.pv_vs.vs_name then begin
+        if true (* relevant_for_counterexample v.pv_vs.vs_name *) then begin
           Hvs.add ht_written n fresh_loc_attrs;
           new_written := n :: !new_written
         end;

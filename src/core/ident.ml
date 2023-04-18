@@ -387,25 +387,26 @@ let create_written_attr = create_loc_attr "vc:written"
 
 let get_written_loc = get_loc_attr "vc:written"
 
-let is_counterexample_attr a =
-  is_model_trace_attr a || attr_equal a model_projected_attr ||
-  is_written_attr a
-
-let has_a_model_attr id =
-  Sattr.exists is_counterexample_attr id.id_attrs
-
-let relevant_for_counterexample id =
-  (id.id_loc <> None && not (Sattr.mem proxy_attr id.id_attrs))
-  || has_a_model_attr id
-
-let remove_model_attrs ~attrs =
-  Sattr.filter (fun l -> not (is_counterexample_attr l)) attrs
-
-let call_result_name = "call_result"
+let call_result_name = "vc:call_result"
 
 let create_call_result_attr = create_loc_attr call_result_name
 
 let get_call_result_loc = get_loc_attr call_result_name
+
+let is_call_result_attr a =
+  Strings.has_prefix call_result_name a.attr_string
+
+let is_counterexample_attr a =
+  is_model_trace_attr a || attr_equal a model_projected_attr ||
+  is_written_attr a || is_call_result_attr a
+
+let has_a_model_attr id =
+  Sattr.exists is_counterexample_attr id.id_attrs
+
+let relevant_for_counterexample id = has_a_model_attr id
+
+let remove_model_attrs ~attrs =
+  Sattr.filter (fun l -> not (is_counterexample_attr l)) attrs
 
 let create_call_id_attr_string id = Format.sprintf "RAC:call_id:%d" id
 
