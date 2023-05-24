@@ -125,11 +125,10 @@ rule token = parse
       match tok with
       | INPUT filename ->
          let current_dirname = Filename.dirname lexbuf.lex_curr_p.pos_fname in
-         let drivers_path = Filename.concat (Whyconf.datadir whyconf_main) "drivers" in
-         let paths =
-           if current_dirname = drivers_path then [drivers_path] else
-             [ current_dirname ; drivers_path ]
-         in
+         let paths = List.map (fun d -> Filename.concat d "drivers")
+                              (Whyconf.datadir whyconf_main) in
+         let paths = if List.mem current_dirname paths then paths else
+         current_dirname::paths  in
          let filename = Sysutil.resolve_from_paths paths filename in
          Stack.push (input_lexbuf filename) s;
          multifile lex_dumb
