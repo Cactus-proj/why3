@@ -89,6 +89,11 @@ type term_info = {
   ieee_post : (lsymbol * term * term) option;
 }
 
+type info = {
+  terms_info : term_info Mterm.t;
+  ls_defs : term Mls.t;
+}
+
 let zero =
   t_const
     (Constant.ConstReal
@@ -283,13 +288,7 @@ let get_info info t =
 
 let add_ineq info t ls t' =
   let t_info = get_info info t in
-  let t_info =
-    {
-      ineqs = (ls, t') :: t_info.ineqs;
-      error = t_info.error;
-      ieee_post = t_info.ieee_post;
-    }
-  in
+  let t_info = { t_info with ineqs = (ls, t') :: t_info.ineqs } in
   Mterm.add t t_info info
 
 let add_error info t error =
@@ -300,21 +299,15 @@ let add_error info t error =
   in
   (* Format.printf "Add error on %a@." Pretty.print_term t; *)
   let t_info = get_info info t in
-  let t_info =
-    { ineqs = t_info.ineqs; error = Some error; ieee_post = t_info.ieee_post }
-  in
+  let t_info = { t_info with error = Some error } in
   Mterm.add t t_info info
 
 let add_ieee_post info ls t t1 t2 =
   let t_info = get_info info t in
-  let t_info =
-    {
-      ineqs = t_info.ineqs;
-      error = t_info.error;
-      ieee_post = Some (ls, t1, t2);
-    }
-  in
+  let t_info = { t_info with ieee_post = Some (ls, t1, t2) } in
   Mterm.add t t_info info
+
+let add_def info ls t = Mls.add ls t
 
 let get_ts t =
   match t.t_ty with
@@ -649,6 +642,23 @@ let use_ieee_thms prove_overflow info ieee_symbol t1 t2 r s1 s2 :
   else
     failwith "Unsupported symbol"
 
+let rec get_func_app ls_defs t =
+  match t.t_node with
+  | Tapp (ls, [ arg ]) ->
+    t_app fs_func_app
+      [ t_app_partial ls [] [ Opt.get t.t_ty ] (Some (Opt.get t.t_ty)); arg ]
+      t.t_ty
+  | Tapp (ls, []) -> (
+    try
+      let t = Mls.find ls ls_defs in
+      get_func_app ls_defs t
+    with
+    | Not_found ->
+      failwith (Format.asprintf "ls %a without def" Pretty.print_ls ls))
+  | _ ->
+    Format.printf "Not an application %a" Pretty.print_term t;
+    t
+
 let get_known_fn t =
   match t.t_node with
   | Tapp (ls, args)
@@ -668,21 +678,21 @@ let get_known_fn t =
 
 let apply_sum_thm info t exact_t args strats =
   let sum_fn = List.hd args in
-  match (get_info info sum_fn).error with
+  match (get_info info.terms_info sum_fn).error with
   (* Does this happen ? We always use induction here, so addition theorem is
      applied *)
   | Some (exact_arg, rel_err, arg', cst_err) -> failwith "TODO : Sum with error"
-  | None -> (info, None, List.hd strats)
+  | None -> (info.terms_info, None, List.hd strats)
 
 let apply_exp_thm info t exact_t args strats =
   let arg = List.hd args in
-  match (get_info info arg).error with
+  match (get_info info.terms_info arg).error with
   | Some (exact_arg, rel_err, arg', cst_err) -> failwith "TODO : Exp with error"
-  | None -> (info, None, List.hd strats)
+  | None -> (info.terms_info, None, List.hd strats)
 
 let apply_log_thm info t exact_t args strats =
   let arg = List.hd args in
-  match (get_info info arg).error with
+  match (get_info info.terms_info arg).error with
   | Some (exact_arg, rel_err, arg', cst_err) ->
     let to_real = to_real (get_ts t) in
     let exact_fn = fs_app !!symbols.log [ exact_arg ] ty_real in
@@ -702,12 +712,12 @@ let apply_log_thm info t exact_t args strats =
       Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], strats)
     in
     let left = abs (to_real t -. exact_fn) in
-    let _, rel_err, t', cst_err = Opt.get (get_info info t).error in
+    let _, rel_err, t', cst_err = Opt.get (get_info info.terms_info t).error in
     let cst_err = right **. (one ++. rel_err) in
     let right = (rel_err **. t') ++. cst_err in
-    let info = add_error info t (exact_fn, rel_err, t', cst_err) in
+    let info = add_error info.terms_info t (exact_fn, rel_err, t', cst_err) in
     (info, Some (left <=. right), s)
-  | None -> (info, None, List.hd strats)
+  | None -> (info.terms_info, None, List.hd strats)
 
 (* t the application of a sin/cos approximation to arg.
  * exact_t is the application of the real sin/cos fn to arg.
@@ -716,12 +726,15 @@ let apply_log_thm info t exact_t args strats =
    with the error of arg.
  *)
 let apply_sin_cos_thm info t exact_t fn arg strats =
-  match (get_info info arg).error with
+  match (get_info info.terms_info arg).error with
   | Some (exact_arg, arg_rel_err, arg', arg_cst_err) ->
     let to_real = to_real (get_ts t) in
     let exact_fn = fs_app fn [ exact_arg ] ty_real in
-    let s = Sapply_trans ("apply", [ "sin_error_propagation" ], strats) in
-    let _, fn_rel_err, t', fn_cst_err = Opt.get (get_info info t).error in
+    let fn_s = fn.ls_name.id_string in
+    let s = Sapply_trans ("apply", [ fn_s ^ "_error_propagation" ], strats) in
+    let _, fn_rel_err, t', fn_cst_err =
+      Opt.get (get_info info.terms_info t).error
+    in
     (* TODO: t' is not always equal to abs exact_fn, manage that *)
     let cst_err =
       (((arg_rel_err *. arg') +. arg_cst_err) *. (one +. fn_rel_err))
@@ -733,22 +746,14 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
     in
     let total_err = (abs exact_fn *. fn_rel_err) +. cst_err in
     let total_err_simp = (abs exact_fn **. fn_rel_err) ++. cst_err_simp in
-    let info =
-      add_error info t (exact_fn, fn_rel_err, abs exact_fn, cst_err_simp)
+    let term_info =
+      add_error info.terms_info t
+        (exact_fn, fn_rel_err, abs exact_fn, cst_err_simp)
     in
     (* TODO: We need to assert the bound on (fun y -> sin' y) @ x instead of
        sin' x to match the form of the sin lemma applied earlier. Maybe there is
        a better solution we can find here *)
-    let t_func_app =
-      match t.t_node with
-      | Tapp (ls, [ arg ]) ->
-        t_app fs_func_app
-          [
-            t_app_partial ls [] [ Opt.get t.t_ty ] (Some (Opt.get t.t_ty)); arg;
-          ]
-          t.t_ty
-      | _ -> assert false
-    in
+    let t_func_app = get_func_app info.ls_defs t in
     let left = abs (to_real t_func_app -. exact_fn) in
     let s =
       Sapply_trans
@@ -758,15 +763,15 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
     in
     let left = abs (to_real t -. exact_fn) in
     if t_equal total_err total_err_simp then
-      (info, Some (left <=. total_err), s)
+      (term_info, Some (left <=. total_err), s)
     else
-      ( info,
+      ( term_info,
         Some (left <=. total_err_simp),
         Sapply_trans
           ( "assert",
             [ Format.asprintf "%a" print_term (left <=. total_err) ],
             [ s ] ) )
-  | None -> (info, None, List.hd strats)
+  | None -> (info.terms_info, None, List.hd strats)
 
 let use_known_thm info t exact_t fn args strats =
   if ls_equal fn !!symbols.cos || ls_equal fn !!symbols.sin then
@@ -787,10 +792,9 @@ let use_known_thm info t exact_t fn args strats =
    combine it with the formula we already have of the approximation of `u` by
    `t` to get a formula relating `t` to `v`. *)
 (* TODO: Avoid traversing the same term twice. *)
-let rec get_error_fmlas prove_overflow info t :
-    term_info Mterm.t * term option * strat =
+let rec get_error_fmlas prove_overflow info t =
   let apply = get_error_fmlas prove_overflow in
-  let t_info = get_info info t in
+  let t_info = get_info info.terms_info t in
   (* TODO: Write this function if possible instead of passing s1 and s2 *)
   (* let combine (info,strat) t = *)
   (*   let info, f, s = apply info t in *)
@@ -801,8 +805,8 @@ let rec get_error_fmlas prove_overflow info t :
   (* Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], [ s ]) in *)
   match t_info.ieee_post with
   | Some (ieee_post, t1, t2) ->
-    let info, f1, s1 = apply info t1 in
-    let info, f2, s2 = apply info t2 in
+    let terms_info, f1, s1 = apply info t1 in
+    let terms_info, f2, s2 = apply { info with terms_info } t2 in
     (* TODO: Maybe those asserts are redundant, try to remove them *)
     let s1 =
       match f1 with
@@ -816,7 +820,7 @@ let rec get_error_fmlas prove_overflow info t :
       | Some f2 ->
         Sapply_trans ("assert", [ Format.asprintf "%a" print_term f2 ], [ s2 ])
     in
-    use_ieee_thms prove_overflow info ieee_post t1 t2 t s1 s2
+    use_ieee_thms prove_overflow terms_info ieee_post t1 t2 t s1 s2
   | None -> (
     match t_info.error with
     | Some (exact_t, rel_err, t', cst_err) -> (
@@ -827,7 +831,7 @@ let rec get_error_fmlas prove_overflow info t :
         let info, l =
           List.fold_left
             (fun (info, l) t ->
-              let info, f, s = apply info t in
+              let terms_info, f, s = apply info t in
               let s =
                 match f with
                 | None -> s
@@ -835,12 +839,12 @@ let rec get_error_fmlas prove_overflow info t :
                   Sapply_trans
                     ("assert", [ Format.asprintf "%a" print_term f ], [ s ])
               in
-              (info, s :: l))
+              ({ info with terms_info }, s :: l))
             (info, []) args
         in
         use_known_thm info t exact_t fn args (List.rev l)
-      | None -> (info, None, Sdo_nothing))
-    | None -> (info, None, Sdo_nothing))
+      | None -> (info.terms_info, None, Sdo_nothing))
+    | None -> (info.terms_info, None, Sdo_nothing))
 
 (* Parse |t1 - t1'| <= t2 *)
 let parse_and_add_error_fmla info t1 t1' t2 =
@@ -923,8 +927,6 @@ let rec collect info f =
       | Tapp (ls, [ t ]) when is_to_real_ls ls -> add_ineq info t ls t2
       (* |x' - x| <= A *)
       | Tapp (ls, [ t1'; t2' ]) when is_sub_ls ls ->
-        Format.printf "Add error on %a ___ %a@." Pretty.print_term t1'
-          Pretty.print_term f;
         parse_and_add_error_fmla info t1' t2' t2
       | _ -> info)
     | _ -> info)
@@ -945,10 +947,22 @@ let rec collect info f =
  * - *_post_ieee r x y : r is the result of a floating point computation
  *   involving x and y
  *)
-let collect_info info d =
+let collect_info (info : info) d =
   match d.d_node with
-  | Dprop (kind, _, f) when kind = Paxiom || kind = Plemma -> collect info f
-  | Dprop (kind, _, _) when kind = Pgoal -> info
+  | Dprop (kind, _, f) when kind = Paxiom || kind = Plemma ->
+    { info with terms_info = collect info.terms_info f }
+  | Dlogic defs ->
+    let ls_defs =
+      List.fold_left
+        (fun info (ls, ls_def) ->
+          match ls.ls_value with
+          | Some ty when is_ty_float ty ->
+            let _vsl, t = open_ls_defn ls_def in
+            Mls.add ls t info
+          | _ -> info)
+        info.ls_defs defs
+    in
+    { info with ls_defs }
   | _ -> info
 
 let init = ref false
@@ -1093,7 +1107,11 @@ let f env task =
     | Tapp (ls, _) when is_ieee_pre ls -> true
     | _ -> false
   in
-  let info = List.fold_left collect_info Mterm.empty (task_decls task) in
+  let info =
+    List.fold_left collect_info
+      { terms_info = Mterm.empty; ls_defs = Mls.empty }
+      (task_decls task)
+  in
   (* For each float `f'` of the goal, we try to compute a formula of the form
      |f' - f| <= A|f| + B where `f` is the real value which is approximated by
      the float `f'`. For this, forward error propagation is performed using
