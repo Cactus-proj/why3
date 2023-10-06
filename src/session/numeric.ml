@@ -16,20 +16,9 @@ open Ty
 open Theory
 open Ident
 open Task
+open Format
 
-type ieee_symbols = {
-  ieee_type : tysymbol;
-  to_real : lsymbol;
-  add_post : lsymbol;
-  sub_post : lsymbol;
-  mul_post : lsymbol;
-  div_post : lsymbol;
-  add_pre : lsymbol;
-  sub_pre : lsymbol;
-  mul_pre : lsymbol;
-  div_pre : lsymbol;
-}
-
+(* TODO: Support uminus *)
 type ufloat_symbols = {
   ufloat_type : tysymbol;
   to_real : lsymbol;
@@ -37,6 +26,12 @@ type ufloat_symbols = {
   usub : lsymbol;
   umul : lsymbol;
   udiv : lsymbol;
+  uadd_infix : lsymbol;
+  usub_infix : lsymbol;
+  umul_infix : lsymbol;
+  udiv_infix : lsymbol;
+  eps : term;
+  eta : term;
 }
 
 type symbols = {
@@ -64,29 +59,32 @@ type symbols = {
   ge : lsymbol;
   ge_infix : lsymbol;
   abs : lsymbol;
-  (* fw_error : lsymbol; *)
   usingle_symbols : ufloat_symbols;
   udouble_symbols : ufloat_symbols;
-  single_symbols : ieee_symbols;
-  double_symbols : ieee_symbols;
   printer : ident_printer;
 }
 
 let symbols = ref None
 let ( !! ) s = Opt.get !s
 
-(* Forward error associated to a real term t, eg. (x, rel, x', cst) stands for
-   |t - x| <= rel * x' + cst *)
-type error_fmla = term * term * term * term
-
 (* This type corresponds to the numeric info we have on a real of float term *)
 type term_info = {
-  (* "(<=, y)" means "|to_real x| <= y" *)
+  (*
+   * A list of known upper bounds on "t".
+   * "(<=, A)" means "|to_real t| <= A"
+   *)
   ineqs : (lsymbol * term) list;
-  error : error_fmla option;
-  (* If x has an ieee_post, it means it is the result of an arithmetic FP
-     operation *)
-  ieee_post : (lsymbol * term * term) option;
+  (*
+   * Forward error associated to a real term "exact_t"
+   * "Some (exact_t, rel_err, t', cst_err)" stands for
+   * "|t - exact_t| <= rel_err * t' + cst_err", where |exact_t| <= t'
+   *)
+  error : (term * term * term * term) option;
+  (*
+   * "Some (op, x, y)" means that the term is the result of the FP operation
+   * "op" on "x" and "y"
+   *)
+  ieee_op : (lsymbol * term * term) option;
 }
 
 type info = {
@@ -115,13 +113,12 @@ let abs t =
   | Tapp (ls, [ _ ]) when ls_equal !!symbols.abs ls -> t
   | _ -> fs_app !!symbols.abs [ t ] ty_real
 
-(* TODO: Add ge and gt later *)
 let is_ineq_ls ls =
   let symbols = !!symbols in
   ls_equal ls symbols.lt || ls_equal ls symbols.le
   || ls_equal ls symbols.lt_infix
   || ls_equal ls symbols.le_infix
-(* || ls_equal ls symbols.gt || ls_equal ls symbols.ge *)
+(* TODO: || ls_equal ls symbols.gt || ls_equal ls symbols.ge *)
 
 let is_add_ls ls = ls_equal ls !!symbols.add || ls_equal ls !!symbols.add_infix
 let is_sub_ls ls = ls_equal ls !!symbols.sub || ls_equal ls !!symbols.sub_infix
@@ -133,31 +130,26 @@ let is_minus_ls ls =
 let is_abs_ls ls = ls_equal ls !!symbols.abs
 
 let is_to_real_ls ls =
-  ls_equal ls !!symbols.single_symbols.to_real
-  || ls_equal ls !!symbols.double_symbols.to_real
+  ls_equal ls !!symbols.usingle_symbols.to_real
+  || ls_equal ls !!symbols.udouble_symbols.to_real
 
-let is_ieee_post ls =
-  let symbols = !!symbols in
-  ls_equal ls symbols.single_symbols.add_post
-  || ls_equal ls symbols.single_symbols.sub_post
-  || ls_equal ls symbols.single_symbols.mul_post
-  || ls_equal ls symbols.single_symbols.div_post
-  || ls_equal ls symbols.double_symbols.add_post
-  || ls_equal ls symbols.double_symbols.sub_post
-  || ls_equal ls symbols.double_symbols.mul_post
-  || ls_equal ls symbols.double_symbols.div_post
+let is_uadd_ls ls =
+  ls_equal ls !!symbols.usingle_symbols.uadd
+  || ls_equal ls !!symbols.usingle_symbols.uadd_infix
 
-let is_ieee_pre ls =
-  let symbols = !!symbols in
-  ls_equal ls symbols.single_symbols.add_pre
-  || ls_equal ls symbols.single_symbols.sub_pre
-  || ls_equal ls symbols.single_symbols.mul_pre
-  || ls_equal ls symbols.single_symbols.div_pre
-  || ls_equal ls symbols.double_symbols.add_pre
-  || ls_equal ls symbols.double_symbols.sub_pre
-  || ls_equal ls symbols.double_symbols.mul_pre
-  || ls_equal ls symbols.double_symbols.div_pre
+let is_usub_ls ls =
+  ls_equal ls !!symbols.usingle_symbols.usub
+  || ls_equal ls !!symbols.usingle_symbols.usub_infix
 
+let is_umul_ls ls =
+  ls_equal ls !!symbols.usingle_symbols.umul
+  || ls_equal ls !!symbols.usingle_symbols.umul_infix
+
+let is_udiv_ls ls =
+  ls_equal ls !!symbols.usingle_symbols.udiv
+  || ls_equal ls !!symbols.usingle_symbols.udiv_infix
+
+let is_uop ls = is_uadd_ls ls || is_usub_ls ls || is_umul_ls ls || is_udiv_ls ls
 let add t1 t2 = fs_app !!symbols.add [ t1; t2 ] ty_real
 
 let add_simp t1 t2 =
@@ -226,9 +218,7 @@ let is_ty_float ty =
   match ty.ty_node with
   | Tyapp (v, []) ->
     if
-      ts_equal v !!symbols.single_symbols.ieee_type
-      || ts_equal v !!symbols.double_symbols.ieee_type
-      || ts_equal v !!symbols.usingle_symbols.ufloat_type
+      ts_equal v !!symbols.usingle_symbols.ufloat_type
       || ts_equal v !!symbols.udouble_symbols.ufloat_type
     then
       true
@@ -237,54 +227,35 @@ let is_ty_float ty =
   | _ -> false
 
 let eps ieee_type =
-  let value =
-    if ts_equal ieee_type !!symbols.single_symbols.ieee_type then
-      "-24"
-    else if ts_equal ieee_type !!symbols.double_symbols.ieee_type then
-      "-53"
-    else
-      failwith (Format.asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
-  in
-  t_const
-    (Constant.ConstReal
-       (Number.real_literal ~radix:16 ~neg:false ~int:"1" ~frac:"0"
-          ~exp:(Some value)))
-    ty_real
+  if ts_equal ieee_type !!symbols.usingle_symbols.ufloat_type then
+    !!symbols.usingle_symbols.eps
+  else if ts_equal ieee_type !!symbols.udouble_symbols.ufloat_type then
+    !!symbols.udouble_symbols.eps
+  else
+    failwith (asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
 
 let eta ieee_type =
-  let value =
-    if ts_equal ieee_type !!symbols.single_symbols.ieee_type then
-      "-150"
-    else if ts_equal ieee_type !!symbols.double_symbols.ieee_type then
-      "-1075"
-    else
-      failwith (Format.asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
-  in
-  t_const
-    (Constant.ConstReal
-       (Number.real_literal ~radix:16 ~neg:false ~int:"1" ~frac:"0"
-          ~exp:(Some value)))
-    ty_real
+  if ts_equal ieee_type !!symbols.usingle_symbols.ufloat_type then
+    !!symbols.usingle_symbols.eta
+  else if ts_equal ieee_type !!symbols.udouble_symbols.ufloat_type then
+    !!symbols.udouble_symbols.eta
+  else
+    failwith (asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
 
 let to_real ieee_type t =
   let to_real =
-    if ts_equal ieee_type !!symbols.single_symbols.ieee_type then
-      !!symbols.single_symbols.to_real
-    else if ts_equal ieee_type !!symbols.double_symbols.ieee_type then
-      !!symbols.double_symbols.to_real
+    if ts_equal ieee_type !!symbols.usingle_symbols.ufloat_type then
+      !!symbols.usingle_symbols.to_real
+    else if ts_equal ieee_type !!symbols.udouble_symbols.ufloat_type then
+      !!symbols.udouble_symbols.to_real
     else
-      failwith (Format.asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
+      failwith (asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
   in
   fs_app to_real [ t ] ty_real
 
-(* Merging the underflows means that if we have several error bounds (eg. one in
-   no_underflow and at least one in underflow) we add all underflow errors as
-   cst error in no_underflow, effectively keeping only one error bound. This is
-   done when we want to use the bound error of t to compute a new bound for
-   something else than multiplication *)
 let get_info info t =
   try Mterm.find t info with
-  | Not_found -> { ineqs = []; error = None; ieee_post = None }
+  | Not_found -> { ineqs = []; error = None; ieee_op = None }
 
 let add_ineq info t ls t' =
   let t_info = get_info info t in
@@ -302,9 +273,9 @@ let add_error info t error =
   let t_info = { t_info with error = Some error } in
   Mterm.add t t_info info
 
-let add_ieee_post info ls t t1 t2 =
+let add_ieee_op info ls t t1 t2 =
   let t_info = get_info info t in
-  let t_info = { t_info with ieee_post = Some (ls, t1, t2) } in
+  let t_info = { t_info with ieee_op = Some (ls, t1, t2) } in
   Mterm.add t t_info info
 
 let add_def info ls t = Mls.add ls t
@@ -328,38 +299,44 @@ let rec get_floats t =
   | Tapp (_, tl) -> List.fold_left (fun l t -> l @ get_floats t) l tl
   | _ -> l
 
+let string_of_ufloat_type ts =
+  if ts_equal ts !!symbols.usingle_symbols.ufloat_type then
+    "single"
+  else
+    "double"
+
 let rec print_term fmt t =
   let id_unique = id_unique !!symbols.printer in
   match t.t_node with
-  | Tvar v -> Format.fprintf fmt "%s" (id_unique v.vs_name)
-  | Tapp (ls, []) -> Format.fprintf fmt "%s" (id_unique ls.ls_name)
+  | Tvar v -> fprintf fmt "%s" (id_unique v.vs_name)
+  | Tapp (ls, []) -> fprintf fmt "%s" (id_unique ls.ls_name)
   | Tapp (ls, tl) -> (
     let s = id_unique ls.ls_name in
     match (Ident.sn_decode s, tl) with
     | Ident.SNinfix s, [ t1; t2 ] ->
-      Format.fprintf fmt "((%a) %s (%a))" print_term t1 s print_term t2
+      fprintf fmt "((%a) %s (%a))" print_term t1 s print_term t2
     | Ident.SNget s, [ t1; t2 ] ->
-      Format.fprintf fmt "%a@,[%a]%s" print_term t1 print_term t2 s
+      fprintf fmt "%a@,[%a]%s" print_term t1 print_term t2 s
     | Ident.SNupdate s, [ t1; t2; t3 ] ->
-      Format.fprintf fmt "%a@,[%a <-@ %a]%s" print_term t1 print_term t2
-        print_term t3 s
-    | Ident.SNprefix s, [ t ] -> Format.fprintf fmt "%s %a@." s print_term t
+      fprintf fmt "%a@,[%a <-@ %a]%s" print_term t1 print_term t2 print_term t3
+        s
+    | Ident.SNprefix s, [ t ] -> fprintf fmt "%s %a@." s print_term t
     | Ident.SNword s, [ t ] when Sattr.mem is_field_id_attr ls.ls_name.id_attrs
       ->
-      Format.fprintf fmt "%a.%s" print_term t s
+      fprintf fmt "%a.%s" print_term t s
     | Ident.SNword s, tl ->
-      Format.fprintf fmt "%s@ (%a)" s (Pp.print_list Pp.space print_term) tl
+      fprintf fmt "%s@ (%a)" s (Pp.print_list Pp.space print_term) tl
     (* TODO: Other applications *)
     | _ ->
-      Format.fprintf fmt "(%s %a)" (id_unique ls.ls_name)
-        (Format.pp_print_list ~pp_sep:Pp.space print_term)
+      fprintf fmt "(%s %a)" (id_unique ls.ls_name)
+        (pp_print_list ~pp_sep:Pp.space print_term)
         tl)
   | _ -> Pretty.print_term fmt t
 
 let get_terms_names tlist =
   List.fold_left
     (fun s t ->
-      let s' = Format.asprintf "%a" print_term t in
+      let s' = asprintf "%a" print_term t in
       if s = "" then
         s'
       else
@@ -379,7 +356,10 @@ let apply_args f t t_info =
 (* Generates the formula for the forward error of r = x .* y. 2 formulas are
    created, one that matches the multiplication theorem and one with a bit of
    simplification. *)
-let mul_forward_error prove_overflow info x y r s1 s2 =
+(* TODO: Here we put things in the constant error that could be in the relative
+   error. Sometimes it is good, sometimes not (for instance when x and y are
+   lower than 1 ?) *)
+let mul_fw_error prove_overflow info x y r s1 s2 =
   if prove_overflow then
     assert false
   else
@@ -438,10 +418,11 @@ let mul_forward_error prove_overflow info x y r s1 s2 =
           add_error info r (exact_t1 *. exact_t2, rel_err', t1' *. t2', cst_err')
         in
         let args = get_terms_names [ x; y ] in
+        let str = string_of_ufloat_type ts in
         let s =
           Sapply_trans
             ( "apply",
-              [ "mul_combine"; "with"; args ],
+              [ "umul_" ^ str ^ "_error_propagation"; "with"; args ],
               [
                 Sdo_nothing;
                 s1;
@@ -460,9 +441,8 @@ let mul_forward_error prove_overflow info x y r s1 s2 =
           ( info,
             Some (left <=. right'),
             Sapply_trans
-              ( "assert",
-                [ Format.asprintf "%a" print_term (left <=. right) ],
-                [ s ] ) )
+              ("assert", [ asprintf "%a" print_term (left <=. right) ], [ s ])
+          )
       in
       let combine_errors_with_multiplication =
         apply_args combine_errors_with_multiplication x x_info
@@ -473,7 +453,7 @@ let mul_forward_error prove_overflow info x y r s1 s2 =
       combine_errors_with_multiplication r
 
 (* Generates the formula for the forward error of r = x .- y *)
-let sub_forward_error prove_overflow info x y r s1 s2 =
+let sub_fw_error prove_overflow info x y r s1 s2 =
   if prove_overflow then
     assert false
   else
@@ -511,10 +491,11 @@ let sub_forward_error prove_overflow info x y r s1 s2 =
           add_error info r (exact_t1 -. exact_t2, rel_err', t1' +. t2', cst_err')
         in
         let args = get_terms_names [ x; y ] in
+        let str = string_of_ufloat_type ts in
         let s =
           Sapply_trans
             ( "apply",
-              [ "add_combine"; "with"; args ],
+              [ "usub_" ^ str ^ "_error_propagation"; "with"; args ],
               [
                 Sdo_nothing;
                 s1;
@@ -534,7 +515,7 @@ let sub_forward_error prove_overflow info x y r s1 s2 =
             Some (left <=. total_err'),
             Sapply_trans
               ( "assert",
-                [ Format.asprintf "%a" print_term (left <=. total_err) ],
+                [ asprintf "%a" print_term (left <=. total_err) ],
                 [ s ] ) )
       in
       let combine_errors_with_substraction =
@@ -546,7 +527,7 @@ let sub_forward_error prove_overflow info x y r s1 s2 =
       combine_errors_with_substraction r
 
 (* Generates the formula for the forward error of r = x .- y *)
-let add_forward_error prove_overflow info x y r s1 s2 =
+let add_fw_error prove_overflow info x y r s1 s2 =
   if prove_overflow then
     assert false
   (* apply_addition_thm_for_overflow symbols info f x y r *)
@@ -585,10 +566,11 @@ let add_forward_error prove_overflow info x y r s1 s2 =
           add_error info r (exact_t1 +. exact_t2, rel_err', t1' +. t2', cst_err')
         in
         let args = get_terms_names [ x; y ] in
+        let str = string_of_ufloat_type ts in
         let s =
           Sapply_trans
             ( "apply",
-              [ "add_combine"; "with"; args ],
+              [ "uadd_" ^ str ^ "_error_propagation"; "with"; args ],
               [
                 Sdo_nothing;
                 s1;
@@ -608,7 +590,7 @@ let add_forward_error prove_overflow info x y r s1 s2 =
             Some (left <=. total_err'),
             Sapply_trans
               ( "assert",
-                [ Format.asprintf "%a" print_term (left <=. total_err) ],
+                [ asprintf "%a" print_term (left <=. total_err) ],
                 [ s ] ) )
       in
       let combine_errors_with_addition =
@@ -621,26 +603,15 @@ let add_forward_error prove_overflow info x y r s1 s2 =
 
 (* r is a result of FP arithmetic operation involving t1 and t2 *)
 (* Compute new inequalities on r based on what we know on t1 and t2 *)
-let use_ieee_thms prove_overflow info ieee_symbol t1 t2 r s1 s2 :
-    term_info Mterm.t * term option * strat =
-  let symbols = Opt.get !symbols in
-  if
-    ls_equal ieee_symbol symbols.single_symbols.add_post
-    || ls_equal ieee_symbol symbols.double_symbols.add_post
-  then
-    add_forward_error prove_overflow info t1 t2 r s1 s2
-  else if
-    ls_equal ieee_symbol symbols.single_symbols.sub_post
-    || ls_equal ieee_symbol symbols.double_symbols.sub_post
-  then
-    sub_forward_error prove_overflow info t1 t2 r s1 s2
-  else if
-    ls_equal ieee_symbol symbols.single_symbols.mul_post
-    || ls_equal ieee_symbol symbols.double_symbols.mul_post
-  then
-    mul_forward_error prove_overflow info t1 t2 r s1 s2
+let use_ieee_thms prove_overflow info ieee_op t1 t2 r s1 s2 =
+  if is_add_ls ieee_op then
+    add_fw_error prove_overflow info t1 t2 r s1 s2
+  else if is_sub_ls ieee_op then
+    sub_fw_error prove_overflow info t1 t2 r s1 s2
+  else if is_mul_ls ieee_op then
+    mul_fw_error prove_overflow info t1 t2 r s1 s2
   else
-    failwith "Unsupported symbol"
+    failwith (asprintf "Unsupported IEEE symbol '%a'" Pretty.print_ls ieee_op)
 
 let rec get_func_app ls_defs t =
   match t.t_node with
@@ -653,10 +624,9 @@ let rec get_func_app ls_defs t =
       let t = Mls.find ls ls_defs in
       get_func_app ls_defs t
     with
-    | Not_found ->
-      failwith (Format.asprintf "ls %a without def" Pretty.print_ls ls))
+    | Not_found -> failwith (asprintf "ls %a without def" Pretty.print_ls ls))
   | _ ->
-    Format.printf "Not an application %a" Pretty.print_term t;
+    printf "Not an application %a" Pretty.print_term t;
     t
 
 let get_known_fn t =
@@ -708,9 +678,7 @@ let apply_log_thm info t exact_t args strats =
     (* |log (x') - log(x)| <= -log(1-err) *)
     let f = left <=. right in
     (* TODO: apply log thm ? *)
-    let s =
-      Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], strats)
-    in
+    let s = Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats) in
     let left = abs (to_real t -. exact_fn) in
     let _, rel_err, t', cst_err = Opt.get (get_info info.terms_info t).error in
     let cst_err = right **. (one ++. rel_err) in
@@ -757,9 +725,7 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
     let left = abs (to_real t_func_app -. exact_fn) in
     let s =
       Sapply_trans
-        ( "assert",
-          [ Format.asprintf "%a" print_term (left <=. total_err) ],
-          [ s ] )
+        ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
     in
     let left = abs (to_real t -. exact_fn) in
     if t_equal total_err total_err_simp then
@@ -768,9 +734,8 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
       ( term_info,
         Some (left <=. total_err_simp),
         Sapply_trans
-          ( "assert",
-            [ Format.asprintf "%a" print_term (left <=. total_err) ],
-            [ s ] ) )
+          ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
+      )
   | None -> (info.terms_info, None, List.hd strats)
 
 let use_known_thm info t exact_t fn args strats =
@@ -802,9 +767,9 @@ let rec get_error_fmlas prove_overflow info t =
   (*     match f with *)
   (*     | None -> s *)
   (*     | Some f -> *)
-  (* Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], [ s ]) in *)
-  match t_info.ieee_post with
-  | Some (ieee_post, t1, t2) ->
+  (* Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s ]) in *)
+  match t_info.ieee_op with
+  | Some (ieee_op, t1, t2) ->
     let terms_info, f1, s1 = apply info t1 in
     let terms_info, f2, s2 = apply { info with terms_info } t2 in
     (* TODO: Maybe those asserts are redundant, try to remove them *)
@@ -812,19 +777,19 @@ let rec get_error_fmlas prove_overflow info t =
       match f1 with
       | None -> s1
       | Some f1 ->
-        Sapply_trans ("assert", [ Format.asprintf "%a" print_term f1 ], [ s1 ])
+        Sapply_trans ("assert", [ asprintf "%a" print_term f1 ], [ s1 ])
     in
     let s2 =
       match f2 with
       | None -> s2
       | Some f2 ->
-        Sapply_trans ("assert", [ Format.asprintf "%a" print_term f2 ], [ s2 ])
+        Sapply_trans ("assert", [ asprintf "%a" print_term f2 ], [ s2 ])
     in
-    use_ieee_thms prove_overflow terms_info ieee_post t1 t2 t s1 s2
+    use_ieee_thms prove_overflow terms_info ieee_op t1 t2 t s1 s2
   | None -> (
     match t_info.error with
     | Some (exact_t, rel_err, t', cst_err) -> (
-      (* TODO: Manage the recognition of functions during parsing (collect
+      (* TODO: Manage the recognition of functions during parsing (in collect
          function) ? *)
       match get_known_fn exact_t with
       | Some (fn, args) ->
@@ -836,8 +801,7 @@ let rec get_error_fmlas prove_overflow info t =
                 match f with
                 | None -> s
                 | Some f ->
-                  Sapply_trans
-                    ("assert", [ Format.asprintf "%a" print_term f ], [ s ])
+                  Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s ])
               in
               ({ info with terms_info }, s :: l))
             (info, []) args
@@ -864,7 +828,7 @@ let parse_and_add_error_fmla info t1 t1' t2 =
         if t_equal t' t1' then
           ((t1', one, t, zero), true)
         else
-          (* TODO: Rewrite this better, also compare f and f' *)
+          (* TODO: Rewrite this better *)
           match t'.t_node with
           | Tapp (ls, [ _f'; i'; j' ])
             when ls_equal ls !!symbols.sum && is_sum
@@ -872,8 +836,6 @@ let parse_and_add_error_fmla info t1 t1' t2 =
                  && t_equal j' (Opt.get j) ->
             ((t1', one, t, zero), true)
           | _ -> (abs_err, false))
-      (* TODO: We should also compare f and f', but we would need to inline them
-         before *)
       | Tapp (ls, [ _f'; i'; j' ])
         when ls_equal ls !!symbols.sum && is_sum
              && t_equal i' (Opt.get i)
@@ -930,12 +892,13 @@ let rec collect info f =
         parse_and_add_error_fmla info t1' t2' t2
       | _ -> info)
     | _ -> info)
-  (* Look for rel_error *)
-  (* | Tapp (ls, [ t1; t2; t3; t4 ]) when ls_equal ls !!symbols.fw_error -> *)
-  (*   let t1 = get_term_for_info t1 in *)
-  (*   add_error info t1 (t2, t4, abs t3, zero) *)
-  | Tapp (ls, [ t1; t2; t3 ]) when is_ieee_post ls ->
-    add_ieee_post info ls t3 t1 t2
+  | Tapp (ls, [ t1; t2 ]) when ls_equal ls ps_equ -> (
+    match t1.t_node with
+    | Tapp (ls, [ t1'; t2' ]) when is_uop ls -> add_ieee_op info ls t2 t1' t2'
+    | _ -> (
+      match t2.t_node with
+      | Tapp (ls, [ t1'; t2' ]) when is_uop ls -> add_ieee_op info ls t1 t1' t2'
+      | _ -> info))
   | _ -> info
 
 (* We look for relevant axioms in the task, and we add corresponding
@@ -1004,8 +967,21 @@ let init_symbols env printer =
         usub = f "usub";
         umul = f "umul";
         udiv = f "udiv";
+        uadd_infix = f (Ident.op_infix "++.");
+        usub_infix = f (Ident.op_infix "--.");
+        umul_infix = f (Ident.op_infix "**.");
+        udiv_infix = f (Ident.op_infix "//.");
+        eps = tapp (f "eps");
+        udiv_infix = f (Ident.op_infix "//.");
       }
     in
+
+    (* uadd_infix : lsymbol; *)
+    (* usub_infix : lsymbol; *)
+    (* umul_infix : lsymbol; *)
+    (* udiv_infix : lsymbol; *)
+    (* eps : term; *)
+    (* eta : term; *)
     let udouble = Env.read_theory env [ "ufloat" ] "UDouble" in
     let f s = ns_find_ls udouble.th_export [ s ] in
     let udouble_symbols =
@@ -1129,10 +1105,10 @@ let f env task =
   if List.length strats = 0 then
     Sdo_nothing
   else if List.length strats = 1 then
-    Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], strats)
+    Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats)
   else
     let s = Sapply_trans ("split_vc", [], List.rev strats) in
-    Sapply_trans ("assert", [ Format.asprintf "%a" print_term f ], [ s ])
+    Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s ])
 
 let () =
   register_strat "numeric" f
