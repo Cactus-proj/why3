@@ -432,9 +432,9 @@ let mul_fw_error info x y r s1 s2 =
           ( "apply",
             [ "umul_" ^ str ^ "_error_propagation" (*"with"; args*) ],
             [
-              Sdo_nothing;
               s1;
               s2;
+              Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
@@ -501,9 +501,9 @@ let sub_fw_error info x y r s1 s2 =
           ( "apply",
             [ "usub_" ^ str ^ "_error_propagation" (* "with"; args*) ],
             [
-              Sdo_nothing;
               s1;
               s2;
+              Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
@@ -571,9 +571,9 @@ let add_fw_error info x y r s1 s2 =
           ( "apply",
             [ "uadd_" ^ str ^ "_error_propagation" (* "with"; args*) ],
             [
-              Sdo_nothing;
               s1;
               s2;
+              Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
               Sdo_nothing;
