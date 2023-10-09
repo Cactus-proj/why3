@@ -62,6 +62,7 @@ type symbols = {
   usingle_symbols : ufloat_symbols;
   udouble_symbols : ufloat_symbols;
   printer : ident_printer;
+  prover_conf : (Whyconf.prover * float option * int option * int option) list;
 }
 
 let symbols = ref None
@@ -386,7 +387,7 @@ let mul_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x *. to_real y, eps, abs (to_real x *. to_real y), eta)
     in
-    (info, Some (left <=. right), Sdo_nothing)
+    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
   | _ ->
     let combine_errors_with_multiplication t1 exact_t1 t1_factor t1' t1_cst t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -434,13 +435,12 @@ let mul_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
             ] )
       in
       if t_equal right right' then
@@ -474,7 +474,7 @@ let sub_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x -. to_real y, eps, abs (to_real x -. to_real y), zero)
     in
-    (info, Some (left <=. right), Sdo_nothing)
+    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
   | _ ->
     let combine_errors_with_substraction _t1 exact_t1 t1_factor t1' t1_cst _t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -503,13 +503,12 @@ let sub_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
             ] )
       in
       if t_equal total_err total_err' then
@@ -544,7 +543,7 @@ let add_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x +. to_real y, eps, abs (to_real x +. to_real y), zero)
     in
-    (info, Some (left <=. right), Sdo_nothing)
+    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
   | _ ->
     let combine_errors_with_addition _t1 exact_t1 t1_factor t1' t1_cst _t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -573,13 +572,11 @@ let add_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
-              Sdo_nothing;
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
+              Scall_prover (!!symbols.prover_conf);
             ] )
       in
       if t_equal total_err total_err' then
@@ -828,8 +825,8 @@ let rec get_error_fmlas info t =
             (info, []) args
         in
         use_known_thm info t exact_t fn args (List.rev l)
-      | None -> (info.terms_info, None, Sdo_nothing))
-    | None -> (info.terms_info, None, Sdo_nothing))
+      | None -> (info.terms_info, None, Scall_prover !!symbols.prover_conf))
+    | None -> (info.terms_info, None, Scall_prover !!symbols.prover_conf))
 
 (* Parse |t1 - t1'| <= t2 *)
 let parse_and_add_error_fmla info t1 t1' t2 =
@@ -949,7 +946,7 @@ let collect_info (info : info) d =
     { info with ls_defs }
   | _ -> info
 
-let init_symbols env printer =
+let init_symbols env printer prover_conf =
     let real = Env.read_theory env [ "real" ] "Real" in
     let lt = ns_find_ls real.th_export [ Ident.op_infix "<" ] in
     let le = ns_find_ls real.th_export [ Ident.op_infix "<=" ] in
@@ -1033,11 +1030,17 @@ let init_symbols env printer =
           usingle_symbols;
           udouble_symbols;
           printer;
+          prover_conf;
         }
 
 let numeric env task =
   let printer = (Args_wrapper.build_naming_tables task).printer in
-  symbols := Some {!!symbols with printer };
+  (* let conf = Whyconf.read_config None in *)
+  (* let provers = Whyconf.get_provers conf in *)
+  (* let prover_conf = Whyconf.Mprover.fold (fun p _ l -> Format.printf "PROVER@."; (p, None, None, None)::l) provers [] in *)
+  let open Whyconf in
+  let prover_conf = [ {prover_name="Alt-Ergo"; prover_version="2.4.2"; prover_altern=""}, None, None, None] in
+  symbols := Some {!!symbols with printer; prover_conf };
   let goal = task_goal_fmla task in
   let floats = get_floats goal in
   let info =
@@ -1060,7 +1063,7 @@ let numeric env task =
       (t_true, []) floats
   in
   if List.length strats = 0 then
-    Sdo_nothing
+    Scall_prover !!symbols.prover_conf
   else if List.length strats = 1 then
     Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats)
   else
@@ -1069,7 +1072,10 @@ let numeric env task =
 
 let numeric_init env task =
   let naming_table = Args_wrapper.build_naming_tables task in
-  init_symbols env naming_table.printer;
+  let conf = Whyconf.read_config None in
+  let provers = Whyconf.get_provers conf in
+  let prover_conf = Whyconf.Mprover.fold (fun p _ l -> (p, None, None, None)::l) provers [] in
+  init_symbols env naming_table.printer prover_conf;
   Scont ("inline_trivial", [], numeric)
 
 let () =
