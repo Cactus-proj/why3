@@ -262,6 +262,8 @@ let to_real ieee_type t =
   in
   fs_app to_real [ t ] ty_real
 
+let call_provers () = Scall_prover(!!symbols.prover_conf, Sdo_nothing)
+
 let get_info info t =
   try Mterm.find t info with
   | Not_found -> { ineqs = []; error = None; ieee_op = None }
@@ -387,7 +389,7 @@ let mul_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x *. to_real y, eps, abs (to_real x *. to_real y), eta)
     in
-    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
+    (info, Some (left <=. right), call_provers())
   | _ ->
     let combine_errors_with_multiplication t1 exact_t1 t1_factor t1' t1_cst t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -435,12 +437,12 @@ let mul_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
             ] )
       in
       if t_equal right right' then
@@ -474,7 +476,7 @@ let sub_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x -. to_real y, eps, abs (to_real x -. to_real y), zero)
     in
-    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
+    (info, Some (left <=. right), call_provers ())
   | _ ->
     let combine_errors_with_substraction _t1 exact_t1 t1_factor t1' t1_cst _t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -503,12 +505,12 @@ let sub_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
             ] )
       in
       if t_equal total_err total_err' then
@@ -543,7 +545,7 @@ let add_fw_error info x y r s1 s2 =
       add_error info r
         (to_real x +. to_real y, eps, abs (to_real x +. to_real y), zero)
     in
-    (info, Some (left <=. right), Scall_prover (!!symbols.prover_conf))
+    (info, Some (left <=. right), call_provers())
   | _ ->
     let combine_errors_with_addition _t1 exact_t1 t1_factor t1' t1_cst _t2
         exact_t2 t2_factor t2' t2_cst r =
@@ -572,11 +574,11 @@ let add_fw_error info x y r s1 s2 =
             [
               s1;
               s2;
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
-              Scall_prover (!!symbols.prover_conf);
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
+              call_provers();
             ] )
       in
       if t_equal total_err total_err' then
@@ -825,8 +827,8 @@ let rec get_error_fmlas info t =
             (info, []) args
         in
         use_known_thm info t exact_t fn args (List.rev l)
-      | None -> (info.terms_info, None, Scall_prover !!symbols.prover_conf))
-    | None -> (info.terms_info, None, Scall_prover !!symbols.prover_conf))
+      | None -> (info.terms_info, None, call_provers()))
+    | None -> (info.terms_info, None, call_provers()))
 
 (* Parse |t1 - t1'| <= t2 *)
 let parse_and_add_error_fmla info t1 t1' t2 =
@@ -1063,7 +1065,7 @@ let numeric env task =
       (t_true, []) floats
   in
   if List.length strats = 0 then
-    Scall_prover !!symbols.prover_conf
+    call_provers()
   else if List.length strats = 1 then
     Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats)
   else
