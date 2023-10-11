@@ -451,7 +451,7 @@ let mul_fw_error info x y r s1 s2 =
         ( info,
           Some (left <=. right'),
           Sapply_trans
-            ("assert", [ asprintf "%a" print_term (left <=. right) ], [ s ]) )
+            ("assert", [ asprintf "%a" print_term (left <=. right) ], [ s ; call_provers()]) )
     in
     let combine_errors_with_multiplication =
       apply_args combine_errors_with_multiplication x x_info
@@ -519,7 +519,7 @@ let sub_fw_error info x y r s1 s2 =
         ( info,
           Some (left <=. total_err'),
           Sapply_trans
-            ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
+            ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s; call_provers() ])
         )
     in
     let combine_errors_with_substraction =
@@ -587,7 +587,7 @@ let add_fw_error info x y r s1 s2 =
         ( info,
           Some (left <=. total_err'),
           Sapply_trans
-            ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
+            ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s; call_provers() ])
         )
     in
     let combine_errors_with_addition =
@@ -675,7 +675,7 @@ let apply_log_thm info t exact_t args strats =
     (* |log (x') - log(x)| <= -log(1-err) *)
     let f = left <=. right in
     (* TODO: apply log thm ? *)
-    let s = Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats) in
+    let s = Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats @ [call_provers()]) in
     let left = abs (to_real t -. exact_fn) in
     let _, rel_err, t', cst_err = Opt.get (get_info info.terms_info t).error in
     let cst_err = right **. (one ++. rel_err) in
@@ -722,7 +722,7 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
     let left = abs (to_real t_func_app -. exact_fn) in
     let s =
       Sapply_trans
-        ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
+        ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ; call_provers()])
     in
     let left = abs (to_real t -. exact_fn) in
     if t_equal total_err total_err_simp then
@@ -731,7 +731,7 @@ let apply_sin_cos_thm info t exact_t fn arg strats =
       ( term_info,
         Some (left <=. total_err_simp),
         Sapply_trans
-          ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s ])
+          ("assert", [ asprintf "%a" print_term (left <=. total_err) ], [ s; call_provers() ])
       )
   | None -> (info.terms_info, None, List.hd strats)
 
@@ -792,18 +792,17 @@ let rec get_error_fmlas info t =
   | Some (ieee_op, t1, t2) ->
     let terms_info, f1, s1 = get_error_fmlas info t1 in
     let terms_info, f2, s2 = get_error_fmlas { info with terms_info } t2 in
-    (* TODO: Maybe those asserts are redundant, try to remove them *)
     let s1 =
       match f1 with
       | None -> s1
       | Some f1 ->
-        Sapply_trans ("assert", [ asprintf "%a" print_term f1 ], [ s1 ])
+          Sapply_trans ("assert", [ asprintf "%a" print_term f1 ], [ s1; call_provers(); ])
     in
     let s2 =
       match f2 with
       | None -> s2
       | Some f2 ->
-        Sapply_trans ("assert", [ asprintf "%a" print_term f2 ], [ s2 ])
+          Sapply_trans ("assert", [ asprintf "%a" print_term f2 ], [ s2; call_provers(); ])
     in
     use_ieee_thms terms_info ieee_op t1 t2 t s1 s2
   | None -> (
@@ -821,7 +820,7 @@ let rec get_error_fmlas info t =
                 match f with
                 | None -> s
                 | Some f ->
-                  Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s ])
+                    Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s; call_provers() ])
               in
               ({ info with terms_info }, s :: l))
             (info, []) args
@@ -1067,10 +1066,10 @@ let numeric env task =
   if List.length strats = 0 then
     call_provers()
   else if List.length strats = 1 then
-    Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats)
+    Sapply_trans ("assert", [ asprintf "%a" print_term f ], strats @ [call_provers()])
   else
     let s = Sapply_trans ("split_vc", [], List.rev strats) in
-    Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s ])
+    Sapply_trans ("assert", [ asprintf "%a" print_term f ], [ s; call_provers()])
 
 let numeric_init env task =
   let naming_table = Args_wrapper.build_naming_tables task in
