@@ -86,13 +86,9 @@ let join_left {l: tree} {x: elt} {r: tree} (return {t: tree}) =
 
 let join {l: tree} {x: elt} {r: tree} (return {r: tree}) =
   { wf l && wf r } { avl l && avl r } (!
-  any
-(* FIXME vcgen SLOW on the following (5 minutes) *)
-(*
   if { ht l > ht r + 1 } (-> join_right {l} {x} {r} return)
                          (-> if { ht r > ht l + 1 } (-> join_left {l} {x} {r} return)
                                                     (-> return {node l x r}))
-*)
   )
   [return {r:tree} -> { wf r && avl r } (! return {r})]
 
