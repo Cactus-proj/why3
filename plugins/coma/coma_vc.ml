@@ -171,7 +171,7 @@ let rec havoc c wr pl =
 
 and undef h c pl sf _ bl =
   let gl = sf && c.c_gl in
-  if gl then Loc.errorm ?loc:h.hs_name.id_loc "handler `%a' undefined" Coma_syntax.pp_hs h;
+  if gl then Loc.errorm ?loc:h.hs_name.id_loc "vc: handler `%a' undefined" Coma_syntax.pp_hs h;
   (* if gl then w_false else *)
   w_and (if gl then w_false else w_true) (
   let lc = if sf then c.c_lc else Shs.empty in
