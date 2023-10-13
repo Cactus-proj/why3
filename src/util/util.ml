@@ -116,16 +116,6 @@ let ansi_color_tags = Format.{
   print_close_stag = ignore;
 }
 
-let is_sexp_simple_token s =
-  let rec loop i =
-    i < 0 || (
-      match s.[i] with
-      | 'a'..'z' | 'A'..'Z' | '0'..'9' | '_' | '-' ->
-          (* Very conservative for compatiblity with python's sexpdata in bench/test_mlw_printer *)
-          loop (pred i)
-      | _ -> false ) in
-  String.length s > 0 && loop (pred (String.length s))
-
 let iter_first (type a) iter f =
   let exception Found of a in
   let f x = match f x with Some y -> raise (Found y) | None -> () in
@@ -154,3 +144,23 @@ let split_version s =
           aux_num (i + 1) (String.sub s j (i - j)) (Char.code c - Char.code '0')
       | _ -> aux_str (i + 1) j in
   aux_str 0 0
+
+let timings_map = Hashtbl.create 42
+let get_timings () = timings_map
+let print_timings () =
+  Hashtbl.iter (fun tr_name (time, n) ->
+    Format.printf "[%f:%d:%s]@." time n tr_name
+    ) timings_map
+let record_timing name f arg = 
+  let begin_time = Unix.times () in
+  let result = f arg in
+  let end_time = Unix.times () in
+  let t = Unix.(end_time.tms_utime -. begin_time.tms_utime)
+  in let old_t, old_n = try Hashtbl.find timings_map name
+  with Not_found -> 0.0, 0
+  in Hashtbl.replace timings_map name (old_t +. t, old_n + 1);
+  result
+let custom_timing name time =
+  let old_t, old_n = try Hashtbl.find timings_map name
+  with Not_found -> 0.0, 0 in
+  Hashtbl.replace timings_map name (old_t +. time, old_n +1)

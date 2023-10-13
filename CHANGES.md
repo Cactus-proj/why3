@@ -25,9 +25,15 @@ Input formats
     details of an implementation during a proof but use the implementation
     during extraction.
 
+Standard library
+  * library `ieee_float`: added conversions between floats and signed bitvectors, with
+	appropriate mappings to SMTLIB
+
 Tools
   * Strategies can now execute a group of provers simultaneously in a single
     `call` step. Each prover invocation is separated by a `|`.
+	Default strategies include some of this parallelism feature by calling
+	provers in parallel for timelimits larger than 1 second
   * New options have been added to enable warnings `--warn=WARNING` and
     disable them `--warn-off=WARNING`. Available warnings can be listed
     using `--list-warning-flags`.
@@ -56,7 +62,7 @@ Tools
 Provers
   * support for Coq 8.17.0 (released Mar 23, 2023)
   * drop support for versions of Coq < 8.11
-  * support for Alt-Ergo 2.4.3
+  * support for Alt-Ergo 2.4.3 and Alt-Ergo 2.5.1
   * support for Z3 4.12.x
   * support for CVC5 1.0.5
 
