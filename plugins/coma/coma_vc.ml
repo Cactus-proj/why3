@@ -28,6 +28,10 @@ let t_and_asym_simp = t_and_asym
 let t_implies_simp = t_implies
 let t_forall_close_simp = t_forall_close *)
 
+let debug_slow = Debug.register_info_flag "coma_no_merge"
+  ~desc:"Disable@ subgoal@ factorization."
+
+exception BadUndef of hsymbol
 
 type wpsp = {
   wp: term;
@@ -131,15 +135,15 @@ let rec consume merge c pl bl =
   c, discharge zl hl
 
 and factorize merge c zl0 hl h wr pl kk =
-  if true then kk,zl0,hl else
-  if not merge || List.exists (function
+  if not merge || Debug.test_flag debug_slow || List.exists (function
     | Pt _ | Pc _ -> true | Pv _ | Pr _ -> false) pl then kk,zl0,hl else
   let dup (l,m) v = let z = c_clone_vs c v in z::l, Mvs.add v (t_var z) m in
-  let zl,zm = List.fold_left (fun a -> function Pt _ | Pc _ -> assert false
+  let zl, zm = List.fold_left (fun a -> function Pt _ | Pc _ -> assert false
     | Pv v | Pr v -> dup a v) (List.fold_left dup (zl0, Mvs.empty) wr) pl in
+  let zc = { c_empty with c_vs = zm } in
   let bl = List.map (function Pt _ | Pc _ -> assert false
     | Pr v -> Br (Mvs.find v zm,v) | Pv v -> Bv (Mvs.find v zm)) pl in
-  let zw = kk true { c_empty with c_vs = zm } bl in
+  let zw = try kk true zc bl with BadUndef _ -> w_false in
   if is_true zw.wp || is_false zw.wp then kk,zl0,hl else
   let hc = create_hsymbol (id_clone h.hs_name) in
   let zk sf c bl = if not sf then w_true else
@@ -170,12 +174,9 @@ let rec havoc c wr pl =
   c, List.rev vl
 
 and undef h c pl sf _ bl =
-  let gl = sf && c.c_gl in
-  if gl then Loc.errorm ?loc:h.hs_name.id_loc "vc: handler `%a' undefined" Coma_syntax.pp_hs h;
-  (* if gl then w_false else *)
-  w_and (if gl then w_false else w_true) (
+  if sf && c.c_gl then raise (BadUndef h);
   let lc = if sf then c.c_lc else Shs.empty in
-  let c = { c with c_lc = lc; c_gl = gl } in
+  let c = { c with c_lc = lc; c_gl = false } in
   let c,_ = consume false c pl bl in
   let expand h wr pl =
     let h = c_find_hs c h in
@@ -188,10 +189,11 @@ and undef h c pl sf _ bl =
     w_forall vl (h true c (List.map mkb pl)) in
   w_and_l (List.filter_map (function
     | Pc (h,wr,pl) -> Some (expand h wr pl)
-    | Pt _ | Pv _ | Pr _ -> None) pl))
+    | Pt _ | Pv _ | Pr _ -> None) pl)
 
 let rec vc pp dd e c bl =
-  if not pp && not dd && bl = [] then w_true else
+  if ((not c.c_gl && Shs.is_empty c.c_lc) ||
+    not (pp || dd)) && bl = [] then w_true else
   match e with
   | Esym h ->
       callsym pp h c bl
@@ -207,7 +209,6 @@ let rec vc pp dd e c bl =
       let lc = List.fold_left (fun s -> function
         | Pt _ | Pv _ | Pr _ -> s
         | Pc (h,_,_) -> Shs.add h s) Shs.empty pl in
-      if pp && dd || Shs.is_empty lc then close (vc pp dd e c []) else
       let cc = { c with c_lc = lc; c_gl = false } in
       close (w_and (vc pp dd e c []) (vc (not pp) (not dd) e cc []))
   | Edef (e,flat,dfl) -> assert (bl = []);
@@ -239,3 +240,7 @@ let rec vc pp dd e c bl =
 
 let vc e = (vc true true e c_empty []).wp
 
+let () = Exn_printer.register (fun fmt -> function
+  | BadUndef h -> Format.fprintf fmt
+      "Handler %a is used in an illegal position" Coma_syntax.pp_hs h
+  | exn -> raise exn)
