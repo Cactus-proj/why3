@@ -16,12 +16,6 @@ open Ptree
 
 let debug = Debug.register_flag "coma" ~desc:"coma plugin debug flag"
 
-let mk_goal tuc s e =
-  let prs = Decl.create_prsymbol (Ident.id_fresh ("vc_" ^ s)) in
-  Theory.add_prop_decl tuc Decl.Pgoal prs (vc e)
-
-let add_vcf tuc name d = mk_goal tuc name d
-
 let qualid_last = function Qident x | Qdot (_, x) -> x
 let use_as q = function Some x -> x | None -> qualid_last q
 
@@ -41,6 +35,11 @@ let parse_simpl_use env tuc = function
       let tuc = Theory.use_export tuc th in
       Theory.close_scope ~import tuc
 
+let add_def (c,tuc) (s,flat,dfl) =
+  let c,f = vc_defn c flat dfl in
+  let prs = Decl.create_prsymbol (Ident.id_fresh ("vc_" ^ s)) in
+  c, Theory.add_prop_decl tuc Decl.Pgoal prs f
+
 let read_channel env path file c =
   let uses, ast = Coma_lexer.parse_channel file c in
   let tuc = Theory.create_theory ~path (Ident.id_fresh "Coma") in
@@ -54,10 +53,10 @@ let read_channel env path file c =
   let ast =
     List.map
       (fun d ->
-         let {hs_name}, _, _, _ = List.hd d in
-        Edef (Edot, false, d), hs_name.id_string)
+        let {hs_name}, _, _, _ = List.hd d in
+        hs_name.Ident.id_string, false, d)
       ast in
-  let tuc = List.fold_left (fun acc (e, name) -> add_vcf acc name e) tuc ast in
+  let _,tuc = List.fold_left add_def (c_empty, tuc) ast in
   Wstdlib.Mstr.singleton "Coma" (Theory.close_theory tuc)
 
 let () = Env.register_format Env.base_language "coma" ["coma"] read_channel

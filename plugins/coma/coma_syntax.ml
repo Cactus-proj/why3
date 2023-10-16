@@ -91,7 +91,6 @@ type expr =
   | Ebox of expr
   | Ewox of expr
   | Eany
-  | Edot
 
 and argument =
   | At of ty
@@ -145,7 +144,6 @@ let pp_let fmt sl =
 
 let rec pp_expr fmt = function
   | Eany           -> fprintf fmt "any"
-  | Edot           -> fprintf fmt "dot"
   | Esym i         -> fprintf fmt "%a"             pp_hs i
   | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
   | Ewox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
