@@ -239,10 +239,7 @@ let rec vc pp dd e c bl =
   | Ebox e -> assert (bl = []); vc dd dd e c bl
   | Ewox e -> assert (bl = []); vc pp pp e c bl
   | Eany   -> assert (bl = []); w_true
-  | Edot   ->
-      c_glob := c;
-      assert (bl = []);
-      w_true
+  | Edot   -> assert (bl = []); c_glob := c; w_true
 
 let vc e = (vc true true e !c_glob []).wp
 
