@@ -155,12 +155,12 @@ and factorize merge c zl0 hl h wr pl kk =
     { wp = t_true; sp = sp } in
   zk, zl, (hc,zw)::hl
 
-and discharge zl hl w =
-  if hl = [] then w else
+and discharge zl hl ws =
+  if hl = [] then ws else
   let wl,sp = List.fold_left (fun (wl,sp) (hc,zw) ->
     w_implies (Mhs.find_def t_false hc sp) zw :: wl,
-    Mhs.remove hc sp) ([], w.sp) hl in
-  let wl = { w with sp = sp } :: wl in
+    Mhs.remove hc sp) ([], ws.sp) hl in
+  let wl = { ws with sp = sp } :: wl in
   w_forall (List.rev zl) (w_and_l wl)
 
 let rec havoc c wr pl =
@@ -212,20 +212,22 @@ let rec vc pp dd e c bl =
         | Pt _ | Pv _ | Pr _ -> s
         | Pc (h,_,_) -> Shs.add h s) Shs.empty pl in
       let cc = { c with c_lc = lc; c_gl = false } in
-      close (w_and (vc pp dd e c []) (vc (not pp) (not dd) e cc []))
+      let ww = vc (not pp) (not dd) e cc [] in
+      close (w_and (vc pp dd e c []) ww)
   | Edef (e,flat,dfl) -> assert (bl = []);
       let pl = List.map (fun (h,w,pl,_) -> Pc (h,w,pl)) dfl in
       let c = if flat then c else fst (havoc c [] pl) in
-      let spec (_,_,pl,d) = Bc (c, fun c bl ->
+      let bl = List.map (fun (_,_,pl,d) -> Bc (c, fun c bl ->
         let c, close = consume true c pl bl in
-        close (vc true false d c [])) in
-      let cc, close = consume flat c pl (List.map spec dfl) in
-      let impl (_,wr,pl,d) =
-        let c,vl = havoc (if flat then c else cc) wr pl in
-        w_forall vl (vc false pp d c []) in
-      let w = vc pp dd e cc [] in
-      if flat then w_and_l ((close w :: List.map impl dfl))
-              else close (w_and_l (w :: List.map impl dfl))
+        close (vc true false d c []))) dfl in
+      let cc, close = consume flat c pl bl in
+      let wl = List.map (fun (_,w,pl,d) ->
+        let c, vl = havoc (if flat then c else cc) w pl in
+        w_forall vl (vc false pp d c [])) dfl in
+      (* VC(e) must be done after wl for c_glob *)
+      let ws = vc pp dd e cc [] in
+      if flat then w_and_l ((close ws :: wl))
+              else close (w_and_l (ws :: wl))
   | Eset (e,vtl) -> assert (bl = []);
       let add cc (v,s) = c_add_vs cc v (c_inst_t c s) in
       vc pp dd e (List.fold_left add c vtl) bl
@@ -238,13 +240,13 @@ let rec vc pp dd e c bl =
         (c_inst_t c f) (vc pp dd e c bl)
   | Ebox e -> assert (bl = []); vc dd dd e c bl
   | Ewox e -> assert (bl = []); vc pp pp e c bl
-  | Eany   -> assert (bl = []); w_true
-  | Edot   ->
-      c_glob := c;
-      assert (bl = []);
-      w_true
+  | Eany   -> assert (bl = []); c_glob := c; w_true
 
-let vc e = (vc true true e !c_glob []).wp
+let vc_expr c e = (vc true true e c []).wp
+
+let vc_defn c flat dfl =
+  let w = vc true true (Edef (Eany,flat,dfl)) c [] in
+  !c_glob, w.wp
 
 let () = Exn_printer.register (fun fmt -> function
   | BadUndef h -> Format.fprintf fmt
