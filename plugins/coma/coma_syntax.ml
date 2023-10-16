@@ -85,6 +85,7 @@ type expr =
   | Ebox of expr
   | Ewox of expr
   | Eany
+  | Edot
 
 and argument =
   | At of ty
@@ -139,6 +140,7 @@ let pp_let fmt sl =
 
 let rec pp_expr fmt = function
   | Eany           -> fprintf fmt "any"
+  | Edot           -> fprintf fmt "dot"
   | Esym i         -> fprintf fmt "%a"             pp_hs i
   | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
   | Ewox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
@@ -146,7 +148,7 @@ let rec pp_expr fmt = function
   | Elet (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_let l
   | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
   | Ecut (t, e)    -> fprintf fmt "%a@ %a"         pp_term t pp_expr e
-  | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_defs b)  l
+  | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_defs_block b)  l
   | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
 and pp_arg fmt = function
@@ -166,7 +168,12 @@ and pp_def direct fmt (h, w, pl, e) =
     pp_sp_nl2 ()
     pp_expr e
 
-and pp_defs direct fmt l =
+and pp_defs_block direct fmt l =
   let pp_sep fmt () = fprintf fmt "@\n|" in
   let pp_v fmt d = fprintf fmt " %a" (pp_def direct) d in
+  pp_print_list ~pp_sep pp_v fmt l
+
+and pp_def_list fmt l =
+  let pp_sep fmt () = fprintf fmt "@\n" in
+  let pp_v fmt d = fprintf fmt "let %a" (pp_def false) d in
   pp_print_list ~pp_sep pp_v fmt l

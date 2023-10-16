@@ -96,6 +96,8 @@ let c_empty = {
   c_gl = true;
 }
 
+let c_glob = ref c_empty
+
 let c_find_tv c u = Mtv.find u c.c_tv
 let c_find_vs c v = Mvs.find v c.c_vs
 let c_find_hs c h = Mhs.find h c.c_hs
@@ -237,8 +239,12 @@ let rec vc pp dd e c bl =
   | Ebox e -> assert (bl = []); vc dd dd e c bl
   | Ewox e -> assert (bl = []); vc pp pp e c bl
   | Eany   -> assert (bl = []); w_true
+  | Edot   ->
+      c_glob := c;
+      assert (bl = []);
+      w_true
 
-let vc e = (vc true true e c_empty []).wp
+let vc e = (vc true true e !c_glob []).wp
 
 let () = Exn_printer.register (fun fmt -> function
   | BadUndef h -> Format.fprintf fmt

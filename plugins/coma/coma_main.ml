@@ -51,23 +51,20 @@ let read_channel env path file c =
   let tuc = Theory.use_export tuc Theory.bool_theory in
   let tuc = List.fold_left (parse_simpl_use env) tuc uses in
 
-  let factor def e = {
-    pexpr_desc = PEdef (e, false, [def]);
-    pexpr_loc  = def.pdefn_loc;
-  } in
 
-  let eany = { pexpr_loc = Loc.dummy_position ; pexpr_desc = PEany } in
-  let astf = List.fold_right factor ast eany in
+  (* let astf = type_prog tuc ctx0 astf in *)
+  let _, ast = List.fold_left_map (fun ctx d -> type_defn_list tuc ctx false [d]) ctx0 ast in
+  let ast = List.flatten ast in
 
-  let astf = type_prog tuc ctx0 astf in
-
-  Debug.dprintf debug "\n@.@[%a@]\n@." Coma_syntax.pp_expr astf;
+  Debug.dprintf debug "\n@.@[%a@]\n@." Coma_syntax.pp_def_list ast;
 
   (* let _ctx, ast = Lists.map_fold_left (type_defn tuc) ctx0 ast in
      let ast = (create_hsymbol (id_fresh "dummy"), [], [], _expr2) :: ast in
      let tuc = List.fold_left add_vc tuc ast in *)
 
-  let tuc = add_vcf tuc file astf in
+  let ast = List.map (fun ({hs_name}, _, _, _ as def) -> Edef (Edot, false, [def]), hs_name.id_string) ast in
+
+  let tuc = List.fold_left (fun acc (e, name) -> add_vcf acc name e) tuc ast in
 
   (* let tuc = mk_goal tuc "expr1" expr1 in
      let tuc = mk_goal tuc "expr2" expr2 in *)
