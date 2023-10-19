@@ -196,13 +196,13 @@ step_limit () {
     for f in $1/*.mlw; do
         for p in $provers ; do
             printf "  $f (steps limit for $p)... "
-            if $pgm --stepslimit 10 -P $p $f | \
+            if $pgm --stepslimit 5 -P $p $f | \
                     grep -q "Prover result is: Step limit exceeded" ; then
                 echo "ok"
             else
                 echo "failed!"
-                echo $pgm --stepslimit 10 -P $p $f
-                $pgm --stepslimit 10 -P $p $f
+                echo $pgm --stepslimit 5 -P $p $f
+                $pgm --stepslimit 5 -P $p $f
                 exit 1
             fi
         done
