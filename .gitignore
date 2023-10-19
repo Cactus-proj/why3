@@ -207,6 +207,10 @@ pvsbin/
 /plugins/coma/coma_parser.ml
 /plugins/coma/coma_parser.mli
 /plugins/coma/coma_parser.conflicts
+/plugins/coma/while_lexer.ml
+/plugins/coma/while_parser.ml
+/plugins/coma/while_parser.mli
+/plugins/coma/while_parser.conflicts
 
 # /plugins/mome/
 /plugins/mome/mome_lexer.ml

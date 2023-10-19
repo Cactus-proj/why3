@@ -40,7 +40,7 @@ let add_def (c,tuc) (s,flat,dfl) =
   let prs = Decl.create_prsymbol (Ident.id_fresh ("vc_" ^ s)) in
   c, Theory.add_prop_decl tuc Decl.Pgoal prs f
 
-let read_channel env path file c =
+let read_channel_coma env path file c =
   let uses, ast = Coma_lexer.parse_channel file c in
   let tuc = Theory.create_theory ~path (Ident.id_fresh "Coma") in
   let tuc = Theory.use_export tuc Theory.bool_theory in
@@ -58,8 +58,29 @@ let read_channel env path file c =
         let {hs_name}, _, _, _ = List.hd d in
         hs_name.Ident.id_string, false, d)
       ast in
-  let _,tuc = List.fold_left add_def (c_empty, tuc) ast in
+  let _, tuc = List.fold_left add_def (c_empty, tuc) ast in
   Wstdlib.Mstr.singleton "Coma" (Theory.close_theory tuc)
 
-let () = Env.register_format Env.base_language "coma" ["coma"] read_channel
+let () = Env.register_format Env.base_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
+
+let read_channel_while env path file c =
+  let uses, ast = While_lexer.parse_channel file c in
+  let tuc = Theory.create_theory ~path (Ident.id_fresh "While") in
+  let tuc = Theory.use_export tuc Theory.bool_theory in
+  let tuc = List.fold_left (parse_simpl_use env) tuc uses in
+  let coma = While_syntax.comaiser ast in
+  let e = {
+      pdefn_loc = Loc.dummy_position ;
+      pdefn_desc = {
+        pdefn_name = Ptree_helpers.ident "anonymous" ;
+        pdefn_writes = [] ; pdefn_params = [] ;
+        pdefn_body = coma
+      } }
+  in
+  let _, ast = type_defn_list tuc ctx0 true [e] in
+  let _, tuc = add_def (c_empty, tuc) ("while", false, ast) in
+  Wstdlib.Mstr.singleton "While" (Theory.close_theory tuc)
+
+let () = Env.register_format Env.base_language "while" ["while"] read_channel_while
+  ~desc:"While ~> 2 CoMa"
