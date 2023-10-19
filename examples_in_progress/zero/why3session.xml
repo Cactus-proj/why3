@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"http://why3.lri.fr/why3session.dtd">
+<why3session shape_version="6">
+<prover id="2" name="Alt-Ergo" version="2.4.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="wh">
+<path name=".."/><path name="zero.wh"/>
+<theory name="While">
+ <goal name="vc_wh">
+ <transf name="split_vc" >
+  <goal name="vc_wh.0" proved="true">
+  <proof prover="2"><result status="valid" time="0.011175" steps="26"/></proof>
+  </goal>
+  <goal name="vc_wh.1" proved="true">
+  <proof prover="2"><result status="valid" time="0.010698" steps="12"/></proof>
+  </goal>
+  <goal name="vc_wh.2" proved="true">
+  <proof prover="2"><result status="valid" time="0.008916" steps="6"/></proof>
+  </goal>
+  <goal name="vc_wh.3">
+  </goal>
+  <goal name="vc_wh.4" proved="true">
+  <proof prover="2"><result status="valid" time="0.009761" steps="14"/></proof>
+  </goal>
+  <goal name="vc_wh.5" proved="true">
+  <proof prover="2"><result status="valid" time="0.013838" steps="51"/></proof>
+  </goal>
+  <goal name="vc_wh.6">
+  </goal>
+  <goal name="vc_wh.7">
+  </goal>
+  <goal name="vc_wh.8" proved="true">
+  <proof prover="2"><result status="valid" time="0.012109" steps="21"/></proof>
+  </goal>
+  <goal name="vc_wh.9" proved="true">
+  <proof prover="2"><result status="valid" time="0.011912" steps="14"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

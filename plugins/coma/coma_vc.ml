@@ -348,5 +348,5 @@ let vc_defn c flat dfl =
 
 let () = Exn_printer.register (fun fmt -> function
   | BadUndef h -> Format.fprintf fmt
-      "Handler %a is used in an illegal position" Coma_syntax.pp_hs h
+      "Handler `%a' is used in an illegal position" Coma_syntax.PP.pp_hs h
   | exn -> raise exn)
