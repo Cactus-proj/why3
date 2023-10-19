@@ -131,3 +131,6 @@ val lookups_from_paths : string list -> string -> string list
 
 val replace_dir_sep: string -> string
 (** replace directory separator for the current system *)
+
+val split_PATH: string -> string list
+(** split a list of path separated like PATH by ':' or ';' *)

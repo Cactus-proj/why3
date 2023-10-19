@@ -196,16 +196,14 @@ type main = {
   (* editor name used when no specific editor known for a prover *)
 }
 
-let split_path = String.split_on_char ':'
-
 let libdir =
-  let env_libdir = try Some (split_path (Sys.getenv "WHY3LIB")) with Not_found -> None in
+  let env_libdir = try Some (Sysutil.split_PATH (Sys.getenv "WHY3LIB")) with Not_found -> None in
   fun m -> Option.value ~default:m.libdir env_libdir
 
 let set_libdir m d = { m with libdir = d}
 
 let datadir =
-  let env_datadir = try Some (split_path (Sys.getenv "WHY3DATA")) with Not_found -> None in
+  let env_datadir = try Some (Sysutil.split_PATH (Sys.getenv "WHY3DATA")) with Not_found -> None in
   fun m -> Option.value ~default:m.datadir env_datadir
 
 let set_datadir m d = { m with datadir = d}
@@ -217,7 +215,7 @@ let default_loadpath m =
 
 let loadpath =
   let env_loadpath =
-    try Some (split_path (Sys.getenv "WHY3LOADPATH"))
+    try Some (Sysutil.split_PATH (Sys.getenv "WHY3LOADPATH"))
     with Not_found -> None
   in
   fun m ->

@@ -308,3 +308,10 @@ let dir_sep =
   Filename.dir_sep.[0]
 
 let replace_dir_sep = String.map (function | '/' -> dir_sep | c -> c)
+
+let path_separator =
+  match Sys.os_type with
+  | "Win32" -> ';'
+  | _ -> ':'
+
+let split_PATH = String.split_on_char path_separator
