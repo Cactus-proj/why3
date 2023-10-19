@@ -14,7 +14,8 @@ open Coma_typing
 open Coma_vc
 open Ptree
 
-let debug = Debug.register_flag "coma" ~desc:"coma plugin debug flag"
+let debug = Debug.register_flag "coma" ~desc:"[coma] plugin debug flag"
+let debug_w = Debug.register_flag "while" ~desc:"[while] plugin debug flag"
 
 let qualid_last = function Qident x | Qdot (_, x) -> x
 let use_as q = function Some x -> x | None -> qualid_last q
@@ -69,6 +70,7 @@ let read_channel_while env path file c =
   let tuc = Theory.create_theory ~path (Ident.id_fresh "While") in
   let tuc = Theory.use_export tuc Theory.bool_theory in
   let tuc = List.fold_left (parse_simpl_use env) tuc uses in
+  Debug.dprintf debug_w "\n%a@." While_syntax.pp_stmt ast;
   let coma = While_syntax.comaiser ast in
   let e = {
       pdefn_loc = Loc.dummy_position ;

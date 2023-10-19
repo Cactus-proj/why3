@@ -31,6 +31,25 @@ and pstmt_desc =
   | PSloop of term * term * pstmt
   | PSseq of pstmt * pstmt
 
+let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
+  | PShalt -> fprintf fmt "halt"
+  | PScontinue -> fprintf fmt "continue"
+  | PSbreak -> fprintf fmt "break"
+  | PSskip -> fprintf fmt "skip"
+  | PScut _ -> fprintf fmt "assert {}"
+  | PSlet (i, _, _) -> fprintf fmt "let %s = {}" i.id_str
+  | PSset (i, _) -> fprintf fmt "let %s = {}" i.id_str
+  | PSmatch (i1, i2, _) -> fprintf fmt "let %s,%s = {}" i1.id_str i2.id_str
+  | PSite (_, t, e) -> fprintf fmt "if {} then@\n  @[%a@]@\nelse@\n  @[%a@]" pp_stmt t pp_stmt e
+  | PSloop (_, _, _) -> assert false
+  | PSseq (s1, s2) -> fprintf fmt "@[%a@];@\n@[%a@]" pp_stmt s1 pp_stmt s2
+  (* | PSlet of ident * term * pty
+  | PSmatch of ident * ident * term
+  | PSset of ident * term
+  | PSite of term * pstmt * pstmt
+  | PSloop of term * term * pstmt
+  | PSseq of pstmt * pstmt *)
+
 type prog = Coma.use list * pstmt
 
 type cont = {
