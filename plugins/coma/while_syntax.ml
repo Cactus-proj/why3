@@ -65,6 +65,8 @@ let mk_coma_expr ?(loc=Loc.dummy_position) e = Coma.{
 
 let idout    = Ptree_helpers.ident "out"
 let idif     = Ptree_helpers.ident "if"
+let idhalt   = Ptree_helpers.ident "halt"
+let idfail   = Ptree_helpers.ident "fail"
 let idunlist = Ptree_helpers.ident "unList"
 let idthen   = Ptree_helpers.ident "then"
 let idelse   = Ptree_helpers.ident "else"
@@ -74,8 +76,8 @@ let hout = mk_coma_expr (Coma.PEsym idout)
 let hthen = mk_coma_expr (Coma.PEsym idthen)
 let helse = mk_coma_expr (Coma.PEsym idelse)
 
-let halt = mk_coma_expr Coma.PEany
-let fail = mk_coma_expr (Coma.PEcut (Ptree_helpers.term Ttrue, halt))
+let halt = mk_coma_expr (Coma.PEsym idhalt)
+let fail = mk_coma_expr (Coma.PEsym idfail)
 
 let cont0 = { k = halt ; b = fail ; c = fail }
 
@@ -89,6 +91,7 @@ let def ?(loc=Loc.dummy_position) n w pl b =
       pdefn_body = b } }
 
 let (>>) e d = Coma.PEdef (e, true, [d])
+let (>>>) e dl = Coma.PEdef (e, false, dl)
 let (--) e t = Coma.PEapp (e, t)
 let (!) e = Coma.PEbox e
 
@@ -98,6 +101,9 @@ let vb = Ptree_helpers.ident "q"
 let not_term e = Ptree_helpers.term (Tnot e)
 
 (* let pty_int  = PTtyapp (Qident (Ptree_helpers.ident "int"), []) *)
+
+let haltdef = def idhalt [] [] (mk_coma_expr Coma.PEany)
+let faildef = def idfail [] [] (mk_coma_expr (Coma.PEcut (Ptree_helpers.term Tfalse, halt)))
 
 let ifdef =
   let d =
@@ -110,7 +116,7 @@ let ifdef =
   def idif [] [Coma.PPv (vb,pty_bool); Coma.PPc (idthen,[],[]); Coma.PPc (idelse,[],[])] d
 
 let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
-  | PShalt     -> mk_coma_expr ~loc Coma.PEany
+  | PShalt     -> halt
   | PSskip     -> cont.k
   | PSbreak    -> cont.b
   | PScontinue -> cont.c
@@ -122,11 +128,13 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       let e = mk_coma_expr ((mk_coma_expr (iff -- Coma.PAv c) -- Coma.PAc i1)) -- (Coma.PAc i2) in
       mk_coma_expr (mk_coma_expr e >> d)
   | PSseq (s1, s2) -> comaiser s1 { cont with k = comaiser s2 cont }
-
   | PSlet (v, t, ty) -> mk_coma_expr ~loc (Coma.PElet (cont.k, [v,t,ty,true]))
   | PSset (v, t) -> mk_coma_expr ~loc (Coma.PEset (cont.k, [v,t]))
   | PSmatch (hd, tl, t) -> assert false
   | PSloop (c, i, b) -> assert false
 
 let comaiser s =
-  comaiser s cont0 >> ifdef |> mk_coma_expr
+  ! (comaiser s cont0)
+  |> mk_coma_expr
+  >>> [ifdef; faildef; haltdef]
+  |> mk_coma_expr

@@ -52,7 +52,7 @@ let read_channel_coma env path file c =
          function Blo b -> type_defn_list tuc ctx false b
                 | Def d -> type_defn_list tuc ctx true [d])
       ctx0 ast in
-  List.iter (Debug.dprintf debug "\n@[%a@]@." Coma_syntax.pp_def_block) ast;
+  List.iter (Debug.dprintf debug "\n@[%a@]@." Coma_syntax.PP.pp_def_block) ast;
   let ast =
     List.map
       (fun d ->
@@ -80,9 +80,11 @@ let read_channel_while env path file c =
         pdefn_body = coma
       } }
   in
+  Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block [e];
   let _, ast = type_defn_list tuc ctx0 true [e] in
+  Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PP.pp_def_block ast;
   let _, tuc = add_def (c_empty, tuc) ("while", false, ast) in
   Wstdlib.Mstr.singleton "While" (Theory.close_theory tuc)
 
-let () = Env.register_format Env.base_language "while" ["while"] read_channel_while
+let () = Env.register_format Env.base_language "while" ["wh"] read_channel_while
   ~desc:"While ~> 2 CoMa"

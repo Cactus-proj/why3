@@ -42,6 +42,8 @@ while_stmt:
   { mk_pstmt s $loc }
 
 while_stmt_desc:
+| LEFTPAR while_stmt_desc RIGHTPAR
+  { $2 }
 | HALT
   { PShalt }
 | SKIP
@@ -50,13 +52,13 @@ while_stmt_desc:
   { PSbreak }
 | CONTINUE
   { PScontinue }
-| ASSERT t=term
+| ASSERT LEFTBRC t=term RIGHTBRC
   { PScut t }
 | while_stmt SEMICOLON while_stmt
   { PSseq ($1, $3) }
-| IF c=term THEN t=while_stmt ELSE e=while_stmt
+| IF LEFTPAR c=term RIGHTPAR THEN t=while_stmt ELSE e=while_stmt END
   { PSite (c, t, e) }
-| WHILE c=term INVARIANT i=term DO b=while_stmt DONE
+| WHILE LEFTPAR c=term RIGHTPAR INVARIANT i=term DO b=while_stmt DONE
   { PSloop (c, i, b) }
 | LET id=ident ty=oftyp EQUAL t=term
   { PSlet (id, t, ty) }
