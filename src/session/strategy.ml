@@ -33,9 +33,11 @@ type strat =
   | Scont of string * string list * (Env.env -> Task.task -> strat)
   | Scall_prover of
       (Whyconf.prover * float option * int option * int option) list * strat
+  | Stry_trans of string * string list * int list * strat list
 
 let named s f env (t : Task.task) =
-  try f env t with e -> raise (StratFailure (s,e))
+  try f env t with
+  | e -> raise (StratFailure (s, e))
 
 type reg_strat = Pp.formatted * (Env.env -> Task.task -> strat)
 

@@ -923,10 +923,11 @@ let run_strategy_on_goal
 
 let run_strat_on_goal
     c id strat ~callback_pa ~callback_tr  ~callback ~notification =
-  let rec exec_strategy tree id =
-    match tree with
-    | Sdo_nothing -> ()
-    | Sapply_trans(trname,args,substrats) ->
+  let rec exec_strat id strat strats =
+    let remove_elem l = match l with | x::tl -> x,tl | [] -> assert false in
+      match strat with
+      | Sdo_nothing -> (match strats with | [] -> () | (id,_,s2)::tl -> exec_strat id s2 tl)
+      | Sapply_trans(trname,args,substrats) ->
         let callback ntr =
           callback_tr trname [] ntr;
           match ntr with
@@ -936,38 +937,35 @@ let run_strat_on_goal
               callback (STSfatal (trname, id, e))
           | TSscheduled -> ()
           | TSdone tid ->
-              List.iter2
-                (fun s id ->
-                 let run_next () = exec_strategy s id; false in
-                 S.idle ~prio:0 run_next)
-                substrats
-                (get_sub_tasks c.controller_session tid)
+              let subtasks = (get_sub_tasks c.controller_session tid) in
+              let substrats = List.map2 (fun id s -> (id, s, s)) subtasks substrats in
+              let (id,strat,_),l = remove_elem substrats in
+              let run_next () = exec_strat id strat (l @ strats); false in
+              S.idle ~prio:0 run_next
          in
         schedule_transformation c id trname args ~callback ~notification
-    | Scont (trname,args,strat) ->
-      let callback ntr =
-        callback_tr trname [] ntr;
-        match ntr with
-        | TSfatal(id, e) ->
-            callback (STSfatal (trname, id, e))
-        | TSfailed(_, NoProgress) -> (* The transformation had no effect, we apply the next strat *)
-          let t = get_task c.controller_session id in
-          let tree = strat c.controller_env t in
-          exec_strategy tree id;
-        | TSfailed(id, e) -> (* transformation failed *)
-            callback (STSfatal (trname, id, e))
-        | TSscheduled -> ()
-        | TSdone tid ->
-            List.iter
-              (fun id ->
-               let task = get_task c.controller_session id in
-               let tree = strat c.controller_env task in
-               let run_next () = exec_strategy tree id; false in
-               S.idle ~prio:0 run_next)
-              (get_sub_tasks c.controller_session tid)
-       in
-      schedule_transformation c id trname args ~callback ~notification
-    | Scall_prover (is, strat) ->
+      | Scont (trname,args,strat) ->
+        let callback ntr =
+          callback_tr trname [] ntr;
+          match ntr with
+          | TSfatal(id, e) ->
+              callback (STSfatal (trname, id, e))
+          | TSfailed(_, NoProgress) -> (* The transformation had no effect, we apply the next strat *)
+            let t = get_task c.controller_session id in
+            let tree = strat c.controller_env t in
+            exec_strat id tree strats;
+          | TSfailed(id, e) -> (* transformation failed *)
+              callback (STSfatal (trname, id, e))
+          | TSscheduled -> ()
+          | TSdone tid ->
+              let subtasks = (get_sub_tasks c.controller_session tid) in
+              let substrats = List.map (fun id -> let task = get_task c.controller_session id in let tree = strat c.controller_env task in (id, tree, tree)) subtasks in
+              let (id,s,_),substrats = remove_elem substrats in
+              let run_next () = exec_strat id s (substrats @ strats); false in
+              S.idle ~prio:0 run_next
+        in
+        schedule_transformation c id trname args ~callback ~notification
+      | Scall_prover (is, strat) ->
         let already_done = ref (List.length is) in
         let callback panid res =
            callback_pa panid res;
@@ -975,18 +973,23 @@ let run_strat_on_goal
            match res with
            | UpgradeProver _ | Scheduled | Running -> (* nothing to do yet *) ()
            | Done { Call_provers.pr_answer = Call_provers.Valid } ->
-              (* proof succeeded, nothing more to do *)
-              interrupt_proof_attempts_for_goal c id;
-              already_done := 0;
-              callback STShalt
+              (* proof succeeded, go to next strat (which is on the next unproven node) *)
+              if List.length strats = 0 then
+                ()
+              else
+                interrupt_proof_attempts_for_goal c id;
+                already_done := 0;
+                if List.length strats == 0 then () else
+                let (id,s,_),substrats = remove_elem strats in
+                let run_next () = exec_strat id s substrats ; false in
+                S.idle ~prio:0 run_next
            | Interrupted ->
               already_done := 0;
               callback STShalt
            | Done _ | InternalFailure _ ->
               already_done := !already_done - 1;
               if !already_done = 0 then begin
-                (* proof did not succeed, goto to next step *)
-                let run_next () = exec_strategy strat id; false in
+                let run_next () = exec_strat id strat strats ; false in
                 S.idle ~prio:0 run_next
               end
            (* should not happen *)
@@ -994,10 +997,31 @@ let run_strat_on_goal
            end
         in
         List.iter (fun i -> call_one_prover c i ~callback ~notification id) is
+      | Stry_trans (trname,args,order_idx,substrats) ->
+        let callback ntr =
+          callback_tr trname [] ntr;
+          match ntr with
+          | TSfatal(id, e) ->
+               callback (STSfatal (trname, id, e))
+          | TSfailed(id, e) -> (* transformation failed *)
+              callback (STSfatal (trname, id, e))
+          | TSscheduled -> ()
+          | TSdone tid ->
+              let subtasks = (get_sub_tasks c.controller_session tid) in
+              let l = List.map
+                (fun id ->
+                 let next_nodeid = List.nth subtasks id in
+                 let next_strat = List.nth substrats id in
+                 (next_nodeid, next_strat, Sdo_nothing)) order_idx in
+              let (id,s,_),l = remove_elem l in
+                 let run_next () = exec_strat id s (l @ strats); false in
+                 S.idle ~prio:0 run_next
+         in
+        schedule_transformation c id trname args ~callback ~notification
   in
   let t = get_task c.controller_session id in
   let tree = strat c.controller_env t in
-  exec_strategy tree id;
+  exec_strat id tree [];
   callback STShalt
 
 

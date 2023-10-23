@@ -62,6 +62,7 @@ type strat =
      strat is applied on it. *)
   | Scall_prover of
       (Whyconf.prover * float option * int option * int option) list * strat
+  | Stry_trans of string * string list * int list * strat list
 
 
 exception StratFailure of string * exn
