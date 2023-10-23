@@ -28,8 +28,12 @@ and pstmt_desc =
   | PSmatch of ident * ident * term
   | PSset of ident * term
   | PSite of term * pstmt * pstmt
-  | PSloop of term * term * pstmt
+  | PSloop of term * term list * pstmt
   | PSblock of pstmt list
+
+type prec = term list
+type params = (ident * pty) list
+type prog = Coma.use list * params * prec * pstmt
 
 let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
   | PShalt -> fprintf fmt "halt"
@@ -46,8 +50,6 @@ let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
       let pp_sep fmt () = fprintf fmt ";@\n" in
       fprintf fmt "@[<v>%a@]" (pp_print_list ~pp_sep pp_stmt) b
 
-type prog = Coma.use list * pstmt
-
 type cont = { k : Coma.pexpr ; b : Coma.pexpr ; c : Coma.pexpr }
 
 let mk_coma_expr ?(loc=Loc.dummy_position) e = Coma.{
@@ -55,28 +57,46 @@ let mk_coma_expr ?(loc=Loc.dummy_position) e = Coma.{
   pexpr_loc  = loc;
 }
 
-let idout    = Ptree_helpers.ident "out"
-let idloop   = Ptree_helpers.ident "loop"
-let idif     = Ptree_helpers.ident "if"
-let idhalt   = Ptree_helpers.ident "halt"
-let idfail   = Ptree_helpers.ident "fail"
-let idunlist = Ptree_helpers.ident "unList"
+let mk_id      = Ptree_helpers.ident
+let id2term id = Ptree_helpers.term (Tident (Qident id))
 
-let pty_bool    = PTtyapp (Qident (Ptree_helpers.ident "bool"),[])
-let pty_int     = PTtyapp (Qident (Ptree_helpers.ident "int"), [])
-let pty_list t  = PTtyapp (Qident (Ptree_helpers.ident "list"),[t])
-let pty_intlist = pty_list pty_int
+let idgen str =
+  let r = ref 0 in
+  fun () ->
+    incr r;
+    mk_id (str ^ (string_of_int !r))
 
-let not_term e   = Ptree_helpers.term (Tnot e)
+let idout    = idgen "out"
+let idloop   = idgen "loop"
+let idif     = mk_id "if"
+let idhalt   = mk_id "halt"
+let idfail   = mk_id "fail"
+let idunlist = mk_id "unList"
 
-let iff   = mk_coma_expr (Coma.PEsym idif)
-let hout  = mk_coma_expr (Coma.PEsym idout)
-let hloop = mk_coma_expr (Coma.PEsym idloop)
+let pty_bool    = PTtyapp (Qident (mk_id "bool"),[])
+let pty_int     = PTtyapp (Qident (mk_id "int"), [])
+let pty_list t  = PTtyapp (Qident (mk_id "list"),[t])
+let pty_listint = pty_list pty_int
 
-let halt = mk_coma_expr (Coma.PEsym idhalt)
-let fail = mk_coma_expr (Coma.PEsym idfail)
+let cut   p e  = Coma.PEcut (p, e)
+let sym   h    = Coma.PEsym (h)
+let lam   p e  = Coma.PElam (p, e)
+let (>>)  e d  = Coma.PEdef (e, true, [d])
+let (>>>) e dl = Coma.PEdef (e, false, dl)
+let (--)  e t  = Coma.PEapp (e, t)
 
-let cont0 = { k = halt ; b = fail ; c = fail }
+let (>>!)  e d  = mk_coma_expr (e >> d)
+let (>>>!) e dl = mk_coma_expr (e >>> dl)
+let (--!)  e t  = mk_coma_expr (e -- t)
+let esym   h    = mk_coma_expr (sym h)
+let elam   p e  = mk_coma_expr (lam p e)
+let (!)    e    = mk_coma_expr (e)
+
+let hif     = esym idif
+let hid id  = esym id
+let hunlist = esym idunlist
+let hhalt   = esym idhalt
+let hfail   = esym idfail
 
 let def ?(loc=Loc.dummy_position) n w pl b =
   Coma.{
@@ -87,60 +107,53 @@ let def ?(loc=Loc.dummy_position) n w pl b =
       pdefn_params = pl ;
       pdefn_body = b } }
 
-let (>>)  e d  = Coma.PEdef (e, true, [d])
-let (>>>) e dl = Coma.PEdef (e, false, dl)
-let (--)  e t  = Coma.PEapp (e, t)
-
-let (>>!)  e d  = mk_coma_expr (e >> d)
-let (>>>!) e dl = mk_coma_expr (e >>> dl)
-let (--!)  e t  = mk_coma_expr (e -- t)
-let (!)    e    = mk_coma_expr (e)
-
-let haltdef = def idhalt [] [] (mk_coma_expr Coma.PEany)
-let faildef = def idfail [] [] (mk_coma_expr (Coma.PEcut (Ptree_helpers.term Tfalse, halt)))
+let haltdef = def idhalt [] [] !(Coma.PEany)
+let faildef = def idfail [] [] !(cut (Ptree_helpers.term Tfalse) !(Coma.PEbox hhalt))
 
 let ifdef =
-  let idthen = Ptree_helpers.ident "then" in
-  let idelse = Ptree_helpers.ident "else" in
-  let idq    = Ptree_helpers.ident "q" in
-  let bool_q = Ptree_helpers.term (Tident (Qident idq)) in
-  let hthen  = mk_coma_expr (Coma.PEsym idthen) in
-  let helse  = mk_coma_expr (Coma.PEsym idelse) in
+  let idthen = mk_id "then" in
+  let idelse = mk_id "else" in
+  let idq    = mk_id "q" in
+  let bool_q = id2term idq in
+  let hthen  = esym idthen in
+  let helse  = esym idelse in
   let d =
      !Coma.PEany
-     >>! def idthen [] [] (mk_coma_expr (Coma.PEcut (bool_q, !(Coma.PEbox hthen))))
-     >>! def idelse [] [] (mk_coma_expr (Coma.PEcut (not_term bool_q, !(Coma.PEbox helse))))
+     >>! def idthen [] [] !(cut bool_q !(Coma.PEbox hthen))
+     >>! def idelse [] [] !(cut (Ptree_helpers.term (Tnot bool_q)) !(Coma.PEbox helse))
   in
   def idif [] [Coma.PPv (idq,pty_bool); Coma.PPc (idthen,[],[]); Coma.PPc (idelse,[],[])] d
 
-let parse_str str =
+let str2term str =
   let lb = Lexing.from_string str in
   Why3.Lexer.parse_term lb
 
-let cut phi e = Coma.PEcut (phi, e)
-
-let idocons = Ptree_helpers.ident "onCons"
-let idonil  = Ptree_helpers.ident "onNil"
-let idl     = Ptree_helpers.ident "l"
-let idhd    = Ptree_helpers.ident "hd"
-let idtl    = Ptree_helpers.ident "tl"
-let hcons = !(Coma.PEsym idocons)
-let hnil  = !(Coma.PEsym idonil)
-let paramCons = [Coma.PPv (idhd, pty_int); Coma.PPv (idtl, pty_intlist)]
-let phd = Coma.PAv (parse_str "hd")
-let ptl = Coma.PAv (parse_str "tl")
+let idl   = mk_id "l"
+let idhd  = mk_id "hd"
+let idtl  = mk_id "tl"
+let paramCons = [Coma.PPv (idhd, pty_int); Coma.PPv (idtl, pty_listint)]
 
 let unListdef =
+  let idocons = mk_id "onCons" in
+  let idonil  = mk_id "onNil" in
+  let hcons = esym idocons in
+  let hnil  = esym idonil in
+  let phd = Coma.PAv (str2term "hd") in
+  let ptl = Coma.PAv (str2term "tl") in
   let defOnCons = def idocons [] paramCons
-      (!(cut (parse_str "l = Cons hd tl")
-           !(Coma.PEbox (hcons --! phd --! ptl)))) in
-  let defOnNil =  def idonil [] [] (!(cut (parse_str "l = Nil") !(Coma.PEbox hnil))) in
+      (!(cut (str2term "l = Cons hd tl")
+            !(Coma.PEbox (hcons --! phd --! ptl)))) in
+  let defOnNil = def idonil [] [] (!(cut (str2term "l = Nil") !(Coma.PEbox hnil))) in
   let d =
      !Coma.PEany
      >>! defOnCons
-     >>! defOnNil
-  in
-  def idunlist [] [Coma.PPv (idl,pty_intlist); Coma.PPc (idocons,[],paramCons); Coma.PPc (idonil,[],[])] d
+     >>! defOnNil in
+  def idunlist
+      []
+      [ Coma.PPv (idl,pty_listint);
+        Coma.PPc (idocons,[],paramCons);
+        Coma.PPc (idonil,[],[])]
+      d
 
 module S = Set.Make (struct
     type t = ident
@@ -148,45 +161,63 @@ module S = Set.Make (struct
   end)
 
 let rec track {pstmt_desc=s;_} = match s with
-  | PSlet _ | PSmatch _
+  | PSlet _
+  | PSmatch _
   | PShalt | PSskip | PSbreak | PScontinue | PScut _ -> S.empty
   | PSite (_, i1, i2) -> S.union (track i1) (track i2)
   | PSset (v, t)      -> S.singleton v
   | PSloop (_,_, s)   -> track s
   | PSblock b ->
-      List.fold_left (fun acc e -> S.union acc (track e)) S.empty b
+      let set, bb = List.fold_left (fun (acc, bounded) e ->
+          match e.pstmt_desc with
+          | PSlet (id,_,_) ->
+             acc, S.union bounded (S.singleton id)
+          | _ -> S.union acc (S.diff (track e) bounded), bounded) (S.empty, S.empty) b
+      in set
 
 let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
-  | PShalt     -> halt
+  | PShalt     -> hhalt
   | PSskip     -> cont.k
   | PSbreak    -> cont.b
   | PScontinue -> cont.c
-  | PScut phi  -> mk_coma_expr ~loc (Coma.PEcut (phi, cont.k))
+  | PScut phi  -> mk_coma_expr ~loc (cut phi cont.k)
   | PSite (c, i1, i2) ->
       let w = S.union (track i1) (track i2) |> S.to_seq |> List.of_seq in
+      let idout = idout () in
       let d = def ~loc idout w [] (mk_coma_expr ~loc (Coma.PEwox cont.k)) in
-      let i1 = !(Coma.PElam ([], comaiser i1 { cont with k = hout })) in
-      let i2 = !(Coma.PElam ([], comaiser i2 { cont with k = hout })) in
-      let e = iff --! Coma.PAv c --! Coma.PAc i1 --! Coma.PAc i2 in
+      let i1 = elam [] (comaiser i1 { cont with k = hid idout }) in
+      let i2 = elam [] (comaiser i2 { cont with k = hid idout }) in
+      let e = hif --! Coma.PAv c --! Coma.PAc i1 --! Coma.PAc i2 in
       e >>! d
   | PSlet (v, t, ty) -> mk_coma_expr ~loc (Coma.PElet (cont.k, [v,t,ty,true]))
   | PSset (v, t) -> mk_coma_expr ~loc (Coma.PEset (cont.k, [v,t]))
-  | PSmatch (hd, tl, t) -> assert false
+  | PSmatch (hd, tl, t) ->
+      let hdv = hd, id2term idhd, pty_int, true in
+      let tlv = tl, id2term idtl, pty_listint, true in
+      let cons = elam paramCons !(Coma.PElet ((cont.k), [hdv; tlv])) in
+      let abs  = elam []         (esym idfail) in
+      hunlist --! Coma.PAv t --! Coma.PAc cons --! Coma.PAc abs
   | PSloop (c, phi, i) ->
       let w = track i |> S.to_seq |> List.of_seq in
-      let i1 = !(Coma.PElam ([], comaiser i { k = hloop ; b = hout ; c = hloop })) in
-      let i2 = !(Coma.PElam ([], mk_coma_expr (Coma.PEsym idout))) in
-      let e = !((! (iff -- Coma.PAv c) -- Coma.PAc i1)) -- (Coma.PAc i2) in
-      let loop_body = mk_coma_expr ~loc (Coma.PEcut (phi, !(Coma.PEbox (!e)))) in
+      let idout = idout () in
+      let idloop = idloop () in
+      let i1 = elam [] (comaiser i { k = hid idloop ; b = hid idout ; c = hid idloop }) in
+      let i2 = elam [] (esym idout) in
+      let e = hif --! Coma.PAv c --! Coma.PAc i1 --! Coma.PAc i2 in
+      let loop_body = mk_coma_expr ~loc (List.fold_right (fun e acc -> cut e !acc) phi (Coma.PEbox e)) in
       let loop_def = def idloop w [] loop_body in
       let out_def = def idout w [] (!(Coma.PEwox cont.k)) in
-      !(Coma.PEsym idloop)
+      esym idloop
       >>>! [loop_def; out_def]
   | PSblock [] -> cont.k
   | PSblock (h::t) ->
       let ct = comaiser {pstmt_desc = PSblock t; pstmt_loc = h.pstmt_loc} cont in
       comaiser h { cont with k = ct }
 
-let comaiser s =
-  ! (Coma.PEbox (comaiser s cont0))
+
+let comaiser assumes s =
+  let cont_init = { k = hhalt ; b = hfail ; c = hfail } in
+  let prog = Coma.PEbox (comaiser s cont_init) in
+  let annotated_prog = List.fold_right (fun e acc -> cut e !acc) assumes prog in
+  ! annotated_prog
   >>>! [unListdef; ifdef; faildef; haltdef]

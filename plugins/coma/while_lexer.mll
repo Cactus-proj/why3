@@ -77,6 +77,7 @@
         "mutable", MUTABLE;
         "not", NOT;
         "old", OLD;
+        "param", PARAM;
         "partial", PARTIAL;
         "predicate", PREDICATE;
         "private", PRIVATE;

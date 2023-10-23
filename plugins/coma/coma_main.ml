@@ -66,24 +66,24 @@ let () = Env.register_format Env.base_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
 
 let read_channel_while env path file c =
-  let uses, ast = While_lexer.parse_channel file c in
+  let uses, params, prec, ast = While_lexer.parse_channel file c in
   let tuc = Theory.create_theory ~path (Ident.id_fresh "While") in
   let tuc = Theory.use_export tuc Theory.bool_theory in
   let tuc = List.fold_left (parse_simpl_use env) tuc uses in
   Debug.dprintf debug_w "\n%a@." While_syntax.pp_stmt ast;
-  let coma = While_syntax.comaiser ast in
+  let coma = While_syntax.comaiser prec ast in
   let e = {
       pdefn_loc = Loc.dummy_position ;
       pdefn_desc = {
         pdefn_name = Ptree_helpers.ident "anonymous" ;
-        pdefn_writes = [] ; pdefn_params = [] ;
+        pdefn_writes = [] ; pdefn_params = List.map (fun (i,t) -> Coma_syntax.PPv (i,t)) params ;
         pdefn_body = coma
       } }
   in
   Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block [e];
   let _, ast = type_defn_list tuc ctx0 true [e] in
   Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PP.pp_def_block ast;
-  let _, tuc = add_def (c_empty, tuc) ("while", false, ast) in
+  let _, tuc = add_def (c_empty, tuc) ("wh", false, ast) in
   Wstdlib.Mstr.singleton "While" (Theory.close_theory tuc)
 
 let () = Env.register_format Env.base_language "wh" ["wh"] read_channel_while

@@ -17,7 +17,7 @@ let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
 
 %}
 
-%token HALT SKIP
+%token HALT SKIP PARAM
 
 %start <While_syntax.prog> prog
 %start <unit> dummy
@@ -25,8 +25,8 @@ let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
 %%
 
 prog:
-| uses* while_block EOF
-  { $1, $2 }
+| uses* while_param* while_assume* while_block EOF
+  { $1, $2, $3, $4 }
 
 uses:
 | USE EXPORT tqualid
@@ -60,7 +60,7 @@ while_stmt_desc:
   { PScut t }
 | IF c=term THEN t=while_block ELSE e=while_block
   { PSite (c, t, e) }
-| WHILE c=term INVARIANT i=term DO b=while_block DONE
+| WHILE c=term i=while_invariant* DO b=while_block DONE
   { PSloop (c, i, b) }
 | LET id=ident ty=oftyp EQUAL t=term
   { PSlet (id, t, ty) }
@@ -68,6 +68,19 @@ while_stmt_desc:
   { PSmatch (hd, tl, t) }
 | id=ident EQUAL t=term
   { PSset (id, t) }
+
+
+while_assume:
+| ASSUME LEFTBRC t=term RIGHTBRC SEMICOLON
+  { t }
+
+while_param:
+| PARAM id=ident ty=oftyp SEMICOLON
+  { id, ty }
+
+while_invariant:
+| INVARIANT LEFTBRC t=term RIGHTBRC
+  { t }
 
 oftyp:
 | COLON t=ty { t }
