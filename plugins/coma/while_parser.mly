@@ -25,7 +25,7 @@ let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
 %%
 
 prog:
-| uses* while_stmt EOF
+| uses* while_block EOF
   { $1, $2 }
 
 uses:
@@ -37,9 +37,13 @@ uses:
       "the keyword `import' is redundant here and can be omitted";
     (Puseimport ($2, n, q) ) }
 
+while_block:
+| while_stmt*
+  { mk_pstmt (PSblock $1) $loc }
+
 while_stmt:
-| s = while_stmt_desc
-  { mk_pstmt s $loc }
+| while_stmt_desc SEMICOLON
+  { mk_pstmt $1 $loc }
 
 while_stmt_desc:
 | LEFTPAR while_stmt_desc RIGHTPAR
@@ -54,11 +58,9 @@ while_stmt_desc:
   { PScontinue }
 | ASSERT LEFTBRC t=term RIGHTBRC
   { PScut t }
-| while_stmt SEMICOLON while_stmt
-  { PSseq ($1, $3) }
 | IF LEFTPAR c=term RIGHTPAR THEN t=while_stmt ELSE e=while_stmt END
   { PSite (c, t, e) }
-| WHILE LEFTPAR c=term RIGHTPAR INVARIANT i=term DO b=while_stmt DONE
+| WHILE c=term INVARIANT i=term DO b=while_stmt DONE
   { PSloop (c, i, b) }
 | LET id=ident ty=oftyp EQUAL t=term
   { PSlet (id, t, ty) }

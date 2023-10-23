@@ -29,7 +29,7 @@ and pstmt_desc =
   | PSset of ident * term
   | PSite of term * pstmt * pstmt
   | PSloop of term * term * pstmt
-  | PSseq of pstmt * pstmt
+  | PSblock of pstmt list
 
 let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
   | PShalt -> fprintf fmt "halt"
@@ -42,7 +42,9 @@ let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
   | PSmatch (i1, i2, _) -> fprintf fmt "let %s,%s = {}" i1.id_str i2.id_str
   | PSite (_, t, e) -> fprintf fmt "if {} then@\n  @[%a@]@\nelse@\n  @[%a@]" pp_stmt t pp_stmt e
   | PSloop (_, _, e) -> fprintf fmt "while {} invariant {} do@\n  @[%a@]@\ndone" pp_stmt e
-  | PSseq (s1, s2) -> fprintf fmt "@[%a@];@\n@[%a@]" pp_stmt s1 pp_stmt s2
+  | PSblock b ->
+      let pp_sep fmt () = fprintf fmt ";@\n" in
+      fprintf fmt "@[<v>%a@]" (pp_print_list ~pp_sep pp_stmt) b
 
 type prog = Coma.use list * pstmt
 
@@ -118,10 +120,11 @@ module S = Set.Make (struct
 let rec track {pstmt_desc=s;_} = match s with
   | PSlet _ | PSmatch _
   | PShalt | PSskip | PSbreak | PScontinue | PScut _ -> S.empty
-  | PSseq (i1, i2)
   | PSite (_, i1, i2) -> S.union (track i1) (track i2)
   | PSset (v, t)      -> S.singleton v
   | PSloop (_,_, s)   -> track s
+  | PSblock b ->
+      List.fold_left (fun acc e -> S.union acc (track e)) S.empty b
 
 let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
   | PShalt     -> halt
@@ -136,7 +139,6 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       let i2 = mk_coma_expr (Coma.PElam ([], comaiser i2 { cont with k = hout })) in
       let e = mk_coma_expr ((mk_coma_expr (iff -- Coma.PAv c) -- Coma.PAc i1)) -- (Coma.PAc i2) in
       mk_coma_expr (mk_coma_expr e >> d)
-  | PSseq (s1, s2) -> comaiser s1 { cont with k = comaiser s2 cont }
   | PSlet (v, t, ty) -> mk_coma_expr ~loc (Coma.PElet (cont.k, [v,t,ty,true]))
   | PSset (v, t) -> mk_coma_expr ~loc (Coma.PEset (cont.k, [v,t]))
   | PSmatch (hd, tl, t) -> assert false
@@ -151,7 +153,10 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       mk_coma_expr (Coma.PEsym idloop)
       >>> [loop_def; out_def]
       |> mk_coma_expr
-
+  | PSblock [] -> cont.k
+  | PSblock (h::t) ->
+      let ct = comaiser {pstmt_desc = PSblock t; pstmt_loc = h.pstmt_loc} cont in
+      comaiser h { cont with k = ct }
 
 let comaiser s =
   ! (comaiser s cont0)

@@ -86,5 +86,5 @@ let read_channel_while env path file c =
   let _, tuc = add_def (c_empty, tuc) ("while", false, ast) in
   Wstdlib.Mstr.singleton "While" (Theory.close_theory tuc)
 
-let () = Env.register_format Env.base_language "while" ["wh"] read_channel_while
+let () = Env.register_format Env.base_language "wh" ["wh"] read_channel_while
   ~desc:"While ~> 2 CoMa"
