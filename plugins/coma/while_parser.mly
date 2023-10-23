@@ -58,9 +58,9 @@ while_stmt_desc:
   { PScontinue }
 | ASSERT LEFTBRC t=term RIGHTBRC
   { PScut t }
-| IF LEFTPAR c=term RIGHTPAR THEN t=while_stmt ELSE e=while_stmt END
+| IF c=term THEN t=while_block ELSE e=while_block
   { PSite (c, t, e) }
-| WHILE c=term INVARIANT i=term DO b=while_stmt DONE
+| WHILE c=term INVARIANT i=term DO b=while_block DONE
   { PSloop (c, i, b) }
 | LET id=ident ty=oftyp EQUAL t=term
   { PSlet (id, t, ty) }

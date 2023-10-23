@@ -1,7 +1,44 @@
 use int.Int
+use list.List
+use coma.Binom
+
+
+let n: int = 100;
+let k: int = 99;
+
+if (n=0) then assert {comb n k = 1};
+else;
+
+let ni: int = 1;
+let line_cur: list int = Cons 1 Nil;
+
+while true invariant true do
+  let ki:int = 0;
+  let h:int = 0;
+  let line_new: list int = Nil;
+
+  while line_cur <> nil invariant true do
+
+    let x, y = line_cur;
+
+    if (ni=n /\ ki=k) then
+      assert { comb n k = h + x };
+    else;
+
+    line_new = Cons (h + x) line_new;
+    h = x;
+    line_cur = y;
+    ki = ki+1;
+
+  done;
+  line_cur = Cons 1 line_new;
+  ni = ni + 1;
+
+done;
+
 
 let x: int = 1;
 while (x < 10) invariant x <= 10 do
-  x = x + 1
+  x = x + 1 ;
 done ;
 assert {x = 10};
