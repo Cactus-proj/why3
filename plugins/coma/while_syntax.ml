@@ -142,24 +142,19 @@ let paramCons = [Coma.PPv (idhd, pty_int); Coma.PPv (idtl, pty_listint)]
 
 let unListdef =
   let idocons = mk_id "onCons" in
-  let idonil  = mk_id "onNil" in
   let hcons = esym idocons in
-  let hnil  = esym idonil in
   let phd = Coma.PAv (str2term "hd") in
   let ptl = Coma.PAv (str2term "tl") in
   let defOnCons = def idocons [] paramCons
       (!(cut (str2term "l = Cons hd tl")
             !(Coma.PEbox (hcons --! phd --! ptl)))) in
-  let defOnNil = def idonil [] [] (!(cut (str2term "l = Nil") !(Coma.PEbox hnil))) in
   let d =
-     !Coma.PEany
+     !(cut (str2term "l <> Nil" |> annot_str "expl:list not empty") !Coma.PEany)
      >>! defOnCons
-     >>! defOnNil in
+  in
   def idunlist
       []
-      [ Coma.PPv (idl,pty_listint);
-        Coma.PPc (idocons,[],paramCons);
-        Coma.PPc (idonil,[],[])]
+      [ Coma.PPv (idl,pty_listint); Coma.PPc (idocons,[],paramCons) ]
       d
 
 module S = Set.Make (struct
@@ -211,8 +206,7 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       let hdv = hd, id2term idhd, pty_int, true in
       let tlv = tl, id2term idtl, pty_listint, true in
       let cons = elam paramCons !(Coma.PElet ((cont.k), [hdv; tlv])) in
-      let abs  = elam []         (esym idfail) in
-      hunlist --! Coma.PAv t --! Coma.PAc cons --! Coma.PAc abs
+      hunlist --! Coma.PAv t --! Coma.PAc cons
   | PSloop (c, phi, i) ->
       let w = track i |> S.to_seq |> List.of_seq in
       let idout = idout () in

@@ -35,7 +35,7 @@
   <proof prover="1"><result status="valid" time="0.062545" steps="16641"/></proof>
   <proof prover="2"><result status="timeout" time="1.000000"/></proof>
   </goal>
-  <goal name="vc_wh.8" proved="true">
+  <goal name="vc_wh.8" expl="list not empty" proved="true">
   <proof prover="2"><result status="valid" time="0.007953" steps="24"/></proof>
   </goal>
   <goal name="vc_wh.9" expl="assertion" proved="true">
