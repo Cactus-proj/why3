@@ -1,11 +1,8 @@
 use int.Int
 use list.List
 use list.Length
-use list.Reverse
-use list.Append
 use list.NthNoOpt
 use coma.Binom
-use option.Option
 
 param n: int;
 param k: int;
