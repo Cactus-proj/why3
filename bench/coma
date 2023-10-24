@@ -45,11 +45,11 @@ simple_test() {
 }
 
 replay () {
-    pgm="bin/why3$suffix replay"
+    pgm="bin/why3 replay"
     test -d $1 || exit 1
     for f in $1/*/; do
         printf "  $f... "
-        simple_test $pgm $2 $f
+        simple_test $pgm $f
     done
 }
 
@@ -61,6 +61,7 @@ echo ""
 
 echo "=== Checking good files (Coma) ==="
 coma_good ./examples/coma coma
+coma_good ./examples/coma wh
 coma_good ./bench/plugins/coma/good coma
 coma_good ./bench/plugins/coma/good wh
 echo ""

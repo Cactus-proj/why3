@@ -107,6 +107,13 @@ let def ?(loc=Loc.dummy_position) n w pl b =
       pdefn_params = pl ;
       pdefn_body = b } }
 
+let annot_str str t =
+  let attr = (ATstr (Ident.create_attribute str)) in
+  { t with term_desc = Tattr (attr, t)}
+
+let annot_inv    t = annot_str "expl:invariant" t
+let annot_assert t = annot_str "expl:assertion" t
+
 let haltdef = def idhalt [] [] !(Coma.PEany)
 let faildef = def idfail [] [] !(cut (Ptree_helpers.term Tfalse) !(Coma.PEbox hhalt))
 
@@ -165,22 +172,28 @@ let rec track {pstmt_desc=s;_} = match s with
   | PSmatch _
   | PShalt | PSskip | PSbreak | PScontinue | PScut _ -> S.empty
   | PSite (_, i1, i2) -> S.union (track i1) (track i2)
-  | PSset (v, t)      -> S.singleton v
+  | PSset (v, _t)      -> S.singleton v
   | PSloop (_,_, s)   -> track s
   | PSblock b ->
-      let set, bb = List.fold_left (fun (acc, bounded) e ->
+      let set, _bb = List.fold_left (fun (acc, bounded) e ->
           match e.pstmt_desc with
           | PSlet (id,_,_) ->
              acc, S.union bounded (S.singleton id)
           | _ -> S.union acc (S.diff (track e) bounded), bounded) (S.empty, S.empty) b
       in set
 
+let load_list = ref false
+let is_list pty = match pty with
+  | PTtyapp (Qident list, [PTtyapp (Qident int, [])])
+      when list.id_str = "list" && int.id_str = "int" -> true
+  | _ -> false
+
 let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
   | PShalt     -> hhalt
   | PSskip     -> cont.k
   | PSbreak    -> cont.b
   | PScontinue -> cont.c
-  | PScut phi  -> mk_coma_expr ~loc (cut phi cont.k)
+  | PScut phi  -> mk_coma_expr ~loc (cut (annot_assert phi) cont.k)
   | PSite (c, i1, i2) ->
       let w = S.union (track i1) (track i2) |> S.to_seq |> List.of_seq in
       let idout = idout () in
@@ -189,9 +202,12 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       let i2 = elam [] (comaiser i2 { cont with k = hid idout }) in
       let e = hif --! Coma.PAv c --! Coma.PAc i1 --! Coma.PAc i2 in
       e >>! d
-  | PSlet (v, t, ty) -> mk_coma_expr ~loc (Coma.PElet (cont.k, [v,t,ty,true]))
+  | PSlet (v, t, pty) ->
+      if is_list pty then load_list := true;
+      mk_coma_expr ~loc (Coma.PElet (cont.k, [v,t,pty,true]))
   | PSset (v, t) -> mk_coma_expr ~loc (Coma.PEset (cont.k, [v,t]))
   | PSmatch (hd, tl, t) ->
+      load_list := true;
       let hdv = hd, id2term idhd, pty_int, true in
       let tlv = tl, id2term idtl, pty_listint, true in
       let cons = elam paramCons !(Coma.PElet ((cont.k), [hdv; tlv])) in
@@ -204,6 +220,7 @@ let rec comaiser {pstmt_desc=s;pstmt_loc=loc} cont = match s with
       let i1 = elam [] (comaiser i { k = hid idloop ; b = hid idout ; c = hid idloop }) in
       let i2 = elam [] (esym idout) in
       let e = hif --! Coma.PAv c --! Coma.PAc i1 --! Coma.PAc i2 in
+      let phi = List.map annot_inv phi in
       let loop_body = mk_coma_expr ~loc (List.fold_right (fun e acc -> cut e !acc) phi (Coma.PEbox e)) in
       let loop_def = def idloop w [] loop_body in
       let out_def = def idout w [] (!(Coma.PEwox cont.k)) in
@@ -219,5 +236,9 @@ let comaiser assumes s =
   let cont_init = { k = hhalt ; b = hfail ; c = hfail } in
   let prog = Coma.PEbox (comaiser s cont_init) in
   let annotated_prog = List.fold_right (fun e acc -> cut e !acc) assumes prog in
+  let defs = if load_list.contents
+    then [unListdef; ifdef; faildef; haltdef]
+    else            [ifdef; faildef; haltdef] in
   ! annotated_prog
-  >>>! [unListdef; ifdef; faildef; haltdef]
+  >>>! defs
+

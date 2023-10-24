@@ -17,7 +17,7 @@ let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
 
 %}
 
-%token HALT SKIP PARAM
+%token HALT SKIP PARAM FI
 
 %start <While_syntax.prog> prog
 %start <unit> dummy
@@ -30,12 +30,12 @@ prog:
 
 uses:
 | USE EXPORT tqualid
-  { Puseexport $3 }
+  { While_syntax.Coma.Puseexport $3 }
 | USE boption(IMPORT) n = tqualid q = option(preceded(AS, uident))
   { let loc = floc $startpos $endpos in
     if $2 && q = None then Loc.warning ~loc ~id:warn_redundant_import
       "the keyword `import' is redundant here and can be omitted";
-    (Puseimport ($2, n, q) ) }
+    (While_syntax.Coma.Puseimport ($2, n, q) ) }
 
 while_block:
 | while_stmt*
@@ -58,8 +58,10 @@ while_stmt_desc:
   { PScontinue }
 | ASSERT LEFTBRC t=term RIGHTBRC
   { PScut t }
-| IF c=term THEN t=while_block ELSE e=while_block
+| IF c=term THEN t=while_block ELSE e=while_block FI
   { PSite (c, t, e) }
+| IF c=term THEN t=while_block FI
+  { PSite (c, t, mk_pstmt PSskip $loc) }
 | WHILE c=term i=while_invariant* DO b=while_block DONE
   { PSloop (c, i, b) }
 | LET id=ident ty=oftyp EQUAL t=term

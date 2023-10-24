@@ -55,6 +55,7 @@
         "exists", EXISTS;
         "export", EXPORT;
         "false", FALSE;
+        "fi", FI;
         "float", FLOAT; (* contextual *)
         "for", FOR;
         "forall", FORALL;
