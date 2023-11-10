@@ -62,7 +62,15 @@ type strat =
      strat is applied on it. *)
   | Scall_prover of
       (Whyconf.prover * float option * int option * int option) list * strat
-  | Stry_trans of string * string list * int list * strat list
+  (* Stry_trans(trans, trans_args, prios, substrats, strat_if_fail) :
+     Apply the trans with trans_args on the node, then apply the substrats on
+     the generated subgoals. The substrats are executed in the order specified
+     by prios, for instance if prio is [ 2; 0; 1 ] then the third substrat of
+     the substrats list is executed on the third subgoal, then the first, then
+     the second. If any of the substrats fail, the subsequent ones are not
+     performed and the strat_if_fail strat will be executed on the same node as
+     the original strat. *)
+  | Stry_trans of string * string list * int list * strat list * strat
 
 
 exception StratFailure of string * exn
