@@ -39,6 +39,14 @@ type t = instruction array
 
 
 
+type stratnode_status =
+  | SNodeFail
+  | SNodeSuccess
+
+(* Describe the status of a strat as well as the status of its substrats *)
+type strat_status =
+  | SNone
+  | Sstatus of stratnode_status * strat_status ref ref list
 
 type strat =
   | Sdo_nothing
@@ -48,6 +56,8 @@ type strat =
      The length of the strat list must match the length of the generated subgoal
      list. *)
   | Sapply_trans of string * string list * strat list
+  | Sapply_trans_with_status of
+      string * string list * int list * (strat_status ref ref list -> strat) list * (strat_status ref ref list -> strat)
   (* Scont(trans, trans_args, strat_fn) : execute the transformation with
      the specified args, then for each generated subgoals generate a new strat
      by applying strat_fn to the task of the subgoal. The new strat is then
@@ -61,7 +71,7 @@ type strat =
      the limits, the default one is used. If no prover proves the goal, then
      strat is applied on it. *)
   | Scall_prover of
-      (Whyconf.prover * float option * int option * int option) list * strat
+      (Whyconf.prover * float option * int option * int option) list * strat * int
   (* Stry_trans(trans, trans_args, prios, substrats, strat_if_fail) :
      Apply the trans with trans_args on the node, then apply the substrats on
      the generated subgoals. The substrats are executed in the order specified
@@ -70,7 +80,7 @@ type strat =
      the second. If any of the substrats fail, the subsequent ones are not
      performed and the strat_if_fail strat will be executed on the same node as
      the original strat. *)
-  | Stry_trans of string * string list * int list * strat list * strat
+  (* | Stry_trans of string * string list * int list * strat list * strat *)
 
 
 exception StratFailure of string * exn

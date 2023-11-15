@@ -27,13 +27,29 @@ exception StratFailure of string * exn
 exception UnknownStrat of string
 exception KnownStrat of string
 
+type stratnode_status =
+  | SNodeFail
+  | SNodeSuccess
+
+type strat_status =
+  | SNone
+  | Sstatus of stratnode_status * strat_status ref ref list
+
 type strat =
   | Sdo_nothing
   | Sapply_trans of string * string list * strat list
+  | Sapply_trans_with_status of
+      string
+      * string list
+      * int list
+      * (strat_status ref ref list -> strat) list
+      * (strat_status ref ref list -> strat)
   | Scont of string * string list * (Env.env -> Task.task -> strat)
   | Scall_prover of
-      (Whyconf.prover * float option * int option * int option) list * strat
-  | Stry_trans of string * string list * int list * strat list * strat
+      (Whyconf.prover * float option * int option * int option) list
+      * strat
+      * int
+(* | Stry_trans of string * string list * int list * strat list * strat *)
 
 let named s f env (t : Task.task) = f env t
 (* try f env t with *)
