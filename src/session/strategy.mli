@@ -57,7 +57,7 @@ type strat =
      list. *)
   | Sapply_trans of string * string list * strat list
   | Sapply_trans_with_status of
-      string * string list * int list * (strat_status ref ref list -> strat) list * (strat_status ref ref list -> strat)
+      string * string list * (int option * (stratnode_status -> strat)) list * (int option * (stratnode_status -> strat))
   (* Scont(trans, trans_args, strat_fn) : execute the transformation with
      the specified args, then for each generated subgoals generate a new strat
      by applying strat_fn to the task of the subgoal. The new strat is then

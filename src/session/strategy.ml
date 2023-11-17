@@ -41,9 +41,8 @@ type strat =
   | Sapply_trans_with_status of
       string
       * string list
-      * int list
-      * (strat_status ref ref list -> strat) list
-      * (strat_status ref ref list -> strat)
+      * (int option * (stratnode_status -> strat)) list
+      * (int option * (stratnode_status -> strat))
   | Scont of string * string list * (Env.env -> Task.task -> strat)
   | Scall_prover of
       (Whyconf.prover * float option * int option * int option) list

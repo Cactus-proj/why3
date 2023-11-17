@@ -984,20 +984,61 @@ module Make (S : Scheduler) = struct
     in
     exec_strategy 0 strat id
 
+  type internal_strat =
+    | ISdo_nothing of (proofNodeID * (stratnode_status -> internal_strat)) list
+    | ISapply_trans_with_status of
+        string
+        * string list
+        * (int option * (stratnode_status -> internal_strat)) list
+        * (proofNodeID * (stratnode_status -> internal_strat)) list
+        * (int option * (stratnode_status -> internal_strat))
+    | IScall_prover of
+        (Whyconf.prover * float option * int option * int option) list
+        * (proofNodeID * (stratnode_status -> internal_strat)) list
+    | IS_uc of
+        proofNodeID
+        * (stratnode_status -> internal_strat)
+        * (proofNodeID * (stratnode_status -> internal_strat)) list
+
+  let rec strat_to_internal_strat strat =
+    match strat with
+    | Sdo_nothing -> ISdo_nothing []
+    | Scont _ -> assert false
+    | Sapply_trans (trname, args, substrats) ->
+      let substrats =
+        List.map
+          (fun strat ->
+            let strat = strat_to_internal_strat strat in
+            (None, fun _ -> strat))
+          substrats
+      in
+      let strat = (None, fun _ -> ISdo_nothing []) in
+      ISapply_trans_with_status (trname, args, substrats, [], strat)
+    | Sapply_trans_with_status (trname, args, substrats, (dep, strat)) ->
+      let substrats =
+        List.map
+          (fun (dep, strat) ->
+            let strat status = strat_to_internal_strat (strat status) in
+            (dep, strat))
+          substrats
+      in
+      let strat status = strat_to_internal_strat (strat status) in
+      ISapply_trans_with_status (trname, args, substrats, [], (dep, strat))
+    | Scall_prover (conf, _, _) -> IScall_prover (conf, [])
+
+  (* let add_substrats_to_internal_strat strat substrats = *)
+  (*   match strat with | *)
+  (*   ISdo_nothing *)
+
   let run_strat_on_goal c id strat ~callback_pa ~callback_tr ~callback
       ~notification =
-    (* ptr is a reference that is used to store the result of the strategy for
-       the parent *)
-    let rec exec_strat id strat next_strats ptr =
-      let exec_next_if_any strats =
-        match strats with
-        | (id, strat, ptr) :: tl -> exec_strat id strat tl ptr
-        | _ -> ()
-      in
-      let strat = strat () in
+    (* We need the status for IC ? *)
+    let rec exec_strat strat status id =
       match strat with
-      | Sdo_nothing -> exec_next_if_any next_strats
-      | Sapply_trans_with_status (trname, args, order_idx, substrats, strat) ->
+      | ISdo_nothing _ -> ()
+      (* TODO: Add a substrat', which are the dependencies added later *)
+      | ISapply_trans_with_status
+          (trname, args, substrats, additionnal_strats, strat) ->
         let callback ntr =
           callback_tr trname [] ntr;
           match ntr with
@@ -1008,72 +1049,62 @@ module Make (S : Scheduler) = struct
           | TSscheduled -> ()
           | TSdone tid ->
             let subtasks = get_sub_tasks c.controller_session tid in
-            let subnodes_status, substrats =
-              List.fold_left
-                (fun (subnodes_status, strats) idx ->
-                  let ptr' = ref SNone in
-                  let nid = List.nth subtasks idx in
-                  let next_strat = List.nth substrats idx in
-                  let next_strat () = next_strat subnodes_status in
-                  ( subnodes_status @ [ ref ptr' ],
-                    strats @ [ (nid, next_strat, ptr') ] ))
-                ([], []) order_idx
+            let i = ref (-1) in
+            let substrats =
+              List.map2
+                (fun node_id (a, (b : stratnode_status -> internal_strat)) ->
+                  incr i;
+                  (!i, a, node_id, b))
+                subtasks substrats
             in
-            ptr := Sstatus (SNodeSuccess, subnodes_status);
-            let strat = (id, (fun () -> strat subnodes_status), ptr) in
-            let next_strats = substrats @ (strat :: next_strats) in
-            exec_next_if_any next_strats
+            let dep, strat = strat in
+            let substrats = substrats @ [ (!i, dep, id, strat) ] in
+            let deps, rem =
+              List.partition
+                (fun (_, dep, _, _) ->
+                  match dep with
+                  | None -> true
+                  | _ -> false)
+                substrats
+            in
+            let rec get_deps rem (idx, _, node_id, strat) =
+              let deps, rem =
+                List.partition (fun (_, dep, _, _) -> Opt.get dep = idx) rem
+              in
+              let substrats = List.map (get_deps rem) deps in
+              (node_id, fun _ -> IS_uc (node_id, strat, substrats))
+            in
+            let substrats = List.map (get_deps rem) deps in
+            let substrats = substrats @ additionnal_strats in
+            List.iter
+              (fun (pnid, strat) ->
+                let run_next () =
+                  let strat = strat SNodeSuccess in
+                  exec_strat strat SNodeSuccess pnid;
+                  false
+                in
+                S.idle ~prio:0 run_next)
+              substrats
         in
         schedule_transformation c id trname args ~callback ~notification
-      | Sapply_trans (trname, args, substrats) ->
-        let i = ref (-1) in
-        let substrats, order_idx =
-          List.fold_left
-            (fun (strats, idx) strat ->
-              incr i;
-              ((fun _ -> strat) :: strats, !i :: idx))
-            ([], []) substrats
+      | IS_uc (pnid, strat, substrats) ->
+        let strat = strat status in
+        (* TODO: Probably we can do that when creating IS_uc. In fact, is this
+           constructor even needed ? And adding the substrats should actually
+           not be a concatenation but just replacing the list, since it should
+           always be empty ? *)
+        let attach_substrats strat substrats =
+          match strat with
+          | ISdo_nothing s -> ISdo_nothing (s @ substrats)
+          | IScall_prover (prover, strats) ->
+            IScall_prover (prover, strats @ substrats)
+          | IS_uc _ -> assert false
+          | ISapply_trans_with_status (a, b, c, d, e) ->
+            ISapply_trans_with_status (a, b, c, d @ substrats, e)
         in
-        exec_strat id
-          (fun _ ->
-            Sapply_trans_with_status
-              ( trname,
-                args,
-                List.rev order_idx,
-                List.rev substrats,
-                fun _ -> Sdo_nothing ))
-          next_strats ptr
-      | Scont (trname, args, strat) ->
-        failwith "TODO Scont"
-        (* let callback ntr = *)
-        (*   callback_tr trname [] ntr; *)
-        (*   match ntr with *)
-        (*   | TSfatal (id, e) -> callback (STSfatal (trname, id, e)) *)
-        (*   | TSfailed (_, NoProgress) -> *)
-        (*     (* The transformation had no effect, we apply the next strat *) *)
-        (*     let t = get_task c.controller_session id in *)
-        (*     let tree = strat c.controller_env t in *)
-        (*     exec_strat id tree ptr *)
-        (*   | TSfailed (id, e) -> *)
-        (*     (* transformation failed *) *)
-        (*     callback (STSfatal (trname, id, e)) *)
-        (*   | TSscheduled -> () *)
-        (*   | TSdone tid -> *)
-        (*     let subtasks = get_sub_tasks c.controller_session tid in *)
-        (*     let subnodes_status = *)
-        (*       List.fold_left *)
-        (*         (fun subnodes_status id -> *)
-        (*           let t = get_task c.controller_session id in *)
-        (*           let tree = strat c.controller_env t in *)
-        (*           let ptr' = ref SNone in *)
-        (*           exec_strat id tree ptr'; *)
-        (*           subnodes_status @ [ !ptr' ]) *)
-        (*         [] subtasks *)
-        (*     in *)
-        (*     ptr := Sstatus (SNodeSuccess, subnodes_status) *)
-        (* in *)
-        (* schedule_transformation c id trname args ~callback ~notification *)
-      | Scall_prover (is, _strat, _idx) ->
+        let strat = attach_substrats strat substrats in
+        exec_strat strat status pnid
+      | IScall_prover (is, substrats) ->
         let already_done = ref (List.length is) in
         let callback panid res =
           callback_pa panid res;
@@ -1087,18 +1118,15 @@ module Make (S : Scheduler) = struct
                node) *)
             interrupt_proof_attempts_for_goal c id;
             already_done := 0;
-            Format.printf "ON met à jour la ref@.";
-            ptr := Sstatus (SNodeSuccess, []);
-            exec_next_if_any next_strats
-            (* if List.length strats == 0 then *)
-            (*   () *)
-            (* else *)
-            (*   let (id, s, _), substrats = remove_elem strats in *)
-            (*   let run_next () = *)
-            (*     exec_strat id s substrats; *)
-            (*     false *)
-            (*   in *)
-            (*   S.idle ~prio:0 run_next *)
+            List.iter
+              (fun (id, strat) ->
+                let run_next () =
+                  let strat = strat SNodeSuccess in
+                  exec_strat strat SNodeSuccess id;
+                  false
+                in
+                S.idle ~prio:0 run_next)
+              substrats
           | Interrupted ->
             already_done := 0;
             callback STShalt
@@ -1106,24 +1134,15 @@ module Make (S : Scheduler) = struct
           | InternalFailure _ ->
             (* Proof failed *)
             already_done := !already_done - 1;
-            ptr := Sstatus (SNodeFail, []);
-            exec_next_if_any next_strats
-          (* let next_id = ref id in *)
-          (* assert (idx <= 0); *)
-          (* for _ = idx to 0 do *)
-          (*   let parent = get_proof_parent c.controller_session !next_id in *)
-          (*   match parent with *)
-          (*   | Trans transID -> *)
-          (*     next_id := get_trans_parent c.controller_session transID *)
-          (*   | _ -> assert false *)
-          (* done; *)
-          (* if !already_done = 0 then *)
-          (*   let run_next () = *)
-          (*     exec_strat !next_id strat strats; *)
-          (*     false *)
-          (*   in *)
-          (*   S.idle ~prio:0 run_next *)
-          (* should not happen *)
+            List.iter
+              (fun (id, strat) ->
+                let run_next () =
+                  let strat = strat SNodeFail in
+                  exec_strat strat SNodeFail id;
+                  false
+                in
+                S.idle ~prio:0 run_next)
+              substrats
           | Undone
           | Detached
           | Uninstalled _
@@ -1131,47 +1150,11 @@ module Make (S : Scheduler) = struct
             assert false
         in
         List.iter (fun i -> call_one_prover c i ~callback ~notification id) is
-      (* | Stry_trans (trname, args, order_idx, substrats, strat_if_failure) -> *)
-      (*   let callback ntr = *)
-      (*     callback_tr trname [] ntr; *)
-      (*     match ntr with *)
-      (*     | TSfatal (id, e) -> callback (STSfatal (trname, id, e)) *)
-      (*     | TSfailed (id, e) -> *)
-      (*       (* transformation failed *) *)
-      (*       callback (STSfatal (trname, id, e)) *)
-      (*     | TSscheduled -> () *)
-      (*     | TSdone tid -> *)
-      (*       let subtasks = get_sub_tasks c.controller_session tid in *)
-      (* (* We generate a substrats list that is sorted accorder to specified *)
-         (* order *) *)
-      (*       let l = *)
-      (*         List.map *)
-      (*           (fun id -> *)
-      (*             let next_nodeid = List.nth subtasks id in *)
-      (*             let next_strat = List.nth substrats id in *)
-      (*             (next_nodeid, next_strat, Sdo_nothing)) *)
-      (*           order_idx *)
-      (*       in *)
-      (* (* If one of the substrats fail, then the strat_if_failure is *) (*
-         executed on the same node as the current transformation *) *)
-      (*       let l = l @ [ (id, Sdo_nothing, strat_if_failure) ] in *)
-      (*       (* let l' = List.rev l in *) *)
-      (*       (* let next_nodeid, next_strat, _ = List.hd l' in *) *)
-      (*       (* let l' = (next_nodeid, next_strat, strat_if_failure) :: l' in *) *)
-      (*       (* let l = List.rev l' in *) *)
-      (*       let (id, s, _), l = remove_elem l in *)
-      (*       let run_next () = *)
-      (*         exec_strat id s (l @ strats); *)
-      (*         false *)
-      (*       in *)
-      (*       S.idle ~prio:0 run_next *)
-      (*   in *)
-      (*   schedule_transformation c id trname args ~callback ~notification *)
     in
-
     let t = get_task c.controller_session id in
     let tree = strat c.controller_env t in
-    exec_strat id (fun () -> tree) [] (ref SNone);
+    let strat = strat_to_internal_strat tree in
+    exec_strat strat SNodeSuccess id;
     callback STShalt
 
   let schedule_pa_with_same_arguments c (pa : proof_attempt_node)
