@@ -1,3 +1,17 @@
+
+(** Binomial coefficients
+
+  The binomial coefficient C(n,k) can be computed (unefficiently)
+  with a list representing lines of Pascal's triangle.
+  https://en.wikipedia.org/wiki/Pascal%27s_triangle
+
+  This program is an example of the syntax of the mini-while langage,
+  our first Coma front-end.
+
+  Authors: Paul Patault (Univ Paris-Saclay)
+           Jean-Christophe Filliâtre (CNRS)
+*)
+
 use int.Int
 use list.List
 use list.Length
