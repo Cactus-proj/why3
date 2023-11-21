@@ -43,11 +43,6 @@ type stratnode_status =
   | SNodeFail
   | SNodeSuccess
 
-(* Describe the status of a strat as well as the status of its substrats *)
-type strat_status =
-  | SNone
-  | Sstatus of stratnode_status * strat_status ref ref list
-
 type strat =
   | Sdo_nothing
   (* Sapply_trans(trans, trans_args, strats) : execute the transformation with

@@ -31,10 +31,6 @@ type stratnode_status =
   | SNodeFail
   | SNodeSuccess
 
-type strat_status =
-  | SNone
-  | Sstatus of stratnode_status * strat_status ref ref list
-
 type strat =
   | Sdo_nothing
   | Sapply_trans of string * string list * strat list

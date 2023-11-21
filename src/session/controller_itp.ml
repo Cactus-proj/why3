@@ -995,6 +995,8 @@ module Make (S : Scheduler) = struct
     | IScall_prover of
         (Whyconf.prover * float option * int option * int option) list
         * (proofNodeID * (stratnode_status -> internal_strat)) list
+    (* Strategy under construction, eg. a strategy that depends on a parent
+       node *)
     | IS_uc of
         proofNodeID
         * (stratnode_status -> internal_strat)
@@ -1026,10 +1028,6 @@ module Make (S : Scheduler) = struct
       ISapply_trans_with_status (trname, args, substrats, [], (dep, strat))
     | Scall_prover (conf, _, _) -> IScall_prover (conf, [])
 
-  (* let add_substrats_to_internal_strat strat substrats = *)
-  (*   match strat with | *)
-  (*   ISdo_nothing *)
-
   let run_strat_on_goal c id strat ~callback_pa ~callback_tr ~callback
       ~notification =
     (* We need the status for IC ? *)
@@ -1049,6 +1047,12 @@ module Make (S : Scheduler) = struct
           | TSscheduled -> ()
           | TSdone tid ->
             let subtasks = get_sub_tasks c.controller_session tid in
+            if List.length substrats != List.length subtasks then
+              failwith
+                (Format.sprintf
+                   "%d subtasks were created by transformation '%s', but %d \
+                    substrats have been provided"
+                   (List.length subtasks) trname (List.length substrats));
             let i = ref (-1) in
             let substrats =
               List.map2
