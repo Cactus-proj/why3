@@ -380,7 +380,7 @@ let rec dterm ns km crcmap gvars at denv {term_desc = desc; term_loc = loc} =
         unfold_app e11 e12 ((e1.term_loc, e2)::el)
     | Ptree.Tident q ->
         if (qualid_last q).id_str = Ident.op_neq then
-          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = Loc.dummy_position } in
+          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = loc } in
           let app = qualid_app (Qident equ_id) ((e1.term_loc, e2)::el) in
           DTnot (Dterm.dterm crcmap ~loc app)
         else
@@ -990,7 +990,7 @@ let rec dexpr muc denv {expr_desc = desc; expr_loc = loc} =
         unfold_app e11 e12 (e2::el)
     | Ptree.Eident q ->
         if (qualid_last q).id_str = Ident.op_neq then
-          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = Loc.dummy_position } in
+          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = loc } in
           let app = qualid_app loc (Qident equ_id) ( e2::el) in
           DEnot (Dexpr.dexpr ~loc app)
         else
