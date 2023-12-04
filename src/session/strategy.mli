@@ -66,16 +66,20 @@ type strat =
      the limits, the default one is used. If no prover proves the goal, then
      strat is applied on it. *)
   | Scall_prover of
-      (Whyconf.prover * float option * int option * int option) list * strat * int
-  (* Stry_trans(trans, trans_args, prios, substrats, strat_if_fail) :
-     Apply the trans with trans_args on the node, then apply the substrats on
-     the generated subgoals. The substrats are executed in the order specified
-     by prios, for instance if prio is [ 2; 0; 1 ] then the third substrat of
-     the substrats list is executed on the third subgoal, then the first, then
-     the second. If any of the substrats fail, the subsequent ones are not
-     performed and the strat_if_fail strat will be executed on the same node as
-     the original strat. *)
-  (* | Stry_trans of string * string list * int list * strat list * strat *)
+      (Whyconf.prover * float option * int option * int option) list * strat
+  (* Sassert_p_and_not_p(p, prover_conf1, prover_conf2, strat1, strat2) :
+     Create two new nodes : One that applies the transformation "assert" to "p",
+     the other that applies "assert" to "not p". The proofs of the 2 are ran
+     simultaneously with resp. prover_conf1 and prover_conf2. When one of them
+     is proved, all the provers are stopped. If the first one is proved, strat1
+     will be called on its subnode. If the second one is proved strat2 will be
+     called on its subnode. *)
+  | Sassert_p_and_not_p of
+      string
+      * (Whyconf.prover * float option * int option * int option) list
+      * (Whyconf.prover * float option * int option * int option) list
+      * strat
+      * strat
 
 
 exception StratFailure of string * exn

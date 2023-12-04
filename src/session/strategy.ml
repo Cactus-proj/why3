@@ -41,14 +41,17 @@ type strat =
       * (int option * (stratnode_status -> strat))
   | Scont of string * string list * (Env.env -> Task.task -> strat)
   | Scall_prover of
-      (Whyconf.prover * float option * int option * int option) list
+      (Whyconf.prover * float option * int option * int option) list * strat
+  | Sassert_p_and_not_p of
+      string
+      * (Whyconf.prover * float option * int option * int option) list
+      * (Whyconf.prover * float option * int option * int option) list
       * strat
-      * int
-(* | Stry_trans of string * string list * int list * strat list * strat *)
+      * strat
 
-let named s f env (t : Task.task) = f env t
-(* try f env t with *)
-(* | e -> raise (StratFailure (s, e)) *)
+let named s f env (t : Task.task) =
+  try f env t with
+  | e -> raise (StratFailure (s, e))
 
 type reg_strat = Pp.formatted * (Env.env -> Task.task -> strat)
 
