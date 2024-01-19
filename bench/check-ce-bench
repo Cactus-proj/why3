@@ -213,7 +213,7 @@ start=$(date +%s)
 for file in $files; do
   filedir="$(realpath --relative-to="$PWD" $(dirname $file))"
   filebase=`basename $file .mlw`
-    printf "# Running provers on $filedir/$filebase.mlw\n";
+    printf "\e[0Ksection_start:$(date +%s ):$filedir/$filebase[collapsed=true]\r\e[0K# Running provers on $filedir/$filebase.mlw\n";
     altergosteps=10000
     altergostepsrac=$altergosteps
     skipae=no
@@ -300,6 +300,7 @@ for file in $files; do
     run Z3,4.8.10      $filedir $filebase true  $z3steps $z3stepsrac
     run Z3,4.8.10      $filedir $filebase false $z3steps $z3stepsrac
   # fi
+  printf "\e[0Ksection_end:$(date +%s ):$filedir/$filebase\r\e[0K";
 done
 
 # Check the reproduction of the experiments by Petiot (2018).
