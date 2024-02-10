@@ -61,15 +61,6 @@
     is_fragile: (token, unit) Hashtbl.t;
   }
 
-  let is_opener l t = Hashtbl.mem l.is_opener t
-  let is_lax l t = Hashtbl.mem l.is_lax t
-  let implicit_sep l t = Hashtbl.find_opt l.implicit_sep t
-  let implicit_end l t = Hashtbl.find_opt l.implicit_end t
-  let is_sep_end l t = Hashtbl.mem l.is_sep_end t
-  let is_sep_for l t s = Hashtbl.mem l.is_sep_for (t,s)
-  let is_end_for l t s = Hashtbl.mem l.is_end_for (t,s)
-  let is_fragile l t = Hashtbl.mem l.is_fragile t
-
   let declare_box lang ?(lax = false)
         ?isep ?(seps = []) ?iend ?(ends = []) t =
     Hashtbl.replace lang.is_opener t ();
@@ -104,6 +95,16 @@
     is_fragile = Hashtbl.create 3;
   }
 
+  let is_opener t = Hashtbl.mem lang.is_opener t
+  let is_lax t = Hashtbl.mem lang.is_lax t
+  let implicit_sep t = Hashtbl.find_opt lang.implicit_sep t
+  let implicit_end t = Hashtbl.find_opt lang.implicit_end t
+  let is_sep_end t = Hashtbl.mem lang.is_sep_end t
+  let is_sep_for t s = Hashtbl.mem lang.is_sep_for (t,s)
+  let is_end_for t s = Hashtbl.mem lang.is_end_for (t,s)
+  let is_fragile t = Hashtbl.mem lang.is_fragile t
+  let is_alien t s = not (is_sep_for t s || is_end_for t s)
+
   let fail_smash = "the left boundary of this box is fixed, it cannot be moved"
   let fail_par = "token '(' cannot be implicitly closed"
   let fail_brc = "token '{' cannot be implicitly closed"
@@ -112,10 +113,10 @@
   let fail_tab = "mixed space/tab indentation"
 
   let () =
-    declare_box lang INIT ~lax:true ~iend:(FAIL fail_smash) ~ends:[EOF];
+    declare_box lang INIT ~iend:(FAIL fail_smash) ~ends:[EOF];
     declare_box lang LET ~isep:AND ~seps:[EQUAL] ~iend:ENDLET ~ends:[IN];
-    declare_box lang FUN ~isep:AND ~seps:[EQUAL; COLON] ~iend:ENDFUN ~ends:[IN];
-    declare_box lang REC ~isep:AND ~seps:[EQUAL; COLON] ~iend:ENDREC ~ends:[IN];
+    declare_box lang FUN ~isep:AND ~seps:[EQUAL;COLON;BAR] ~iend:ENDFUN ~ends:[IN];
+    declare_box lang REC ~isep:AND ~seps:[EQUAL;COLON;BAR] ~iend:ENDREC ~ends:[IN];
     declare_box lang EQUAL ~isep:SEMICOLON;
     declare_box lang RARROW ~isep:SEMICOLON;
     declare_box lang IN ~lax:true ~isep:SEMICOLON ~iend:ENDIN;
@@ -128,38 +129,29 @@
     declare_box lang IF ~isep:SEMICOLON ~iend:(FAIL fail_if) ~ends:[THEN];
     declare_box lang THEN ~isep:SEMICOLON ~iend:ENDIF ~ends:[ELSE];
     declare_box lang ELSE ~lax:true ~isep:SEMICOLON ~iend:ENDIF;
-    declare_box lang COLON ~isep:BAR ~ends:[EQUAL];
-    declare_box lang WHERE ~isep:AND ~seps:[EQUAL; COLON] ~iend:ENDWHERE;
+    declare_box lang WHERE ~isep:AND ~seps:[EQUAL;COLON;BAR] ~iend:ENDWHERE;
     declare_box lang WITH ~isep:BAR ~seps:[RARROW] ~iend:ENDWITH;
 
-    declare_fragile lang COLON;
     declare_fragile lang BAR;
+    declare_fragile lang COLON;
     declare_fragile lang RARROW;
     declare_fragile lang EQUAL
 
-  type kind = Soft | Hard
+  type kind = Box | Blob | Fresh
 
-  type box =
-    | Box of kind
-    | FreeStyle
-    | Primed
-
-  type block = token * int * box
+  type block = token * int * kind
 
   type state = {
     queue: token Queue.t;
-    mutable lline: int;
-    mutable lemit: token;
     mutable stack: block list;
+    mutable lemit: token;
     mutable ichar: char;
   }
 
   let create () = {
     queue = Queue.create ();
-    lline = -1;
-    lemit = SEMICOLON;
-    stack = [ INIT, -1, Primed;
-              INIT, -2, Box Hard ];
+    stack = [INIT, -2, Box];
+    lemit = INIT;
     ichar = '?';
   }
 
@@ -167,114 +159,82 @@
 
   let emit s = function
     | FAIL s -> fail s
-    | t -> Queue.add t s.queue;
-           s.lemit <- t
+    | t -> Queue.add t s.queue; s.lemit <- t
 
-  let push st t tcol k = match k, st with
-    | Box _, _ -> (t, tcol, k) :: st
-    | _, (_, c, Box _) :: _ -> (t, c+1, k) :: st
-    | _, (_, c, FreeStyle) :: _ -> (t, c, k) :: st
-    | _, (_, _, Primed) :: _ -> assert false
-    | _, [] -> assert false
+  let emit_sep s b = match implicit_sep b with
+    | Some t when s.lemit <> t -> emit s t
+    | _ -> ()
+
+  let emit_end s b = match implicit_end b with
+    | Some t -> emit s t
+    | _ -> ()
 
   (* n the length of the suffix starting from the last seen candidate
      m tokens between the current position and the last seen candidate *)
 
-  let unrelated t b = not (is_sep_for lang t b || is_end_for lang t b)
-
-  let rec find_opener t tcol m n = function
-    | (_, col, _) :: _ when col <= tcol && n > 0 -> n - 1
-    | (b, _, _) :: st when unrelated t b -> find_opener t tcol (m + 1) n st
-    | (_, col, _) :: st when tcol < col -> find_opener t tcol 0 (n + m + 1) st
+  let rec find_related t c m n = function
+    | (_, d, _) :: _ when d <= c && n > 0 -> n - 1
+    | (b, _, _) :: st when is_alien t b -> find_related t c (m + 1) n st
+    | (_, d, _) :: st when c < d  -> find_related t c 0 (n + m + 1) st
     | _ -> if n > 0 then n - 1 else m
 
-  exception Restart
-  exception Retry
-
-  let rec drop s n = match s.stack with
-    | _ when n = 0 -> ()
-    | [] -> assert false
-    | (b, _, _) :: st ->
-        ( match implicit_end lang b with
-          | Some e ->
-              emit s e;
-              if is_opener lang e then (
-                s.stack <- push st e 0 Primed;
-                raise Restart )
-          | None -> () );
-        s.stack <- st;
-        drop s (n - 1)
-
-  let freestyle h =
-    if h = Soft then FreeStyle else fail fail_smash
-
-  let rec smash tcol = function
-    | (_, col, _) :: _ as st when col <= tcol -> st
-    | [_;_] | [_] -> fail fail_smash
-    | (b, _, Box h) :: st ->
-        push (smash tcol st) b 0 (freestyle h)
-    | (b, _,  FreeStyle) :: st ->
-        push (smash tcol st) b 0 FreeStyle
-    | (_, _, Primed) :: _ -> assert false
+  let pop = function
+    | (b, d, k) :: st -> b, d, k, st
     | [] -> assert false
 
-  let rec cut tcol n = function
-    | (_, col, _) :: _ as st when col <= tcol -> st, n
-    | _ :: st -> cut tcol (n + 1) st
-    | [] -> assert false
+  let rec drop s n st =
+    if n = 0 then st else
+    let b, _, _, st = pop st in
+    emit_end s b; drop s (n - 1) st
 
-  let rec add s active t tcol tline =
-(*     Printf.eprintf "[%s]%!" t; *)
-    try
-      if active && is_sep_end lang t then (
-        let n = find_opener t tcol 0 0 s.stack in
-        if n > 0 && is_fragile lang t then (
-          let _,col,_ = List.nth s.stack (n - 1) in
-          if col <= tcol then raise Retry );
-        drop s n;
-        let b, col, k, st = match s.stack with
-          | (b, col, k) :: st -> b, col, k, smash tcol st
-          | [] -> assert false in
-        let st = if is_end_for lang t b then st else
-          let k = match k with
-            | Primed | FreeStyle -> FreeStyle
-            | Box h when tcol < col -> freestyle h
-            | Box _ -> k in
-          push st b col k in
-        s.stack <- st )
-      else (
-        let keep, n = cut tcol 0 s.stack in
-        match s.stack, keep with
-        | (r, _, Primed) :: ((_, bcol, Box _) :: _ as st), _
-          when bcol = tcol && is_lax lang r ->
-            s.stack <- push st r tcol (Box Soft)
-        | _, (b, bcol, Box _) :: st when bcol = tcol ->
-            drop s n; (* now s.stack == keep *)
-            s.stack <- push st b tcol (Box Hard);
-            ( match implicit_sep lang b with
-              | Some sep when s.lemit <> sep -> emit s sep;
-              | _ -> () )
-        | (r, _, Primed) :: st, _ ->
-            s.stack <- push (smash tcol st) r tcol (Box Soft)
-        | st, _ ->
-            s.stack <- smash tcol st );
-      if active && is_opener lang t then
-        s.stack <- push s.stack t 0 Primed;
-      s.lline <- tline;
-      emit s t
-    with
-    | Restart -> add s active t tcol tline
-    | Retry   -> add s false  t tcol tline
+  let push t c k st =
+    let _, d, q, _ = pop st in
+    let d = if q = Blob then d else d + 1 in
+    let c = if k = Blob then d else c in
+    (t, c, k) :: st
+
+  let blob = function Box -> fail fail_smash | _ -> Blob
+
+  let rec smash c st =
+    let b, d, k, rest = pop st in
+    if d <= c then st else push b 0 (blob k) (smash c rest)
+
+  let rec cut c n st =
+    let b, d, _, st = pop st in
+    if d <= c then b, d, st, n else cut c (n + 1) st
+
+  let passive s c =
+    let b, d, st, n = cut c 0 s.stack in
+    if d < c || n = 0 && is_lax s.lemit then
+      let st = smash c s.stack in
+      if is_opener s.lemit then push s.lemit c Fresh st else st
+    else (
+      emit_end s s.lemit; ignore (drop s n s.stack); emit_sep s b;
+      push b d Box st )
+
+  let rec lost c n st =
+    n > 0 && let _, d, _, st = pop st in
+             d <= c || lost c (n - 1) st
+
+  let active s t c =
+    if not (is_sep_end t) then passive s c else
+    let st = if is_opener s.lemit then
+      push s.lemit 0 Blob s.stack else s.stack in
+    let n = find_related t c 0 0 st in
+    if is_fragile t && lost c n st then passive s c else
+    let b, d, k, st = pop (drop s n st) in
+    if is_end_for t b then smash c st else
+    push b d (if d <= c then k else blob k) (smash c st)
 
   let add s lb ?(shift=0) t =
     let pos = lexeme_start_p lb in
     let col = pos.pos_cnum - pos.pos_bol in
-    add s true t (2 * (col + shift)) pos.pos_lnum
+    s.stack <- active s t (2 * (col + shift));
+    emit s t
 
-  let check_indent s c = match s.ichar with
-    | (' ' | '\t') as d when c <> d -> fail fail_tab
-    | _ -> s.ichar <- c
-
+  let check_indent s u = match s.ichar with
+    | (' ' | '\t') as v when u <> v -> fail fail_tab
+    | _ -> s.ichar <- u
 }
 
 let space = [' ' '\t']

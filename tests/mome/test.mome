@@ -2,8 +2,9 @@ let () = a ; b
          titi as x
          ee
          with zz -> ()
+            | yy -> ()
 
-let () = ( e1
+    () = ( e1
            e2
              e2c
            e3 )
@@ -120,17 +121,16 @@ let () =  let x = a in
 
 fun f ( a : b ) = e1
 
-fun g ( x : t ) ( y : t ) :
-  ( z : t )
-  exc
-  exc2 =
+fun g ( x : t ) ( y : t ) : ( z : t )
+  | exc
+  | exc2 =
     toto
     titi
 
 fun g ( x : t ) ( y : t )
     : ( z : t )
-      exc
-      exc2
+    | exc
+    | exc2
     = toto
       titi
 
