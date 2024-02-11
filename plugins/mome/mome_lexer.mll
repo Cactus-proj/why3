@@ -238,7 +238,8 @@
 
   let new_line s lb = s.shift <- 0; new_line lb
 
-  let new_tabs s lb n =
+  let new_tabs s lb tb =
+    let n = String.length tb in
     let pos = lexeme_start_p lb in
     let col = pos.pos_cnum - pos.pos_bol + s.shift in
     s.shift <- s.shift + n * s.tstop - n - col mod s.tstop
@@ -265,6 +266,10 @@
     | _ -> throw lb IllegalEscapeChar
 
   let string_to_char s fmt = Scanf.sscanf s fmt Char.chr
+
+  let get_lx lb = (lb.lex_start_p, lb.lex_start_pos)
+  let set_lx lb (p,q) = lb.lex_start_p <- p; lb.lex_start_pos <- q
+  let mix_lx act lx lb = if act then lx else get_lx lb
 }
 
 let quote   = '\''
@@ -301,17 +306,17 @@ let op_char_12 = op_char_1 | op_char_2
 let op_char_123 = op_char_12 | op_char_3
 let op_char_1234 = op_char_123 | op_char_4
 
+let attr_char = ['\033'-'\090' '\094'-'\126']
+
 rule token st = parse
   | ' '+
       { token st lexbuf }
   | ('\t'+ as tb) ' '*
-      { new_tabs st lexbuf (String.length tb); token st lexbuf }
+      { new_tabs st lexbuf tb; token st lexbuf }
   | newline
       { new_line st lexbuf; token st lexbuf }
-  | ";;" [^ '\r' '\n' ]*
-      { token st lexbuf }
-  | "[@" ' '* ([^ ' ' '\t' '\r' '\n' ']']+ (' '+ [^ ' ' '\t' '\r' '\n' ']']+)* as lbl) ' '* ']'
-      { add st lexbuf (ATTRIBUTE lbl) }
+  | "[@" ' '* (attr_char+ (' '+ attr_char+)* as s) ' '* "]"
+      { add st lexbuf (ATTRIBUTE s) }
   | lident as id
       { add st lexbuf (try Hashtbl.find keywords id with Not_found -> LIDENT id) }
   | core_lident as id
@@ -426,63 +431,92 @@ rule token st = parse
   | op_char_1234* op_char_4 op_char_1234* quote* as s
       { add st lexbuf (OP4 s) }
   | '"'
-      { let p = lexbuf.lex_start_p in
-        let q = lexbuf.lex_start_pos in
-        string true p q (Buffer.create 256) st lexbuf }
+      { let lx = get_lx lexbuf in
+        string st lx lx true (Buffer.create 256) lexbuf }
+  | "-{"
+      { comment st (get_lx lexbuf) lexbuf; token st lexbuf }
+  | "--" [^ '\r' '\n' ]*
+      { token st lexbuf }
   | eof
       { add st lexbuf EOF }
   | _ as c
       { Lexlib.illegal_character c lexbuf }
 
-and string act p q buf st = parse
+and string st lxp lxq act buf = parse
   | ' '+ as s
       { if act then Buffer.add_string buf s;
-        string act p q buf st lexbuf }
+        string st lxp lxq act buf lexbuf }
   | ('\t'+ as tb) ' '*
-      { if act then throw lexbuf IllegalCharInString;
-        new_tabs st lexbuf (String.length tb);
-        string act p q buf st lexbuf }
+      { if act then throw lexbuf IllegalCharInString
+               else new_tabs st lexbuf tb;
+        string st lxp lxq act buf lexbuf }
   | '"'
-      { lexbuf.Lexing.lex_start_p <- p;
-        lexbuf.Lexing.lex_start_pos <- q;
+      { set_lx lexbuf lxq;
         add st lexbuf (STRING (Buffer.contents buf)) }
   | "\\" [' ' '\t']* newline
-      { lexbuf.Lexing.lex_start_p <- p;
-        lexbuf.Lexing.lex_start_pos <- q;
+      { set_lx lexbuf lxq;
         add st lexbuf (PRESTRING (Buffer.contents buf));
         new_line st lexbuf; Buffer.clear buf;
-        string false p q buf st lexbuf }
+        string st lxp lxq false buf lexbuf }
   | "\\" (['0'-'1'] dec dec as c)
   | "\\" ('2' ['0'-'4'] dec as c)
   | "\\" ('2' '5' ['0'-'5'] as c)
       { Buffer.add_char buf (string_to_char c "%3d");
-        let p = if act then p else lexbuf.lex_start_p in
-        let q = if act then q else lexbuf.lex_start_pos in
-        string true p q buf st lexbuf }
+        string st lxp (mix_lx act lxq lexbuf) true buf lexbuf }
   | "\\x" (hex hex as c)
       { Buffer.add_char buf (string_to_char c "%2x");
-        let p = if act then p else lexbuf.lex_start_p in
-        let q = if act then q else lexbuf.lex_start_pos in
-        string true p q buf st lexbuf }
+        string st lxp (mix_lx act lxq lexbuf) true buf lexbuf }
   | "\\o" (['0'-'3'] oct oct as c)
       { Buffer.add_char buf (string_to_char c "%3o");
-        let p = if act then p else lexbuf.lex_start_p in
-        let q = if act then q else lexbuf.lex_start_pos in
-        string true p q buf st lexbuf }
+        string st lxp (mix_lx act lxq lexbuf) true buf lexbuf }
   | "\\" (_ as c)
       { Buffer.add_char buf (escape_char lexbuf c);
-        let p = if act then p else lexbuf.lex_start_p in
-        let q = if act then q else lexbuf.lex_start_pos in
-        string true p q buf st lexbuf }
+        string st lxp (mix_lx act lxq lexbuf) true buf lexbuf }
   | ['\033' '\035'-'\091' '\093'-'\126']+ as s  (* omit '"' and '\\' *)
       { Buffer.add_string buf s;
-        let p = if act then p else lexbuf.lex_start_p in
-        let q = if act then q else lexbuf.lex_start_pos in
-        string true p q buf st lexbuf }
+        string st lxp (mix_lx act lxq lexbuf) true buf lexbuf }
+  | eof
+      { set_lx lexbuf lxp; throw lexbuf UnterminatedString }
   | _
       { throw lexbuf IllegalCharInString }
+
+and comment st lxp = parse
+  | "}-"
+      { () }
+  | "-{"
+      { comment st (get_lx lexbuf) lexbuf; comment st lxp lexbuf }
+  | '"'
+      { comment_string st (get_lx lexbuf) lexbuf; comment st lxp lexbuf }
+  | ' '+
+      { comment st lxp lexbuf }
+  | ('\t'+ as tb) ' '*
+      { new_tabs st lexbuf tb; comment st lxp lexbuf }
+  | newline
+      { new_line st lexbuf; comment st lxp lexbuf }
   | eof
-      { throw lexbuf UnterminatedString }
+      { set_lx lexbuf lxp; throw lexbuf UnterminatedComment }
+  | _ as c
+      { let n = Lexlib.utf8_extra_bytes c in
+        if n > 0 then Lexlib.adjust_pos lexbuf n;
+        comment st lxp lexbuf }
+
+and comment_string st lxp = parse
+  | '"'
+      { () }
+  | ' '+
+      { comment_string st lxp lexbuf }
+  | ('\t'+ as tb) ' '*
+      { new_tabs st lexbuf tb; comment_string st lxp lexbuf }
+  | newline
+      { new_line st lexbuf; comment_string st lxp lexbuf }
+  | '\\' ['"' '\\']
+      { comment_string st lxp lexbuf }
+  | eof
+      { set_lx lexbuf lxp; throw lexbuf UnterminatedString }
+  | _ as c
+      { let n = Lexlib.utf8_extra_bytes c in
+        if n > 0 then Lexlib.adjust_pos lexbuf n;
+        comment_string st lxp lexbuf }
 
 {
   let next st lb =
@@ -494,10 +528,4 @@ and string act p q buf st = parse
     let lb = from_channel c in
     Why3.Loc.set_file file lb;
     Why3.Loc.with_location (Mome_parser.top_level (next st)) lb
-
-(*
-  let () = Why3.Exn_printer.register (fun fmt exn -> match exn with
-  | _ -> raise exn)
-*)
-
 }
