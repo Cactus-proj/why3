@@ -321,7 +321,11 @@ minus_numeral:
 literal:
 | INTEGER                 { Constant.ConstInt  $1 }
 | REAL                    { Constant.ConstReal $1 }
-| PRESTRING* STRING       { Constant.ConstStr (List.fold_right (^) $1 $2) }
+| STRING                  { Constant.ConstStr  $1 }
+| PRESTRING+ STRING       { let b = Buffer.create 256 in
+                            List.iter (Buffer.add_string b) $1;
+                            Buffer.add_string b $2;
+                            Constant.ConstStr (Buffer.contents b) }
 
 (* Qualified idents *)
 
