@@ -1,14 +1,14 @@
 
 fun swap (a: array int) (i: int) (j: int) =
   let tmp = a[i]
-  a|i] <- a[j]
+  a[i] <- a[j]
   a[j] <- tmp
 
-;; at least two values i.e. lo + 2 <= hi
-;; 3-way partition
-;;    lo       m      i      j     hi
-;;   |   < p  | = p  | ???? | > p |
-fun partition (a: array int) (lo: int) (hi: int) : (m: int, i: int) =
+-- at least two values i.e. lo + 2 <= hi
+-- 3-way partition
+--    lo       m      i      j     hi
+--   |   < p  | = p  | ???? | > p |
+fun partition (a: array int) (lo: int) (hi: int) : (m: int -{, i: int}-) =
   let p = a[lo]
   let &m = lo
   let &j = hi
@@ -25,14 +25,14 @@ fun partition (a: array int) (lo: int) (hi: int) : (m: int, i: int) =
       i <- i + 1
   m, i
 
-;;    lo       m      i      j     hi
-;;   |   < p  | = p  | ???? | > p |
-fun partition (a: array int) (lo: int) (hi: int) : (m: int, i: int) =
+--    lo       m      i      j     hi
+--   |   < p  | = p  | ???? | > p |
+fun partition (a: array int) (lo: int) (hi: int) : (m: int -{, i: int}-) =
   let p = a[lo]
   part lo (lo + 1) hi
   where loop part m i j =
     if i >= j then
-      return m i ;; or break m i
+      return m i -- or break m i
     if a[i] < p then
       swap a m i
       m + 1, i + 1, j
@@ -42,15 +42,17 @@ fun partition (a: array int) (lo: int) (hi: int) : (m: int, i: int) =
     else
       m, i + 1, j
 
+-{-
 fun knuth_shuffle (a: array int) =
   for i in 1..length a do
     swap a (random (i + 1)) i
   done
+-}-
 
 fun quicksort (a: array int) =
   knuth_shuffle a
   quickrec 0 (length a)
-  where rec quickrec (lo hi: int) =
+  where quickrec (lo -{hi}-: int) =
     if hi - lo <= 1 then return
     let i, j = partition a lo hi
     if hi - j > i - lo then

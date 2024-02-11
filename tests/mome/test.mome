@@ -1,6 +1,6 @@
 let () = a ; b
     	 titi as x
-  	 ee "ouch  \
+  	 ee "ouch \
           hehe"
 	 with	zz -> ()
 		yy -> ()
@@ -36,12 +36,13 @@ let () =  if c then d endif
           ; e2
             e3
 
-;; if c1
-;; then
-;;   e0
-;;   e1
-;; ; e2
-;;   e3
+-{
+-- if c1
+-- then "
+--   e0
+--   e1 }-
+-- ; e2 "
+--   e3 }-
 
           if c1
           then
@@ -90,23 +91,23 @@ let xxx = e1
    e1c
   e2c
 
-;; let x = a in let y = b in
-;; e
+-- let x = a in let y = b in
+-- e
 
-;; let x = a in let y = b
-;; e
+-- let x = a in let y = b
+-- e
 
 let () = let x = a in let y = b in
             e1
          e2
 
-;; let x = a in let y = b
-;;  toto
-;; e
+-- let x = a in let y = b
+--  toto
+-- e
 
-;; let x = a in let y = b
-;;  toto in
-;; e
+-- let x = a in let y = b
+--  toto in
+-- e
 
 let () =  let x = a in
           let y = b
