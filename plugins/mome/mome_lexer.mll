@@ -242,9 +242,33 @@
     let pos = lexeme_start_p lb in
     let col = pos.pos_cnum - pos.pos_bol + s.shift in
     s.shift <- s.shift + n * s.tstop - n - col mod s.tstop
+
+  exception IllegalEscapeChar
+  exception IllegalCharInString
+  exception UnterminatedString
+  exception UnterminatedComment
+
+  let () = Exn_printer.register (fun fmt e -> match e with
+    | IllegalEscapeChar   -> Format.pp_print_string fmt "illegal escape character"
+    | IllegalCharInString -> Format.pp_print_string fmt "illegal character in a string"
+    | UnterminatedString  -> Format.pp_print_string fmt "unterminated string"
+    | UnterminatedComment -> Format.pp_print_string fmt "unterminated comment"
+    | _ -> raise e)
+
+  let throw lb exn =
+    let loc = Loc.extract (lb.lex_start_p, lb.lex_curr_p) in
+    raise (Loc.Located (loc, exn))
+
+  let escape_char lb = function
+    | '\\' -> '\\' | 'n'  -> '\n' | 'r'  -> '\r' | 't'  -> '\t'
+    | 'b'  -> '\b' | '\'' -> '\'' | '"'  -> '"'
+    | _ -> throw lb IllegalEscapeChar
+
+  let string_to_char s fmt = Scanf.sscanf s fmt Char.chr
 }
 
-let quote = '\''
+let quote   = '\''
+let newline = '\r'? '\n'
 
 let bin = ['0' '1']
 let oct = ['0'-'7']
@@ -282,7 +306,7 @@ rule token st = parse
       { token st lexbuf }
   | ('\t'+ as tb) ' '*
       { new_tabs st lexbuf (String.length tb); token st lexbuf }
-  | '\r'? '\n'
+  | newline
       { new_line st lexbuf; token st lexbuf }
   | ";;" [^ '\r' '\n' ]*
       { token st lexbuf }
@@ -328,7 +352,7 @@ rule token st = parse
       { let e = Opt.map Lexlib.remove_leading_plus e in
         let l = Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e in
         add st lexbuf (REAL l) }
-  | "'" (lalpha suffix as id)
+  | quote (lalpha suffix as id)
       { add st lexbuf (QUOTE_LIDENT id) }
   | "_"
       { add st lexbuf UNDERSCORE }
@@ -387,7 +411,7 @@ rule token st = parse
       { add st lexbuf RIGHTSQ }
   | "]" (quote+ as s)
       { add st lexbuf (RIGHTSQ_QUOTE s) }
-  | ")" ('\'' alpha suffix core_suffix* as s)
+  | ")" (quote alpha suffix core_suffix* as s)
       { add st lexbuf (RIGHTPAR_QUOTE s) }
   | ")" ('_' alpha suffix core_suffix* as s)
       { add st lexbuf (RIGHTPAR_USCORE s) }
@@ -401,19 +425,64 @@ rule token st = parse
       { add st lexbuf (OP3 s) }
   | op_char_1234* op_char_4 op_char_1234* quote* as s
       { add st lexbuf (OP4 s) }
-(*
-  | "\""
-      { let start_p = lexbuf.lex_start_p in
-        let start_pos = lexbuf.lex_start_pos in
-        let s = Lexlib.string lexbuf in
-        lexbuf.lex_start_p <- start_p;
-        lexbuf.lex_start_pos <- start_pos;
-        add st lexbuf (STRING s) }
-*)
+  | '"'
+      { let p = lexbuf.lex_start_p in
+        let q = lexbuf.lex_start_pos in
+        string true p q (Buffer.create 256) st lexbuf }
   | eof
       { add st lexbuf EOF }
   | _ as c
       { Lexlib.illegal_character c lexbuf }
+
+and string act p q buf st = parse
+  | ' '+ as s
+      { if act then Buffer.add_string buf s;
+        string act p q buf st lexbuf }
+  | ('\t'+ as tb) ' '*
+      { if act then throw lexbuf IllegalCharInString;
+        new_tabs st lexbuf (String.length tb);
+        string act p q buf st lexbuf }
+  | '"'
+      { lexbuf.Lexing.lex_start_p <- p;
+        lexbuf.Lexing.lex_start_pos <- q;
+        add st lexbuf (STRING (Buffer.contents buf)) }
+  | "\\" [' ' '\t']* newline
+      { lexbuf.Lexing.lex_start_p <- p;
+        lexbuf.Lexing.lex_start_pos <- q;
+        add st lexbuf (PRESTRING (Buffer.contents buf));
+        new_line st lexbuf; Buffer.clear buf;
+        string false p q buf st lexbuf }
+  | "\\" (['0'-'1'] dec dec as c)
+  | "\\" ('2' ['0'-'4'] dec as c)
+  | "\\" ('2' '5' ['0'-'5'] as c)
+      { Buffer.add_char buf (string_to_char c "%3d");
+        let p = if act then p else lexbuf.lex_start_p in
+        let q = if act then q else lexbuf.lex_start_pos in
+        string true p q buf st lexbuf }
+  | "\\x" (hex hex as c)
+      { Buffer.add_char buf (string_to_char c "%2x");
+        let p = if act then p else lexbuf.lex_start_p in
+        let q = if act then q else lexbuf.lex_start_pos in
+        string true p q buf st lexbuf }
+  | "\\o" (['0'-'3'] oct oct as c)
+      { Buffer.add_char buf (string_to_char c "%3o");
+        let p = if act then p else lexbuf.lex_start_p in
+        let q = if act then q else lexbuf.lex_start_pos in
+        string true p q buf st lexbuf }
+  | "\\" (_ as c)
+      { Buffer.add_char buf (escape_char lexbuf c);
+        let p = if act then p else lexbuf.lex_start_p in
+        let q = if act then q else lexbuf.lex_start_pos in
+        string true p q buf st lexbuf }
+  | ['\033' '\035'-'\091' '\093'-'\126']+ as s  (* omit '"' and '\\' *)
+      { Buffer.add_string buf s;
+        let p = if act then p else lexbuf.lex_start_p in
+        let q = if act then q else lexbuf.lex_start_pos in
+        string true p q buf st lexbuf }
+  | _
+      { throw lexbuf IllegalCharInString }
+  | eof
+      { throw lexbuf UnterminatedString }
 
 {
   let next st lb =
