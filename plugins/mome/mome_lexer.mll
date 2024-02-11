@@ -105,15 +105,16 @@
   let is_fragile t = Hashtbl.mem lang.is_fragile t
   let is_alien t s = not (is_sep_for t s || is_end_for t s)
 
-  let fail_smash = "the left boundary of this box is fixed, it cannot be moved"
+  let fail_smash = "syntax error: illegal indentation decrease"
+  let fail_init  = "syntax error: orphaned terminator/separator token"
+
   let fail_par = "token '(' cannot be implicitly closed"
   let fail_brc = "token '{' cannot be implicitly closed"
   let fail_sqb = "token '[' cannot be implicitly closed"
   let fail_if  = "token 'if' cannot be implicitly closed"
-  let fail_tab = "mixed space/tab indentation"
 
   let () =
-    declare_box lang INIT ~iend:(FAIL fail_smash) ~ends:[EOF];
+    declare_box lang INIT ~iend:(FAIL fail_init) ~ends:[EOF];
     declare_box lang LET ~isep:AND ~seps:[EQUAL] ~iend:ENDLET ~ends:[IN];
     declare_box lang FUN ~isep:AND ~seps:[EQUAL;COLON;BAR] ~iend:ENDFUN ~ends:[IN];
     declare_box lang REC ~isep:AND ~seps:[EQUAL;COLON;BAR] ~iend:ENDREC ~ends:[IN];
@@ -122,9 +123,7 @@
     declare_box lang IN ~lax:true ~isep:SEMICOLON ~iend:ENDIN;
     declare_box lang DO ~isep:SEMICOLON ~iend:DONE;
     declare_box lang LEFTPAR ~isep:SEMICOLON ~iend:(FAIL fail_par) ~ends:[RIGHTPAR];
-(*
     declare_box lang LEFTBRC ~isep:SEMICOLON ~iend:(FAIL fail_brc) ~ends:[RIGHTBRC];
-*)
     declare_box lang LEFTSQ ~isep:SEMICOLON ~iend:(FAIL fail_sqb) ~ends:[RIGHTSQ];
     declare_box lang IF ~isep:SEMICOLON ~iend:(FAIL fail_if) ~ends:[THEN];
     declare_box lang THEN ~isep:SEMICOLON ~iend:ENDIF ~ends:[ELSE];
@@ -146,13 +145,17 @@
     mutable stack: block list;
     mutable lemit: token;
     mutable ichar: char;
+    mutable shift: int;
+    tstop: int;
   }
 
-  let create () = {
+  let create ts = {
     queue = Queue.create ();
     stack = [INIT, -2, Box];
     lemit = INIT;
     ichar = '?';
+    shift = 0;
+    tstop = ts;
   }
 
   let fail s = Loc.errorm "%a" Format.pp_print_text s
@@ -168,15 +171,6 @@
   let emit_end s b = match implicit_end b with
     | Some t -> emit s t
     | _ -> ()
-
-  (* n the length of the suffix starting from the last seen candidate
-     m tokens between the current position and the last seen candidate *)
-
-  let rec find_related t c m n = function
-    | (_, d, _) :: _ when d <= c && n > 0 -> n - 1
-    | (b, _, _) :: st when is_alien t b -> find_related t c (m + 1) n st
-    | (_, d, _) :: st when c < d  -> find_related t c 0 (n + m + 1) st
-    | _ -> if n > 0 then n - 1 else m
 
   let pop = function
     | (b, d, k) :: st -> b, d, k, st
@@ -212,6 +206,15 @@
       emit_end s s.lemit; ignore (drop s n s.stack); emit_sep s b;
       push b d Box st )
 
+  (* n the length of the suffix starting from the last seen candidate
+     m tokens between the current position and the last seen candidate *)
+
+  let rec find_related t c m n = function
+    | (_, d, _) :: _ when d <= c && n > 0 -> n - 1
+    | (b, _, _) :: st when is_alien t b -> find_related t c (m + 1) n st
+    | (_, d, _) :: st when c < d  -> find_related t c 0 (n + m + 1) st
+    | _ -> if n > 0 then n - 1 else m
+
   let rec lost c n st =
     n > 0 && let _, d, _, st = pop st in
              d <= c || lost c (n - 1) st
@@ -229,15 +232,18 @@
   let add s lb ?(shift=0) t =
     let pos = lexeme_start_p lb in
     let col = pos.pos_cnum - pos.pos_bol in
-    s.stack <- active s t (2 * (col + shift));
+    let col = col + s.shift + shift in
+    s.stack <- active s t (2 * col);
     emit s t
 
-  let check_indent s u = match s.ichar with
-    | (' ' | '\t') as v when u <> v -> fail fail_tab
-    | _ -> s.ichar <- u
+  let new_line s lb = s.shift <- 0; new_line lb
+
+  let new_tabs s lb n =
+    let pos = lexeme_start_p lb in
+    let col = pos.pos_cnum - pos.pos_bol + s.shift in
+    s.shift <- s.shift + n * s.tstop - n - col mod s.tstop
 }
 
-let space = [' ' '\t']
 let quote = '\''
 
 let bin = ['0' '1']
@@ -272,13 +278,15 @@ let op_char_123 = op_char_12 | op_char_3
 let op_char_1234 = op_char_123 | op_char_4
 
 rule token st = parse
-  | space+
+  | ' '+
       { token st lexbuf }
+  | ('\t'+ as tb) ' '*
+      { new_tabs st lexbuf (String.length tb); token st lexbuf }
+  | '\r'? '\n'
+      { new_line st lexbuf; token st lexbuf }
   | ";;" [^ '\r' '\n' ]*
       { token st lexbuf }
-  | '\r'? '\n'
-      { new_line lexbuf; start st lexbuf }
-  | "[@" space* ([^ ' ' '\t' '\r' '\n' ']']+ (' '+ [^ ' ' '\t' '\r' '\n' ']']+)* as lbl) space* ']'
+  | "[@" ' '* ([^ ' ' '\t' '\r' '\n' ']']+ (' '+ [^ ' ' '\t' '\r' '\n' ']']+)* as lbl) ' '* ']'
       { add st lexbuf (ATTRIBUTE lbl) }
   | lident as id
       { add st lexbuf (try Hashtbl.find keywords id with Not_found -> LIDENT id) }
@@ -330,12 +338,10 @@ rule token st = parse
       { add st lexbuf LEFTPAR }
   | ")"
       { add st lexbuf RIGHTPAR }
-(*
   | "{"
       { add st lexbuf LEFTBRC }
   | "}"
       { add st lexbuf RIGHTBRC }
-*)
   | ":"
       { add st lexbuf COLON }
   | ";"
@@ -409,26 +415,15 @@ rule token st = parse
   | _ as c
       { Lexlib.illegal_character c lexbuf }
 
-and start st = parse
-  | ' '+
-      { check_indent st ' ' ; token st lexbuf }
-  | '\t'+
-      { check_indent st '\t' ; token st lexbuf }
-  | ' '+ '\t' | '\t'+ ' '
-      { fail fail_tab }
-  | ""
-      { token st lexbuf }
-
 {
   let next st lb =
     if Queue.is_empty st.queue then token st lb;
     Queue.pop st.queue
 
   let parse file c =
-    let st = create () in
+    let st = create 8 in
     let lb = from_channel c in
     Why3.Loc.set_file file lb;
-    Why3.Loc.with_location (start st) lb;
     Why3.Loc.with_location (Mome_parser.top_level (next st)) lb
 
 (*
