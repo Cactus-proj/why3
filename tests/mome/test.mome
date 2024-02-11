@@ -1,8 +1,8 @@
 let () = a ; b
-         titi as x
+    	 titi as x
          ee
-         with zz -> ()
-            | yy -> ()
+	 with	zz -> ()
+		yy -> ()
 
     () = ( e1
            e2
