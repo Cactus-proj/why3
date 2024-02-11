@@ -68,8 +68,8 @@ let () = Why3.Exn_printer.register (fun fmt exn -> match exn with
 %token COLON COMMA
 %token DOT DOTDOT EQUAL MINUS
 %token LARROW (*LRARROW*) RARROW
-%token (*LEFTBRC*) LEFTPAR LEFTSQ
-%token (*RIGHTBRC*) RIGHTPAR RIGHTSQ
+%token LEFTBRC LEFTPAR LEFTSQ
+%token RIGHTBRC RIGHTPAR RIGHTSQ
 %token QSIGN SEMICOLON UNDERSCORE
 %token AMPAMP BARBAR NOT
 
