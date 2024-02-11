@@ -50,7 +50,7 @@ let () = Why3.Exn_printer.register (fun fmt exn -> match exn with
 %token <string> LIDENT CORE_LIDENT QUOTE_LIDENT UIDENT CORE_UIDENT
 %token <string> RIGHTSQ_QUOTE RIGHTPAR_QUOTE RIGHTPAR_USCORE
 %token <string> OP0 OP1 OP2 OP3 OP4 (* decreasing priority *)
-%token <string> STRING ATTRIBUTE FAIL
+%token <string> PRESTRING STRING ATTRIBUTE FAIL
 %token <Why3.Number.int_constant> INTEGER
 %token <Why3.Number.real_constant> REAL
 %token <Why3.Loc.position> POSITION
@@ -321,7 +321,7 @@ minus_numeral:
 literal:
 | INTEGER                 { Constant.ConstInt  $1 }
 | REAL                    { Constant.ConstReal $1 }
-| STRING                  { Constant.ConstStr  $1 }
+| PRESTRING* STRING       { Constant.ConstStr (List.fold_right (^) $1 $2) }
 
 (* Qualified idents *)
 

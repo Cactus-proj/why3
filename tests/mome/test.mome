@@ -1,6 +1,7 @@
 let () = a ; b
     	 titi as x
-         ee
+  	 ee "ouch  \
+          hehe"
 	 with	zz -> ()
 		yy -> ()
 
