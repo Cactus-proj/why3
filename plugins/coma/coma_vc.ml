@@ -291,7 +291,7 @@ and factorize merge c zl0 hl h wr pl kk =
   let bl = List.map (function Pt _ | Pc _ -> assert false
     | Pr v -> Br (Mvs.find v zm,v) | Pv v -> Bv (Mvs.find v zm)) pl in
   match kk true zc bl with exception BadUndef _ -> kk,zl0,hl | zw ->
-  if not merge || splits_under 3 zw then
+  if not merge || splits_under 1 zw then
     let zk sf c bl = if not sf then w_true else
       if Mvs.is_empty zv then zw else
       let c,_ = consume false c pl bl in
