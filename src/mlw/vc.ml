@@ -610,7 +610,7 @@ let rec k_expr env lps e res xmap =
   let var_or_proxy = var_or_proxy_case xmap in
   let check_divergence k =
     if diverges eff.eff_oneway && not env.divergent then begin
-      Loc.warning ~id:warn_missing_diverges ?loc "termination@ of@ this@ expression@ \
+      Loc.warning warn_missing_diverges ?loc "termination@ of@ this@ expression@ \
         cannot@ be@ proved,@ but@ there@ is@ no@ `diverges'@ \
         clause@ in@ the@ outer@ specification";
       Kpar (Kstop (vc_expl loc attrs expl_divergent t_false), k)
@@ -849,6 +849,8 @@ let rec k_expr env lps e res xmap =
             let test = t_equ (t_var v.pv_vs) t_bool_true in
             (* with both branches simple, define a resulting term *)
             let t = t_if_simp test t1 t2 and f = sp_if test f1 f2 in
+            let dummy = t_attr_set ?loc:e.e_loc Sattr.empty t_true in
+            let t = t_attr_copy dummy t and f = t_attr_copy dummy f in
             Kseq (Ktag (SP, Kif (v, k1, k2)), 0, Klet (res, t, f))
           with Exit -> Ktag (SP, Kif (v, k1, k2))
           else Kif (v, k1, k2) in
@@ -1049,7 +1051,7 @@ and k_rec envs lps rdl =
        for each function in the let-rec block *)
     let oldies, varl = oldify_variant varl in
     let add lps rd =
-      let decr = Opt.get (ls_decr_of_rec_defn rd) in
+      let decr = Option.get (ls_decr_of_rec_defn rd) in
       Mls.add decr (varl, List.map snd rd.rec_varl) lps in
     k_fun env (List.fold_left add lps rdl) ~oldies c.c_cty e in
   List.map2 k_rd envs rdl
@@ -1335,7 +1337,7 @@ let ht_written = Hvs.create 17
 let fresh_loc_attrs = Loc.dummy_position, Sattr.empty
 
 let wrt_mk_loc_attr loc attrs =
-  Opt.map (fun loc ->
+  Option.map (fun loc ->
       let a = create_written_attr loc in
       loc, Sattr.add a attrs) loc
 
@@ -1519,7 +1521,7 @@ let rec sp_expr env k rdm dst = match k with
       let wpl, spl, wrm, rds = List.fold_right branch bl
         ([], [], Mint.empty, Spv.empty) in
       let join p _ sp spl =
-        let spl, wr0 = Opt.get spl in
+        let spl, wr0 = Option.get spl in
         let sp = match sp with
           | Some (sp, wr) -> sp_complete sp wr wr0
           | None -> t_false in

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
-"http://why3.lri.fr/why3session.dtd">
+"https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
 <prover id="0" name="CVC4" version="1.4" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="1" name="CVC4" version="1.6" timelimit="1" steplimit="0" memlimit="1000"/>
@@ -122,7 +122,7 @@
    </goal>
    <goal name="rt_add&#39;vc.0.3" expl="VC for rt_add" proved="true">
    <proof prover="0"><result status="timeout" time="5.000000"/></proof>
-   <proof prover="1"><result status="valid" time="0.130000" steps="21333"/></proof>
+   <proof prover="1"><result status="valid" time="0.130000" steps="21022"/></proof>
    </goal>
   </transf>
   </goal>

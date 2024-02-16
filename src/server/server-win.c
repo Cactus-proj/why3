@@ -398,7 +398,7 @@ void run_request (prequest r) {
                      NULL,
                      NULL,
                      TRUE,
-                     CREATE_SUSPENDED | CREATE_BREAKAWAY_FROM_JOB,
+                     CREATE_SUSPENDED,
                      NULL,
                      NULL,
                      &si,
@@ -571,9 +571,9 @@ void shutdown_server() {
 
 void close_client(pclient client, int key) {
   // we remove all pending requests for this client
-  remove_from_queue(client->fd, NULL, NULL);
+  remove_from_queue(key, NULL, NULL);
   // we remove and kill all running requests for this client
-  kill_processes(client->fd, NULL);
+  kill_processes(key, NULL);
   list_remove(clients, key);
   CloseHandle(client->handle);
   free_readbuf(client->readbuf);

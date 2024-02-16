@@ -8,6 +8,7 @@
 model_parser "smtv2"
 
 import "smt-libv2.gen"
+filename "%f-%t-%g.smt2"
 printer "smtv2.6"
 import "smt-libv2-bv.gen"
 import "z3_bv.gen"
@@ -66,6 +67,10 @@ steplimitexceeded "Maximal allocation counts [0-9]+ have been exceeded"
 (** Z3 needs "(push)" to provide models *)
 theory BuiltIn
   meta "counterexample_need_smtlib_push" ""
+end
+
+theory int.Int
+  remove prop CompatOrderMult
 end
 
 (** Extra theories supported by Z3 *)

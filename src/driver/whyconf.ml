@@ -198,15 +198,17 @@ type main = {
 
 let libdir =
   let env_libdir = try Some (Sys.getenv "WHY3LIB") with Not_found -> None in
-  fun m -> Opt.get_def m.libdir env_libdir
+  fun m -> Option.value ~default:m.libdir env_libdir
 
 let set_libdir m d = { m with libdir = d}
 
 let datadir =
   let env_datadir = try Some (Sys.getenv "WHY3DATA") with Not_found -> None in
-  fun m -> Opt.get_def m.datadir env_datadir
+  fun m -> Option.value ~default:m.datadir env_datadir
 
 let set_datadir m d = { m with datadir = d}
+
+let stdlib_path = ref ""
 
 let default_loadpath m =
   [ Filename.concat (datadir m) "stdlib" ]
@@ -218,9 +220,14 @@ let loadpath =
   in
   fun m ->
     match env_loadpath with
-    | Some l -> l
+    | Some l -> stdlib_path := List.hd l; l
     | None ->
-      let stdlib = if m.stdlib then default_loadpath m else [] in
+      let stdlib =
+        if m.stdlib then
+          let loadpath = default_loadpath m in
+          let () = stdlib_path := List.hd loadpath in
+          loadpath
+        else [] in
       m.loadpath@stdlib
 
 let set_loadpath m l = { m with loadpath = l}
@@ -377,7 +384,7 @@ module RC_load = struct
       let shortcuts = add_prover_shortcuts shortcuts prover lshort in
       provers,shortcuts
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [prover] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [prover] section@." s;
       provers,shortcuts
 
   let load_shortcut acc section =
@@ -386,7 +393,7 @@ module RC_load = struct
       let shortcuts = get_stringl section "shortcut" in
       add_prover_shortcuts acc prover shortcuts
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [shortcut] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [shortcut] section@." s;
       acc
 
   let load_prover_editor acc section =
@@ -395,7 +402,7 @@ module RC_load = struct
       let editor = get_string section "editor" in
       Mprover.add prover editor acc
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [prover_editor] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [prover_editor] section@." s;
       acc
 
   let load_editor editors (id, section) =
@@ -414,7 +421,7 @@ module RC_load = struct
       in
       Meditor.add id info editors
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [editor] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [editor] section@." s;
       editors
 
   let load_policy acc (_,section) =
@@ -443,19 +450,19 @@ module RC_load = struct
         | _ -> raise Not_found
       with Not_found -> acc
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [uninstalled_prover] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [uninstalled_prover] section@." s;
       acc
 
   let warn_replaced_space =
     Loc.register_warning "replaced_space" "Warn that a space has been replaced by '_' in a strategy name"
-  
+
   let load_strategy strategies section =
     try
       let name = get_string section "name" in
       let name =
         try
           let (_:int) = String.index name ' ' in
-          Loc.warning ~id:warn_replaced_space "Found a space character in strategy name '%s', replaced by '_'@." name;
+          Loc.warning warn_replaced_space "Found a space character in strategy name '%s', replaced by '_'@." name;
           String.map (function ' ' -> '_' | c -> c) name
         with Not_found -> name
       in
@@ -472,7 +479,7 @@ module RC_load = struct
         strategies
     with
       MissingField s ->
-        Loc.warning ~id:warn_missing_field "Missing field '%s' in [strategy] section@." s;
+        Loc.warning warn_missing_field "Missing field '%s' in [strategy] section@." s;
         strategies
 
   let load_main old dirname section =
@@ -762,8 +769,8 @@ let mk_filter_prover ?version ?altern name =
   | Some "" -> invalid_arg "mk_filter_prover: version can't be an empty string"
   | _ -> () end;
   { filter_name    = mk_regexp name;
-    filter_version = Opt.map mk_regexp version;
-    filter_altern  = Opt.map mk_regexp altern;
+    filter_version = Option.map mk_regexp version;
+    filter_altern  = Option.map mk_regexp altern;
   }
 
 let filter_from_prover pr =
@@ -796,8 +803,8 @@ let parse_filter_prover s =
 let filter_prover fp p =
   let check s schema = Re.Str.string_match schema.reg s 0 in
   check p.prover_name fp.filter_name
-  && Opt.fold (fun _ -> check p.prover_version) true fp.filter_version
-  && Opt.fold (fun _ -> check p.prover_altern) true fp.filter_altern
+  && Option.fold ~some:(fun v -> check p.prover_version v) ~none:true fp.filter_version
+  && Option.fold ~some:(fun v -> check p.prover_altern v) ~none:true fp.filter_altern
 
 let filter_prover_with_shortcut whyconf fp =
   if fp.filter_version = None && fp.filter_altern = None then
@@ -850,7 +857,7 @@ let add_extra_config config filename =
       let altern = get_stringo section "alternative" in
       mk_filter_prover ?version ?altern name
     with MissingField s ->
-      Loc.warning ~id:warn_missing_field "Missing field '%s' in [prover_modifiers] section@." s;
+      Loc.warning warn_missing_field "Missing field '%s' in [prover_modifiers] section@." s;
       mk_filter_prover "none"
   in
   let prover_modifiers = get_simple_family rc "prover_modifiers" in
@@ -920,7 +927,7 @@ let get_prover_editor config prover =
 
 module User = struct
   let update_section rc section f =
-    Opt.get_def empty_section (Rc.get_section rc section)
+    Option.value ~default:empty_section (Rc.get_section rc section)
     |> f
     |> Rc.set_section rc section
 
@@ -986,7 +993,7 @@ module User = struct
 end
 
 let set_provers config ?shortcuts provers =
-  let shortcuts = Opt.get_def config.prover_shortcuts shortcuts in
+  let shortcuts = Option.value ~default:config.prover_shortcuts shortcuts in
   {config with
    provers = provers;
    prover_shortcuts = shortcuts;

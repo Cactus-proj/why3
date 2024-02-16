@@ -22,11 +22,9 @@ let opt_outputdir = ref None
 let opt_timelimit = ref None
 let opt_stepslimit = ref None
 let opt_memlimit = ref None
-let opt_trans = ref [("split_vc",[])]
-let has_opt_trans = ref false
+let opt_trans = ref []
 
 let add_opt_trans x =
-  if not !has_opt_trans then (has_opt_trans := true; opt_trans := []);
   match String.split_on_char ' ' x with
   | [] -> assert false
   | name :: args ->
@@ -46,12 +44,12 @@ let spec =
       "<sec> set the prover's time limit" );
     ( Key ('s', "stepslimit"),
       Hnd1 (AInt, fun i -> opt_stepslimit := Some i),
-      "<steps> set the prover's step limit (no limit by default)" );
+      "<steps> set the prover's step limit (default: no limit)" );
     ( Key ('a', "apply-transform"), Hnd1 (AString, add_opt_trans),
-    "<transf> apply a transformation to every task. Default: split_vc");
+    "<transf> apply a transformation to every task.");
     ( Key ('m', "memlimit"),
       Hnd1 (AInt, fun i -> opt_memlimit := Some i),
-      "<MB> set the prover's memlimit" );
+      "<MiB> set the prover's memory limit (default: no limit)" );
   ]
 
 open Format
@@ -106,12 +104,14 @@ let run () =
   let session = load_session dir in
   let errors = ref [] in
   let add_file_and_vcs_to_session f =
-    let f = Sysutil.concat (Sys.getcwd ()) f in
+    let f = Filename.concat (Sys.getcwd()) f in
+    Format.eprintf "dir = %s, f = %s@." dir f;
+    let fp = Sysutil.relativize_filename dir f in
     let file_is_detached,(theories,format) =
       try false,(Session_itp.read_file env f)
       with e -> errors := e :: !errors; true,([], Env.get_format f)
     in
-    let file = add_file_section ~file_is_detached session f theories format in
+    let file = add_file_section ~file_is_detached session fp theories format in
     let theories = file_theories file in
 
     (* Apply all transformations and add proof attempts to the leafs *)

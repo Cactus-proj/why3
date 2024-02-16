@@ -498,7 +498,7 @@ let get_locations (task: Task.task) =
   let get_goal_loc ~loc pr_loc =
     (* We get the task loc in priority. If it is not there, we take the pr
        ident loc. No loc can happen in completely ghost function. *)
-    let loc = Opt.fold (fun _ x -> Some x) pr_loc loc in
+    let loc = Option.fold ~some:(fun x -> Some x) ~none:pr_loc loc in
     match loc with
     | Some loc ->
         let (f,bl,bc,el,ec) = Loc.get loc in
@@ -506,7 +506,7 @@ let get_locations (task: Task.task) =
         goal_loc := Some loc
     | _ -> () in
   let rec color_locs ~color formula =
-    Opt.iter (fun loc -> color_loc ~color ~loc) formula.Term.t_loc;
+    Option.iter (fun loc -> color_loc ~color ~loc) formula.Term.t_loc;
     Term.t_iter (fun subf -> color_locs ~color subf) formula in
   let rec color_t_locs ~premise f =
     match f.Term.t_node with
@@ -636,7 +636,19 @@ end
         let fn = Sysutil.absolutize_path
             (Session_itp.get_dir d.cont.controller_session) f in
  *)
-        let s = Sysutil.file_contents f in
+        let s, read_only = match file_format with
+          | "sexp" ->
+              let c = open_in f in
+              let s =
+                try
+                  let sexp = Mysexplib.input_sexp c in
+                  let ptree = Ptree.mlw_file_of_sexp sexp in
+                  close_in c;
+                  Format.asprintf "%a" (Mlw_printer.pp_mlw_file ~attr:false) ptree
+                with _ -> "<S-expression>"
+              in s,true
+          | _ -> Sysutil.file_contents f, read_only
+        in
         P.notify (File_contents (f, s, file_format, read_only))
     with Invalid_argument s ->
       P.notify (Message (Error s))
@@ -1026,7 +1038,7 @@ match pa.proof_state with
    begin
      let open Call_provers in
      let result = Pp.string_of print_prover_answer res.pr_answer in
-     let selected_model = Opt.get_def Model_parser.empty_model
+     let selected_model = Option.value ~default:Model_parser.empty_model
          (Check_ce.select_model_last_non_empty res.pr_models) in
      let ce_result =
        Pp.string_of (Model_parser.print_model_human ~filter_similar:true ~print_attrs)
@@ -1365,11 +1377,27 @@ match pa.proof_state with
       let callback_tr tr args st = callback_update_tree_transform tr args st in
       List.iter (fun id ->
                  C.run_strategy_on_goal d.cont id st
-                    ~callback_pa ~callback_tr ~callback ~notification:(notify_change_proved d.cont))
+                   ~callback_pa ~callback_tr ~callback
+                   ~notification:(notify_change_proved d.cont)
+                   ~removed)
                 unproven_goals
     with
       Not_found ->
       Debug.dprintf debug_strat "[strategy_exec] strategy '%s' not found@." s
+
+  let run_strat_on_task nid s =
+    let d = get_server_data () in
+    let any = any_from_node_ID nid in
+    match any with
+    | Some (Session_itp.APn id) ->
+      let callback sts =
+        Debug.dprintf debug_strat "[strategy_exec] strategy status: %a@." print_strategy_status sts
+      in
+      let callback_pa = callback_update_tree_proof d.cont in
+      let callback_tr tr args st = callback_update_tree_transform tr args st in
+      C.run_strat_on_goal d.cont id s
+        ~callback_tr ~callback_pa ~callback ~notification:(notify_change_proved d.cont)
+    | _ -> P.notify (Message (Error "Please select a node id"))
 
 
   (* ----------------- Clean session -------------------- *)
@@ -1681,6 +1709,7 @@ match pa.proof_state with
          | Transform (s, _t, args) ->
             apply_transform nid s args;
             session_needs_saving := true
+         | Strat (_, s) -> run_strat_on_task nid s
          | Query s                 ->
             P.notify (Message (Query_Info (nid, s)))
          | Prove (p, limit)        ->

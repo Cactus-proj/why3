@@ -43,6 +43,8 @@ why3.conf
 /src/jessie/.merlin
 /_build
 /public
+/bench/z3_nombqi/sessions
+/bench/alt_ergo_smt/sessions
 
 # /bench/
 /bench/extraction/test/test.*
@@ -269,6 +271,7 @@ pvsbin/
 /examples/*/*.tex
 /examples/*/*/*.tex
 /examples/*/*/*/*.tex
+/examples/split_string/split_string.ml
 /examples/vstte10_max_sum/vstte10_max_sum.ml
 /examples/euler001/euler001.ml
 /examples/sudoku/sudoku.ml

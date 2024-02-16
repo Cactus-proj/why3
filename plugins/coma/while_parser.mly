@@ -33,7 +33,7 @@ uses:
   { While_syntax.Coma.Puseexport $3 }
 | USE boption(IMPORT) n = tqualid q = option(preceded(AS, uident))
   { let loc = floc $startpos $endpos in
-    if $2 && q = None then Loc.warning ~loc ~id:warn_redundant_import
+    if $2 && q = None then Loc.warning ~loc warn_redundant_import
       "the keyword `import' is redundant here and can be omitted";
     (While_syntax.Coma.Puseimport ($2, n, q) ) }
 

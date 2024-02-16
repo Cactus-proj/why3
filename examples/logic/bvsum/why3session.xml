@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
-"http://why3.lri.fr/why3session.dtd">
+"https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
 <prover id="1" name="CVC4" version="1.6" alternative="counterexamples" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="2" name="Z3" version="4.8.4" alternative="counterexamples" timelimit="1" steplimit="0" memlimit="1000"/>
@@ -10,20 +10,20 @@
 <path name=".."/><path name="bvsum.mlw"/>
 <theory name="PureBV" proved="true">
  <goal name="add_bv" proved="true">
- <proof prover="4"><result status="valid" time="0.050000" steps="12411"/></proof>
+ <proof prover="4"><result status="valid" time="0.050000" steps="12210"/></proof>
  </goal>
  <goal name="g" proved="true">
- <proof prover="4"><result status="valid" time="0.080000" steps="29525"/></proof>
+ <proof prover="4"><result status="valid" time="0.080000" steps="29324"/></proof>
  </goal>
 </theory>
 <theory name="Mixed">
  <goal name="add_bv" proved="true">
- <proof prover="4"><result status="valid" time="0.030000" steps="12411"/></proof>
+ <proof prover="4"><result status="valid" time="0.030000" steps="12210"/></proof>
  </goal>
  <goal name="add_bv_int">
- <proof prover="1"><result status="timeout" time="1.000000" steps="239653"/></proof>
- <proof prover="2"><result status="timeout" time="1.000000" steps="11632726"/></proof>
- <proof prover="3"><result status="timeout" time="1.000000"/></proof>
+ <proof prover="1"><result status="timeout" time="1.000000" steps="239161"/></proof>
+ <proof prover="2"><result status="timeout" time="1.000000" steps="12607875"/></proof>
+ <proof prover="3"><result status="timeout" time="1.000000" steps="1068"/></proof>
  </goal>
 </theory>
 </file>

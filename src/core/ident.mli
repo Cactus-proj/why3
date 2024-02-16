@@ -177,6 +177,12 @@ val is_field_id_attr: attribute
   (** indicates that the related ident is a field name, and its applications
       should be printed in dotted notation *)
 
+val builtin_attr : attribute
+(** indicates that the related ident comes from a builtin of the language, for
+    instance the builtin `ref` in WhyML.
+    This is useful when filtering functions that are listed as potential
+    culprits in counterexamples *)
+
 val eid_attribute_prefix : string
 (** the prefix string for expression identifiers in attributes *)
 
@@ -265,7 +271,7 @@ val suffix_attr_name: attrs:Sattr.t -> string -> Sattr.t
 (** Add a suffix to all "name" attributes of [attrs] *)
 
 val compute_model_trace_field: ident option -> int -> Sattr.t
-(** Take an optional projection name and the depths of its occurence and return
+(** Take an optional projection name and the depths of its occurrence and return
     the built field attribute associated *)
 
 val extract_field: attribute -> (int * string) option

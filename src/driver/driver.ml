@@ -59,15 +59,14 @@ let load_plugin dir (byte,nat) =
 let resolve_driver_name whyconf_main drivers_subdir ~extra_dir name =
   let drivers_path = Filename.concat (Whyconf.datadir whyconf_main) drivers_subdir in
   if Filename.check_suffix name ".drv" then
-    (* driver file with extension .drv are searched in the current
-       directory, the extra directory `extra_dir`, and finally in the
-       drivers path of Why3 *)
+    (* driver file with extension .drv are searched in the extra
+       directory `extra_dir` (in the current directory by default), and
+       finally in the drivers path of Why3 *)
     let paths = [ drivers_path ] in
     let paths = match extra_dir with
-        None -> paths
+        None -> Filename.current_dir_name :: paths
       | Some d -> d :: paths
     in
-    let paths = Filename.current_dir_name :: paths in
     Sysutil.resolve_from_paths paths name
   else
     (* driver names without extension are searched, with extension
@@ -365,7 +364,9 @@ let prepare_task drv task =
   let lookup_transform t = lookup_transform t drv.drv_env, t in
   let transl = List.map lookup_transform drv.drv_transform in
   let apply task (tr,name) =
-    let task = Trans.apply tr task in
+    let task =
+      Debug.Stats.record_timing ("driver.trans." ^ name)
+        (fun () -> Trans.apply tr task) in
     Debug.dprintf driver_debug "Task after transformation: %s\n%a@."
       name Pretty.print_task task;
     task
@@ -390,7 +391,7 @@ let print_task_prepared ?old drv fmt task =
       printing_info = ref None;
     } in
   fprintf fmt "@[%a@]@?" (lookup_printer p ?old printer_args) task;
-  Opt.get_def (default_printing_info printer_args.env) !(printer_args.printing_info)
+  Option.value ~default:(default_printing_info printer_args.env) !(printer_args.printing_info)
 
 let print_task ?old drv fmt task =
   let task = prepare_task drv task in
@@ -446,10 +447,10 @@ let prove_task_prepared
       ~command ~config ~limit ?old ?inplace ?interactive drv task =
   let buf = Buffer.create 1024 in
   let fmt = formatter_of_buffer buf in
-  let old_channel = Opt.map open_in old in
+  let old_channel = Option.map open_in old in
   let printing_info = print_task_prepared ?old:old_channel drv fmt task in
   pp_print_flush fmt ();
-  Opt.iter close_in old_channel;
+  Option.iter close_in old_channel;
   let gen_new_file, filename =
     file_name_of_task ?old ?inplace ?interactive drv task in
   let get_model = if get_counterexmp task then Some printing_info else None in

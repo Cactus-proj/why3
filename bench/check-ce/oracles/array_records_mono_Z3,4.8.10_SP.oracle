@@ -205,7 +205,7 @@ Sorry, we don't have a good counterexample for you :(
 
 File "bench/check-ce/array_records_mono.mlw", line 53, characters 13-35:
 Sub-goal Assertion of goal var_overwrite'vc.
-Prover result is: Valid (3251 steps).
+Prover result is: Valid (3259 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: INCOMPLETE
@@ -318,7 +318,7 @@ File array_records_mono.mlw:
       ->
       basic_record
       ->
-      array_of_records = fun x!074 x!115 x!212 ->
+      array_of_records = fun x!074 x!125 x!212 ->
                           if x!074 = {ArrayRecords.elts =
                                       [|2 =>
                                         {flag = true;
@@ -329,7 +329,7 @@ File array_records_mono.mlw:
                                        first_val = 6;
                                        sec_val = 2}|];
                                       ArrayRecords.length = 4} /\
-                             x!115 = 2 /\
+                             x!125 = 2 /\
                              x!212 = {flag = true;
                                       first_val = 3;
                                       sec_val = 69}
@@ -349,7 +349,7 @@ File array_records_mono.mlw:
                                             first_val = 6;
                                             sec_val = 2}|];
                                            ArrayRecords.length = 4} /\
-                                  x!115 = 2 /\
+                                  x!125 = 2 /\
                                   x!212 = {flag = true;
                                            first_val = 42;
                                            sec_val = 69}
@@ -373,7 +373,7 @@ File array_records_mono.mlw:
                                                  first_val = 6;
                                                  sec_val = 2}|];
                                                 ArrayRecords.length = 4} /\
-                                       x!115 = 2 /\
+                                       x!125 = 2 /\
                                        x!212 = {flag = true;
                                                 first_val = 23;
                                                 sec_val = 69}
@@ -397,7 +397,7 @@ File array_records_mono.mlw:
                                                       first_val = 6;
                                                       sec_val = 2}|];
                                                      ArrayRecords.length = 4} /\
-                                            x!115 = 2 /\
+                                            x!125 = 2 /\
                                             x!212 = {flag = false;
                                                      first_val = 23;
                                                      sec_val = 69}
