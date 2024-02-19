@@ -52,6 +52,8 @@ type formula =
   | Fagc of formula * formula
   | Fand of formula * formula
   | Fcut of term * bool * formula
-  | Flam of param list * bool * formula
+  | Flam of param list * Shs.t * formula
   | Fall of param list * formula
   | Fneu of formula * Shs.t
+
+val debug_slow : Debug.flag
