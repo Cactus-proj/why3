@@ -1,26 +1,8 @@
 open Why3
-open Wstdlib
 open Ident
 open Ty
 open Term
-open Coma_syntax
-
-module Hsym = MakeMSHW (struct
-  type t = hsymbol
-  let tag hs = hs.hs_name.id_tag
-end)
-
-module Shs = Hsym.S
-module Mhs = Hsym.M
-
-(*
-module Hhs = Hsym.H
-module Whs = Hsym.W
-
-let hs_equal : hsymbol -> hsymbol -> bool = (==)
-let hs_hash hs = id_hash hs.hs_name
-let hs_compare hs1 hs2 = id_compare hs1.hs_name hs2.hs_name
-*)
+open Coma_logic
 
 let case_split = create_attribute "case_split"
 let add_case t = t_attr_add case_split t
@@ -267,7 +249,7 @@ let rec consume merge c pl bl =
     | Pv v, Bv s -> c_add_vs c v s, zl, hl, mr
     | Pr p, Br (s,r) -> c_add_vs c p s, zl, hl, Mvs.add p r mr
     | Pc (h,wr,pl), Bc (cc,kk) ->
-        let merge = merge && Wid.mem hs_to_merge h.hs_name in
+        let merge = merge && Wid.mem Coma_syntax.hs_to_merge h.hs_name in
         let link up p = Mvs.add (Mvs.find_def p p mr) p up in
         let up = List.fold_left link Mvs.empty wr in
         let kk sf c bl = (* handler of closure *)
