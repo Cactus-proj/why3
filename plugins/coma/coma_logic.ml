@@ -246,7 +246,6 @@ and defn = hsymbol * vsymbol list * param list * expr
 
 type formula =
   | Fsym of hsymbol
-  | Fneu of formula
   | Fagt of formula * ty
   | Fagv of formula * term
   | Fagr of formula * vsymbol
@@ -255,6 +254,7 @@ type formula =
   | Fcut of term * bool * formula
   | Flam of param list * bool * formula
   | Fall of param list * formula
+  | Fneu of formula * Shs.t
 
 type context = {
   c_tv : ty Mtv.t;
@@ -262,13 +262,12 @@ type context = {
   c_hs : handler Mhs.t;
 }
 
-and handler = int * vsymbol list * closure
-and closure = int -> binding list -> wpsp
+and handler = int * (int -> binding list -> wpsp)
 
 and binding =
   | Bt of ty
   | Bv of term
-  | Bc of int * closure
+  | Bc of handler
   | Bu
 
 let c_empty = {
@@ -326,15 +325,10 @@ and joker h pl i bl =
   consume pl bl
 
 let rec f_eval c a i bl = match a with
-  | Fsym h ->
-      let j,rl,k = c_find_hs c h in
-      let conv r = Bv (c_find_vs c r) in
-      k (i + j) (rev_map_append conv rl bl)
+  | Fsym h -> let j,k = c_find_hs c h in k (i - j) bl
   | Fcut (s, pp, f) ->
       (if pp && i = 0 then w_and_asym else w_implies)
         (add_stop_split (c_inst_t c s)) (f_eval c f i bl)
-  | Fneu f ->
-      if bl = [] then w_true else f_eval c f (i + 1) bl
   | Fagt (f, t) -> f_eval c f i (Bt (c_inst_ty c t) :: bl)
   | Fagv (f, s) -> f_eval c f i (Bv (c_inst_t  c s) :: bl)
   | Fagr (f, r) -> f_eval c f i (Bv (c_find_vs c r) :: bl)
@@ -342,14 +336,20 @@ let rec f_eval c a i bl = match a with
   | Fand (f, g) -> w_and (f_eval c f i bl) (f_eval c g i bl)
   | Fall (pl,f) -> assert (bl = []);
       f_eval c (Flam (pl, false, f)) i (joker_stack i [] pl)
+  | Fneu (f,ss) ->
+      let triv = ref (bl = []) in
+      let m = Mhs.diff (fun _ (j,k) _ ->
+        if i = j then triv := false;
+        Some (j + 1, k)) c.c_hs ss in
+      if !triv then w_true else
+      f_eval {c with c_hs = m} f (i + 1) bl
   | Flam (pl, _merge, f) ->
       let link (c,vl,hl) p b = match p,b with
         | Pt u, Bt t -> c_add_tv c u t, vl, hl
         | (Pv v | Pr v), Bv s -> c_add_vs c v s, vl, hl
         | (Pv v | Pr v), Bu -> let u = c_clone_vs c v in
                                c_add_vs c v (t_var u), u::vl, hl
-        | Pc (h,rl,_pl), Bc (j,k) ->
-            c_add_hs c h (j - i, rl, k), vl, hl
+        | Pc (h,_,_), Bc (j,k) -> c_add_hs c h (i - j, k), vl, hl
         | _ -> assert false in
       let rec consume acc pl bl = match pl,bl with
         | p::pl, b::bl -> consume (link acc p b) pl bl
