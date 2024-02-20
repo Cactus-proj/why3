@@ -893,6 +893,7 @@ let task_view =
 
 let () = create_colors gconfig task_view
 let why_lang = get_extra_lang "why3" "Why3"
+let coma_lang = get_extra_lang "coma" "Coma"
 let why3py_lang = get_extra_lang "why3py" "Why3python"
 let why3c_lang = get_extra_lang "why3c" "Why3c"
 let rust_lang = get_extra_lang "rust" "Rust"
@@ -915,7 +916,9 @@ let change_lang view lang =
       | ".c" -> c_lang ()
       | ".mlw"
       | ".why"
-      | "whyml" ->  why_lang ()
+      | "whyml" -> why_lang ()
+      | ".coma"
+      | "coma" -> coma_lang ()
       | _ ->
           Loc.warning warn_unknown_format "Unrecognized source format `%s`" lang;
           raise Exit
