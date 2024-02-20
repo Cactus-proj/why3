@@ -203,6 +203,9 @@ let w_forall vl w = {
   sp = Mhs.map (t_exists_close_simp vl []) w.sp
 }
 
+let w_forall vl w =
+  if vl = [] then w else w_forall vl w
+
 let w_subst s w = {
   wp = t_subst s w.wp;
   sp = Mhs.map (t_subst s) w.sp
