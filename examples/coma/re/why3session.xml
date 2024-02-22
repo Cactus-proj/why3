@@ -3,9 +3,10 @@
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
 <prover id="0" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
-<file format="coma" proved="true">
+<prover id="1" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="coma">
 <path name=".."/><path name="re.coma"/>
-<theory name="Coma" proved="true">
+<theory name="Coma">
  <goal name="vc_fail" proved="true">
  <proof prover="0"><result status="valid" time="0.009166" steps="1"/></proof>
  </goal>
@@ -15,19 +16,90 @@
  <goal name="vc_unRe" proved="true">
  <proof prover="0"><result status="valid" time="0.008694" steps="1"/></proof>
  </goal>
- <goal name="vc_accept" proved="true">
- <transf name="split_vc" proved="true" >
+ <goal name="vc_accept">
+ <transf name="split_vc" >
   <goal name="vc_accept.0" proved="true">
-  <proof prover="0"><result status="valid" time="0.006348" steps="1"/></proof>
+  <proof prover="0"><result status="valid" time="0.006399" steps="6"/></proof>
   </goal>
   <goal name="vc_accept.1" proved="true">
-  <proof prover="0"><result status="valid" time="0.013408" steps="10"/></proof>
+  <proof prover="0"><result status="valid" time="0.014545" steps="8"/></proof>
   </goal>
   <goal name="vc_accept.2" proved="true">
-  <proof prover="0"><result status="valid" time="0.010080" steps="8"/></proof>
+  <proof prover="0"><result status="valid" time="0.014334" steps="8"/></proof>
   </goal>
   <goal name="vc_accept.3" proved="true">
-  <proof prover="0"><result status="valid" time="0.006399" steps="8"/></proof>
+  <proof prover="0"><result status="valid" time="0.011943" steps="7"/></proof>
+  </goal>
+  <goal name="vc_accept.4" proved="true">
+  <proof prover="0"><result status="valid" time="0.017613" steps="147"/></proof>
+  </goal>
+  <goal name="vc_accept.5" proved="true">
+  <proof prover="0"><result status="valid" time="0.016808" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.6">
+  <proof prover="0"><result status="timeout" time="1.000000" steps="14263"/></proof>
+  <proof prover="1"><result status="timeout" time="1.000000" steps="797778"/></proof>
+  </goal>
+  <goal name="vc_accept.7" proved="true">
+  <proof prover="0"><result status="valid" time="0.006863" steps="194"/></proof>
+  </goal>
+  <goal name="vc_accept.8">
+  <proof prover="0"><result status="timeout" time="1.000000" steps="14180"/></proof>
+  <proof prover="1"><result status="timeout" time="1.000000" steps="755877"/></proof>
+  </goal>
+  <goal name="vc_accept.9">
+  <transf name="split_vc" >
+   <goal name="vc_accept.9.0">
+   <proof prover="0"><result status="timeout" time="1.000000" steps="8557"/></proof>
+   <proof prover="1"><result status="timeout" time="1.000000" steps="1159393"/></proof>
+   </goal>
+   <goal name="vc_accept.9.1">
+   <proof prover="0"><result status="timeout" time="1.000000" steps="19823"/></proof>
+   <proof prover="1"><result status="timeout" time="1.000000" steps="799577"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_accept.10" proved="true">
+  <proof prover="0"><result status="valid" time="0.014989" steps="163"/></proof>
+  </goal>
+  <goal name="vc_accept.11" proved="true">
+  <proof prover="0"><result status="valid" time="0.006348" steps="10"/></proof>
+  </goal>
+  <goal name="vc_accept.12" proved="true">
+  <proof prover="0"><result status="valid" time="0.012849" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.13" proved="true">
+  <proof prover="0"><result status="valid" time="0.014337" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.14" proved="true">
+  <proof prover="0"><result status="valid" time="0.012510" steps="12"/></proof>
+  </goal>
+  <goal name="vc_accept.15" proved="true">
+  <proof prover="0"><result status="valid" time="0.010080" steps="10"/></proof>
+  </goal>
+  <goal name="vc_accept.16" proved="true">
+  <proof prover="0"><result status="valid" time="0.014576" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.17" proved="true">
+  <proof prover="0"><result status="valid" time="0.018015" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.18" proved="true">
+  <proof prover="0"><result status="valid" time="0.023813" steps="12"/></proof>
+  </goal>
+  <goal name="vc_accept.19" proved="true">
+  <proof prover="0"><result status="valid" time="0.018984" steps="16"/></proof>
+  </goal>
+  <goal name="vc_accept.20" proved="true">
+  <proof prover="0"><result status="valid" time="0.013408" steps="12"/></proof>
+  </goal>
+  <goal name="vc_accept.21" proved="true">
+  <proof prover="0"><result status="valid" time="0.010496" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.22" proved="true">
+  <proof prover="0"><result status="valid" time="0.011182" steps="14"/></proof>
+  </goal>
+  <goal name="vc_accept.23" proved="true">
+  <proof prover="0"><result status="valid" time="0.009987" steps="12"/></proof>
   </goal>
  </transf>
  </goal>
