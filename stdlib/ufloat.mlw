@@ -214,19 +214,6 @@ module HelperLemmas
 
   use real.ExpLog
 
-  let lemma exp_sum_opposite (x : real)
-    ensures { forall x. exp(x) +. exp(-.x) >=. 2. }
-  =
-  assert {
-    exp(x) -. 2. +. exp(-.x)
-    = exp(x) *. (1. -. 2. *. exp(-.x) +. (exp(-.x) *. exp(-.x)))
-    = exp(x) *. (1. -. exp(-.x)) *. (1. -. exp(-.x))
-    by
-      exp(x) *. (1. -. exp(-.x)) *. (1. -. exp(-.x))
-      = 1. -. exp (x) -. exp (-.x) +. (exp(-.x) *. exp(-.x))
-      = (1. -. 2. *. exp(-.x) +. (exp(-.x) *. exp(-.x)))
-  }
-
   let ghost exp_approx_err (x x_approx x' a b :real)
     requires { abs (x_approx -. x) <=. x' *. a +. b }
     requires { x <=. x' }
