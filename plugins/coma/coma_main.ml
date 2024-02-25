@@ -85,6 +85,7 @@ let read_module env path (lenv,menv) (nm,dl) =
 let read_channel_coma env path file c =
   let ini = Mstr.empty, Mstr.empty in
   let ast = Coma_lexer.parse_channel file c in
+  if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   fst (List.fold_left (read_module env path) ini ast)
 
 let () = Env.register_format Env.base_language "coma" ["coma"] read_channel_coma
@@ -92,6 +93,7 @@ let () = Env.register_format Env.base_language "coma" ["coma"] read_channel_coma
 
 let read_channel_while env path file c =
   let uses, params, prec, ast = While_lexer.parse_channel file c in
+  if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let tuc = Theory.create_theory ~path (Ident.id_fresh "While") in
   let tuc = Theory.use_export tuc Theory.bool_theory in
   let tuc = List.fold_left (parse_simpl_use env Mstr.empty) tuc uses in
