@@ -78,7 +78,7 @@ let pty_int     = PTtyapp (Qident (mk_id "int"), [])
 let pty_list t  = PTtyapp (Qident (mk_id "list"),[t])
 let pty_listint = pty_list pty_int
 
-let cut   p e  = Coma.PEcut (p, e)
+let cut   p e  = Coma.PEcut (p, true, e)
 let sym   h    = Coma.PEsym (h)
 let lam   p e  = Coma.PElam (p, e)
 let (>>)  e d  = Coma.PEdef (e, true, [d])
