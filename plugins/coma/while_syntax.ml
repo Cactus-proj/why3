@@ -33,7 +33,7 @@ and pstmt_desc =
 
 type prec = term list
 type params = (ident * pty) list
-type prog = Coma.use list * params * prec * pstmt
+type prog = Coma.pdecl list * params * prec * pstmt
 
 let rec pp_stmt fmt {pstmt_desc=s} = let open Format in match s with
   | PShalt -> fprintf fmt "halt"
