@@ -30,13 +30,12 @@ prog:
 
 uses:
 | USE EXPORT tqualid
-  { let loc = floc $startpos $endpos in
-    While_syntax.Coma.Use (loc, While_syntax.Coma.Puseexport $3) }
+  { While_syntax.Coma.Use (While_syntax.Coma.Puseexport $3) }
 | USE boption(IMPORT) n = tqualid q = option(preceded(AS, uident))
   { let loc = floc $startpos $endpos in
     if $2 && q = None then Loc.warning ~loc warn_redundant_import
       "the keyword `import' is redundant here and can be omitted";
-    While_syntax.Coma.Use (loc, While_syntax.Coma.Puseimport ($2, n, q)) }
+    While_syntax.Coma.Use (While_syntax.Coma.Puseimport ($2, n, q)) }
 
 while_block:
 | while_stmt*

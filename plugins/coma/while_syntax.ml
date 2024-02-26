@@ -88,7 +88,7 @@ let (--)  e t  = Coma.PEapp (e, t)
 let (>>!)  e d  = mk_coma_expr (e >> d)
 let (>>>!) e dl = mk_coma_expr (e >>> dl)
 let (--!)  e t  = mk_coma_expr (e -- t)
-let esym   h    = mk_coma_expr (sym h)
+let esym   h    = mk_coma_expr (sym (Ptree.Qident h))
 let elam   p e  = mk_coma_expr (lam p e)
 let (!)    e    = mk_coma_expr (e)
 
