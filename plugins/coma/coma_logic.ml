@@ -560,6 +560,77 @@ and wox_expr e =
   let e = fill_wox rb e in
   if !rb then e else Ewox e
 
+exception CollisionHs of hsymbol
+exception CollisionVs of vsymbol
+
+let rec fill_wr hc lh lr wm al o =
+  let join_writes wmd =
+    let add _ s1 s2 = Some (Svs.union s1 s2) in
+    wm := Mhs.union add !wm wmd in
+  let add_writes wr lh lr d =
+    let wmd = ref Mhs.empty in
+    let d = fill_wr hc lh lr wmd [] d in
+    d, Mhs.map (fun s -> Svs.union s wr) !wmd in
+  let rec apply w mr pl al = match pl,al with
+    | (Pt _ | Pv _)::pl, (At _ | Av _ as a)::al ->
+        apply (Eapp (w, a)) mr pl al
+    | (Pr p)::pl, (Ar r as a)::al ->
+        apply (Eapp (w, a)) (Mvs.add p r mr) pl al
+    | (Pc (_,wr,_))::pl, (Ac d)::al ->
+        let inst wr r = Svs.add (Mvs.find_def r r mr) wr in
+        let wr = List.fold_left inst Svs.empty wr in
+        let d, wmd = add_writes wr lh lr d in
+        join_writes wmd;
+        apply (Eapp (w, Ac d)) mr pl al
+    | _, [] -> w | _ -> assert false in
+  match o with
+  | Eapp (e,a) ->
+      fill_wr hc lh lr wm (a::al) e
+  | Esym h ->
+      let lc,(_,pl) = try true, Mhs.find h lh
+        with Not_found -> false, Mhs.find h hc in
+      if lc then wm := Mhs.add h Svs.empty !wm;
+      apply o Mvs.empty pl al
+  | Elam (pl, e) ->
+      let llr = List.fold_left (fun lr -> function
+        | Pr r -> Svs.add_new (CollisionVs r) r lr
+        | Pt _ | Pv _ | Pc _ -> lr) lr pl in
+      let sh = List.fold_left (fun sh -> function
+        | Pc (h,wr,ql) -> Mhs.add h (wr,ql) sh
+        | Pt _ | Pv _ | Pr _ -> sh) Mhs.empty pl in
+      let die h _ _ = raise (CollisionHs h) in
+      let lh = Mhs.union die lh sh in
+      let w = fill_wr hc lh llr wm [] e in
+      let update lr = function
+        | Pt _ | Pv _ as p -> (lr,p)
+        | Pr r as p -> (Svs.add r lr, p)
+        | Pc (h,_wr,ql) -> (* TODO: warning? *)
+            let wr = Mhs.find_def Svs.empty h !wm in
+            let wr = Svs.inter wr lr in
+            (lr, Pc (h, Svs.elements wr, ql)) in
+      let _,pl = List.fold_left_map update lr pl in
+      wm := Mhs.set_diff !wm sh;
+      apply (Elam (pl, w)) Mvs.empty pl al
+  | Edef (e, flat, dfl) ->
+      Edef (fill_wr hc lh lr wm al e, flat, wr_defn hc lh lr wm dfl)
+  | Eset (e, vtl) ->
+      let add wr (r,_) = Svs.add r wr in
+      let wr = List.fold_left add Svs.empty vtl in
+      let e, wme = add_writes wr lh lr e in
+      join_writes wme;
+      Eset (e, vtl)
+  | Elet (e, vtl) ->
+      let add lr (r,_,b) = if b then Svs.add r lr else lr in
+      Elet (fill_wr hc lh (List.fold_left add lr vtl) wm al e, vtl)
+  | Ecut (f, b, e) -> Ecut (f, b, fill_wr hc lh lr wm al e)
+  | Ebox e -> Ebox (fill_wr hc lh lr wm al e)
+  | Ewox e -> Ewox (fill_wr hc lh lr wm al e)
+  | Eany -> Eany
+
+and wr_defn hc lh lr wm dfl =
+  let wr_expr d = fill_wr hc lh lr wm [] d in
+  List.map (fun (h,wr,pl,d) -> h, wr, pl, wr_expr d) dfl
+
 (* Top-level Coma definitions *)
 
 type context = (vsymbol list * param list) Mhs.t * cache
