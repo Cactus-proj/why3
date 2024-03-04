@@ -79,7 +79,6 @@ Lemma exp_sum_opposite :
   forall (x:Reals.Rdefinitions.R),
   (2%R <= ((Reals.Rtrigo_def.exp x) + (Reals.Rtrigo_def.exp (-x)%R))%R)%R.
 Proof.
-intros x.
 Admitted.
 
 (* Why3 comment *)
@@ -151,19 +150,3 @@ Lemma log10_increasing :
 Proof.
 Admitted.
 
-(* Unused content named one_le_two
-Proof.
-lra.
-Qed.
- *)
-(* Unused content named one_le_ten
-Proof.
-lra.
-
-Qed.
- *)
-(* Unused content named exp_sum_opposite
-Proof.
-intros x.
-Admitted.
- *)
