@@ -79,6 +79,7 @@ Lemma exp_sum_opposite :
   forall (x:Reals.Rdefinitions.R),
   (2%R <= ((Reals.Rtrigo_def.exp x) + (Reals.Rtrigo_def.exp (-x)%R))%R)%R.
 Proof.
+intros x.
 Admitted.
 
 (* Why3 comment *)
