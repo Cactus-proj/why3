@@ -6,14 +6,14 @@ module SinCosSingle
   use real.Trigonometry
 
   constant sin_error:real
-  axiom sin_error_bounds : 0. <=. sin_error <=. 1.
+  axiom sin_error_bounds : 0. <=. sin_error
   val function sin_approx (x:usingle) : usingle
     ensures {
       abs (to_real result -. sin (to_real x)) <=. abs (sin (to_real x)) *. sin_error
     }
 
   constant cos_error:real
-  axiom cos_error_bounds : 0. <=. cos_error <=. 1.
+  axiom cos_error_bounds : 0. <=. cos_error
   val function cos_approx (x:usingle) : usingle
     ensures {
       abs (to_real result -. cos (to_real x)) <=. abs (cos (to_real x)) *. cos_error
