@@ -76,7 +76,7 @@ type term_info = {
    * "Some (exact_t, rel_err, t', cst_err)" stands for
    * "|t - exact_t| <= rel_err * t' + cst_err", where |exact_t| <= t'
    *)
-  error : (term * term * term * term) option;
+  error : (term * term Mterm.t * term * term) option;
   (*
    * "Some (op, [x; y])" means that the term is the result of the FP operation
    * "op" on "x" and "y"
@@ -350,26 +350,89 @@ let term_to_str t =
   in
   Format.asprintf "%a" P.print_term t
 
+let grades = Hterm.create 64
+
+let get_grade t =
+  try Hterm.find grades t with
+  | Not_found -> (
+    match t.t_node with
+    | Tconst (ConstReal _) -> 1
+    | _ -> 5)
+
+let rec add_maps (m1 : 'a Mterm.t) (m2 : 'a Mterm.t) =
+  Mterm.fold
+    (fun key (value : 'a Mterm.t) (m : 'a Mterm.t) ->
+      try
+        let t = Mterm.find key m in
+        if Mterm.is_empty t then
+          if Mterm.is_empty value then
+            Mterm.replace Not_found key
+              (Mterm.add (one ++. one) Mterm.empty Mterm.empty)
+              m
+          else
+            let x = add_maps value (Mterm.add one Mterm.empty Mterm.empty) in
+            (* let e = Mterm.replace Not_found key x (assert false) in *)
+            assert false
+          (* Mterm.replace Not_found key *)
+          (*   (add_maps value (Mterm.add one Mterm.empty Mterm.empty)) *)
+          (*   m *)
+        else
+          assert false
+        (* Mterm.replace Not_found key (t ++. value) m *)
+      with
+      | Not_found -> assert false (*Mterm.add key value m*))
+    m1 m2
+
+let merge_errors terms_maps =
+  List.fold_left
+    (fun new_map map ->
+      Mterm.fold
+        (fun term value new_map ->
+          try
+            let t = Mterm.find term new_map in
+            Mterm.replace Not_found term (t ++. value) new_map
+          with
+          | Not_found -> Mterm.add term value new_map)
+        map new_map)
+    Mterm.empty terms_maps
+
 (* Error on an IEEE op when propagation is needed (eg. we have a forward error
    on t1 and/or on t2) *)
-let combine_uop_errors info uop t1 exact_t1 t1_rel_err t1' t1_cst_err t2
-    exact_t2 t2_rel_err t2' t2_cst_err r strat_for_t1 strat_for_t2 =
+let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : term Mterm.t) t1'
+    t1_cst_err t2 exact_t2 (t2_rel_err_map : term Mterm.t) t2' t2_cst_err r
+    strat_for_t1 strat_for_t2 =
   let ts = get_ts r in
   let eps = eps ts in
   let eta = eta ts in
   let to_real = to_real ts in
-  let rel_err, rel_err_simp =
+  let t1_rel_err =
+    Mterm.fold (fun k value t -> t +. (k *. value)) t1_rel_err_map zero
+  in
+  let t2_rel_err =
+    Mterm.fold (fun k value t -> t +. (k *. value)) t2_rel_err_map zero
+  in
+  let rel_err, rel_err_map =
     if is_uadd_ls uop || is_usub_ls uop then
       (* Relative error for addition and sustraction *)
-      (t1_rel_err +. t2_rel_err +. eps, t1_rel_err ++. t2_rel_err ++. eps)
+      ( t1_rel_err +. t2_rel_err +. eps,
+        merge_errors
+          [ t1_rel_err_map; t2_rel_err_map; Mterm.add eps one Mterm.empty ] )
     else
       (* Relative error for multiplication *)
+      let t1_rel_err_map =
+        Mterm.fold
+          (fun key value map -> Mterm.replace Not_found key (value ++. one) map)
+          t1_rel_err_map t1_rel_err_map
+      in
       ( eps
         +. (t1_rel_err +. t2_rel_err +. (t1_rel_err *. t2_rel_err))
            *. (one +. eps),
-        eps
-        ++. (t1_rel_err ++. t2_rel_err ++. (t1_rel_err **. t2_rel_err))
-            **. (one ++. eps) )
+        merge_errors
+          [
+            Mterm.add eps one Mterm.empty;
+            (t1_rel_err ++. t2_rel_err ++. (t1_rel_err **. t2_rel_err))
+            **. (one ++. eps);
+          ] )
   in
   let cst_err, cst_err_simp =
     if is_uadd_ls uop || is_usub_ls uop then
@@ -1135,6 +1198,10 @@ let init_symbols env printer =
   in
   let usingle_symbols = mk_ufloat_symbols usingle usingle_lemmas "usingle" in
   let udouble_symbols = mk_ufloat_symbols udouble udouble_lemmas "udouble" in
+  Hterm.add grades usingle_symbols.eps 2;
+  Hterm.add grades udouble_symbols.eps 2;
+  Hterm.add grades usingle_symbols.eta 3;
+  Hterm.add grades udouble_symbols.eta 3;
   symbols :=
     Some
       {

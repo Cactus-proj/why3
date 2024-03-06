@@ -6,9 +6,11 @@
 <prover id="1" name="Alt-Ergo" version="2.5.2" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="2" name="Z3" version="4.8.15" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="3" name="Alt-Ergo" version="2.5.2" alternative="FPA" timelimit="5" steplimit="0" memlimit="1000"/>
-<file format="whyml" proved="true">
+<prover id="4" name="CVC5" version="1.0.5" alternative="strings" timelimit="5" steplimit="0" memlimit="2000"/>
+<prover id="5" name="CVC4" version="1.7" timelimit="5" steplimit="0" memlimit="2000"/>
+<file format="whyml">
 <path name=".."/><path name="sin_cos.mlw"/>
-<theory name="SinCosSingle" proved="true">
+<theory name="SinCosSingle">
  <goal name="sin_simple_example&#39;vc" expl="VC for sin_simple_example" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="sin_simple_example&#39;vc.0" expl="postcondition" proved="true">
@@ -393,12 +395,12 @@
   </goal>
  </transf>
  </goal>
- <goal name="raytracer&#39;vc" expl="VC for raytracer" proved="true">
- <transf name="split_vc" proved="true" >
-  <goal name="raytracer&#39;vc.0" expl="postcondition" proved="true">
-  <transf name="inline_trivial" proved="true" >
-   <goal name="raytracer&#39;vc.0.0" expl="postcondition" proved="true">
-   <transf name="assert" proved="true" arg1="abs
+ <goal name="raytracer&#39;vc" expl="VC for raytracer">
+ <transf name="split_vc" >
+  <goal name="raytracer&#39;vc.0" expl="postcondition">
+  <transf name="inline_trivial" >
+   <goal name="raytracer&#39;vc.0.0" expl="postcondition">
+   <transf name="assert" arg1="abs
 (to_real
  (uadd
   (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
@@ -827,8 +829,17 @@
      </goal>
     </transf>
     </goal>
-    <goal name="raytracer&#39;vc.0.0.1" expl="postcondition" proved="true">
-    <proof prover="0"><result status="valid" time="0.093597" steps="13320"/></proof>
+    <goal name="raytracer&#39;vc.0.0.1" expl="postcondition">
+    <proof prover="0" memlimit="2000"><result status="timeout" time="5.000000" steps="510661"/></proof>
+    <transf name="simplify_computations" >
+     <goal name="raytracer&#39;vc.0.0.1.0" expl="postcondition">
+     <proof prover="0" memlimit="2000"><result status="timeout" time="5.000000" steps="388840"/></proof>
+     <proof prover="1" memlimit="2000"><result status="timeout" time="5.000000" steps="2520"/></proof>
+     <proof prover="3" memlimit="2000"><result status="timeout" time="5.000000" steps="2823"/></proof>
+     <proof prover="4"><undone/></proof>
+     <proof prover="5"><result status="timeout" time="5.000000" steps="478596"/></proof>
+     </goal>
+    </transf>
     </goal>
    </transf>
    </goal>
