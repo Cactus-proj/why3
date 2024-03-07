@@ -359,47 +359,76 @@ let get_grade t =
     | Tconst (ConstReal _) -> 1
     | _ -> 5)
 
-let rec add_maps (m1 : 'a Mterm.t) (m2 : 'a Mterm.t) =
-  Mterm.fold
-    (fun key (value : 'a Mterm.t) (m : 'a Mterm.t) ->
-      try
-        let t = Mterm.find key m in
-        if Mterm.is_empty t then
-          if Mterm.is_empty value then
-            Mterm.replace Not_found key
-              (Mterm.add (one ++. one) Mterm.empty Mterm.empty)
-              m
-          else
-            let x = add_maps value (Mterm.add one Mterm.empty Mterm.empty) in
-            (* let e = Mterm.replace Not_found key x (assert false) in *)
-            assert false
-          (* Mterm.replace Not_found key *)
-          (*   (add_maps value (Mterm.add one Mterm.empty Mterm.empty)) *)
-          (*   m *)
-        else
-          assert false
-        (* Mterm.replace Not_found key (t ++. value) m *)
-      with
-      | Not_found -> assert false (*Mterm.add key value m*))
-    m1 m2
+type my_map =
+  | End
+  | Map of my_map Mterm.t
 
-let merge_errors terms_maps =
-  List.fold_left
-    (fun new_map map ->
+let rec add_maps m1 m2 =
+  match m1 with
+  | End -> m2
+  | Map m1 -> (
+    match m2 with
+    | End -> Map m1
+    | Map m2 ->
       Mterm.fold
-        (fun term value new_map ->
-          try
-            let t = Mterm.find term new_map in
-            Mterm.replace Not_found term (t ++. value) new_map
-          with
-          | Not_found -> Mterm.add term value new_map)
-        map new_map)
-    Mterm.empty terms_maps
+        (fun key value m2 ->
+          match m2 with
+          | Map m2 -> (
+            try
+              let t = Mterm.find key m2 in
+              add_maps value t
+            with
+            | Not_found -> Map (Mterm.add key value m2))
+          | _ -> assert false)
+        m1 (Map m2))
+
+let rec mul_maps m1 m2 =
+  match m1 with
+  | End -> m2
+  | Map m1 -> (
+    match m2 with
+    | End -> Map m1
+    | Map m2 ->
+      Mterm.fold
+        (fun key value m ->
+          Mterm.fold
+            (fun key2 value2 m ->
+              let grade1 = get_grade key in
+              let grade2 = get_grade key2 in
+              let new_map =
+                if (t_equal key key2 && grade1 != 5) || grade1 > grade2 then
+                  let m =
+                    mul_maps value (Map (Mterm.add key2 value2 Mterm.empty))
+                  in
+                  Map (Mterm.add key m Mterm.empty)
+                else if grade1 < grade2 then
+                  let m =
+                    mul_maps value2 (Map (Mterm.add key value Mterm.empty))
+                  in
+                  Map (Mterm.add key2 m Mterm.empty)
+                else
+                  let t = key **. key2 in
+                  let m = mul_maps value value2 in
+                  Map (Mterm.add t m Mterm.empty)
+              in
+              add_maps m new_map)
+            m2 m)
+        m1 (Map m2))
+
+let rec map_to_term m =
+  match m with
+  | End -> one
+  | Map m ->
+    Mterm.fold
+      (fun key map t ->
+        let t' = map_to_term map in
+        t ++. (key **. t'))
+      m zero
 
 (* Error on an IEEE op when propagation is needed (eg. we have a forward error
    on t1 and/or on t2) *)
-let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : term Mterm.t) t1'
-    t1_cst_err t2 exact_t2 (t2_rel_err_map : term Mterm.t) t2' t2_cst_err r
+let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : my_map) t1'
+    t1_cst_err t2 exact_t2 (t2_rel_err_map : my_map) t2' t2_cst_err r
     strat_for_t1 strat_for_t2 =
   let ts = get_ts r in
   let eps = eps ts in
