@@ -18,6 +18,7 @@ open Theory
 open Ident
 open Task
 open Format
+open Number
 
 type ufloat_symbols = {
   ufloat_type : tysymbol;
@@ -68,33 +69,6 @@ type symbols = {
 
 let symbols = ref None
 let ( !! ) s = Option.get !s
-
-(* This type corresponds to the numeric info we have on a real/float term *)
-type term_info = {
-  (*
-   * Forward error associated to a real term "exact_t"
-   * "Some (exact_t, rel_err, t', cst_err)" stands for
-   * "|t - exact_t| <= rel_err * t' + cst_err", where |exact_t| <= t'
-   *)
-  error : (term * term Mterm.t * term * term) option;
-  (*
-   * "Some (op, [x; y])" means that the term is the result of the FP operation
-   * "op" on "x" and "y"
-   *)
-  ieee_op : (lsymbol * term list) option;
-}
-
-type info = {
-  terms_info : term_info Mterm.t;
-  (*
-   * An entry '(i, j, exact_fn, rel_err, fn', cst_err)' for a ls 'fn' means that
-   * `forall k. i <= k < j -> |fn k - exact_fn k| <= fn' k * rel_err + cst_err`
-   * This is used for sum error propagation
-   *)
-  fns_info : (term option * term option * term * term * term * term) Mls.t;
-  ls_defs : term Mls.t;
-}
-
 let default_strat () = Sdo_nothing
 
 let zero =
@@ -188,7 +162,26 @@ let add_simp t1 t2 =
   else if is_zero t2 then
     t1
   else
-    add t1 t2
+    match (t1.t_node, t2.t_node) with
+    | Tconst (Constant.ConstReal r1), Tconst (Constant.ConstReal r2) ->
+      if
+        r1.rl_kind = r2.rl_kind
+        && BigInt.compare r1.Number.rl_real.rv_pow2 r2.Number.rl_real.rv_pow2
+           = 0
+        && BigInt.compare r1.Number.rl_real.rv_pow5 r2.Number.rl_real.rv_pow5
+           = 0
+      then
+        let rv_sig =
+          BigInt.add r1.Number.rl_real.rv_sig r2.Number.rl_real.Number.rv_sig
+        in
+        let r =
+          Constant.real_const ~pow2:r1.Number.rl_real.Number.rv_pow2
+            ~pow5:r1.Number.rl_real.Number.rv_pow5 rv_sig
+        in
+        t_const r ty_real
+      else
+        add t1 t2
+    | _ -> add t1 t2
 
 let sub t1 t2 = fs_app !!symbols.sub [ t1; t2 ] ty_real
 
@@ -282,25 +275,6 @@ let real_fun ieee_type =
   else
     failwith (asprintf "Unsupported type %a" Pretty.print_ts ieee_type)
 
-let get_info info t =
-  try Mterm.find t info with
-  | Not_found -> { error = None; ieee_op = None }
-
-let add_fw_error info t error =
-  let t =
-    match t.t_node with
-    | Tapp (ls, [ t ]) when is_to_real_ls ls -> t
-    | _ -> t
-  in
-  let t_info = get_info info t in
-  let t_info = { t_info with error = Some error } in
-  Mterm.add t t_info info
-
-let add_ieee_op info ls t args =
-  let t_info = get_info info t in
-  let t_info = { t_info with ieee_op = Some (ls, args) } in
-  Mterm.add t t_info info
-
 let get_ts t =
   match t.t_ty with
   | None -> assert false
@@ -350,161 +324,212 @@ let term_to_str t =
   in
   Format.asprintf "%a" P.print_term t
 
+type my_map =
+  | End
+  | Map of term * my_map Mterm.t
+
+let singleton_map t =
+  match t.t_node with
+  | Tconst (Constant.ConstReal _) -> Map (t, Mterm.empty)
+  | _ -> Map (zero, Mterm.add t End Mterm.empty)
+
+let rec map_to_term m =
+  match m with
+  | End -> one
+  | Map (cst, m) ->
+    cst
+    ++. Mterm.fold
+          (fun key map t ->
+            let t' = map_to_term map in
+            t ++. (key **. t'))
+          m zero
+
+let rec add_maps m1 m2 =
+  match (m1, m2) with
+  | End, End -> singleton_map (one ++. one)
+  | End, Map (cst, m2) -> Map (one ++. cst, m2)
+  | Map (cst, m1), End -> Map (one ++. cst, m1)
+  | Map (cst1, m1), Map (cst2, m2) ->
+    Map
+      ( cst1 ++. cst2,
+        Mterm.fold
+          (fun key value m2 ->
+            try
+              let t = Mterm.find key m2 in
+              let m = add_maps value t in
+              Mterm.add key m m2
+            with
+            | Not_found -> Mterm.add key value m2)
+          m1 m2 )
+
 let grades = Hterm.create 64
 
 let get_grade t =
   try Hterm.find grades t with
   | Not_found -> (
     match t.t_node with
-    | Tconst (ConstReal _) -> 1
+    | Tconst (Constant.ConstReal _) -> 1
     | _ -> 5)
-
-type my_map =
-  | End
-  | Map of my_map Mterm.t
-
-let rec add_maps m1 m2 =
-  match m1 with
-  | End -> m2
-  | Map m1 -> (
-    match m2 with
-    | End -> Map m1
-    | Map m2 ->
-      Mterm.fold
-        (fun key value m2 ->
-          match m2 with
-          | Map m2 -> (
-            try
-              let t = Mterm.find key m2 in
-              add_maps value t
-            with
-            | Not_found -> Map (Mterm.add key value m2))
-          | _ -> assert false)
-        m1 (Map m2))
 
 let rec mul_maps m1 m2 =
   match m1 with
   | End -> m2
-  | Map m1 -> (
+  | Map (cst1, m1) -> (
     match m2 with
-    | End -> Map m1
-    | Map m2 ->
-      Mterm.fold
-        (fun key value m ->
+    | End -> Map (cst1, m1)
+    | Map (cst2, m2) ->
+      let m1 = Mterm.add cst1 End m1 in
+      let m2 = Mterm.add cst2 End m2 in
+      Map
+        ( cst1 **. cst2,
           Mterm.fold
-            (fun key2 value2 m ->
-              let grade1 = get_grade key in
-              let grade2 = get_grade key2 in
-              let new_map =
-                if (t_equal key key2 && grade1 != 5) || grade1 > grade2 then
-                  let m =
-                    mul_maps value (Map (Mterm.add key2 value2 Mterm.empty))
-                  in
-                  Map (Mterm.add key m Mterm.empty)
-                else if grade1 < grade2 then
-                  let m =
-                    mul_maps value2 (Map (Mterm.add key value Mterm.empty))
-                  in
-                  Map (Mterm.add key2 m Mterm.empty)
-                else
-                  let t = key **. key2 in
-                  let m = mul_maps value value2 in
-                  Map (Mterm.add t m Mterm.empty)
-              in
-              add_maps m new_map)
-            m2 m)
-        m1 (Map m2))
+            (fun key value (m : my_map Mterm.t) ->
+              Mterm.fold
+                (fun key2 value2 (m : my_map Mterm.t) ->
+                  if t_equal cst1 key && t_equal cst2 key2 then
+                    m
+                  else
+                    let grade1 = get_grade key in
+                    let grade2 = get_grade key2 in
+                    let new_map =
+                      if (t_equal key key2 && grade1 != 5) || grade1 > grade2
+                      then
+                        let m =
+                          mul_maps value
+                            (Map (zero, Mterm.add key2 value2 Mterm.empty))
+                        in
+                        Map (zero, Mterm.add key m Mterm.empty)
+                      else if grade1 < grade2 then
+                        let m =
+                          mul_maps value2
+                            (Map (zero, Mterm.add key value Mterm.empty))
+                        in
+                        Map (zero, Mterm.add key2 m Mterm.empty)
+                      else
+                        let t = key **. key2 in
+                        let m = mul_maps value value2 in
+                        Map (zero, Mterm.add t m Mterm.empty)
+                    in
+                    let m = Map (zero, m) in
+                    match add_maps m new_map with
+                    | End -> Mterm.empty
+                    | Map (_, m) -> m)
+                m2 m)
+            m1 Mterm.empty ))
 
-let rec map_to_term m =
-  match m with
-  | End -> one
-  | Map m ->
-    Mterm.fold
-      (fun key map t ->
-        let t' = map_to_term map in
-        t ++. (key **. t'))
-      m zero
+let ( ++ ) x y = add_maps x y
+let ( ** ) x y = mul_maps x y
+
+(* This type corresponds to the numeric info we have on a real/float term *)
+type term_info = {
+  (*
+   * Forward error associated to a real term "exact_t"
+   * "Some (exact_t, rel_err, t', cst_err)" stands for
+   * "|t - exact_t| <= rel_err * t' + cst_err", where |exact_t| <= t'
+   *)
+  error : (term * my_map * term * my_map) option;
+  (*
+   * "Some (op, [x; y])" means that the term is the result of the FP operation
+   * "op" on "x" and "y"
+   *)
+  ieee_op : (lsymbol * term list) option;
+}
+
+type info = {
+  terms_info : term_info Mterm.t;
+  (*
+   * An entry '(i, j, exact_fn, rel_err, fn', cst_err)' for a ls 'fn' means that
+   * `forall k. i <= k < j -> |fn k - exact_fn k| <= fn' k * rel_err + cst_err`
+   * This is used for sum error propagation
+   *)
+  fns_info : (term option * term option * term * my_map * term * my_map) Mls.t;
+  ls_defs : term Mls.t;
+}
+
+let get_info info t =
+  try Mterm.find t info with
+  | Not_found -> { error = None; ieee_op = None }
+
+let add_fw_error info t error =
+  let t =
+    match t.t_node with
+    | Tapp (ls, [ t ]) when is_to_real_ls ls -> t
+    | _ -> t
+  in
+  let t_info = get_info info t in
+  let t_info = { t_info with error = Some error } in
+  Mterm.add t t_info info
+
+let add_ieee_op info ls t args =
+  let t_info = get_info info t in
+  let t_info = { t_info with ieee_op = Some (ls, args) } in
+  Mterm.add t t_info info
 
 (* Error on an IEEE op when propagation is needed (eg. we have a forward error
    on t1 and/or on t2) *)
 let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : my_map) t1'
-    t1_cst_err t2 exact_t2 (t2_rel_err_map : my_map) t2' t2_cst_err r
+    t1_cst_err_map t2 exact_t2 (t2_rel_err_map : my_map) t2' t2_cst_err_map r
     strat_for_t1 strat_for_t2 =
   let ts = get_ts r in
   let eps = eps ts in
   let eta = eta ts in
   let to_real = to_real ts in
-  let t1_rel_err =
-    Mterm.fold (fun k value t -> t +. (k *. value)) t1_rel_err_map zero
-  in
-  let t2_rel_err =
-    Mterm.fold (fun k value t -> t +. (k *. value)) t2_rel_err_map zero
-  in
+  let t1_rel_err = map_to_term t1_rel_err_map in
+  let t2_rel_err = map_to_term t2_rel_err_map in
+  let t1_cst_err = map_to_term t1_cst_err_map in
+  let t2_cst_err = map_to_term t2_cst_err_map in
+  let eps_map = singleton_map eps in
+  let eps_plus_one_map = eps_map ++ singleton_map one in
   let rel_err, rel_err_map =
     if is_uadd_ls uop || is_usub_ls uop then
       (* Relative error for addition and sustraction *)
       ( t1_rel_err +. t2_rel_err +. eps,
-        merge_errors
-          [ t1_rel_err_map; t2_rel_err_map; Mterm.add eps one Mterm.empty ] )
+        t1_rel_err_map ++ t2_rel_err_map ++ eps_map )
     else
       (* Relative error for multiplication *)
-      let t1_rel_err_map =
-        Mterm.fold
-          (fun key value map -> Mterm.replace Not_found key (value ++. one) map)
-          t1_rel_err_map t1_rel_err_map
-      in
       ( eps
         +. (t1_rel_err +. t2_rel_err +. (t1_rel_err *. t2_rel_err))
            *. (one +. eps),
-        merge_errors
-          [
-            Mterm.add eps one Mterm.empty;
-            (t1_rel_err ++. t2_rel_err ++. (t1_rel_err **. t2_rel_err))
-            **. (one ++. eps);
-          ] )
+        eps_map
+        ++ (t1_rel_err_map ++ t2_rel_err_map
+           ++ (t1_rel_err_map ** t2_rel_err_map))
+           ** eps_plus_one_map )
   in
-  let cst_err, cst_err_simp =
+  let cst_err, cst_err_map =
     if is_uadd_ls uop || is_usub_ls uop then
       (* Constant error for addition and sustraction *)
       ( ((one +. eps +. t2_rel_err) *. t1_cst_err)
         +. ((one +. eps +. t1_rel_err) *. t2_cst_err),
-        ((one ++. eps ++. t2_rel_err) **. t1_cst_err)
-        ++. ((one ++. eps ++. t1_rel_err) **. t2_cst_err) )
+        ((eps_plus_one_map ++ t2_rel_err_map) ** t1_cst_err_map)
+        ++ ((eps_plus_one_map ++ t1_rel_err_map) ** t2_cst_err_map) )
     else
       (* Constant error for multiplication *)
+      (* TODO : Add t1' in grades map with value 5 ? *)
       ( (((t2_cst_err +. (t2_cst_err *. t1_rel_err)) *. t1')
         +. ((t1_cst_err +. (t1_cst_err *. t2_rel_err)) *. t2')
         +. (t1_cst_err *. t2_cst_err))
         *. (one +. eps)
         +. eta,
-        ((one ++. eps) **. (t2_cst_err ++. (t2_cst_err **. t1_rel_err)))
-        **. t1'
-        ++. ((one ++. eps) **. (t1_cst_err ++. (t1_cst_err **. t2_rel_err)))
-            **. t2'
-        ++. ((one ++. eps) **. t1_cst_err **. t2_cst_err)
-        ++. eta )
+        ((t2_cst_err_map ++ (t2_cst_err_map ** t1_rel_err_map))
+         ** singleton_map t1'
+        ++ (t1_cst_err_map ++ (t1_cst_err_map ** t2_rel_err_map))
+           ** singleton_map t2'
+        ++ (t1_cst_err_map ** t2_cst_err_map))
+        ** eps_plus_one_map
+        ++ singleton_map eta )
   in
-  let total_err =
-    if is_uadd_ls uop || is_usub_ls uop then
-      (rel_err *. (t1' +. t2')) +. cst_err
-    else
-      (rel_err *. (t1' *. t2')) +. cst_err
-  in
-  let total_err_simp =
-    if is_uadd_ls uop || is_usub_ls uop then
-      (rel_err **. (t1' ++. t2')) ++. cst_err
-    else
-      (rel_err **. t1' **. t2') ++. cst_err
-  in
-  let exact, exact' =
+  let exact, exact', exact'_map =
     if is_uadd_ls uop then
-      (exact_t1 +. exact_t2, t1' ++. t2')
+      (exact_t1 +. exact_t2, t1' +. t2', singleton_map (t1' ++. t2'))
     else if is_usub_ls uop then
-      (exact_t1 -. exact_t2, t1' ++. t2')
+      (exact_t1 -. exact_t2, t1' +. t2', singleton_map (t1' ++. t2'))
     else
-      (exact_t1 *. exact_t2, t1' **. t2')
+      (exact_t1 *. exact_t2, t1' *. t2', singleton_map (t1' **. t2'))
   in
-  let info = add_fw_error info r (exact, rel_err_simp, exact', cst_err_simp) in
+  let total_err = (rel_err *. exact') +. cst_err in
+  let total_err_map = (rel_err_map ** exact'_map) ++ cst_err_map in
+  let total_err_simp = map_to_term total_err_map in
+  let info = add_fw_error info r (exact, rel_err_map, exact', cst_err_map) in
   let str = string_of_ufloat_type_and_op ts uop in
   let strat =
     Sapply_trans
@@ -555,12 +580,14 @@ let basic_uop_error info uop r t1 t2 =
   in
   let cst_err =
     if is_umul_ls uop then
-      eta
+      singleton_map eta
     else
-      zero
+      singleton_map zero
   in
-  let total_err = (eps *. abs exact) ++. cst_err in
-  let info = add_fw_error info r (exact, eps, abs exact, cst_err) in
+  let total_err = (eps *. abs exact) ++. map_to_term cst_err in
+  let info =
+    add_fw_error info r (exact, singleton_map eps, abs exact, cst_err)
+  in
   let f = abs (to_real r -. exact) <=. total_err in
   (info, f, default_strat ())
 
@@ -578,13 +605,19 @@ let use_ieee_thms info uop r t1 t2 strat_for_t1 strat_for_t2 =
     let combine_errors = combine_uop_errors info uop in
     let combine_errors =
       match t1_info.error with
-      | None -> combine_errors t1 (to_real t1) zero (abs (to_real t1)) zero
+      | None ->
+        combine_errors t1 (to_real t1) (singleton_map zero)
+          (abs (to_real t1))
+          (singleton_map zero)
       | Some (exact_t1, rel_err, t1', cst_err) ->
         combine_errors t1 exact_t1 rel_err t1' cst_err
     in
     let combine_errors =
       match t2_info.error with
-      | None -> combine_errors t2 (to_real t2) zero (abs (to_real t2)) zero
+      | None ->
+        combine_errors t2 (to_real t2) (singleton_map zero)
+          (abs (to_real t2))
+          (singleton_map zero)
       | Some (exact_t2, rel_err, t2', cst_err) ->
         combine_errors t2 exact_t2 rel_err t2' cst_err
     in
@@ -636,25 +669,34 @@ let get_known_fn_and_args t x =
 (* Returns the forward error formula associated with the propagation lemma of
    the function `fn` *)
 let get_fn_errs info fn app_approx arg_approx =
-  let exact_arg, arg_rel_err, arg', arg_cst_err =
+  let exact_arg, arg_rel_err_map, arg', arg_cst_err_map =
     Option.get (get_info info.terms_info arg_approx).error
   in
-  let _, fn_rel_err, _, fn_cst_err =
+  let _, fn_rel_err_map, _, fn_cst_err_map =
     Option.get (get_info info.terms_info app_approx).error
   in
+  let arg_rel_err = map_to_term arg_rel_err_map in
+  let arg_cst_err = map_to_term arg_cst_err_map in
+  let fn_rel_err = map_to_term fn_rel_err_map in
+  let fn_cst_err = map_to_term fn_cst_err_map in
   if ls_equal fn !!symbols.exp then
     let cst_err = fn_cst_err in
-    let cst_err_simp = fn_cst_err in
+    let cst_err_map = fn_cst_err_map in
     let a = fs_app fn [ (arg_rel_err *. arg') +. arg_cst_err ] ty_real in
-    let a_simp = fs_app fn [ (arg_rel_err **. arg') ++. arg_cst_err ] ty_real in
+    let a_map =
+      singleton_map
+        (fs_app fn [ (arg_rel_err **. arg') ++. arg_cst_err ] ty_real)
+    in
     let rel_err = fn_rel_err +. ((a -. one) *. (one +. fn_rel_err)) in
-    let rel_err_simp =
-      fn_rel_err ++. ((a_simp --. one) **. (one ++. fn_rel_err))
+    let rel_err_map =
+      fn_rel_err_map
+      ++ (a_map ++ singleton_map (minus one))
+         ** (singleton_map one ++ fn_rel_err_map)
     in
     ( rel_err,
-      rel_err_simp,
+      rel_err_map,
       cst_err,
-      cst_err_simp,
+      cst_err_map,
       fs_app fn [ exact_arg ] ty_real,
       3 )
   else if
@@ -677,14 +719,17 @@ let get_fn_errs info fn app_approx arg_approx =
           ty_real
     in
     let cst_err = (minus a *. (one +. fn_rel_err)) +. fn_cst_err in
-    let cst_err_simp =
-      (minus_simp a_simp **. (one ++. fn_rel_err)) ++. fn_cst_err
+    let cst_err_map =
+      singleton_map (minus_simp a_simp)
+      ** (singleton_map one ++ fn_rel_err_map)
+      ++ fn_cst_err_map
     in
     let rel_err = fn_rel_err in
+    let rel_err_map = fn_rel_err_map in
     ( rel_err,
-      rel_err,
+      rel_err_map,
       cst_err,
-      cst_err_simp,
+      cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       4 )
   else if ls_equal fn !!symbols.sin || ls_equal fn !!symbols.cos then
@@ -692,15 +737,17 @@ let get_fn_errs info fn app_approx arg_approx =
       (((arg_rel_err *. arg') +. arg_cst_err) *. (one +. fn_rel_err))
       +. fn_cst_err
     in
-    let cst_err_simp =
-      (((arg_rel_err **. arg') ++. arg_cst_err) **. (one ++. fn_rel_err))
-      ++. fn_cst_err
+    let cst_err_map =
+      ((arg_rel_err_map ** singleton_map arg') ++ arg_cst_err_map)
+      ** (singleton_map one ++ fn_rel_err_map)
+      ++ fn_cst_err_map
     in
     let rel_err = fn_rel_err in
+    let rel_err_map = fn_rel_err_map in
     ( rel_err,
-      rel_err,
+      rel_err_map,
       cst_err,
-      cst_err_simp,
+      cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       3 )
   else
@@ -718,7 +765,7 @@ let apply_fn_thm info fn app_approx arg_approx strat =
   let exact_app = fs_app fn [ exact_arg ] ty_real in
   let fn_str = fn.ls_name.id_string in
   let ty_str = string_of_ufloat_type (get_ts app_approx) in
-  let rel_err, rel_err_simp, cst_err, cst_err_simp, app', nb =
+  let rel_err, rel_err_map, cst_err, cst_err_map, app', nb =
     get_fn_errs info fn app_approx arg_approx
   in
   let strat =
@@ -728,10 +775,11 @@ let apply_fn_thm info fn app_approx arg_approx strat =
         [ strat ] @ List.init nb (fun _ -> Sdo_nothing) )
   in
   let total_err = (rel_err *. app') +. cst_err in
-  let total_err_simp = (app' **. rel_err_simp) ++. cst_err_simp in
+  let total_err_map = (singleton_map app' ** rel_err_map) ++ cst_err_map in
+  let total_err_simp = map_to_term total_err_map in
   let term_info =
     add_fw_error info.terms_info app_approx
-      (exact_app, rel_err_simp, app', cst_err_simp)
+      (exact_app, rel_err_map, app', cst_err_map)
   in
   let t_func_app = apply_higher_order_sym info.ls_defs app_approx in
   let left = abs (to_real t_func_app -. exact_app) in
@@ -754,7 +802,7 @@ let apply_fn_thm info fn app_approx arg_approx strat =
 (* Returns the forward error formula and the strat associated with the
    application of the propagation lemma for the sum. *)
 let apply_sum_thm info sum_approx _fn_approx (fn, i, j) =
-  let _, sum_rel_err, sum'', sum_cst_err =
+  let _, sum_rel_err_map, sum'', sum_cst_err_map =
     Option.get (get_info info.terms_info sum_approx).error
   in
   let f'' =
@@ -762,18 +810,30 @@ let apply_sum_thm info sum_approx _fn_approx (fn, i, j) =
     | Tapp (_, [ f''; _; _ ]) -> f''
     | _ -> assert false
   in
-  let _, _, exact_fn, fn_rel_err, fn', fn_cst_err = Mls.find fn info.fns_info in
+  let _, _, exact_fn, fn_rel_err_map, fn', fn_cst_err_map =
+    Mls.find fn info.fns_info
+  in
   let to_real = to_real (get_ts sum_approx) in
   let exact_sum = fs_app !!symbols.sum [ exact_fn; i; j ] ty_real in
   let sum' = fs_app !!symbols.sum [ fn'; i; j ] ty_real in
   let ty_str = string_of_ufloat_type (get_ts sum_approx) in
-  let rel_err = fn_rel_err +. (sum_rel_err *. (one +. fn_rel_err)) in
-  let rel_err_simp = fn_rel_err ++. (sum_rel_err **. (one ++. fn_rel_err)) in
-  let cst_err =
-    (fn_cst_err *. from_int j *. (one +. sum_rel_err)) +. sum_cst_err
+  let rel_err =
+    map_to_term fn_rel_err_map
+    +. (map_to_term sum_rel_err_map *. (one +. map_to_term fn_rel_err_map))
   in
-  let cst_err_simp =
-    (fn_cst_err **. from_int j **. (one ++. sum_rel_err)) ++. sum_cst_err
+  let rel_err_map =
+    fn_rel_err_map ++ (sum_rel_err_map ** (singleton_map one ++ fn_rel_err_map))
+  in
+  let cst_err =
+    map_to_term fn_cst_err_map *. from_int j
+    *. (one +. map_to_term sum_rel_err_map)
+    +. map_to_term sum_cst_err_map
+  in
+  let cst_err_map =
+    fn_cst_err_map
+    ** singleton_map (from_int j)
+    ** (singleton_map one ++ sum_rel_err_map)
+    ++ sum_cst_err_map
   in
   let strat =
     Sapply_trans
@@ -786,10 +846,11 @@ let apply_sum_thm info sum_approx _fn_approx (fn, i, j) =
         List.init 5 (fun _ -> Sdo_nothing) )
   in
   let total_err = (rel_err *. sum') +. cst_err in
-  let total_err_simp = (sum' **. rel_err_simp) ++. cst_err_simp in
+  let total_err_map = (singleton_map sum' ** rel_err_map) ++ cst_err_map in
+  let total_err_simp = map_to_term total_err_map in
   let term_info =
     add_fw_error info.terms_info sum_approx
-      (exact_sum, rel_err_simp, sum', cst_err_simp)
+      (exact_sum, rel_err_map, sum', cst_err_map)
   in
   let t_func_app = apply_higher_order_sym info.ls_defs sum_approx in
   let left = abs (to_real t_func_app -. exact_sum) in
@@ -882,11 +943,14 @@ let rec get_error_fmlas info t =
     (* No propagation needed *)
     | None -> (terms_info, None, strat)
     (* The error doesn't change since the float minus operation is exact *)
-    | Some (exact_x, rel_err, x', cst_err) ->
+    | Some (exact_x, rel_err_map, x', cst_err_map) ->
       let exact = minus exact_x in
-      let f = abs (to_real t -. exact) <=. (rel_err **. x') ++. cst_err in
+      let f =
+        abs (to_real t -. exact)
+        <=. (map_to_term rel_err_map **. x') ++. map_to_term cst_err_map
+      in
       let terms_info =
-        add_fw_error terms_info t (exact, rel_err, x', cst_err)
+        add_fw_error terms_info t (exact, rel_err_map, x', cst_err_map)
       in
       (terms_info, Some f, strat))
   (* `t` is the result of an IEEE addition/sustraction/multiplication *)
@@ -942,42 +1006,42 @@ let rec get_error_fmlas info t =
 let parse_error is_match exact t =
   (* If it we don't find a "relative" error, then we have an absolute error of
      `t` *)
-  let abs_err = (exact, zero, zero, t) in
+  let abs_err = (exact, singleton_map zero, zero, singleton_map t) in
   let rec parse t =
     if is_match t then
-      ((exact, one, t, zero), true)
+      ((exact, singleton_map one, t, singleton_map zero), true)
     else
       match t.t_node with
       | Tapp (_ls, [ t1; t2 ]) when is_add_ls _ls ->
-        let (a, factor, a', cst), _ = parse t1 in
-        if is_zero factor then
-          let (a, factor, a', cst), _ = parse t2 in
-          if is_zero factor then
+        let (a, factor_map, a', cst_map), _ = parse t1 in
+        if is_zero (map_to_term factor_map) then
+          let (a, factor_map, a', cst_map), _ = parse t2 in
+          if is_zero (map_to_term factor_map) then
             (abs_err, false)
           else
-            ((a, factor, a', cst ++. t1), false)
+            ((a, factor_map, a', cst_map ++ singleton_map t1), false)
         else
-          ((a, factor, a', cst ++. t2), false)
+          ((a, factor_map, a', cst_map ++ singleton_map t2), false)
       | Tapp (_ls, [ t1; t2 ]) when is_sub_ls _ls ->
-        let (a, factor, a', cst), _ = parse t1 in
-        if is_zero factor then
+        let (a, factor_map, a', cst_map), _ = parse t1 in
+        if is_zero (map_to_term factor_map) then
           (abs_err, false)
         else
-          ((a, factor, a', cst --. t2), false)
+          ((a, factor_map, a', cst_map ++ singleton_map (minus_simp t2)), false)
       | Tapp (_ls, [ t1; t2 ]) when is_mul_ls _ls ->
-        let (a, factor, a', cst), is_factor = parse t1 in
-        if is_zero factor then
-          let (a, factor, a', cst), is_factor = parse t2 in
-          if is_zero factor then
+        let (a, factor_map, a', cst_map), is_factor = parse t1 in
+        if is_zero (map_to_term factor_map) then
+          let (a, factor_map, a', cst), is_factor = parse t2 in
+          if is_zero (map_to_term factor_map) then
             (abs_err, false)
           else if is_factor then
-            ((a, factor **. t1, a', cst), true)
+            ((a, factor_map ** singleton_map t1, a', cst), true)
           else
-            ((a, factor, a', cst **. t2), false)
+            ((a, factor_map, a', cst_map ** singleton_map t2), false)
         else if is_factor then
-          ((a, factor **. t2, a', cst), true)
+          ((a, factor_map ** singleton_map t2, a', cst_map), true)
         else
-          ((a, factor, a', cst **. t2), false)
+          ((a, factor_map, a', cst_map ** singleton_map t2), false)
       | _ -> (abs_err, false)
   in
   fst (parse t)
