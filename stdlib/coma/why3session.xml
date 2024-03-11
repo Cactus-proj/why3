@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml">
+<path name=".."/><path name="coma.mlw"/>
+<theory name="Size" proved="true">
+ <goal name="size_forest&#39;vc" expl="VC for size_forest" proved="true">
+ <proof prover="2"><result status="valid" time="0.006787" steps="10"/></proof>
+ </goal>
+ <goal name="size_tree&#39;vc" expl="VC for size_tree" proved="true">
+ <proof prover="2"><result status="valid" time="0.010317" steps="10"/></proof>
+ </goal>
+</theory>
+<theory name="Binom" proved="true">
+ <goal name="comb&#39;vc" expl="VC for comb" proved="true">
+ <proof prover="2"><result status="valid" time="0.014768" steps="34"/></proof>
+ </goal>
+ <goal name="prop1&#39;vc" expl="VC for prop1" proved="true">
+ <proof prover="2"><result status="valid" time="0.023384" steps="146"/></proof>
+ </goal>
+ <goal name="prop2&#39;vc" expl="VC for prop2" proved="true">
+ <proof prover="2"><result status="valid" time="0.106964" steps="899"/></proof>
+ </goal>
+ <goal name="prop3&#39;vc" expl="VC for prop3" proved="true">
+ <proof prover="2"><result status="valid" time="0.007110" steps="18"/></proof>
+ </goal>
+</theory>
+<theory name="Regexp">
+ <goal name="merge_rigth">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.022528" steps="49"/></proof>
+ </goal>
+ <goal name="merge_rigth2">
+ <transf name="split_vc" >
+  <goal name="merge_rigth2.0">
+  <proof prover="0" obsolete="true"><result status="timeout" time="5.000000" steps="646104"/></proof>
+  <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="5199068"/></proof>
+  <proof prover="2" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="97004"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="merge_left2">
+ <transf name="split_vc" >
+  <goal name="merge_left2.0">
+  <proof prover="0" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="543558"/></proof>
+  <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="6336693"/></proof>
+  <proof prover="2" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="106578"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="merge_left">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.023957" steps="62"/></proof>
+ </goal>
+ <goal name="nul_interval">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.023713" steps="36"/></proof>
+ </goal>
+ <goal name="mem_concat_eps">
+ <proof prover="1" obsolete="true"><result status="valid" time="1.782891" steps="2432871"/></proof>
+ </goal>
+ <goal name="w0">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.014578" steps="60"/></proof>
+ </goal>
+ <goal name="w1">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.016032" steps="94"/></proof>
+ </goal>
+ <goal name="unfold_star">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.066077" steps="714"/></proof>
+ </goal>
+ <goal name="mem_star_nonempty">
+ <transf name="split_vc" >
+  <goal name="mem_star_nonempty.0">
+  </goal>
+ </transf>
+ </goal>
+ <goal name="mem_star_concat">
+ <transf name="split_vc" >
+  <goal name="mem_star_concat.0">
+  <proof prover="2" timelimit="5" obsolete="true"><result status="valid" time="1.509225" steps="25654"/></proof>
+  </goal>
+  <goal name="mem_star_concat.1">
+  <proof prover="1" timelimit="1" obsolete="true"><result status="valid" time="0.071603" steps="290556"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="mem_cat_char_ax">
+ <proof prover="0" obsolete="true"><result status="valid" time="0.355577" steps="87205"/></proof>
+ </goal>
+ <goal name="concat_assoc">
+ <proof prover="2" obsolete="true"><result status="valid" time="0.918313" steps="12857"/></proof>
+ </goal>
+ <goal name="concat_split">
+ <proof prover="2" timelimit="5" obsolete="true"><result status="valid" time="3.982479" steps="63663"/></proof>
+ </goal>
+</theory>
+</file>
+</why3session>
