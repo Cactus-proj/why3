@@ -24,7 +24,7 @@ module SinCosSingle
     ensures {
       abs (to_real result -. sin(to_real x +. to_real y))
       <=. sin_error *. abs (sin (to_real x +. to_real y))
-       +. eps *. abs (to_real x +. to_real y) *. (1. +. sin_error)
+       +. abs (to_real x +. to_real y) *. (eps +. (sin_error *. eps))
     }
   = sin_approx(x ++. y)
 
@@ -32,7 +32,7 @@ module SinCosSingle
     ensures {
       abs (to_real result -. cos(to_real x -. to_real y))
       <=. cos_error *. abs (cos (to_real x -. to_real y))
-       +. eps *. abs (to_real x -. to_real y) *. (1. +. cos_error)
+       +. abs (to_real x -. to_real y) *. (eps +. (cos_error *. eps))
     }
   = cos_approx(x --. y)
 
@@ -47,19 +47,23 @@ let ghost kinematics (theta1 theta2:usingle)
     let exact = 0.5 *. sin (to_real theta1) +. 2.5 *. sin (to_real theta1 +. to_real theta2) in
     abs (to_real result -. exact)
     <=.
-    (* Relative part of the error *)
-    (3. *. (eps +. (sin_error *. (1.0 +. eps))))
-      *. (0.5 *. abs (sin (to_real theta1)) +. 2.5 *. (abs (sin (to_real theta1 +. to_real theta2))))
-    (* Absolute part of the error *)
-    +. ((((1.0 +. eps) +. (eps +. (sin_error *. (1.0 +. eps)))) *. eta)
-           +. (((1.0 +. eps) +. (eps +. (sin_error *. (1.0 +. eps))))
-               *. ((((1.0 +. eps)
-                     *. ((eps *. abs (to_real theta1 +. to_real theta2))
-                         *. (1.0 +. sin_error)))
-                    *. 2.5)
-                   +. eta)))
+      (* Relative part of the error *)
+      (0.5 *. (abs (sin (to_real theta1)))
+      +. 2.5 *. abs (sin (to_real theta1 +. to_real theta2)))
+         *. (eps *. 3.0 +. sin_error *. 2.1)
+      (* Constant part of the error *)      
+       +. 2.5 *. (abs (to_real theta1 +. to_real theta2))
+          *. (eps *. 1.1 +. sin_error *. (eps *. 2.1 +. sin_error *. eps *. 1.1 ))
+       +. eta *. 2.1
+       +. sin_error *. eta *. 2.1
   }
 = zeropointfive **. sin_approx (theta1) ++. twopoint5 **. sin_approx(theta1 ++. theta2)
+
+(* Very strange thing : if we modify the last term for example a ** cos_approx c or c ** cos_approx a it works well *)
+let ghost stest (a b c : usingle)
+  ensures { abs (to_real result -. 3.) <=. 2. }
+=  a **. cos_approx b
+c  ++. a **. sin_approx b ++. a **. cos_approx b
 
 let ghost raytracer (theta phi nx ny nz:usingle)
   ensures {

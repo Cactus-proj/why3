@@ -333,6 +333,28 @@ let singleton_map t =
   | Tconst (Constant.ConstReal _) -> Map (t, Mterm.empty)
   | _ -> Map (zero, Mterm.add t End Mterm.empty)
 
+let rec map_to_str m =
+  match m with
+  | End -> "End"
+  | Map (t, m) ->
+    let i = ref 0 in
+    let s =
+      if Mterm.is_empty m then
+        "Empty"
+      else
+        Mterm.fold
+          (fun key value s ->
+            let _ = incr i in
+            let k = Format.asprintf "%a" Pretty.print_term key in
+            if !i > 1 then
+              Format.sprintf "%s, %s -> %s" s k (map_to_str value)
+            else
+              Format.sprintf "%s%s -> %s" s k (map_to_str value))
+          m ""
+    in
+    let t = Format.asprintf "%a" Pretty.print_term t in
+    Format.sprintf "Map(%s, (%s))" t s
+
 let rec map_to_term m =
   match m with
   | End -> one
@@ -369,7 +391,7 @@ let get_grade t =
   | Not_found -> (
     match t.t_node with
     | Tconst (Constant.ConstReal _) -> 1
-    | _ -> 5)
+    | _ -> 4)
 
 let rec mul_maps m1 m2 =
   match m1 with
@@ -378,15 +400,26 @@ let rec mul_maps m1 m2 =
     match m2 with
     | End -> Map (cst1, m1)
     | Map (cst2, m2) ->
-      let m1 = Mterm.add cst1 End m1 in
-      let m2 = Mterm.add cst2 End m2 in
+      let m =
+        Mterm.fold
+          (fun key value m ->
+            let new_map = mul_maps (Map (cst1, Mterm.empty)) value in
+            let new_map = Map (zero, Mterm.add key new_map Mterm.empty) in
+            let m = Map (zero, m) in
+            match add_maps m new_map with
+            | End -> Mterm.empty
+            | Map (_, m) -> m)
+          m2 Mterm.empty
+      in
       Map
         ( cst1 **. cst2,
           Mterm.fold
             (fun key value (m : my_map Mterm.t) ->
+              let new_map' = mul_maps (Map (cst2, Mterm.empty)) value in
+              let new_map' = Map (zero, Mterm.add key new_map' Mterm.empty) in
               Mterm.fold
                 (fun key2 value2 (m : my_map Mterm.t) ->
-                  if t_equal cst1 key && t_equal cst2 key2 then
+                  if is_zero key || is_zero key2 then
                     m
                   else
                     let grade1 = get_grade key in
@@ -411,11 +444,11 @@ let rec mul_maps m1 m2 =
                         Map (zero, Mterm.add t m Mterm.empty)
                     in
                     let m = Map (zero, m) in
-                    match add_maps m new_map with
+                    match add_maps m (add_maps new_map' new_map) with
                     | End -> Mterm.empty
                     | Map (_, m) -> m)
                 m2 m)
-            m1 Mterm.empty ))
+            m1 m ))
 
 let ( ++ ) x y = add_maps x y
 let ( ** ) x y = mul_maps x y
@@ -478,6 +511,8 @@ let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : my_map) t1'
   let t2_rel_err = map_to_term t2_rel_err_map in
   let t1_cst_err = map_to_term t1_cst_err_map in
   let t2_cst_err = map_to_term t2_cst_err_map in
+  Hterm.add grades t1' 5;
+  Hterm.add grades t2' 5;
   let eps_map = singleton_map eps in
   let eps_plus_one_map = eps_map ++ singleton_map one in
   let rel_err, rel_err_map =
@@ -504,7 +539,6 @@ let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : my_map) t1'
         ++ ((eps_plus_one_map ++ t1_rel_err_map) ** t2_cst_err_map) )
     else
       (* Constant error for multiplication *)
-      (* TODO : Add t1' in grades map with value 5 ? *)
       ( (((t2_cst_err +. (t2_cst_err *. t1_rel_err)) *. t1')
         +. ((t1_cst_err +. (t1_cst_err *. t2_rel_err)) *. t2')
         +. (t1_cst_err *. t2_cst_err))
@@ -526,10 +560,14 @@ let combine_uop_errors info uop t1 exact_t1 (t1_rel_err_map : my_map) t1'
     else
       (exact_t1 *. exact_t2, t1' *. t2', singleton_map (t1' **. t2'))
   in
+  Hterm.add grades exact' 5;
+  Hterm.add grades (map_to_term exact'_map) 5;
   let total_err = (rel_err *. exact') +. cst_err in
   let total_err_map = (rel_err_map ** exact'_map) ++ cst_err_map in
   let total_err_simp = map_to_term total_err_map in
-  let info = add_fw_error info r (exact, rel_err_map, exact', cst_err_map) in
+  let info =
+    add_fw_error info r (exact, rel_err_map, map_to_term exact'_map, cst_err_map)
+  in
   let str = string_of_ufloat_type_and_op ts uop in
   let strat =
     Sapply_trans
@@ -675,6 +713,7 @@ let get_fn_errs info fn app_approx arg_approx =
   let _, fn_rel_err_map, _, fn_cst_err_map =
     Option.get (get_info info.terms_info app_approx).error
   in
+  Hterm.add grades arg' 5;
   let arg_rel_err = map_to_term arg_rel_err_map in
   let arg_cst_err = map_to_term arg_cst_err_map in
   let fn_rel_err = map_to_term fn_rel_err_map in
@@ -732,7 +771,7 @@ let get_fn_errs info fn app_approx arg_approx =
       cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       4 )
-  else if ls_equal fn !!symbols.sin || ls_equal fn !!symbols.cos then
+  else if ls_equal fn !!symbols.sin || ls_equal fn !!symbols.cos then (
     let cst_err =
       (((arg_rel_err *. arg') +. arg_cst_err) *. (one +. fn_rel_err))
       +. fn_cst_err
@@ -742,6 +781,7 @@ let get_fn_errs info fn app_approx arg_approx =
       ** (singleton_map one ++ fn_rel_err_map)
       ++ fn_cst_err_map
     in
+    Format.printf "Err is %s@." (map_to_str cst_err_map);
     let rel_err = fn_rel_err in
     let rel_err_map = fn_rel_err_map in
     ( rel_err,
@@ -750,7 +790,7 @@ let get_fn_errs info fn app_approx arg_approx =
       cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       3 )
-  else
+  ) else
     assert false
 
 (* Returns the forward error formula and the strat associated with the
@@ -816,6 +856,7 @@ let apply_sum_thm info sum_approx _fn_approx (fn, i, j) =
   let to_real = to_real (get_ts sum_approx) in
   let exact_sum = fs_app !!symbols.sum [ exact_fn; i; j ] ty_real in
   let sum' = fs_app !!symbols.sum [ fn'; i; j ] ty_real in
+  Hterm.add grades sum' 5;
   let ty_str = string_of_ufloat_type (get_ts sum_approx) in
   let rel_err =
     map_to_term fn_rel_err_map

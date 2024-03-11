@@ -12,47 +12,55 @@
   <transf name="inline_trivial" proved="true" >
    <goal name="substraction_errors_basic&#39;vc.0.0" expl="postcondition" proved="true">
    <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+&lt;=&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)) *&#39; (eps *&#39; 2.0))">
+    <goal name="substraction_errors_basic&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
 &lt;=&#39; ((((eps +&#39; 0.0) +&#39; eps)
       *&#39; (abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)))
      +&#39; ((((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0)))">
-    <goal name="substraction_errors_basic&#39;vc.0.0.0" expl="asserted formula" proved="true">
-    <transf name="apply" proved="true" arg1="usub_single_error_propagation">
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.0" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
+     <goal name="substraction_errors_basic&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="apply" proved="true" arg1="usub_single_error_propagation">
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0" expl="apply premises" proved="true">
+      <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
 &lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
-      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
-      <proof prover="1"><result status="valid" time="0.054029" steps="169"/></proof>
+       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0.0" expl="asserted formula" proved="true">
+       <proof prover="1"><result status="valid" time="0.116357" steps="722"/></proof>
+       </goal>
+       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
+       <proof prover="1"><result status="valid" time="0.036116" steps="122"/></proof>
+       </goal>
+      </transf>
       </goal>
       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.053769" steps="100"/></proof>
+      <proof prover="1"><result status="valid" time="0.040862" steps="95"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.2" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.061447" steps="98"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.3" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.041879" steps="98"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.4" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.041837" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.5" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.032753" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.6" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.033702" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.7" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.036598" steps="90"/></proof>
       </goal>
      </transf>
      </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.1" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.035808" steps="75"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.2" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.051652" steps="79"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.3" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.052559" steps="77"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.4" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.032033" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.5" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.041510" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.6" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.035618" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.7" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.032360" steps="70"/></proof>
+     <goal name="substraction_errors_basic&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="1"><result status="valid" time="0.054538" steps="155"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="substraction_errors_basic&#39;vc.0.0.1" expl="postcondition" proved="true">
-    <proof prover="1"><result status="valid" time="0.049322" steps="258"/></proof>
+    <proof prover="1"><result status="valid" time="0.067358" steps="280"/></proof>
     </goal>
    </transf>
    </goal>
@@ -69,127 +77,156 @@
 (to_real (usub (usub (usub a b) c) (usub d (usub e f)))
  -&#39; (((to_real a -&#39; to_real b) -&#39; to_real c)
      -&#39; (to_real d -&#39; (to_real e -&#39; to_real f))))
-&lt;=&#39; (((((eps +&#39; eps) +&#39; (eps +&#39; eps)) +&#39; eps)
+&lt;=&#39; (((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c))
+      +&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)))
+     *&#39; (eps *&#39; (1.0 +&#39; 4.0)))">
+    <goal name="substraction_errors&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs
+(to_real (usub (usub (usub a b) c) (usub d (usub e f)))
+ -&#39; (((to_real a -&#39; to_real b) -&#39; to_real c)
+     -&#39; (to_real d -&#39; (to_real e -&#39; to_real f))))
+&lt;=&#39; (((((eps *&#39; 2.0) +&#39; (eps *&#39; 2.0)) +&#39; eps)
       *&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c))
           +&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f))))
-     +&#39; ((((1.0 +&#39; eps) +&#39; (eps +&#39; eps)) *&#39; 0.0)
-         +&#39; (((1.0 +&#39; eps) +&#39; (eps +&#39; eps)) *&#39; 0.0)))">
-    <goal name="substraction_errors&#39;vc.0.0.0" expl="asserted formula" proved="true">
-    <transf name="apply" proved="true" arg1="usub_single_error_propagation">
-     <goal name="substraction_errors&#39;vc.0.0.0.0" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+     +&#39; ((((1.0 +&#39; eps) +&#39; (eps *&#39; 2.0)) *&#39; 0.0)
+         +&#39; (((1.0 +&#39; eps) +&#39; (eps *&#39; 2.0)) *&#39; 0.0)))">
+     <goal name="substraction_errors&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="apply" proved="true" arg1="usub_single_error_propagation">
+      <goal name="substraction_errors&#39;vc.0.0.0.0.0" expl="apply premises" proved="true">
+      <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+&lt;=&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)) *&#39; (eps *&#39; 2.0))">
+       <goal name="substraction_errors&#39;vc.0.0.0.0.0.0" expl="asserted formula" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
 &lt;=&#39; ((((eps +&#39; 0.0) +&#39; eps)
       *&#39; (abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)))
      +&#39; ((((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0)))">
-      <goal name="substraction_errors&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
-      <transf name="apply" proved="true" arg1="usub_single_error_propagation">
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.0" expl="apply premises" proved="true">
-       <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
-&lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
-        <proof prover="1"><result status="valid" time="0.053373" steps="169"/></proof>
+        <transf name="apply" proved="true" arg1="usub_single_error_propagation">
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0" expl="apply premises" proved="true">
+         <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
+&lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
+          <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
+          <proof prover="1"><result status="valid" time="0.096613" steps="722"/></proof>
+          </goal>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+          <proof prover="1"><result status="valid" time="0.045283" steps="122"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.076010" steps="95"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.2" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.073457" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.3" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.052185" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.4" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.050652" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.5" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.067027" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.6" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.055908" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.7" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.053688" steps="90"/></proof>
+         </goal>
+        </transf>
         </goal>
-        <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.1" expl="apply premises" proved="true">
-        <proof prover="1"><result status="valid" time="0.033122" steps="100"/></proof>
+        <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.1" expl="asserted formula" proved="true">
+        <proof prover="1"><result status="valid" time="0.062233" steps="155"/></proof>
         </goal>
        </transf>
        </goal>
        <goal name="substraction_errors&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.036974" steps="75"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.2" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.056117" steps="79"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.3" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.036575" steps="77"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.4" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.029996" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.5" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.036203" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.6" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.047445" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.7" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.031421" steps="70"/></proof>
+       <proof prover="1"><result status="valid" time="0.056162" steps="156"/></proof>
        </goal>
       </transf>
       </goal>
       <goal name="substraction_errors&#39;vc.0.0.0.0.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.048343" steps="136"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.1" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
+      <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
+&lt;=&#39; ((abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)) *&#39; (eps *&#39; 2.0))">
+       <goal name="substraction_errors&#39;vc.0.0.0.0.1.0" expl="asserted formula" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
 &lt;=&#39; ((((0.0 +&#39; eps) +&#39; eps)
       *&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)))
      +&#39; ((((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0)))">
-      <goal name="substraction_errors&#39;vc.0.0.0.1.0" expl="asserted formula" proved="true">
-      <transf name="apply" proved="true" arg1="usub_single_error_propagation">
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.0" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.039522" steps="75"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.1" expl="apply premises" proved="true">
-       <transf name="assert" proved="true" arg1="abs (to_real (usub e f) -&#39; (to_real e -&#39; to_real f))
+        <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0" expl="asserted formula" proved="true">
+        <transf name="apply" proved="true" arg1="usub_single_error_propagation">
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.0" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.068830" steps="95"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1" expl="apply premises" proved="true">
+         <transf name="assert" proved="true" arg1="abs (to_real (usub e f) -&#39; (to_real e -&#39; to_real f))
 &lt;=&#39; (eps *&#39; abs (to_real e -&#39; to_real f))">
-        <goal name="substraction_errors&#39;vc.0.0.0.1.0.1.0" expl="asserted formula" proved="true">
-        <proof prover="1"><result status="valid" time="0.053763" steps="169"/></proof>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1.0" expl="asserted formula" proved="true">
+          <proof prover="1"><result status="valid" time="0.126232" steps="722"/></proof>
+          </goal>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1.1" expl="apply premises" proved="true">
+          <proof prover="1"><result status="valid" time="0.052199" steps="122"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.2" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.068945" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.3" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.064849" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.4" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.048079" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.5" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.044753" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.6" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.046942" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.7" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.052877" steps="90"/></proof>
+         </goal>
+        </transf>
         </goal>
-        <goal name="substraction_errors&#39;vc.0.0.0.1.0.1.1" expl="apply premises" proved="true">
-        <proof prover="1"><result status="valid" time="0.033470" steps="100"/></proof>
+        <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.1" expl="asserted formula" proved="true">
+        <proof prover="1"><result status="valid" time="0.052032" steps="155"/></proof>
         </goal>
        </transf>
        </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.2" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.046433" steps="77"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.3" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.040516" steps="79"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.4" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.045274" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.5" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.040672" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.6" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.037019" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.7" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.037799" steps="70"/></proof>
+       <goal name="substraction_errors&#39;vc.0.0.0.0.1.1" expl="apply premises" proved="true">
+       <proof prover="1"><result status="valid" time="0.084178" steps="155"/></proof>
        </goal>
       </transf>
       </goal>
-      <goal name="substraction_errors&#39;vc.0.0.0.1.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.048051" steps="136"/></proof>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.2" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.071964" steps="128"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.3" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.046544" steps="123"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.4" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.046825" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.5" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.064250" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.6" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.046786" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.7" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.059049" steps="90"/></proof>
       </goal>
      </transf>
      </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.2" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.057753" steps="107"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.3" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.053770" steps="103"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.4" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.034331" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.5" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.037747" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.6" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.037014" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.7" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.035757" steps="70"/></proof>
+     <goal name="substraction_errors&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="1"><result status="valid" time="0.097281" steps="358"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="substraction_errors&#39;vc.0.0.1" expl="postcondition" proved="true">
-    <proof prover="1"><result status="valid" time="0.606119" steps="2565"/></proof>
+    <proof prover="1"><result status="valid" time="0.570612" steps="2592"/></proof>
     </goal>
    </transf>
    </goal>
@@ -205,47 +242,55 @@
   <transf name="inline_trivial" proved="true" >
    <goal name="substraction_errors_basic&#39;vc.0.0" expl="postcondition" proved="true">
    <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+&lt;=&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)) *&#39; (eps *&#39; 2.0))">
+    <goal name="substraction_errors_basic&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
 &lt;=&#39; ((((eps +&#39; 0.0) +&#39; eps)
       *&#39; (abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)))
      +&#39; ((((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0)))">
-    <goal name="substraction_errors_basic&#39;vc.0.0.0" expl="asserted formula" proved="true">
-    <transf name="apply" proved="true" arg1="usub_double_error_propagation">
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.0" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
+     <goal name="substraction_errors_basic&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="apply" proved="true" arg1="usub_double_error_propagation">
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0" expl="apply premises" proved="true">
+      <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
 &lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
-      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
-      <proof prover="1"><result status="valid" time="0.056025" steps="169"/></proof>
+       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0.0" expl="asserted formula" proved="true">
+       <proof prover="1"><result status="valid" time="0.095434" steps="722"/></proof>
+       </goal>
+       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
+       <proof prover="1"><result status="valid" time="0.040820" steps="122"/></proof>
+       </goal>
+      </transf>
       </goal>
       <goal name="substraction_errors_basic&#39;vc.0.0.0.0.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.032469" steps="100"/></proof>
+      <proof prover="1"><result status="valid" time="0.063315" steps="95"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.2" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.061059" steps="98"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.3" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.049510" steps="98"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.4" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.037291" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.5" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.063384" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.6" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.042794" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors_basic&#39;vc.0.0.0.0.7" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.034294" steps="90"/></proof>
       </goal>
      </transf>
      </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.1" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.057227" steps="75"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.2" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.053978" steps="79"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.3" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.050735" steps="77"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.4" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.038536" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.5" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.039944" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.6" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.038329" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors_basic&#39;vc.0.0.0.7" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.019845" steps="70"/></proof>
+     <goal name="substraction_errors_basic&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="1"><result status="valid" time="0.048414" steps="155"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="substraction_errors_basic&#39;vc.0.0.1" expl="postcondition" proved="true">
-    <proof prover="1"><result status="valid" time="0.062573" steps="258"/></proof>
+    <proof prover="1"><result status="valid" time="0.066156" steps="275"/></proof>
     </goal>
    </transf>
    </goal>
@@ -262,127 +307,156 @@
 (to_real (usub (usub (usub a b) c) (usub d (usub e f)))
  -&#39; (((to_real a -&#39; to_real b) -&#39; to_real c)
      -&#39; (to_real d -&#39; (to_real e -&#39; to_real f))))
-&lt;=&#39; (((((eps +&#39; eps) +&#39; (eps +&#39; eps)) +&#39; eps)
+&lt;=&#39; (((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c))
+      +&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)))
+     *&#39; (eps *&#39; (1.0 +&#39; 4.0)))">
+    <goal name="substraction_errors&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs
+(to_real (usub (usub (usub a b) c) (usub d (usub e f)))
+ -&#39; (((to_real a -&#39; to_real b) -&#39; to_real c)
+     -&#39; (to_real d -&#39; (to_real e -&#39; to_real f))))
+&lt;=&#39; (((((eps *&#39; 2.0) +&#39; (eps *&#39; 2.0)) +&#39; eps)
       *&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c))
           +&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f))))
-     +&#39; ((((1.0 +&#39; eps) +&#39; (eps +&#39; eps)) *&#39; 0.0)
-         +&#39; (((1.0 +&#39; eps) +&#39; (eps +&#39; eps)) *&#39; 0.0)))">
-    <goal name="substraction_errors&#39;vc.0.0.0" expl="asserted formula" proved="true">
-    <transf name="apply" proved="true" arg1="usub_double_error_propagation">
-     <goal name="substraction_errors&#39;vc.0.0.0.0" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+     +&#39; ((((1.0 +&#39; eps) +&#39; (eps *&#39; 2.0)) *&#39; 0.0)
+         +&#39; (((1.0 +&#39; eps) +&#39; (eps *&#39; 2.0)) *&#39; 0.0)))">
+     <goal name="substraction_errors&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="apply" proved="true" arg1="usub_double_error_propagation">
+      <goal name="substraction_errors&#39;vc.0.0.0.0.0" expl="apply premises" proved="true">
+      <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
+&lt;=&#39; ((abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)) *&#39; (eps *&#39; 2.0))">
+       <goal name="substraction_errors&#39;vc.0.0.0.0.0.0" expl="asserted formula" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (usub (usub a b) c) -&#39; ((to_real a -&#39; to_real b) -&#39; to_real c))
 &lt;=&#39; ((((eps +&#39; 0.0) +&#39; eps)
       *&#39; (abs (to_real a -&#39; to_real b) +&#39; abs (to_real c)))
      +&#39; ((((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0)))">
-      <goal name="substraction_errors&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
-      <transf name="apply" proved="true" arg1="usub_double_error_propagation">
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.0" expl="apply premises" proved="true">
-       <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
-&lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
-        <proof prover="1"><result status="valid" time="0.051500" steps="169"/></proof>
+        <transf name="apply" proved="true" arg1="usub_double_error_propagation">
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0" expl="apply premises" proved="true">
+         <transf name="assert" proved="true" arg1="abs (to_real (usub a b) -&#39; (to_real a -&#39; to_real b))
+&lt;=&#39; (eps *&#39; abs (to_real a -&#39; to_real b))">
+          <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
+          <proof prover="1"><result status="valid" time="0.103707" steps="722"/></proof>
+          </goal>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+          <proof prover="1"><result status="valid" time="0.045246" steps="122"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.042920" steps="95"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.2" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.066154" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.3" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.039651" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.4" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.046187" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.5" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.047098" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.6" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.049666" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.0.7" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.044625" steps="90"/></proof>
+         </goal>
+        </transf>
         </goal>
-        <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.1" expl="apply premises" proved="true">
-        <proof prover="1"><result status="valid" time="0.040310" steps="100"/></proof>
+        <goal name="substraction_errors&#39;vc.0.0.0.0.0.0.1" expl="asserted formula" proved="true">
+        <proof prover="1"><result status="valid" time="0.048479" steps="155"/></proof>
         </goal>
        </transf>
        </goal>
        <goal name="substraction_errors&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.037314" steps="75"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.2" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.048165" steps="79"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.3" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.028490" steps="77"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.4" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.029347" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.5" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.039724" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.6" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.057636" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.0.0.7" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.061956" steps="70"/></proof>
+       <proof prover="1"><result status="valid" time="0.071845" steps="156"/></proof>
        </goal>
       </transf>
       </goal>
       <goal name="substraction_errors&#39;vc.0.0.0.0.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.059630" steps="136"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.1" expl="apply premises" proved="true">
-     <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
+      <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
+&lt;=&#39; ((abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)) *&#39; (eps *&#39; 2.0))">
+       <goal name="substraction_errors&#39;vc.0.0.0.0.1.0" expl="asserted formula" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (usub d (usub e f)) -&#39; (to_real d -&#39; (to_real e -&#39; to_real f)))
 &lt;=&#39; ((((0.0 +&#39; eps) +&#39; eps)
       *&#39; (abs (to_real d) +&#39; abs (to_real e -&#39; to_real f)))
      +&#39; ((((1.0 +&#39; eps) +&#39; eps) *&#39; 0.0) +&#39; (((1.0 +&#39; eps) +&#39; 0.0) *&#39; 0.0)))">
-      <goal name="substraction_errors&#39;vc.0.0.0.1.0" expl="asserted formula" proved="true">
-      <transf name="apply" proved="true" arg1="usub_double_error_propagation">
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.0" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.061678" steps="75"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.1" expl="apply premises" proved="true">
-       <transf name="assert" proved="true" arg1="abs (to_real (usub e f) -&#39; (to_real e -&#39; to_real f))
+        <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0" expl="asserted formula" proved="true">
+        <transf name="apply" proved="true" arg1="usub_double_error_propagation">
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.0" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.049325" steps="95"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1" expl="apply premises" proved="true">
+         <transf name="assert" proved="true" arg1="abs (to_real (usub e f) -&#39; (to_real e -&#39; to_real f))
 &lt;=&#39; (eps *&#39; abs (to_real e -&#39; to_real f))">
-        <goal name="substraction_errors&#39;vc.0.0.0.1.0.1.0" expl="asserted formula" proved="true">
-        <proof prover="1"><result status="valid" time="0.064514" steps="169"/></proof>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1.0" expl="asserted formula" proved="true">
+          <proof prover="1"><result status="valid" time="0.124696" steps="722"/></proof>
+          </goal>
+          <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.1.1" expl="apply premises" proved="true">
+          <proof prover="1"><result status="valid" time="0.060130" steps="122"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.2" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.039168" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.3" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.048100" steps="98"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.4" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.060201" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.5" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.045575" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.6" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.034243" steps="90"/></proof>
+         </goal>
+         <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.0.7" expl="apply premises" proved="true">
+         <proof prover="1"><result status="valid" time="0.040810" steps="90"/></proof>
+         </goal>
+        </transf>
         </goal>
-        <goal name="substraction_errors&#39;vc.0.0.0.1.0.1.1" expl="apply premises" proved="true">
-        <proof prover="1"><result status="valid" time="0.057959" steps="100"/></proof>
+        <goal name="substraction_errors&#39;vc.0.0.0.0.1.0.1" expl="asserted formula" proved="true">
+        <proof prover="1"><result status="valid" time="0.068001" steps="155"/></proof>
         </goal>
        </transf>
        </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.2" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.049416" steps="77"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.3" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.059413" steps="79"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.4" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.042489" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.5" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.052645" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.6" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.032488" steps="70"/></proof>
-       </goal>
-       <goal name="substraction_errors&#39;vc.0.0.0.1.0.7" expl="apply premises" proved="true">
-       <proof prover="1"><result status="valid" time="0.054084" steps="70"/></proof>
+       <goal name="substraction_errors&#39;vc.0.0.0.0.1.1" expl="apply premises" proved="true">
+       <proof prover="1"><result status="valid" time="0.057814" steps="155"/></proof>
        </goal>
       </transf>
       </goal>
-      <goal name="substraction_errors&#39;vc.0.0.0.1.1" expl="apply premises" proved="true">
-      <proof prover="1"><result status="valid" time="0.076966" steps="136"/></proof>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.2" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.064093" steps="128"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.3" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.069314" steps="123"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.4" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.044471" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.5" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.044895" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.6" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.064249" steps="90"/></proof>
+      </goal>
+      <goal name="substraction_errors&#39;vc.0.0.0.0.7" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.066616" steps="90"/></proof>
       </goal>
      </transf>
      </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.2" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.052308" steps="107"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.3" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.039868" steps="103"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.4" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.049891" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.5" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.053131" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.6" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.042433" steps="70"/></proof>
-     </goal>
-     <goal name="substraction_errors&#39;vc.0.0.0.7" expl="apply premises" proved="true">
-     <proof prover="1"><result status="valid" time="0.039206" steps="70"/></proof>
+     <goal name="substraction_errors&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="1"><result status="valid" time="0.087489" steps="364"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="substraction_errors&#39;vc.0.0.1" expl="postcondition" proved="true">
-    <proof prover="1"><result status="valid" time="0.555875" steps="2578"/></proof>
+    <proof prover="1"><result status="valid" time="0.552069" steps="2621"/></proof>
     </goal>
    </transf>
    </goal>
