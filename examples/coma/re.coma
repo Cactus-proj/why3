@@ -19,10 +19,11 @@ let accept (r: regexp) (w: word) {} (ret (b: bool) { b <-> mem w r })
    [ a (r: regexp) (i: int) (eps: bool) (ck: int  -> bool) {0 <= i <= n}
        (k (j: int) { mem w[i..j] r } { i <= j <= n }
           (h (b: bool) { b <-> ck j }))
-       (o (b: bool) { b <-> exists j. i <= j <= length w
-                              /\ mem w[i..j] r
-                              /\ ck j
-                              /\ (not eps -> j > i) })
+       (o (b: bool) { b <-> exists j.
+                              i <= j <= length w /\
+                              mem w[i..j] r      /\
+                              ck j               /\
+                             (not eps -> j > i) })
      = unRe {r} empty eps char alt cat star
          [ empty -> o {false}
          | eps   -> if {eps} ({ mem empty r } k {i} o)
@@ -41,23 +42,25 @@ let accept (r: regexp) (w: word) {} (ret (b: bool) { b <-> mem w r })
                {fun j -> exists j'.
                   j <= j' <= length w /\
                   mem w[j..j'] r2     /\
-                 (not eps -> j' > i)   /\
+                 (not eps -> j' > i)  /\
                   ck j'}
-               (fun (j: int) (h (b: bool)) -> a {r2} {j} {eps || j>i} {ck} k h)
+               (fun (j: int) (h (b: bool)) ->
+                  a {r2} {j} {eps || j>i} {ck} k h)
                o
          | star (r1: regexp) ->
              if {eps}
-                (k {i} (fun (b: bool) -> if {b} (o {true}) o1))
-                o1
-              [ o1 ->
+                (k {i} (fun (b: bool) -> if {b} (o {true}) oo))
+                oo
+              [ oo ->
                   a {r1} {i} {false}
                     {fun j -> exists j'.
                        j <= j' <= length w /\
                        mem w[j..j'] r      /\
                        ck j'}
-                    (fun (j: int) (ho (b: bool)) -> a {r} {j} {true} {ck} k ho)
+                    (fun (j: int) (ho (b: bool)) ->
+                      a {r} {j} {true} {ck} k ho)
                     o ]
-             ]
+         ]
    ]
    [ n: int = length w ]
 
