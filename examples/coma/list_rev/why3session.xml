@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
-"http://why3.lri.fr/why3session.dtd">
+"https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
 <prover id="0" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <file format="wh" proved="true">
 <path name=".."/><path name="list_rev.wh"/>
 <theory name="While" proved="true">
  <goal name="vc_wh" proved="true">
- <proof prover="0"><result status="valid" time="0.017653" steps="101"/></proof>
+ <proof prover="0"><result status="valid" time="0.017653" steps="103"/></proof>
  </goal>
 </theory>
 </file>
