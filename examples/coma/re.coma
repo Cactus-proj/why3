@@ -1,5 +1,4 @@
 use coma.Regexp
-use seq.Seq
 use int.Int
 
 let if (b: bool) (then {b}) (else {not b}) = any
@@ -26,14 +25,14 @@ let accept (r: regexp) (w: word) {} (ret (b: bool) { b <-> mem w r })
                              (not eps -> j > i) })
      = unRe {r} empty eps char alt cat star
          [ empty -> o {false}
-         | eps   -> if {eps} ({ mem empty r } k {i} o)
+         | eps   -> if {eps} (k {i} o)
                              (o {false})
          | char (c: char) ->
              if {i < n}
                 (-> if { w[i] = c } (-> k {i+1} o) (o {false}))
                 (o {false})
          | alt (r1 r2: regexp) ->
-             a {r1} {i} {eps} {fun j -> mem w[i..j] r1 /\ ck j} k
+             a {r1} {i} {eps} {ck} k
                (fun (b: bool) ->
                   if {b} (o {true})
                          (a {r2} {i} {eps} {ck} k o))
