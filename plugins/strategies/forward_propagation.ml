@@ -401,22 +401,45 @@ let rec mul_maps m1 m2 =
     | End -> Map (cst1, m1)
     | Map (cst2, m2) ->
       let m =
-        Mterm.fold
-          (fun key value m ->
-            let new_map = mul_maps (Map (cst1, Mterm.empty)) value in
-            let new_map = Map (zero, Mterm.add key new_map Mterm.empty) in
-            let m = Map (zero, m) in
-            match add_maps m new_map with
-            | End -> Mterm.empty
-            | Map (_, m) -> m)
-          m2 Mterm.empty
+        if is_zero cst1 then
+          Mterm.empty
+        else
+          Mterm.fold
+            (fun key value m ->
+              let new_map = mul_maps (Map (cst1, Mterm.empty)) value in
+              let new_map = Map (zero, Mterm.add key new_map Mterm.empty) in
+              let m =
+                if Mterm.is_empty m then
+                  new_map
+                else
+                  add_maps (Map (zero, m)) new_map
+              in
+              match m with
+              | End -> assert false
+              | Map (_, m) -> m)
+            m2 Mterm.empty
       in
       Map
         ( cst1 **. cst2,
           Mterm.fold
             (fun key value (m : my_map Mterm.t) ->
-              let new_map' = mul_maps (Map (cst2, Mterm.empty)) value in
-              let new_map' = Map (zero, Mterm.add key new_map' Mterm.empty) in
+              let m =
+                if is_zero cst2 then
+                  m
+                else
+                  let new_map = mul_maps (Map (cst2, Mterm.empty)) value in
+                  let new_map = Map (zero, Mterm.add key new_map Mterm.empty) in
+
+                  let m =
+                    if Mterm.is_empty m then
+                      new_map
+                    else
+                      add_maps (Map (zero, m)) new_map
+                  in
+                  match m with
+                  | End -> assert false
+                  | Map (_, m) -> m
+              in
               Mterm.fold
                 (fun key2 value2 (m : my_map Mterm.t) ->
                   if is_zero key || is_zero key2 then
@@ -443,8 +466,14 @@ let rec mul_maps m1 m2 =
                         let m = mul_maps value value2 in
                         Map (zero, Mterm.add t m Mterm.empty)
                     in
-                    let m = Map (zero, m) in
-                    match add_maps m (add_maps new_map' new_map) with
+                    let m =
+                      if Mterm.is_empty m then
+                        new_map
+                      else
+                        let m = Map (zero, m) in
+                        add_maps m new_map
+                    in
+                    match m with
                     | End -> Mterm.empty
                     | Map (_, m) -> m)
                 m2 m)
@@ -771,7 +800,7 @@ let get_fn_errs info fn app_approx arg_approx =
       cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       4 )
-  else if ls_equal fn !!symbols.sin || ls_equal fn !!symbols.cos then (
+  else if ls_equal fn !!symbols.sin || ls_equal fn !!symbols.cos then
     let cst_err =
       (((arg_rel_err *. arg') +. arg_cst_err) *. (one +. fn_rel_err))
       +. fn_cst_err
@@ -781,7 +810,6 @@ let get_fn_errs info fn app_approx arg_approx =
       ** (singleton_map one ++ fn_rel_err_map)
       ++ fn_cst_err_map
     in
-    Format.printf "Err is %s@." (map_to_str cst_err_map);
     let rel_err = fn_rel_err in
     let rel_err_map = fn_rel_err_map in
     ( rel_err,
@@ -790,7 +818,7 @@ let get_fn_errs info fn app_approx arg_approx =
       cst_err_map,
       abs (fs_app fn [ exact_arg ] ty_real),
       3 )
-  ) else
+  else
     assert false
 
 (* Returns the forward error formula and the strat associated with the
@@ -936,7 +964,7 @@ let use_known_thm info app_approx fn args strats =
 (* Recursively unfold the definition of `t` if it has one. Stops when we find an
    error that we can use *)
 let update_term_info info t =
-  let t_info = get_info info.terms_info t in
+  let t_info = ref (get_info info.terms_info t) in
   let rec recurse t' =
     let t'_info = get_info info.terms_info t' in
     match t'_info.ieee_op with
@@ -948,12 +976,22 @@ let update_term_info info t =
           if Mls.mem ls info.ls_defs then
             recurse (Mls.find ls info.ls_defs)
           else
-            t_info
+            !t_info
         | Tapp (ls, args) when is_uop ls ->
-          { t_info with ieee_op = Some (ls, args) }
-        | _ -> t_info)
-      | Some _ as error -> { t_info with error })
-    | Some _ as ieee_op -> { t_info with ieee_op }
+          { !t_info with ieee_op = Some (ls, args) }
+        | _ -> !t_info)
+      | Some _ as error -> (
+        t_info := { !t_info with error };
+        match t'.t_node with
+        | Tapp (ls, []) ->
+          if Mls.mem ls info.ls_defs then
+            recurse (Mls.find ls info.ls_defs)
+          else
+            !t_info
+        | Tapp (ls, args) when is_uop ls ->
+          { !t_info with ieee_op = Some (ls, args) }
+        | _ -> !t_info))
+    | Some _ as ieee_op -> { !t_info with ieee_op }
   in
   recurse t
 
