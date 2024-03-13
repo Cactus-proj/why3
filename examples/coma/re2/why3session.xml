@@ -116,7 +116,7 @@
   <proof prover="1"><result status="valid" time="0.034064" steps="12081"/></proof>
   </goal>
   <goal name="vc_accept.28" proved="true">
-  <proof prover="3"><result status="valid" time="3.161686" steps="48102"/></proof>
+  <proof prover="3"><result status="valid" time="1.768073" steps="29819"/></proof>
   </goal>
   <goal name="vc_accept.29" proved="true">
   <proof prover="3"><result status="valid" time="0.020566" steps="36"/></proof>
@@ -154,7 +154,7 @@
    <proof prover="1"><result status="valid" time="0.475584" steps="124896"/></proof>
    </goal>
    <goal name="vc_accept.39.1" proved="true">
-   <proof prover="3"><result status="valid" time="2.532683" steps="34840"/></proof>
+   <proof prover="3"><result status="valid" time="2.532683" steps="34646"/></proof>
    </goal>
   </transf>
   </goal>

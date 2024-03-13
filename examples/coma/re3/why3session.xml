@@ -137,7 +137,7 @@
   <proof prover="3"><result status="valid" time="0.017590" steps="25"/></proof>
   </goal>
   <goal name="vc_accept.38" proved="true">
-  <proof prover="3" timelimit="5"><result status="valid" time="4.240884" steps="64011"/></proof>
+  <proof prover="3" timelimit="5"><result status="valid" time="5.375533" steps="80780"/></proof>
   </goal>
  </transf>
  </goal>

@@ -68,24 +68,25 @@ predicate cons (w: word) (r: regexp) (ck: int -> bool) (i: int) =
   exists j. i <= j <= length w /\ mem w[i..j] r /\ ck j
 
 let accept (r: regexp) (w: word) {} (ret (b: bool) {b <-> mem w r})
-= a {r} {0} ({not mem w[0..n] r} ret {false})
-    {fun j -> j = n}
+= a {r} {0} {fun j -> j = n}
     (fun (i: int) (h) -> if {i = n} (ret {true}) h)
-  [ a (r: regexp) (i: int) (o {not cons w r ck i}) (ck: int -> bool) {0 <= i <= n}
+    ({not mem w[0..n] r} ret {false})
+  [ a (r: regexp) (i: int) (ck: int -> bool) {0 <= i <= n}
       (k (j: int) {mem w[i..j] r} {i <= j <= n} (h {not ck j}))
+      (o {not cons w r ck i})
     = unRe {r} empty eps char alt cat star
       [ empty -> o
       | eps   -> k {i} o
       | char (c: char) ->
-          if {i < n /\ w[i] = c} (k {i+1} o) o
+          if {i < n && w[i] = c} (k {i+1} o) o
       | alt (r1 r2: regexp) ->
-          a {r1} {i} (a {r2} {i} o {ck} k) {ck} k
+          a {r1} {i} {ck} k (a {r2} {i} {ck} k o)
       | cat (r1 r2: regexp) ->
-          a {r1} {i} o {cons w r2 ck} (fun (j: int) (h) -> a {r2} {j} h {ck} k)
+          a {r1} {i} {cons w r2 ck} (fun (j: int) (h) -> a {r2} {j} {ck} k h) o
       | star (r1: regexp) ->
-          k {i} (a {r1} {i} o {fun j -> i < j /\ cons w r ck j}
-                   (fun (j: int) (ho) ->
-                     if {i < j} (a {r} {j} ho {ck} k) ho))
+          k {i} (a {r1} {i} {fun j -> i < j && cons w r ck j}
+                   (fun (j: int) (h) -> if {i < j} (a {r} {j} {ck} k h) h)
+                   o)
       ]
   ]
   [ n: int = length w ]
