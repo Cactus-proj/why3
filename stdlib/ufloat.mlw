@@ -363,7 +363,7 @@ module USingleLemmas
     requires { 0. <=. y_cst_err }
     ensures {
       abs (to_real (x_uf ++. y_uf) -. (x +. y)) <=.
-      (x_rel_err +. y_rel_err +. eps) *. (x' +. y')
+      (x' +. y') *. (x_rel_err +. y_rel_err +. eps)
           +. ((1. +. eps +. y_rel_err) *. x_cst_err +. (1. +. eps +. x_rel_err) *. y_cst_err)
     }
   =
@@ -423,7 +423,7 @@ module USingleLemmas
     requires { 0. <=. y_rel_err }
     ensures {
       abs (to_real (x_uf --. y_uf) -. (x -. y))
-      <=. (x_rel_err +. y_rel_err +. eps) *. (x' +. y')
+      <=. (x' +. y') *. (x_rel_err +. y_rel_err +. eps)
           +. ((1. +. eps +. y_rel_err) *. x_cst_err +. (1. +. eps +. x_rel_err) *. y_cst_err)
     }
   = uadd_single_error_propagation x_uf (--. y_uf) x x' x_rel_err x_cst_err (-. y) y' y_rel_err y_cst_err
@@ -445,10 +445,10 @@ module USingleLemmas
     requires { 0. <=. y_cst_err }
     ensures {
       abs (to_real (x_uf **. y_uf) -. (x *. y)) <=.
-        (eps +. (x_rel_err +. y_rel_err +. x_rel_err *. y_rel_err) *. (1. +. eps)) *. (x' *. y')
-        +. (((y_cst_err +. y_cst_err *. x_rel_err) *. x'
-        +. (x_cst_err +. x_cst_err *. y_rel_err) *. y'
-        +. x_cst_err *. y_cst_err) *. (1. +. eps) +. eta)
+        (x' *. y') *. (eps +. (x_rel_err +. y_rel_err +. x_rel_err *. y_rel_err) *. (1. +. eps))
+        +. ((x' *. (y_cst_err +. y_cst_err *. x_rel_err)
+        +.  y' *. (x_cst_err +. x_cst_err *. y_rel_err)
+        +.  x_cst_err *. y_cst_err) *. (1. +. eps) +. eta)
     }
   =
   assert {
@@ -474,7 +474,7 @@ module USingleLemmas
     requires { 0. <=. log_rel_err }
     ensures {
       abs (to_real (log_approx x_uf) -. log (exact_x))
-        <=. log_rel_err *. abs (log (exact_x)) +.
+        <=. abs (log (exact_x)) *. log_rel_err +.
           (-. log (1. -. ((x_rel_err *. x' +. x_cst_err) /. exact_x)) *. (1. +. log_rel_err)
           +. log_cst_err)
     }
@@ -497,7 +497,7 @@ module USingleLemmas
     requires { 0. <=. log_rel_err }
     ensures {
       abs (to_real (log2_approx x_uf) -. log2 (exact_x))
-        <=. log_rel_err *. abs (log2 (exact_x)) +.
+        <=. abs (log2 (exact_x)) *. log_rel_err +.
           (-. log2 (1. -. ((x_rel_err *. x' +. x_cst_err) /. exact_x)) *. (1. +. log_rel_err)
           +. log_cst_err)
     }
@@ -520,7 +520,7 @@ module USingleLemmas
     requires { 0. <=. log_rel_err }
     ensures {
       abs (to_real (log10_approx x_uf) -. log10 (exact_x))
-        <=. log_rel_err *. abs (log10 (exact_x)) +.
+        <=. abs (log10 (exact_x)) *. log_rel_err +.
           (-. log10 (1. -. ((x_rel_err *. x' +. x_cst_err) /. exact_x)) *. (1. +. log_rel_err)
           +. log_cst_err)
     }
@@ -542,7 +542,7 @@ module USingleLemmas
     requires { 0. <=. exp_rel_err <=. 1. }
     ensures {
       abs (to_real (exp_approx x_uf) -. exp (exact_x))
-      <=. (exp_rel_err +. (exp(x_rel_err *. x' +. x_cst_err) -. 1.) *. (1. +. exp_rel_err)) *. exp(exact_x)
+      <=. exp(exact_x) *. (exp_rel_err +. (exp(x_rel_err *. x' +. x_cst_err) -. 1.) *. (1. +. exp_rel_err))
         +. exp_cst_err
     }
   =
@@ -584,7 +584,7 @@ module USingleLemmas
     requires { 0. <=. sin_rel_err }
     ensures {
       abs (to_real (sin_approx x_uf) -. sin (exact_x))
-      <=. sin_rel_err *. abs(sin(exact_x))
+      <=. abs(sin(exact_x)) *. sin_rel_err
           +. (((x_rel_err *. x' +. x_cst_err) *. (1. +. sin_rel_err)) +. sin_cst_err)
     }
   =
@@ -604,7 +604,7 @@ module USingleLemmas
     requires { 0. <=. cos_rel_err }
     ensures {
       abs (to_real (cos_approx x_uf) -. cos (exact_x))
-      <=. cos_rel_err *. abs(cos(exact_x))
+      <=. abs(cos(exact_x)) *. cos_rel_err
           +. (((x_rel_err *. x' +. x_cst_err) *. (1. +. cos_rel_err)) +. cos_cst_err)
     }
   =
@@ -638,7 +638,7 @@ module USingleLemmas
     requires { 0 <= n }
     ensures {
       abs (to_real x -. sum exact_f 0 n)
-      <=. (f_rel_err +. (sum_rel_err *. (1. +. f_rel_err))) *. sum f' 0 n +.
+      <=. sum f' 0 n *. (f_rel_err +. (sum_rel_err *. (1. +. f_rel_err))) +.
         ((f_cst_err *. from_int n *.(1. +. sum_rel_err)) +. sum_cst_err)
     }
   =

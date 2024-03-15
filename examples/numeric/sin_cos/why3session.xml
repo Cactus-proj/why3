@@ -4,12 +4,1041 @@
 <why3session shape_version="6">
 <prover id="0" name="CVC5" version="1.0.5" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="1" name="CVC4" version="1.8" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="2" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="3" name="Alt-Ergo" version="2.5.2" alternative="FPA" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="4" name="Alt-Ergo" version="2.5.2" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="5" name="Z3" version="4.8.15" timelimit="5" steplimit="0" memlimit="1000"/>
-<file format="whyml" proved="true">
+<prover id="6" name="Z3" version="4.8.10" timelimit="5" steplimit="0" memlimit="1000"/>
+<file format="whyml">
 <path name=".."/><path name="sin_cos.mlw"/>
+<theory name="SinCosSingle">
+ <goal name="sin_simple_example&#39;vc" expl="VC for sin_simple_example" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="sin_simple_example&#39;vc.0" expl="postcondition" proved="true">
+  <transf name="inline_trivial" proved="true" >
+   <goal name="sin_simple_example&#39;vc.0.0" expl="postcondition" proved="true">
+   <transf name="assert" proved="true" arg1="abs (to_real (sin_approx (uadd x y)) -&#39; sin (to_real x +&#39; to_real y))
+&lt;=&#39; ((abs (sin (to_real x +&#39; to_real y)) *&#39; sin_error)
+     +&#39; (abs (to_real x +&#39; to_real y) *&#39; (eps +&#39; (sin_error *&#39; eps))))">
+    <goal name="sin_simple_example&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs (to_real (sin_approx (uadd x y)) -&#39; sin (to_real x +&#39; to_real y))
+&lt;=&#39; ((abs (sin (to_real x +&#39; to_real y)) *&#39; sin_error)
+     +&#39; ((((eps *&#39; abs (to_real x +&#39; to_real y)) +&#39; 0.0)
+          *&#39; (1.0 +&#39; sin_error))
+         +&#39; 0.0))">
+     <goal name="sin_simple_example&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="assert" proved="true" arg1="abs
+(to_real ((fun (y0:usingle) -&gt; sin_approx y0) @ uadd x y)
+ -&#39; sin (to_real x +&#39; to_real y))
+&lt;=&#39; ((abs (sin (to_real x +&#39; to_real y)) *&#39; sin_error)
+     +&#39; ((((eps *&#39; abs (to_real x +&#39; to_real y)) +&#39; 0.0)
+          *&#39; (1.0 +&#39; sin_error))
+         +&#39; 0.0))">
+      <goal name="sin_simple_example&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
+      <transf name="apply" proved="true" arg1="sin_single_error_propagation">
+       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0" expl="apply premises" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (uadd x y) -&#39; (to_real x +&#39; to_real y))
+&lt;=&#39; (eps *&#39; abs (to_real x +&#39; to_real y))">
+        <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
+        <proof prover="4"><result status="valid" time="0.159157" steps="1014"/></proof>
+        </goal>
+        <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+        <proof prover="4"><result status="valid" time="0.065516" steps="129"/></proof>
+        </goal>
+       </transf>
+       </goal>
+       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
+       <proof prover="0"><result status="valid" time="0.117718" steps="14293"/></proof>
+       </goal>
+       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.2" expl="apply premises" proved="true">
+       <proof prover="4"><result status="valid" time="0.039732" steps="103"/></proof>
+       </goal>
+       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.3" expl="apply premises" proved="true">
+       <proof prover="6"><result status="valid" time="0.018981" steps="7548"/></proof>
+       </goal>
+      </transf>
+      </goal>
+      <goal name="sin_simple_example&#39;vc.0.0.0.0.1" expl="asserted formula" proved="true">
+      <proof prover="6"><result status="valid" time="0.038003" steps="82649"/></proof>
+      </goal>
+     </transf>
+     </goal>
+     <goal name="sin_simple_example&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="4"><result status="valid" time="0.058507" steps="165"/></proof>
+     </goal>
+    </transf>
+    </goal>
+    <goal name="sin_simple_example&#39;vc.0.0.1" expl="postcondition" proved="true">
+    <proof prover="6"><result status="valid" time="0.021669" steps="7753"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="cos_simple_example&#39;vc" expl="VC for cos_simple_example" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="cos_simple_example&#39;vc.0" expl="postcondition" proved="true">
+  <transf name="inline_trivial" proved="true" >
+   <goal name="cos_simple_example&#39;vc.0.0" expl="postcondition" proved="true">
+   <transf name="assert" proved="true" arg1="abs (to_real (cos_approx (usub x y)) -&#39; cos (to_real x -&#39; to_real y))
+&lt;=&#39; ((abs (cos (to_real x -&#39; to_real y)) *&#39; cos_error)
+     +&#39; (abs (to_real x -&#39; to_real y) *&#39; (eps +&#39; (cos_error *&#39; eps))))">
+    <goal name="cos_simple_example&#39;vc.0.0.0" expl="asserted formula" proved="true">
+    <transf name="assert" proved="true" arg1="abs (to_real (cos_approx (usub x y)) -&#39; cos (to_real x -&#39; to_real y))
+&lt;=&#39; ((abs (cos (to_real x -&#39; to_real y)) *&#39; cos_error)
+     +&#39; ((((eps *&#39; abs (to_real x -&#39; to_real y)) +&#39; 0.0)
+          *&#39; (1.0 +&#39; cos_error))
+         +&#39; 0.0))">
+     <goal name="cos_simple_example&#39;vc.0.0.0.0" expl="asserted formula" proved="true">
+     <transf name="assert" proved="true" arg1="abs
+(to_real ((fun (y0:usingle) -&gt; cos_approx y0) @ usub x y)
+ -&#39; cos (to_real x -&#39; to_real y))
+&lt;=&#39; ((abs (cos (to_real x -&#39; to_real y)) *&#39; cos_error)
+     +&#39; ((((eps *&#39; abs (to_real x -&#39; to_real y)) +&#39; 0.0)
+          *&#39; (1.0 +&#39; cos_error))
+         +&#39; 0.0))">
+      <goal name="cos_simple_example&#39;vc.0.0.0.0.0" expl="asserted formula" proved="true">
+      <transf name="apply" proved="true" arg1="cos_single_error_propagation">
+       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0" expl="apply premises" proved="true">
+       <transf name="assert" proved="true" arg1="abs (to_real (usub x y) -&#39; (to_real x -&#39; to_real y))
+&lt;=&#39; (eps *&#39; abs (to_real x -&#39; to_real y))">
+        <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0.0" expl="asserted formula" proved="true">
+        <proof prover="4"><result status="valid" time="0.133662" steps="1001"/></proof>
+        </goal>
+        <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0.1" expl="apply premises" proved="true">
+        <proof prover="4"><result status="valid" time="0.045750" steps="129"/></proof>
+        </goal>
+       </transf>
+       </goal>
+       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.1" expl="apply premises" proved="true">
+       <proof prover="1"><result status="valid" time="0.118353" steps="21323"/></proof>
+       </goal>
+       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.2" expl="apply premises" proved="true">
+       <proof prover="4"><result status="valid" time="0.043846" steps="103"/></proof>
+       </goal>
+       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.3" expl="apply premises" proved="true">
+       <proof prover="6"><result status="valid" time="0.019549" steps="7560"/></proof>
+       </goal>
+      </transf>
+      </goal>
+      <goal name="cos_simple_example&#39;vc.0.0.0.0.1" expl="asserted formula" proved="true">
+      <proof prover="6"><result status="valid" time="0.042218" steps="82219"/></proof>
+      </goal>
+     </transf>
+     </goal>
+     <goal name="cos_simple_example&#39;vc.0.0.0.1" expl="asserted formula" proved="true">
+     <proof prover="4"><result status="valid" time="0.043565" steps="166"/></proof>
+     </goal>
+    </transf>
+    </goal>
+    <goal name="cos_simple_example&#39;vc.0.0.1" expl="postcondition" proved="true">
+    <proof prover="6"><result status="valid" time="0.021470" steps="7769"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="kinematics&#39;vc" expl="VC for kinematics">
+ <transf name="split_vc" >
+  <goal name="kinematics&#39;vc.0" expl="postcondition">
+  </goal>
+ </transf>
+ </goal>
+ <goal name="raytracer&#39;vc" expl="VC for raytracer">
+ <transf name="split_vc" >
+  <goal name="raytracer&#39;vc.0" expl="postcondition">
+  <transf name="inline_trivial" >
+   <goal name="raytracer&#39;vc.0.0" expl="postcondition">
+   <transf name="assert" arg1="abs
+(to_real
+ (uadd
+  (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
+   (umul ny (sin_approx theta)))
+  (umul (umul nz (cos_approx theta)) (sin_approx phi)))
+ -&#39; ((((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+      +&#39; (to_real ny *&#39; sin (to_real theta)))
+     +&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
+&lt;=&#39; (((((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
+         +&#39; (eps *&#39; ((1.0 +&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; 2.0)) +&#39; (eps *&#39; 2.0))))
+        +&#39; (sin_error *&#39; (2.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps)))))
+       +&#39; (cos_error
+           *&#39; ((2.0 +&#39; 1.0)
+               +&#39; ((eps *&#39; ((4.0 +&#39; 2.0) +&#39; (eps *&#39; (2.0 +&#39; 1.0))))
+                   +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+      *&#39; ((abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+           +&#39; abs (to_real ny *&#39; sin (to_real theta)))
+          +&#39; abs ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
+     +&#39; (((((((((((cos_error *&#39; sin_error) *&#39; sin_error)
+                 *&#39; (eta
+                     *&#39; (1.0
+                         +&#39; (eps
+                             *&#39; ((1.0 +&#39; 2.0)
+                                 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps)))))))
+                +&#39; (((cos_error *&#39; sin_error) *&#39; cos_error)
+                    *&#39; ((eta
+                         *&#39; (2.0
+                             +&#39; (eps
+                                 *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
+                                     +&#39; (eps
+                                         *&#39; ((2.0 +&#39; (2.0 +&#39; (4.0 *&#39; 2.0)))
+                                             +&#39; (eps
+                                                 *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
+                                                     +&#39; (eps *&#39; 2.0)))))))))
+                        +&#39; (cos_error
+                            *&#39; (eta
+                                *&#39; (1.0
+                                    +&#39; (eps
+                                        *&#39; (4.0
+                                            +&#39; (eps
+                                                *&#39; ((1.0
+                                                     +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
+                                                    +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))
+               +&#39; ((sin_error *&#39; cos_error)
+                   *&#39; ((eta
+                        *&#39; (2.0
+                            +&#39; (eps
+                                *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
+                                    +&#39; (eps
+                                        *&#39; ((2.0 +&#39; (2.0 +&#39; (4.0 *&#39; 2.0)))
+                                            +&#39; (eps
+                                                *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
+                                                    +&#39; (eps *&#39; 2.0)))))))))
+                       +&#39; (cos_error
+                           *&#39; (eta
+                               *&#39; (1.0
+                                   +&#39; (eps
+                                       *&#39; (4.0
+                                           +&#39; (eps
+                                               *&#39; ((1.0
+                                                    +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
+                                                   +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))
+              +&#39; ((cos_error *&#39; sin_error)
+                  *&#39; (eta
+                      *&#39; ((2.0 +&#39; 1.0)
+                          +&#39; (eps
+                              *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0))
+                                   +&#39; (1.0 +&#39; 2.0))
+                                  +&#39; (eps
+                                      *&#39; (((1.0
+                                            +&#39; (2.0
+                                                +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                    *&#39; 2.0)))
+                                           +&#39; (1.0 +&#39; 2.0))
+                                          +&#39; (eps
+                                              *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                    +&#39; 2.0)
+                                                   +&#39; 1.0)
+                                                  +&#39; eps))))))))))
+             +&#39; (abs (cos (to_real phi))
+                 *&#39; (((((((((((cos_error *&#39; sin_error) *&#39; sin_error)
+                             *&#39; (eta
+                                 *&#39; (1.0
+                                     +&#39; (eps
+                                         *&#39; (4.0
+                                             +&#39; (eps
+                                                 *&#39; ((1.0
+                                                      +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
+                                                     +&#39; (eps *&#39; (4.0 +&#39; eps)))))))))
+                            +&#39; (((cos_error *&#39; sin_error) *&#39; cos_error)
+                                *&#39; (eta
+                                    *&#39; (1.0
+                                        +&#39; (eps
+                                            *&#39; (4.0
+                                                +&#39; (eps
+                                                    *&#39; ((1.0
+                                                         +&#39; (1.0
+                                                             +&#39; (2.0 *&#39; 2.0)))
+                                                        +&#39; (eps
+                                                            *&#39; (4.0 +&#39; eps))))))))))
+                           +&#39; ((sin_error *&#39; (cos_error *&#39; sin_error))
+                               *&#39; (eta
+                                   *&#39; (1.0
+                                       +&#39; (eps
+                                           *&#39; (4.0
+                                               +&#39; (eps
+                                                   *&#39; ((1.0
+                                                        +&#39; (1.0
+                                                            +&#39; (2.0 *&#39; 2.0)))
+                                                       +&#39; (eps
+                                                           *&#39; (4.0 +&#39; eps))))))))))
+                          +&#39; ((sin_error *&#39; cos_error)
+                              *&#39; (eta
+                                  *&#39; (1.0
+                                      +&#39; (eps
+                                          *&#39; (4.0
+                                              +&#39; (eps
+                                                  *&#39; ((1.0
+                                                       +&#39; (1.0
+                                                           +&#39; (2.0 *&#39; 2.0)))
+                                                      +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))
+                         +&#39; ((cos_error *&#39; (cos_error *&#39; sin_error))
+                             *&#39; (eta
+                                 *&#39; (1.0
+                                     +&#39; (eps
+                                         *&#39; (((1.0 +&#39; 2.0) +&#39; 2.0)
+                                             +&#39; (eps
+                                                 *&#39; ((2.0
+                                                      +&#39; (1.0
+                                                          +&#39; ((1.0 +&#39; 2.0)
+                                                              *&#39; 2.0)))
+                                                     +&#39; (eps
+                                                         *&#39; (((1.0 +&#39; 2.0)
+                                                              +&#39; (2.0 *&#39; 2.0))
+                                                             +&#39; (eps *&#39; 2.0)))))))))))
+                        +&#39; ((cos_error *&#39; sin_error)
+                            *&#39; (((cos_error *&#39; sin_error)
+                                 *&#39; (eta
+                                     *&#39; (1.0
+                                         +&#39; (eps
+                                             *&#39; (4.0
+                                                 +&#39; (eps
+                                                     *&#39; ((1.0
+                                                          +&#39; (1.0
+                                                              +&#39; (2.0 *&#39; 2.0)))
+                                                         +&#39; (eps
+                                                             *&#39; (4.0 +&#39; eps)))))))))
+                                +&#39; (eta
+                                    *&#39; ((2.0 +&#39; 1.0)
+                                        +&#39; (eps
+                                            *&#39; ((((2.0
+                                                   +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
+                                                  +&#39; (1.0 +&#39; 2.0))
+                                                 +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
+                                                +&#39; (eps
+                                                    *&#39; ((((1.0
+                                                           +&#39; (2.0
+                                                               +&#39; (1.0
+                                                                   +&#39; (
+                                                                   (1.0
+                                                                    +&#39; 2.0)
+                                                                   *&#39; 2.0))))
+                                                          +&#39; (1.0
+                                                              +&#39; (2.0
+                                                                  *&#39; (
+                                                                  1.0 +&#39; 2.0))))
+                                                         +&#39; (2.0
+                                                             +&#39; (1.0
+                                                                 +&#39; (
+                                                                 (1.0 +&#39; 2.0)
+                                                                 *&#39; 2.0))))
+                                                        +&#39; (eps
+                                                            *&#39; (((((1.0
+                                                                    +&#39; 2.0)
+                                                                   +&#39; (
+                                                                   2.0 *&#39; 2.0))
+                                                                  +&#39; (
+                                                                  2.0
+                                                                  +&#39; (
+                                                                  1.0 +&#39; 2.0)))
+                                                                 +&#39; (
+                                                                 (1.0 +&#39; 2.0)
+                                                                 +&#39; (
+                                                                 2.0 *&#39; 2.0)))
+                                                                +&#39; (eps
+                                                                    *&#39; (
+                                                                    (
+                                                                    2.0
+                                                                    +&#39; 1.0)
+                                                                    +&#39; 2.0)))))))))))))
+                       +&#39; (eta
+                           *&#39; (1.0
+                               +&#39; (eps
+                                   *&#39; (((1.0 +&#39; 2.0) +&#39; (1.0 +&#39; 2.0))
+                                       +&#39; (eps
+                                           *&#39; ((2.0
+                                                +&#39; (1.0
+                                                    +&#39; ((1.0 +&#39; 2.0)
+                                                        *&#39; (1.0 +&#39; 2.0))))
+                                               +&#39; (eps
+                                                   *&#39; (((1.0 +&#39; 2.0)
+                                                        +&#39; (2.0
+                                                            *&#39; (1.0 +&#39; 2.0)))
+                                                       +&#39; (eps *&#39; 2.0))))))))))
+                      +&#39; (sin_error
+                          *&#39; ((eta
+                               *&#39; (2.0
+                                   +&#39; (eps
+                                       *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
+                                            +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
+                                           +&#39; (eps
+                                               *&#39; (((1.0
+                                                     +&#39; (1.0
+                                                         +&#39; (2.0
+                                                             *&#39; (1.0 +&#39; 2.0))))
+                                                    +&#39; (2.0
+                                                        +&#39; (1.0
+                                                            +&#39; ((1.0 +&#39; 2.0)
+                                                                *&#39; 2.0))))
+                                                   +&#39; (eps
+                                                       *&#39; (((2.0
+                                                             +&#39; (1.0 +&#39; 2.0))
+                                                            +&#39; ((1.0 +&#39; 2.0)
+                                                                +&#39; (2.0
+                                                                    *&#39; 2.0)))
+                                                           +&#39; (eps
+                                                               *&#39; (1.0 +&#39; 2.0))))))))))
+                              +&#39; (sin_error
+                                  *&#39; (eta
+                                      *&#39; (1.0
+                                          +&#39; (eps
+                                              *&#39; (4.0
+                                                  +&#39; (eps
+                                                      *&#39; ((1.0
+                                                           +&#39; (1.0
+                                                               +&#39; (2.0 *&#39; 2.0)))
+                                                          +&#39; (eps
+                                                              *&#39; (4.0 +&#39; eps))))))))))))
+                     +&#39; (cos_error
+                         *&#39; ((eta
+                              *&#39; (2.0
+                                  +&#39; (eps
+                                      *&#39; ((((1.0 +&#39; 2.0) +&#39; (1.0 +&#39; 2.0))
+                                           +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
+                                          +&#39; (eps
+                                              *&#39; (((2.0
+                                                    +&#39; (1.0
+                                                        +&#39; ((1.0 +&#39; 2.0)
+                                                            *&#39; (1.0 +&#39; 2.0))))
+                                                   +&#39; (2.0
+                                                       +&#39; (1.0
+                                                           +&#39; ((1.0 +&#39; 2.0)
+                                                               *&#39; 2.0))))
+                                                  +&#39; (eps
+                                                      *&#39; ((((1.0 +&#39; 2.0)
+                                                            +&#39; (2.0
+                                                                *&#39; (1.0
+                                                                    +&#39; 2.0)))
+                                                           +&#39; ((1.0 +&#39; 2.0)
+                                                               +&#39; (2.0 *&#39; 2.0)))
+                                                          +&#39; (eps *&#39; 4.0)))))))))
+                             +&#39; (cos_error
+                                 *&#39; (eta
+                                     *&#39; (1.0
+                                         +&#39; (eps
+                                             *&#39; (((1.0 +&#39; 2.0) +&#39; 2.0)
+                                                 +&#39; (eps
+                                                     *&#39; ((2.0
+                                                          +&#39; (1.0
+                                                              +&#39; ((1.0 +&#39; 2.0)
+                                                                  *&#39; 2.0)))
+                                                         +&#39; (eps
+                                                             *&#39; (((1.0 +&#39; 2.0)
+                                                                  +&#39; (
+                                                                  2.0 *&#39; 2.0))
+                                                                 +&#39; (
+                                                                 eps *&#39; 2.0)))))))))))))))
+            +&#39; (abs (sin (to_real phi))
+                *&#39; (((((sin_error *&#39; cos_error)
+                       *&#39; ((eta
+                            *&#39; (2.0
+                                +&#39; (eps
+                                    *&#39; ((2.0 +&#39; 4.0)
+                                        +&#39; (eps
+                                            *&#39; ((2.0 +&#39; 4.0) +&#39; (eps *&#39; 2.0)))))))
+                           +&#39; (cos_error
+                               *&#39; (eta
+                                   *&#39; (1.0
+                                       +&#39; (eps
+                                           *&#39; ((1.0 +&#39; 2.0)
+                                               +&#39; (eps
+                                                   *&#39; ((1.0 +&#39; 2.0) +&#39; eps)))))))))
+                      +&#39; (eta
+                          *&#39; (1.0
+                              +&#39; (eps
+                                  *&#39; ((1.0 +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
+                                      +&#39; (eps
+                                          *&#39; ((1.0
+                                               +&#39; (1.0
+                                                   +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
+                                              +&#39; eps)))))))
+                     +&#39; (sin_error
+                         *&#39; ((eta
+                              *&#39; (2.0
+                                  +&#39; (eps
+                                      *&#39; (((1.0
+                                            +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
+                                           +&#39; 2.0)
+                                          +&#39; (eps
+                                              *&#39; (((1.0
+                                                    +&#39; (1.0
+                                                        +&#39; (1.0
+                                                            +&#39; (1.0 +&#39; 2.0))))
+                                                   +&#39; 1.0)
+                                                  +&#39; eps))))))
+                             +&#39; (sin_error
+                                 *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+                    +&#39; (cos_error
+                        *&#39; ((eta
+                             *&#39; (2.0
+                                 +&#39; (eps
+                                     *&#39; ((2.0 +&#39; 4.0)
+                                         +&#39; (eps
+                                             *&#39; ((2.0 +&#39; 4.0) +&#39; (eps *&#39; 2.0)))))))
+                            +&#39; (cos_error
+                                *&#39; (eta
+                                    *&#39; (1.0
+                                        +&#39; (eps
+                                            *&#39; ((1.0 +&#39; 2.0)
+                                                +&#39; (eps
+                                                    *&#39; ((1.0 +&#39; 2.0) +&#39; eps))))))))))))
+           +&#39; (eta
+               *&#39; ((2.0 +&#39; 1.0)
+                   +&#39; (eps
+                       *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
+                            +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
+                           +&#39; (eps
+                               *&#39; ((1.0
+                                    +&#39; (1.0
+                                        +&#39; (2.0
+                                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                *&#39; (1.0 +&#39; 2.0)))))
+                                   +&#39; (eps
+                                       *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
+                                            +&#39; (1.0 +&#39; 2.0))
+                                           +&#39; eps)))))))))
+          +&#39; (sin_error
+              *&#39; ((eta
+                   *&#39; (((1.0 +&#39; 2.0) +&#39; 1.0)
+                       +&#39; (eps
+                           *&#39; ((((1.0 +&#39; (1.0 +&#39; 2.0))
+                                 +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0)))
+                                +&#39; 1.0)
+                               +&#39; (eps
+                                   *&#39; (((1.0 +&#39; (1.0 +&#39; 2.0))
+                                        +&#39; (1.0
+                                            +&#39; (2.0
+                                                +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                    *&#39; 2.0))))
+                                       +&#39; (eps
+                                           *&#39; ((1.0
+                                                +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                    +&#39; 2.0))
+                                               +&#39; eps))))))))
+                  +&#39; (sin_error
+                      *&#39; (eta
+                          *&#39; (1.0
+                              +&#39; (eps
+                                  *&#39; ((1.0 +&#39; 2.0)
+                                      +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps))))))))))
+         +&#39; (cos_error
+             *&#39; ((eta
+                  *&#39; ((4.0 +&#39; 2.0)
+                      +&#39; (eps
+                          *&#39; ((((4.0 +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
+                                +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0)))
+                               +&#39; 4.0)
+                              +&#39; (eps
+                                  *&#39; ((((2.0
+                                         +&#39; (2.0 +&#39; (4.0 *&#39; (1.0 +&#39; 2.0))))
+                                        +&#39; (1.0
+                                            +&#39; (2.0
+                                                +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                    *&#39; 2.0))))
+                                       +&#39; 2.0)
+                                      +&#39; (eps
+                                          *&#39; (((4.0 +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
+                                               +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                   +&#39; 2.0))
+                                              +&#39; (eps *&#39; (2.0 +&#39; 1.0))))))))))
+                 +&#39; (cos_error
+                     *&#39; ((eta
+                          *&#39; (((1.0 +&#39; 2.0) +&#39; 1.0)
+                              +&#39; (eps
+                                  *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0))
+                                        +&#39; (4.0 +&#39; (2.0 *&#39; 2.0)))
+                                       +&#39; 2.0)
+                                      +&#39; (eps
+                                          *&#39; ((((1.0
+                                                 +&#39; (1.0
+                                                     +&#39; (2.0 *&#39; (1.0 +&#39; 2.0))))
+                                                +&#39; (2.0
+                                                    +&#39; (2.0 +&#39; (4.0 *&#39; 2.0))))
+                                               +&#39; 1.0)
+                                              +&#39; (eps
+                                                  *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
+                                                       +&#39; (4.0
+                                                           +&#39; (2.0 *&#39; 2.0)))
+                                                      +&#39; (eps *&#39; (1.0 +&#39; 2.0))))))))))
+                         +&#39; (cos_error
+                             *&#39; (eta
+                                 *&#39; (1.0
+                                     +&#39; (eps
+                                         *&#39; (4.0
+                                             +&#39; (eps
+                                                 *&#39; ((1.0
+                                                      +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
+                                                     +&#39; (eps *&#39; (4.0 +&#39; eps)))))))))))))))">
+    <goal name="raytracer&#39;vc.0.0.0" expl="asserted formula">
+    <transf name="assert" arg1="abs
+(to_real
+ (uadd
+  (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
+   (umul ny (sin_approx theta)))
+  (umul (umul nz (cos_approx theta)) (sin_approx phi)))
+ -&#39; ((((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+      +&#39; (to_real ny *&#39; sin (to_real theta)))
+     +&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
+&lt;=&#39; (((((((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
+          +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
+         +&#39; (cos_error
+             *&#39; (2.0
+                 +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                     +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+        +&#39; (((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
+              +&#39; (eps *&#39; (2.0 +&#39; eps)))
+             +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+            +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
+       +&#39; eps)
+      *&#39; ((abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+           +&#39; abs (to_real ny *&#39; sin (to_real theta)))
+          +&#39; abs ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
+     +&#39; ((((1.0 +&#39; eps)
+           +&#39; (((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
+                 +&#39; (eps *&#39; (2.0 +&#39; eps)))
+                +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+               +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
+          *&#39; ((((abs (cos (to_real phi))
+                 *&#39; (((((cos_error *&#39; sin_error)
+                        *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+                       +&#39; (eta
+                           *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))
+                      +&#39; (sin_error
+                          *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
+                     +&#39; (cos_error
+                         *&#39; (eta
+                             *&#39; (1.0
+                                 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))))
+                +&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps)))))
+               +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps))))
+              +&#39; (cos_error
+                  *&#39; ((eta *&#39; (2.0 +&#39; (eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))))
+                      +&#39; (cos_error
+                          *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
+         +&#39; (((1.0 +&#39; eps)
+              +&#39; (((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
+                   +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
+                  +&#39; (cos_error
+                      *&#39; (2.0
+                          +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                              +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
+             *&#39; ((abs (sin (to_real phi))
+                  *&#39; ((eta *&#39; (1.0 +&#39; eps))
+                      +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
+                 +&#39; eta))))">
+     <goal name="raytracer&#39;vc.0.0.0.0" expl="asserted formula">
+     <transf name="apply" arg1="uadd_single_error_propagation">
+      <goal name="raytracer&#39;vc.0.0.0.0.0" expl="apply premises">
+      <transf name="assert" arg1="abs
+(to_real
+ (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
+  (umul ny (sin_approx theta)))
+ -&#39; (((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+     +&#39; (to_real ny *&#39; sin (to_real theta))))
+&lt;=&#39; (((((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
+        +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
+       +&#39; (cos_error
+           *&#39; (2.0
+               +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                   +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+      *&#39; (abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+          +&#39; abs (to_real ny *&#39; sin (to_real theta))))
+     +&#39; ((((abs (cos (to_real phi))
+            *&#39; (((((cos_error *&#39; sin_error)
+                   *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+                  +&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))
+                 +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
+                +&#39; (cos_error
+                    *&#39; (eta
+                        *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))))
+           +&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps)))))
+          +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps))))
+         +&#39; (cos_error
+             *&#39; ((eta *&#39; (2.0 +&#39; (eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))))
+                 +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))">
+       <goal name="raytracer&#39;vc.0.0.0.0.0.0" expl="asserted formula">
+       <transf name="assert" arg1="abs
+(to_real
+ (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
+  (umul ny (sin_approx theta)))
+ -&#39; (((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+     +&#39; (to_real ny *&#39; sin (to_real theta))))
+&lt;=&#39; ((((((eps *&#39; (2.0 +&#39; eps))
+         +&#39; (cos_error
+             *&#39; (2.0
+                 +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                     +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+        +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
+       +&#39; eps)
+      *&#39; (abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
+          +&#39; abs (to_real ny *&#39; sin (to_real theta))))
+     +&#39; ((((1.0 +&#39; eps) +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
+          *&#39; ((abs (cos (to_real phi))
+               *&#39; ((eta *&#39; (1.0 +&#39; eps))
+                   +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
+              +&#39; eta))
+         +&#39; (((1.0 +&#39; eps)
+              +&#39; ((eps *&#39; (2.0 +&#39; eps))
+                  +&#39; (cos_error
+                      *&#39; (2.0
+                          +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                              +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
+             *&#39; eta)))">
+        <goal name="raytracer&#39;vc.0.0.0.0.0.0.0" expl="asserted formula">
+        <transf name="apply" arg1="uadd_single_error_propagation">
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0" expl="apply premises">
+         <transf name="assert" arg1="abs
+(to_real (umul (umul nx (cos_approx theta)) (cos_approx phi))
+ -&#39; ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi)))
+&lt;=&#39; ((((eps *&#39; (2.0 +&#39; eps))
+       +&#39; (cos_error
+           *&#39; (2.0
+               +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
+                   +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
+      *&#39; abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi)))
+     +&#39; ((abs (cos (to_real phi))
+          *&#39; ((eta *&#39; (1.0 +&#39; eps)) +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
+         +&#39; eta))">
+          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0" expl="asserted formula">
+          <transf name="assert" arg1="abs
+(to_real (umul (umul nx (cos_approx theta)) (cos_approx phi))
+ -&#39; ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi)))
+&lt;=&#39; (((eps
+       +&#39; ((((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) +&#39; cos_error)
+            +&#39; ((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) *&#39; cos_error))
+           *&#39; (1.0 +&#39; eps)))
+      *&#39; (abs (to_real nx *&#39; cos (to_real theta)) *&#39; abs (cos (to_real phi))))
+     +&#39; ((((((0.0 +&#39; (0.0 *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))))
+             *&#39; abs (to_real nx *&#39; cos (to_real theta)))
+            +&#39; ((eta +&#39; (eta *&#39; cos_error)) *&#39; abs (cos (to_real phi))))
+           +&#39; (eta *&#39; 0.0))
+          *&#39; (1.0 +&#39; eps))
+         +&#39; eta))">
+           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
+           <transf name="apply" arg1="umul_single_error_propagation">
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0" expl="apply premises">
+            <transf name="assert" arg1="abs
+(to_real (umul nx (cos_approx theta)) -&#39; (to_real nx *&#39; cos (to_real theta)))
+&lt;=&#39; (((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))
+      *&#39; abs (to_real nx *&#39; cos (to_real theta)))
+     +&#39; eta)">
+             <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
+             <transf name="assert" arg1="abs
+(to_real (umul nx (cos_approx theta)) -&#39; (to_real nx *&#39; cos (to_real theta)))
+&lt;=&#39; (((eps +&#39; (((0.0 +&#39; cos_error) +&#39; (0.0 *&#39; cos_error)) *&#39; (1.0 +&#39; eps)))
+      *&#39; (abs (to_real nx) *&#39; abs (cos (to_real theta))))
+     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real nx))
+            +&#39; ((0.0 +&#39; (0.0 *&#39; cos_error)) *&#39; abs (cos (to_real theta))))
+           +&#39; (0.0 *&#39; 0.0))
+          *&#39; (1.0 +&#39; eps))
+         +&#39; eta))">
+              <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
+              <transf name="apply" arg1="umul_single_error_propagation">
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.0" expl="apply premises">
+               <proof prover="4"><result status="valid" time="0.063281" steps="131"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
+               <proof prover="6"><result status="valid" time="0.026665" steps="7728"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.2" expl="apply premises">
+               <proof prover="6"><result status="valid" time="0.037341" steps="7740"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.3" expl="apply premises">
+               <proof prover="4"><result status="valid" time="0.080575" steps="137"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.4" expl="apply premises">
+               <proof prover="6"><result status="valid" time="0.044395" steps="7720"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.5" expl="apply premises">
+               <proof prover="4"><result status="valid" time="0.073264" steps="125"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.6" expl="apply premises">
+               <proof prover="6"><result status="valid" time="0.027465" steps="7720"/></proof>
+               </goal>
+               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.7" expl="apply premises">
+               <proof prover="6"><result status="valid" time="0.048140" steps="7720"/></proof>
+               </goal>
+              </transf>
+              </goal>
+              <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.1" expl="asserted formula">
+              <proof prover="4"><result status="valid" time="0.180479" steps="443"/></proof>
+              </goal>
+             </transf>
+             </goal>
+             <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
+             <proof prover="6"><result status="valid" time="0.043184" steps="7921"/></proof>
+             </goal>
+            </transf>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.031654" steps="7740"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.2" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.031044" steps="7744"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.3" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.034367" steps="7726"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.4" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.079044" steps="125"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.5" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.030239" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.6" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.063118" steps="125"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.7" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.075112" steps="125"/></proof>
+            </goal>
+           </transf>
+           </goal>
+           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.1" expl="asserted formula">
+           <proof prover="4" obsolete="true"><result status="valid" time="0.454729" steps="652"/></proof>
+           </goal>
+          </transf>
+          </goal>
+          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.1" expl="apply premises">
+          <proof prover="6" obsolete="true"><result status="valid" time="0.047698" steps="8115"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1" expl="apply premises">
+         <transf name="assert" arg1="abs
+(to_real (umul ny (sin_approx theta)) -&#39; (to_real ny *&#39; sin (to_real theta)))
+&lt;=&#39; (((eps +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
+      *&#39; abs (to_real ny *&#39; sin (to_real theta)))
+     +&#39; eta)">
+          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0" expl="asserted formula">
+          <transf name="assert" arg1="abs
+(to_real (umul ny (sin_approx theta)) -&#39; (to_real ny *&#39; sin (to_real theta)))
+&lt;=&#39; (((eps +&#39; (((0.0 +&#39; sin_error) +&#39; (0.0 *&#39; sin_error)) *&#39; (1.0 +&#39; eps)))
+      *&#39; (abs (to_real ny) *&#39; abs (sin (to_real theta))))
+     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real ny))
+            +&#39; ((0.0 +&#39; (0.0 *&#39; sin_error)) *&#39; abs (sin (to_real theta))))
+           +&#39; (0.0 *&#39; 0.0))
+          *&#39; (1.0 +&#39; eps))
+         +&#39; eta))">
+           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0" expl="asserted formula">
+           <transf name="apply" arg1="umul_single_error_propagation">
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.0" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.100538" steps="131"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.1" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.033174" steps="7740"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.2" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.034632" steps="7740"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.3" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.042747" steps="7726"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.4" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.032270" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.5" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.024785" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.6" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.041209" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.7" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.072890" steps="125"/></proof>
+            </goal>
+           </transf>
+           </goal>
+           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.1" expl="asserted formula">
+           <proof prover="4" obsolete="true"><result status="valid" time="0.151928" steps="418"/></proof>
+           </goal>
+          </transf>
+          </goal>
+          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.1" expl="apply premises">
+          <proof prover="4" obsolete="true"><result status="valid" time="0.085700" steps="189"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.2" expl="apply premises">
+         <proof prover="4" obsolete="true"><result status="valid" time="0.086537" steps="145"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.3" expl="apply premises">
+         <proof prover="4" obsolete="true"><result status="valid" time="0.081152" steps="143"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.4" expl="apply premises">
+         <proof prover="4" obsolete="true"><result status="valid" time="0.077083" steps="125"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.5" expl="apply premises">
+         <proof prover="4" obsolete="true"><result status="valid" time="0.076315" steps="125"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.6" expl="apply premises">
+         <proof prover="4" obsolete="true"><result status="valid" time="0.087217" steps="139"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.7" expl="apply premises">
+         <proof prover="6" obsolete="true"><result status="valid" time="0.031520" steps="7720"/></proof>
+         </goal>
+        </transf>
+        </goal>
+        <goal name="raytracer&#39;vc.0.0.0.0.0.0.1" expl="asserted formula">
+        <proof prover="6" obsolete="true"><result status="valid" time="0.065438" steps="40903"/></proof>
+        </goal>
+       </transf>
+       </goal>
+       <goal name="raytracer&#39;vc.0.0.0.0.0.1" expl="apply premises">
+       <proof prover="6" obsolete="true"><result status="valid" time="0.035721" steps="8535"/></proof>
+       </goal>
+      </transf>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.1" expl="apply premises">
+      <transf name="assert" arg1="abs
+(to_real (umul (umul nz (cos_approx theta)) (sin_approx phi))
+ -&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
+&lt;=&#39; (((((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
+         +&#39; (eps *&#39; (2.0 +&#39; eps)))
+        +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+       +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
+      *&#39; abs ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
+     +&#39; ((abs (sin (to_real phi))
+          *&#39; ((eta *&#39; (1.0 +&#39; eps)) +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
+         +&#39; eta))">
+       <goal name="raytracer&#39;vc.0.0.0.0.1.0" expl="asserted formula">
+       <transf name="assert" arg1="abs
+(to_real (umul (umul nz (cos_approx theta)) (sin_approx phi))
+ -&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
+&lt;=&#39; (((eps
+       +&#39; ((((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) +&#39; sin_error)
+            +&#39; ((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) *&#39; sin_error))
+           *&#39; (1.0 +&#39; eps)))
+      *&#39; (abs (to_real nz *&#39; cos (to_real theta)) *&#39; abs (sin (to_real phi))))
+     +&#39; ((((((0.0 +&#39; (0.0 *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))))
+             *&#39; abs (to_real nz *&#39; cos (to_real theta)))
+            +&#39; ((eta +&#39; (eta *&#39; sin_error)) *&#39; abs (sin (to_real phi))))
+           +&#39; (eta *&#39; 0.0))
+          *&#39; (1.0 +&#39; eps))
+         +&#39; eta))">
+        <goal name="raytracer&#39;vc.0.0.0.0.1.0.0" expl="asserted formula">
+        <transf name="apply" arg1="umul_single_error_propagation">
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0" expl="apply premises">
+         <transf name="assert" arg1="abs
+(to_real (umul nz (cos_approx theta)) -&#39; (to_real nz *&#39; cos (to_real theta)))
+&lt;=&#39; (((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))
+      *&#39; abs (to_real nz *&#39; cos (to_real theta)))
+     +&#39; eta)">
+          <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0" expl="asserted formula">
+          <transf name="assert" arg1="abs
+(to_real (umul nz (cos_approx theta)) -&#39; (to_real nz *&#39; cos (to_real theta)))
+&lt;=&#39; (((eps +&#39; (((0.0 +&#39; cos_error) +&#39; (0.0 *&#39; cos_error)) *&#39; (1.0 +&#39; eps)))
+      *&#39; (abs (to_real nz) *&#39; abs (cos (to_real theta))))
+     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real nz))
+            +&#39; ((0.0 +&#39; (0.0 *&#39; cos_error)) *&#39; abs (cos (to_real theta))))
+           +&#39; (0.0 *&#39; 0.0))
+          *&#39; (1.0 +&#39; eps))
+         +&#39; eta))">
+           <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0" expl="asserted formula">
+           <transf name="apply" arg1="umul_single_error_propagation">
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.0" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.019120" steps="7766"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.1" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.018867" steps="7728"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.2" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.063033" steps="135"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.3" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.040561" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.4" expl="apply premises">
+            <proof prover="4"><result status="valid" time="0.070761" steps="125"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.5" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.040827" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.6" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.021680" steps="7720"/></proof>
+            </goal>
+            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.7" expl="apply premises">
+            <proof prover="6"><result status="valid" time="0.028866" steps="7720"/></proof>
+            </goal>
+           </transf>
+           </goal>
+           <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.1" expl="asserted formula">
+           <proof prover="4"><result status="valid" time="0.206554" steps="443"/></proof>
+           </goal>
+          </transf>
+          </goal>
+          <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.1" expl="apply premises">
+          <proof prover="4"><result status="valid" time="0.119234" steps="189"/></proof>
+          </goal>
+         </transf>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.1" expl="apply premises">
+         <proof prover="4"><result status="valid" time="0.073473" steps="150"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.2" expl="apply premises">
+         <proof prover="6"><result status="valid" time="0.016775" steps="7744"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.3" expl="apply premises">
+         <proof prover="4"><result status="valid" time="0.075848" steps="136"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.4" expl="apply premises">
+         <proof prover="6"><result status="valid" time="0.069276" steps="82398"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.5" expl="apply premises">
+         <proof prover="6"><result status="valid" time="0.024439" steps="7720"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.6" expl="apply premises">
+         <proof prover="6"><result status="valid" time="0.027858" steps="7720"/></proof>
+         </goal>
+         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.7" expl="apply premises">
+         <proof prover="6"><result status="valid" time="0.034872" steps="7720"/></proof>
+         </goal>
+        </transf>
+        </goal>
+        <goal name="raytracer&#39;vc.0.0.0.0.1.0.1" expl="asserted formula">
+        <proof prover="4" obsolete="true"><result status="valid" time="0.522630" steps="679"/></proof>
+        </goal>
+       </transf>
+       </goal>
+       <goal name="raytracer&#39;vc.0.0.0.0.1.1" expl="apply premises">
+       <proof prover="6" obsolete="true"><result status="valid" time="0.042850" steps="8101"/></proof>
+       </goal>
+      </transf>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.2" expl="apply premises">
+      <proof prover="4" obsolete="true"><result status="valid" time="0.121540" steps="210"/></proof>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.3" expl="apply premises">
+      <proof prover="6" obsolete="true"><result status="valid" time="0.035797" steps="7748"/></proof>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.4" expl="apply premises">
+      <proof prover="4" obsolete="true"><result status="valid" time="0.063514" steps="128"/></proof>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.5" expl="apply premises">
+      <proof prover="4" obsolete="true"><result status="valid" time="0.062313" steps="128"/></proof>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.6" expl="apply premises">
+      <proof prover="4" obsolete="true"><result status="valid" time="0.152592" steps="151"/></proof>
+      </goal>
+      <goal name="raytracer&#39;vc.0.0.0.0.7" expl="apply premises">
+      <proof prover="4" obsolete="true"><result status="valid" time="0.104472" steps="139"/></proof>
+      </goal>
+     </transf>
+     </goal>
+     <goal name="raytracer&#39;vc.0.0.0.1" expl="asserted formula">
+     <proof prover="1" obsolete="true"><result status="valid" time="0.142494" steps="22697"/></proof>
+     </goal>
+    </transf>
+    </goal>
+    <goal name="raytracer&#39;vc.0.0.1" expl="postcondition">
+    <proof prover="1" obsolete="true"><result status="valid" time="0.175772" steps="26749"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+</theory>
 <theory name="SinCosDouble">
  <goal name="sin_simple_example&#39;vc" expl="VC for sin_simple_example">
  <transf name="split_vc" >
@@ -832,1267 +1861,6 @@
    </transf>
    </goal>
   </transf>
-  </goal>
- </transf>
- </goal>
-</theory>
-<theory name="SinCosSingle">
- <goal name="sin_simple_example&#39;vc" expl="VC for sin_simple_example">
- <transf name="split_vc" >
-  <goal name="sin_simple_example&#39;vc.0" expl="postcondition">
-  <transf name="inline_trivial" >
-   <goal name="sin_simple_example&#39;vc.0.0" expl="postcondition">
-   <transf name="assert" arg1="abs (to_real (sin_approx (uadd x y)) -&#39; sin (to_real x +&#39; to_real y))
-&lt;=&#39; ((abs (to_real x +&#39; to_real y) *&#39; (eps +&#39; (sin_error *&#39; eps)))
-     +&#39; (abs (sin (to_real x +&#39; to_real y)) *&#39; sin_error))">
-    <goal name="sin_simple_example&#39;vc.0.0.0" expl="asserted formula">
-    <transf name="assert" arg1="abs (to_real (sin_approx (uadd x y)) -&#39; sin (to_real x +&#39; to_real y))
-&lt;=&#39; ((sin_error *&#39; abs (sin (to_real x +&#39; to_real y)))
-     +&#39; ((((eps *&#39; abs (to_real x +&#39; to_real y)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; sin_error))
-         +&#39; 0.0))">
-     <goal name="sin_simple_example&#39;vc.0.0.0.0" expl="asserted formula">
-     <transf name="assert" arg1="abs
-(to_real ((fun (y0:usingle) -&gt; sin_approx y0) @ uadd x y)
- -&#39; sin (to_real x +&#39; to_real y))
-&lt;=&#39; ((sin_error *&#39; abs (sin (to_real x +&#39; to_real y)))
-     +&#39; ((((eps *&#39; abs (to_real x +&#39; to_real y)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; sin_error))
-         +&#39; 0.0))">
-      <goal name="sin_simple_example&#39;vc.0.0.0.0.0" expl="asserted formula">
-      <transf name="apply" arg1="sin_single_error_propagation">
-       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0" expl="apply premises">
-       <transf name="assert" arg1="abs (to_real (uadd x y) -&#39; (to_real x +&#39; to_real y))
-&lt;=&#39; (eps *&#39; abs (to_real x +&#39; to_real y))">
-        <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0.0" expl="asserted formula">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.164418" steps="982"/></proof>
-        </goal>
-        <goal name="sin_simple_example&#39;vc.0.0.0.0.0.0.1" expl="apply premises">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.047942" steps="129"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.1" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.213262" steps="1428"/></proof>
-       </goal>
-       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.2" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.071503" steps="103"/></proof>
-       </goal>
-       <goal name="sin_simple_example&#39;vc.0.0.0.0.0.3" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.048659" steps="97"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="sin_simple_example&#39;vc.0.0.0.0.1" expl="asserted formula">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.658364" steps="7429"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="sin_simple_example&#39;vc.0.0.0.1" expl="asserted formula">
-     <proof prover="3" memlimit="2000"><result status="valid" time="0.076488" steps="165"/></proof>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="sin_simple_example&#39;vc.0.0.1" expl="postcondition">
-    <proof prover="3" memlimit="2000"><result status="valid" time="0.068356" steps="165"/></proof>
-    </goal>
-   </transf>
-   </goal>
-  </transf>
-  </goal>
- </transf>
- </goal>
- <goal name="cos_simple_example&#39;vc" expl="VC for cos_simple_example">
- <transf name="split_vc" >
-  <goal name="cos_simple_example&#39;vc.0" expl="postcondition">
-  <transf name="inline_trivial" >
-   <goal name="cos_simple_example&#39;vc.0.0" expl="postcondition">
-   <transf name="assert" arg1="abs (to_real (cos_approx (usub x y)) -&#39; cos (to_real x -&#39; to_real y))
-&lt;=&#39; ((abs (to_real x -&#39; to_real y) *&#39; (eps +&#39; (cos_error *&#39; eps)))
-     +&#39; (abs (cos (to_real x -&#39; to_real y)) *&#39; cos_error))">
-    <goal name="cos_simple_example&#39;vc.0.0.0" expl="asserted formula">
-    <transf name="assert" arg1="abs (to_real (cos_approx (usub x y)) -&#39; cos (to_real x -&#39; to_real y))
-&lt;=&#39; ((cos_error *&#39; abs (cos (to_real x -&#39; to_real y)))
-     +&#39; ((((eps *&#39; abs (to_real x -&#39; to_real y)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; cos_error))
-         +&#39; 0.0))">
-     <goal name="cos_simple_example&#39;vc.0.0.0.0" expl="asserted formula">
-     <transf name="assert" arg1="abs
-(to_real ((fun (y0:usingle) -&gt; cos_approx y0) @ usub x y)
- -&#39; cos (to_real x -&#39; to_real y))
-&lt;=&#39; ((cos_error *&#39; abs (cos (to_real x -&#39; to_real y)))
-     +&#39; ((((eps *&#39; abs (to_real x -&#39; to_real y)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; cos_error))
-         +&#39; 0.0))">
-      <goal name="cos_simple_example&#39;vc.0.0.0.0.0" expl="asserted formula">
-      <transf name="apply" arg1="cos_single_error_propagation">
-       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0" expl="apply premises">
-       <transf name="assert" arg1="abs (to_real (usub x y) -&#39; (to_real x -&#39; to_real y))
-&lt;=&#39; (eps *&#39; abs (to_real x -&#39; to_real y))">
-        <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0.0" expl="asserted formula">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.140481" steps="984"/></proof>
-        </goal>
-        <goal name="cos_simple_example&#39;vc.0.0.0.0.0.0.1" expl="apply premises">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.047927" steps="129"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.1" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.199195" steps="1381"/></proof>
-       </goal>
-       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.2" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.070325" steps="103"/></proof>
-       </goal>
-       <goal name="cos_simple_example&#39;vc.0.0.0.0.0.3" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.049996" steps="97"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="cos_simple_example&#39;vc.0.0.0.0.1" expl="asserted formula">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.597772" steps="5106"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="cos_simple_example&#39;vc.0.0.0.1" expl="asserted formula">
-     <proof prover="3" memlimit="2000"><result status="valid" time="0.094816" steps="166"/></proof>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="cos_simple_example&#39;vc.0.0.1" expl="postcondition">
-    <proof prover="3" memlimit="2000"><result status="valid" time="0.062600" steps="166"/></proof>
-    </goal>
-   </transf>
-   </goal>
-  </transf>
-  </goal>
- </transf>
- </goal>
- <goal name="kinematics&#39;vc" expl="VC for kinematics">
- <transf name="split_vc" >
-  <goal name="kinematics&#39;vc.0" expl="postcondition">
-  <transf name="inline_trivial" >
-   <goal name="kinematics&#39;vc.0.0" expl="postcondition">
-   <transf name="assert" arg1="abs
-(to_real
- (uadd (umul zeropointfive (sin_approx theta1))
-  (umul twopoint5 (sin_approx (uadd theta1 theta2))))
- -&#39; ((to_real zeropointfive *&#39; sin (to_real theta1))
-     +&#39; (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2))))
-&lt;=&#39; (((((abs (to_real zeropointfive *&#39; sin (to_real theta1))
-         +&#39; abs (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2)))
-        *&#39; ((eps *&#39; (1.0 +&#39; 2.0)) +&#39; (sin_error *&#39; (2.0 +&#39; (eps *&#39; 2.0)))))
-       +&#39; (abs ((to_real theta1 +&#39; to_real theta2) *&#39; to_real twopoint5)
-           *&#39; ((eps *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0)))))
-               +&#39; (sin_error
-                   *&#39; ((eps
-                        *&#39; (2.0
-                            +&#39; (eps
-                                *&#39; (((1.0 +&#39; 2.0) +&#39; 2.0)
-                                    +&#39; (eps *&#39; (2.0 +&#39; 1.0))))))
-                       +&#39; (sin_error
-                           *&#39; (eps *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))))
-      +&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; 4.0))))
-     +&#39; (sin_error *&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; 2.0)))))">
-    <goal name="kinematics&#39;vc.0.0.0" expl="asserted formula">
-    <transf name="assert" arg1="abs
-(to_real
- (uadd (umul zeropointfive (sin_approx theta1))
-  (umul twopoint5 (sin_approx (uadd theta1 theta2))))
- -&#39; ((to_real zeropointfive *&#39; sin (to_real theta1))
-     +&#39; (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2))))
-&lt;=&#39; (((((eps +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
-        +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
-       +&#39; eps)
-      *&#39; (abs (to_real zeropointfive *&#39; sin (to_real theta1))
-          +&#39; abs
-             (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2))))
-     +&#39; ((((1.0 +&#39; eps) +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps)))) *&#39; eta)
-         +&#39; (((1.0 +&#39; eps) +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
-             *&#39; ((abs
-                  ((to_real theta1 +&#39; to_real theta2) *&#39; to_real twopoint5)
-                  *&#39; ((eps *&#39; (1.0 +&#39; eps))
-                      +&#39; (sin_error *&#39; (eps *&#39; (1.0 +&#39; eps)))))
-                 +&#39; eta))))">
-     <goal name="kinematics&#39;vc.0.0.0.0" expl="asserted formula">
-     <transf name="apply" arg1="uadd_single_error_propagation">
-      <goal name="kinematics&#39;vc.0.0.0.0.0" expl="apply premises">
-      <transf name="assert" arg1="abs
-(to_real (umul zeropointfive (sin_approx theta1))
- -&#39; (to_real zeropointfive *&#39; sin (to_real theta1)))
-&lt;=&#39; ((((sin_error *&#39; abs (to_real zeropointfive *&#39; sin (to_real theta1)))
-       *&#39; (1.0 +&#39; eps))
-      +&#39; (abs (to_real zeropointfive *&#39; sin (to_real theta1)) *&#39; eps))
-     +&#39; eta)">
-       <goal name="kinematics&#39;vc.0.0.0.0.0.0" expl="asserted formula">
-       <transf name="assert" arg1="abs
-(to_real (umul zeropointfive (sin_approx theta1))
- -&#39; (to_real zeropointfive *&#39; sin (to_real theta1)))
-&lt;=&#39; (((eps +&#39; (((0.0 +&#39; sin_error) +&#39; (0.0 *&#39; sin_error)) *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real zeropointfive) *&#39; abs (sin (to_real theta1))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real zeropointfive))
-            +&#39; ((0.0 +&#39; (0.0 *&#39; sin_error)) *&#39; abs (sin (to_real theta1))))
-           +&#39; (0.0 *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-        <goal name="kinematics&#39;vc.0.0.0.0.0.0.0" expl="asserted formula">
-        <transf name="apply" arg1="umul_single_error_propagation">
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.0" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.041655" steps="116"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.1" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.065722" steps="135"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.2" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.042378" steps="116"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.3" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.062330" steps="120"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.4" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.056822" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.5" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.050062" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.6" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.054222" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.0.0.0.7" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.068891" steps="110"/></proof>
-         </goal>
-        </transf>
-        </goal>
-        <goal name="kinematics&#39;vc.0.0.0.0.0.0.1" expl="asserted formula">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.094231" steps="194"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="kinematics&#39;vc.0.0.0.0.0.1" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.066090" steps="148"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.1" expl="apply premises">
-      <transf name="assert" arg1="abs
-(to_real (umul twopoint5 (sin_approx (uadd theta1 theta2)))
- -&#39; (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2)))
-&lt;=&#39; (((abs ((to_real theta1 +&#39; to_real theta2) *&#39; to_real twopoint5)
-       *&#39; ((eps *&#39; (1.0 +&#39; eps)) +&#39; (sin_error *&#39; (eps *&#39; (1.0 +&#39; eps)))))
-      +&#39; (abs (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2))
-          *&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps)))))
-     +&#39; eta)">
-       <goal name="kinematics&#39;vc.0.0.0.0.1.0" expl="asserted formula">
-       <transf name="assert" arg1="abs
-(to_real (umul twopoint5 (sin_approx (uadd theta1 theta2)))
- -&#39; (to_real twopoint5 *&#39; sin (to_real theta1 +&#39; to_real theta2)))
-&lt;=&#39; (((eps +&#39; (((0.0 +&#39; sin_error) +&#39; (0.0 *&#39; sin_error)) *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real twopoint5)
-          *&#39; abs (sin (to_real theta1 +&#39; to_real theta2))))
-     +&#39; (((((((abs (to_real theta1 +&#39; to_real theta2)
-               *&#39; (eps +&#39; (sin_error *&#39; eps)))
-              +&#39; ((abs (to_real theta1 +&#39; to_real theta2)
-                   *&#39; (eps +&#39; (sin_error *&#39; eps)))
-                  *&#39; 0.0))
-             *&#39; abs (to_real twopoint5))
-            +&#39; ((0.0 +&#39; (0.0 *&#39; sin_error))
-                *&#39; abs (sin (to_real theta1 +&#39; to_real theta2))))
-           +&#39; (0.0
-               *&#39; (abs (to_real theta1 +&#39; to_real theta2)
-                   *&#39; (eps +&#39; (sin_error *&#39; eps)))))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-        <goal name="kinematics&#39;vc.0.0.0.0.1.0.0" expl="asserted formula">
-        <transf name="apply" arg1="umul_single_error_propagation">
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.0" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.062662" steps="116"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1" expl="apply premises">
-         <transf name="assert" arg1="abs
-(to_real (sin_approx (uadd theta1 theta2))
- -&#39; sin (to_real theta1 +&#39; to_real theta2))
-&lt;=&#39; ((abs (to_real theta1 +&#39; to_real theta2) *&#39; (eps +&#39; (sin_error *&#39; eps)))
-     +&#39; (abs (sin (to_real theta1 +&#39; to_real theta2)) *&#39; sin_error))">
-          <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0" expl="asserted formula">
-          <transf name="assert" arg1="abs
-(to_real (sin_approx (uadd theta1 theta2))
- -&#39; sin (to_real theta1 +&#39; to_real theta2))
-&lt;=&#39; ((sin_error *&#39; abs (sin (to_real theta1 +&#39; to_real theta2)))
-     +&#39; ((((eps *&#39; abs (to_real theta1 +&#39; to_real theta2)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; sin_error))
-         +&#39; 0.0))">
-           <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0" expl="asserted formula">
-           <transf name="assert" arg1="abs
-(to_real ((fun (y0:usingle) -&gt; sin_approx y0) @ uadd theta1 theta2)
- -&#39; sin (to_real theta1 +&#39; to_real theta2))
-&lt;=&#39; ((sin_error *&#39; abs (sin (to_real theta1 +&#39; to_real theta2)))
-     +&#39; ((((eps *&#39; abs (to_real theta1 +&#39; to_real theta2)) +&#39; 0.0)
-          *&#39; (1.0 +&#39; sin_error))
-         +&#39; 0.0))">
-            <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0" expl="asserted formula">
-            <transf name="apply" arg1="sin_single_error_propagation">
-             <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.0" expl="apply premises">
-             <transf name="assert" arg1="abs (to_real (uadd theta1 theta2) -&#39; (to_real theta1 +&#39; to_real theta2))
-&lt;=&#39; (eps *&#39; abs (to_real theta1 +&#39; to_real theta2))">
-              <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.0.0" expl="asserted formula">
-              <proof prover="3" memlimit="2000"><result status="valid" time="0.266051" steps="1141"/></proof>
-              </goal>
-              <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.0.1" expl="apply premises">
-              <proof prover="3" memlimit="2000"><result status="valid" time="0.052760" steps="142"/></proof>
-              </goal>
-             </transf>
-             </goal>
-             <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.1" expl="apply premises">
-             <proof prover="3" memlimit="2000"><result status="valid" time="0.234575" steps="1659"/></proof>
-             </goal>
-             <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.2" expl="apply premises">
-             <proof prover="3" memlimit="2000"><result status="valid" time="0.045328" steps="116"/></proof>
-             </goal>
-             <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.0.3" expl="apply premises">
-             <proof prover="3" memlimit="2000"><result status="valid" time="0.042308" steps="110"/></proof>
-             </goal>
-            </transf>
-            </goal>
-            <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.0.1" expl="asserted formula">
-            <proof prover="3" memlimit="2000"><result status="valid" time="1.017236" steps="8951"/></proof>
-            </goal>
-           </transf>
-           </goal>
-           <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.0.1" expl="asserted formula">
-           <proof prover="3" memlimit="2000"><result status="valid" time="0.077990" steps="180"/></proof>
-           </goal>
-          </transf>
-          </goal>
-          <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.1.1" expl="apply premises">
-          <proof prover="3" memlimit="2000"><result status="valid" time="0.108874" steps="181"/></proof>
-          </goal>
-         </transf>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.2" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.082545" steps="116"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.3" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.058396" steps="120"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.4" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.056116" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.5" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.079934" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.6" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.077444" steps="110"/></proof>
-         </goal>
-         <goal name="kinematics&#39;vc.0.0.0.0.1.0.0.7" expl="apply premises">
-         <proof prover="3" memlimit="2000"><result status="valid" time="0.081435" steps="119"/></proof>
-         </goal>
-        </transf>
-        </goal>
-        <goal name="kinematics&#39;vc.0.0.0.0.1.0.1" expl="asserted formula">
-        <proof prover="3" memlimit="2000"><result status="valid" time="0.181823" steps="326"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="kinematics&#39;vc.0.0.0.0.1.1" expl="apply premises">
-       <proof prover="3" memlimit="2000"><result status="valid" time="0.120806" steps="195"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.2" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.082996" steps="120"/></proof>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.3" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.077101" steps="120"/></proof>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.4" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.052717" steps="111"/></proof>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.5" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.056940" steps="111"/></proof>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.6" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.081379" steps="110"/></proof>
-      </goal>
-      <goal name="kinematics&#39;vc.0.0.0.0.7" expl="apply premises">
-      <proof prover="3" memlimit="2000"><result status="valid" time="0.076777" steps="122"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="kinematics&#39;vc.0.0.0.1" expl="asserted formula">
-     <proof prover="3" memlimit="2000"><result status="valid" time="0.175323" steps="303"/></proof>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="kinematics&#39;vc.0.0.1" expl="postcondition">
-    <proof prover="3" memlimit="2000"><result status="valid" time="0.374159" steps="496"/></proof>
-    </goal>
-   </transf>
-   </goal>
-  </transf>
-  </goal>
- </transf>
- </goal>
- <goal name="raytracer&#39;vc" expl="VC for raytracer">
- <transf name="split_vc" >
-  <goal name="raytracer&#39;vc.0" expl="postcondition">
-  <transf name="inline_trivial" >
-   <goal name="raytracer&#39;vc.0.0" expl="postcondition">
-   <transf name="assert" arg1="abs
-(to_real
- (uadd
-  (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
-   (umul ny (sin_approx theta)))
-  (umul (umul nz (cos_approx theta)) (sin_approx phi)))
- -&#39; ((((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-      +&#39; (to_real ny *&#39; sin (to_real theta)))
-     +&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
-&lt;=&#39; ((((((((((((abs
-                ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-                +&#39; abs (to_real ny *&#39; sin (to_real theta)))
-               +&#39; abs
-                  ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
-              *&#39; (((((cos_error *&#39; sin_error)
-                     *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
-                    +&#39; (eps
-                        *&#39; ((1.0 +&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; 2.0))
-                            +&#39; (eps *&#39; 2.0))))
-                   +&#39; (sin_error *&#39; (2.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps)))))
-                  +&#39; (cos_error
-                      *&#39; ((2.0 +&#39; 1.0)
-                          +&#39; ((eps *&#39; ((4.0 +&#39; 2.0) +&#39; (eps *&#39; (2.0 +&#39; 1.0))))
-                              +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-             +&#39; (((cos_error *&#39; sin_error) *&#39; sin_error)
-                 *&#39; (eta
-                     *&#39; (1.0
-                         +&#39; (eps
-                             *&#39; ((1.0 +&#39; 2.0)
-                                 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps))))))))
-            +&#39; (((cos_error *&#39; sin_error) *&#39; cos_error)
-                *&#39; ((eta
-                     *&#39; (2.0
-                         +&#39; (eps
-                             *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
-                                 +&#39; (eps
-                                     *&#39; ((2.0 +&#39; (2.0 +&#39; (4.0 *&#39; 2.0)))
-                                         +&#39; (eps
-                                             *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
-                                                 +&#39; (eps *&#39; 2.0)))))))))
-                    +&#39; (cos_error
-                        *&#39; (eta
-                            *&#39; (1.0
-                                +&#39; (eps
-                                    *&#39; (4.0
-                                        +&#39; (eps
-                                            *&#39; ((1.0 +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))
-           +&#39; ((sin_error *&#39; cos_error)
-               *&#39; ((eta
-                    *&#39; (2.0
-                        +&#39; (eps
-                            *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
-                                +&#39; (eps
-                                    *&#39; ((2.0 +&#39; (2.0 +&#39; (4.0 *&#39; 2.0)))
-                                        +&#39; (eps
-                                            *&#39; ((4.0 +&#39; (2.0 *&#39; 2.0))
-                                                +&#39; (eps *&#39; 2.0)))))))))
-                   +&#39; (cos_error
-                       *&#39; (eta
-                           *&#39; (1.0
-                               +&#39; (eps
-                                   *&#39; (4.0
-                                       +&#39; (eps
-                                           *&#39; ((1.0 +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                               +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))
-          +&#39; ((cos_error *&#39; sin_error)
-              *&#39; (eta
-                  *&#39; ((2.0 +&#39; 1.0)
-                      +&#39; (eps
-                          *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0))
-                               +&#39; (1.0 +&#39; 2.0))
-                              +&#39; (eps
-                                  *&#39; (((1.0
-                                        +&#39; (2.0
-                                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) *&#39; 2.0)))
-                                       +&#39; (1.0 +&#39; 2.0))
-                                      +&#39; (eps
-                                          *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; 2.0)
-                                               +&#39; 1.0)
-                                              +&#39; eps))))))))))
-         +&#39; (abs (cos (to_real phi))
-             *&#39; (((((((((((cos_error *&#39; sin_error) *&#39; sin_error)
-                         *&#39; (eta
-                             *&#39; (1.0
-                                 +&#39; (eps
-                                     *&#39; (4.0
-                                         +&#39; (eps
-                                             *&#39; ((1.0
-                                                  +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                 +&#39; (eps *&#39; (4.0 +&#39; eps)))))))))
-                        +&#39; (((cos_error *&#39; sin_error) *&#39; cos_error)
-                            *&#39; (eta
-                                *&#39; (1.0
-                                    +&#39; (eps
-                                        *&#39; (4.0
-                                            +&#39; (eps
-                                                *&#39; ((1.0
-                                                     +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                    +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))
-                       +&#39; ((sin_error *&#39; (cos_error *&#39; sin_error))
-                           *&#39; (eta
-                               *&#39; (1.0
-                                   +&#39; (eps
-                                       *&#39; (4.0
-                                           +&#39; (eps
-                                               *&#39; ((1.0
-                                                    +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                   +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))
-                      +&#39; ((sin_error *&#39; cos_error)
-                          *&#39; (eta
-                              *&#39; (1.0
-                                  +&#39; (eps
-                                      *&#39; (4.0
-                                          +&#39; (eps
-                                              *&#39; ((1.0
-                                                   +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                  +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))
-                     +&#39; ((cos_error *&#39; (cos_error *&#39; sin_error))
-                         *&#39; (eta
-                             *&#39; (1.0
-                                 +&#39; (eps
-                                     *&#39; (((1.0 +&#39; 2.0) +&#39; 2.0)
-                                         +&#39; (eps
-                                             *&#39; ((2.0
-                                                  +&#39; (1.0
-                                                      +&#39; ((1.0 +&#39; 2.0) *&#39; 2.0)))
-                                                 +&#39; (eps
-                                                     *&#39; (((1.0 +&#39; 2.0)
-                                                          +&#39; (2.0 *&#39; 2.0))
-                                                         +&#39; (eps *&#39; 2.0)))))))))))
-                    +&#39; ((cos_error *&#39; sin_error)
-                        *&#39; (((cos_error *&#39; sin_error)
-                             *&#39; (eta
-                                 *&#39; (1.0
-                                     +&#39; (eps
-                                         *&#39; (4.0
-                                             +&#39; (eps
-                                                 *&#39; ((1.0
-                                                      +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                     +&#39; (eps *&#39; (4.0 +&#39; eps)))))))))
-                            +&#39; (eta
-                                *&#39; ((2.0 +&#39; 1.0)
-                                    +&#39; (eps
-                                        *&#39; ((((2.0 +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
-                                              +&#39; (1.0 +&#39; 2.0))
-                                             +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
-                                            +&#39; (eps
-                                                *&#39; ((((1.0
-                                                       +&#39; (2.0
-                                                           +&#39; (1.0
-                                                               +&#39; ((1.0
-                                                                    +&#39; 2.0)
-                                                                   *&#39; 2.0))))
-                                                      +&#39; (1.0
-                                                          +&#39; (2.0
-                                                              *&#39; (1.0 +&#39; 2.0))))
-                                                     +&#39; (2.0
-                                                         +&#39; (1.0
-                                                             +&#39; ((1.0 +&#39; 2.0)
-                                                                 *&#39; 2.0))))
-                                                    +&#39; (eps
-                                                        *&#39; (((((1.0 +&#39; 2.0)
-                                                               +&#39; (2.0 *&#39; 2.0))
-                                                              +&#39; (2.0
-                                                                  +&#39; (
-                                                                  1.0 +&#39; 2.0)))
-                                                             +&#39; ((1.0 +&#39; 2.0)
-                                                                 +&#39; (
-                                                                 2.0 *&#39; 2.0)))
-                                                            +&#39; (eps
-                                                                *&#39; ((
-                                                                    2.0
-                                                                    +&#39; 1.0)
-                                                                    +&#39; 2.0)))))))))))))
-                   +&#39; (eta
-                       *&#39; (1.0
-                           +&#39; (eps
-                               *&#39; (((1.0 +&#39; 2.0) +&#39; (1.0 +&#39; 2.0))
-                                   +&#39; (eps
-                                       *&#39; ((2.0
-                                            +&#39; (1.0
-                                                +&#39; ((1.0 +&#39; 2.0)
-                                                    *&#39; (1.0 +&#39; 2.0))))
-                                           +&#39; (eps
-                                               *&#39; (((1.0 +&#39; 2.0)
-                                                    +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
-                                                   +&#39; (eps *&#39; 2.0))))))))))
-                  +&#39; (sin_error
-                      *&#39; ((eta
-                           *&#39; (2.0
-                               +&#39; (eps
-                                   *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
-                                        +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
-                                       +&#39; (eps
-                                           *&#39; (((1.0
-                                                 +&#39; (1.0
-                                                     +&#39; (2.0 *&#39; (1.0 +&#39; 2.0))))
-                                                +&#39; (2.0
-                                                    +&#39; (1.0
-                                                        +&#39; ((1.0 +&#39; 2.0)
-                                                            *&#39; 2.0))))
-                                               +&#39; (eps
-                                                   *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
-                                                        +&#39; ((1.0 +&#39; 2.0)
-                                                            +&#39; (2.0 *&#39; 2.0)))
-                                                       +&#39; (eps
-                                                           *&#39; (1.0 +&#39; 2.0))))))))))
-                          +&#39; (sin_error
-                              *&#39; (eta
-                                  *&#39; (1.0
-                                      +&#39; (eps
-                                          *&#39; (4.0
-                                              +&#39; (eps
-                                                  *&#39; ((1.0
-                                                       +&#39; (1.0
-                                                           +&#39; (2.0 *&#39; 2.0)))
-                                                      +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))
-                 +&#39; (cos_error
-                     *&#39; ((eta
-                          *&#39; (2.0
-                              +&#39; (eps
-                                  *&#39; ((((1.0 +&#39; 2.0) +&#39; (1.0 +&#39; 2.0))
-                                       +&#39; ((1.0 +&#39; 2.0) +&#39; 2.0))
-                                      +&#39; (eps
-                                          *&#39; (((2.0
-                                                +&#39; (1.0
-                                                    +&#39; ((1.0 +&#39; 2.0)
-                                                        *&#39; (1.0 +&#39; 2.0))))
-                                               +&#39; (2.0
-                                                   +&#39; (1.0
-                                                       +&#39; ((1.0 +&#39; 2.0)
-                                                           *&#39; 2.0))))
-                                              +&#39; (eps
-                                                  *&#39; ((((1.0 +&#39; 2.0)
-                                                        +&#39; (2.0
-                                                            *&#39; (1.0 +&#39; 2.0)))
-                                                       +&#39; ((1.0 +&#39; 2.0)
-                                                           +&#39; (2.0 *&#39; 2.0)))
-                                                      +&#39; (eps *&#39; 4.0)))))))))
-                         +&#39; (cos_error
-                             *&#39; (eta
-                                 *&#39; (1.0
-                                     +&#39; (eps
-                                         *&#39; (((1.0 +&#39; 2.0) +&#39; 2.0)
-                                             +&#39; (eps
-                                                 *&#39; ((2.0
-                                                      +&#39; (1.0
-                                                          +&#39; ((1.0 +&#39; 2.0)
-                                                              *&#39; 2.0)))
-                                                     +&#39; (eps
-                                                         *&#39; (((1.0 +&#39; 2.0)
-                                                              +&#39; (2.0 *&#39; 2.0))
-                                                             +&#39; (eps *&#39; 2.0)))))))))))))))
-        +&#39; (abs (sin (to_real phi))
-            *&#39; (((((sin_error *&#39; cos_error)
-                   *&#39; ((eta
-                        *&#39; (2.0
-                            +&#39; (eps
-                                *&#39; ((2.0 +&#39; 4.0)
-                                    +&#39; (eps *&#39; ((2.0 +&#39; 4.0) +&#39; (eps *&#39; 2.0)))))))
-                       +&#39; (cos_error
-                           *&#39; (eta
-                               *&#39; (1.0
-                                   +&#39; (eps
-                                       *&#39; ((1.0 +&#39; 2.0)
-                                           +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps)))))))))
-                  +&#39; (eta
-                      *&#39; (1.0
-                          +&#39; (eps
-                              *&#39; ((1.0 +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
-                                  +&#39; (eps
-                                      *&#39; ((1.0
-                                           +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
-                                          +&#39; eps)))))))
-                 +&#39; (sin_error
-                     *&#39; ((eta
-                          *&#39; (2.0
-                              +&#39; (eps
-                                  *&#39; (((1.0 +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
-                                       +&#39; 2.0)
-                                      +&#39; (eps
-                                          *&#39; (((1.0
-                                                +&#39; (1.0
-                                                    +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
-                                               +&#39; 1.0)
-                                              +&#39; eps))))))
-                         +&#39; (sin_error
-                             *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
-                +&#39; (cos_error
-                    *&#39; ((eta
-                         *&#39; (2.0
-                             +&#39; (eps
-                                 *&#39; ((2.0 +&#39; 4.0)
-                                     +&#39; (eps
-                                         *&#39; ((2.0 +&#39; 4.0) +&#39; (eps *&#39; 2.0)))))))
-                        +&#39; (cos_error
-                            *&#39; (eta
-                                *&#39; (1.0
-                                    +&#39; (eps
-                                        *&#39; ((1.0 +&#39; 2.0)
-                                            +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps))))))))))))
-       +&#39; (eta
-           *&#39; ((2.0 +&#39; 1.0)
-               +&#39; (eps
-                   *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
-                        +&#39; (1.0 +&#39; (1.0 +&#39; (1.0 +&#39; 2.0))))
-                       +&#39; (eps
-                           *&#39; ((1.0
-                                +&#39; (1.0
-                                    +&#39; (2.0
-                                        +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0))
-                                            *&#39; (1.0 +&#39; 2.0)))))
-                               +&#39; (eps
-                                   *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (1.0 +&#39; 2.0))
-                                       +&#39; eps)))))))))
-      +&#39; (sin_error
-          *&#39; ((eta
-               *&#39; (((1.0 +&#39; 2.0) +&#39; 1.0)
-                   +&#39; (eps
-                       *&#39; ((((1.0 +&#39; (1.0 +&#39; 2.0))
-                             +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0)))
-                            +&#39; 1.0)
-                           +&#39; (eps
-                               *&#39; (((1.0 +&#39; (1.0 +&#39; 2.0))
-                                    +&#39; (1.0
-                                        +&#39; (2.0
-                                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) *&#39; 2.0))))
-                                   +&#39; (eps
-                                       *&#39; ((1.0
-                                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; 2.0))
-                                           +&#39; eps))))))))
-              +&#39; (sin_error
-                  *&#39; (eta
-                      *&#39; (1.0
-                          +&#39; (eps
-                              *&#39; ((1.0 +&#39; 2.0)
-                                  +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; eps))))))))))
-     +&#39; (cos_error
-         *&#39; ((eta
-              *&#39; ((4.0 +&#39; 2.0)
-                  +&#39; (eps
-                      *&#39; ((((4.0 +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
-                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; (2.0 *&#39; 2.0)))
-                           +&#39; 4.0)
-                          +&#39; (eps
-                              *&#39; ((((2.0 +&#39; (2.0 +&#39; (4.0 *&#39; (1.0 +&#39; 2.0))))
-                                    +&#39; (1.0
-                                        +&#39; (2.0
-                                            +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) *&#39; 2.0))))
-                                   +&#39; 2.0)
-                                  +&#39; (eps
-                                      *&#39; (((4.0 +&#39; (2.0 *&#39; (1.0 +&#39; 2.0)))
-                                           +&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; 2.0))
-                                          +&#39; (eps *&#39; (2.0 +&#39; 1.0))))))))))
-             +&#39; (cos_error
-                 *&#39; ((eta
-                      *&#39; (((1.0 +&#39; 2.0) +&#39; 1.0)
-                          +&#39; (eps
-                              *&#39; ((((2.0 +&#39; (1.0 +&#39; 2.0))
-                                    +&#39; (4.0 +&#39; (2.0 *&#39; 2.0)))
-                                   +&#39; 2.0)
-                                  +&#39; (eps
-                                      *&#39; ((((1.0
-                                             +&#39; (1.0 +&#39; (2.0 *&#39; (1.0 +&#39; 2.0))))
-                                            +&#39; (2.0 +&#39; (2.0 +&#39; (4.0 *&#39; 2.0))))
-                                           +&#39; 1.0)
-                                          +&#39; (eps
-                                              *&#39; (((2.0 +&#39; (1.0 +&#39; 2.0))
-                                                   +&#39; (4.0 +&#39; (2.0 *&#39; 2.0)))
-                                                  +&#39; (eps *&#39; (1.0 +&#39; 2.0))))))))))
-                     +&#39; (cos_error
-                         *&#39; (eta
-                             *&#39; (1.0
-                                 +&#39; (eps
-                                     *&#39; (4.0
-                                         +&#39; (eps
-                                             *&#39; ((1.0
-                                                  +&#39; (1.0 +&#39; (2.0 *&#39; 2.0)))
-                                                 +&#39; (eps *&#39; (4.0 +&#39; eps))))))))))))))">
-    <goal name="raytracer&#39;vc.0.0.0" expl="asserted formula">
-    <transf name="assert" arg1="abs
-(to_real
- (uadd
-  (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
-   (umul ny (sin_approx theta)))
-  (umul (umul nz (cos_approx theta)) (sin_approx phi)))
- -&#39; ((((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-      +&#39; (to_real ny *&#39; sin (to_real theta)))
-     +&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
-&lt;=&#39; (((((((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
-          +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
-         +&#39; (cos_error
-             *&#39; (2.0
-                 +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                     +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
-        +&#39; (((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
-              +&#39; (eps *&#39; (2.0 +&#39; eps)))
-             +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
-            +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
-       +&#39; eps)
-      *&#39; ((abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-           +&#39; abs (to_real ny *&#39; sin (to_real theta)))
-          +&#39; abs ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))))
-     +&#39; ((((1.0 +&#39; eps)
-           +&#39; (((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
-                 +&#39; (eps *&#39; (2.0 +&#39; eps)))
-                +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
-               +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
-          *&#39; ((((abs (cos (to_real phi))
-                 *&#39; (((((cos_error *&#39; sin_error)
-                        *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
-                       +&#39; (eta
-                           *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))
-                      +&#39; (sin_error
-                          *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
-                     +&#39; (cos_error
-                         *&#39; (eta
-                             *&#39; (1.0
-                                 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))))
-                +&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps)))))
-               +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps))))
-              +&#39; (cos_error
-                  *&#39; ((eta *&#39; (2.0 +&#39; (eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))))
-                      +&#39; (cos_error
-                          *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-         +&#39; (((1.0 +&#39; eps)
-              +&#39; (((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
-                   +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
-                  +&#39; (cos_error
-                      *&#39; (2.0
-                          +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                              +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-             *&#39; ((abs (sin (to_real phi))
-                  *&#39; ((eta *&#39; (1.0 +&#39; eps))
-                      +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
-                 +&#39; eta))))">
-     <goal name="raytracer&#39;vc.0.0.0.0" expl="asserted formula">
-     <transf name="apply" arg1="uadd_single_error_propagation">
-      <goal name="raytracer&#39;vc.0.0.0.0.0" expl="apply premises">
-      <transf name="assert" arg1="abs
-(to_real
- (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
-  (umul ny (sin_approx theta)))
- -&#39; (((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-     +&#39; (to_real ny *&#39; sin (to_real theta))))
-&lt;=&#39; ((((((abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-          +&#39; abs (to_real ny *&#39; sin (to_real theta)))
-         *&#39; (((eps *&#39; ((1.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps))
-              +&#39; (sin_error *&#39; (1.0 +&#39; eps)))
-             +&#39; (cos_error
-                 *&#39; (2.0
-                     +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                         +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-        +&#39; (abs (cos (to_real phi))
-            *&#39; (((((cos_error *&#39; sin_error)
-                   *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
-                  +&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0))))))
-                 +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
-                +&#39; (cos_error
-                    *&#39; (eta
-                        *&#39; (1.0 +&#39; (eps *&#39; ((1.0 +&#39; 2.0) +&#39; (eps *&#39; 2.0)))))))))
-       +&#39; (eta *&#39; (2.0 +&#39; (eps *&#39; ((2.0 +&#39; (1.0 +&#39; 2.0)) +&#39; eps)))))
-      +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps))))
-     +&#39; (cos_error
-         *&#39; ((eta *&#39; (2.0 +&#39; (eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))))
-             +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))">
-       <goal name="raytracer&#39;vc.0.0.0.0.0.0" expl="asserted formula">
-       <transf name="assert" arg1="abs
-(to_real
- (uadd (umul (umul nx (cos_approx theta)) (cos_approx phi))
-  (umul ny (sin_approx theta)))
- -&#39; (((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-     +&#39; (to_real ny *&#39; sin (to_real theta))))
-&lt;=&#39; ((((((eps *&#39; (2.0 +&#39; eps))
-         +&#39; (cos_error
-             *&#39; (2.0
-                 +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                     +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))))
-        +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
-       +&#39; eps)
-      *&#39; (abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-          +&#39; abs (to_real ny *&#39; sin (to_real theta))))
-     +&#39; ((((1.0 +&#39; eps) +&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
-          *&#39; ((abs (cos (to_real phi))
-               *&#39; ((eta *&#39; (1.0 +&#39; eps))
-                   +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; eps)))))
-              +&#39; eta))
-         +&#39; (((1.0 +&#39; eps)
-              +&#39; ((eps *&#39; (2.0 +&#39; eps))
-                  +&#39; (cos_error
-                      *&#39; (2.0
-                          +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                              +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-             *&#39; eta)))">
-        <goal name="raytracer&#39;vc.0.0.0.0.0.0.0" expl="asserted formula">
-        <transf name="apply" arg1="uadd_single_error_propagation">
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0" expl="apply premises">
-         <transf name="assert" arg1="abs
-(to_real (umul (umul nx (cos_approx theta)) (cos_approx phi))
- -&#39; ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi)))
-&lt;=&#39; (((abs ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi))
-       *&#39; ((eps *&#39; (2.0 +&#39; eps))
-           +&#39; (cos_error
-               *&#39; (2.0
-                   +&#39; ((eps *&#39; (4.0 +&#39; (eps *&#39; 2.0)))
-                       +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))))))
-      +&#39; (abs (cos (to_real phi))
-          *&#39; ((eta *&#39; (1.0 +&#39; eps)) +&#39; (cos_error *&#39; (eta *&#39; (1.0 +&#39; eps))))))
-     +&#39; eta)">
-          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0" expl="asserted formula">
-          <transf name="assert" arg1="abs
-(to_real (umul (umul nx (cos_approx theta)) (cos_approx phi))
- -&#39; ((to_real nx *&#39; cos (to_real theta)) *&#39; cos (to_real phi)))
-&lt;=&#39; (((eps
-       +&#39; ((((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) +&#39; cos_error)
-            +&#39; ((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) *&#39; cos_error))
-           *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real nx *&#39; cos (to_real theta)) *&#39; abs (cos (to_real phi))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))))
-             *&#39; abs (to_real nx *&#39; cos (to_real theta)))
-            +&#39; ((eta +&#39; (eta *&#39; cos_error)) *&#39; abs (cos (to_real phi))))
-           +&#39; (eta *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
-           <transf name="apply" arg1="umul_single_error_propagation">
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0" expl="apply premises">
-            <transf name="assert" arg1="abs
-(to_real (umul nx (cos_approx theta)) -&#39; (to_real nx *&#39; cos (to_real theta)))
-&lt;=&#39; ((abs (to_real nx *&#39; cos (to_real theta))
-      *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))))
-     +&#39; eta)">
-             <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
-             <transf name="assert" arg1="abs
-(to_real (umul nx (cos_approx theta)) -&#39; (to_real nx *&#39; cos (to_real theta)))
-&lt;=&#39; (((eps +&#39; (((0.0 +&#39; cos_error) +&#39; (0.0 *&#39; cos_error)) *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real nx) *&#39; abs (cos (to_real theta))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real nx))
-            +&#39; ((0.0 +&#39; (0.0 *&#39; cos_error)) *&#39; abs (cos (to_real theta))))
-           +&#39; (0.0 *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-              <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0" expl="asserted formula">
-              <transf name="apply" arg1="umul_single_error_propagation">
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.0" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.063086" steps="131"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.039668" steps="159"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.2" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.030376" steps="135"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.3" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.030338" steps="137"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.4" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.029769" steps="125"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.5" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.035048" steps="125"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.6" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.030119" steps="125"/></proof>
-               </goal>
-               <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.0.7" expl="apply premises">
-               <proof prover="3"><result status="valid" time="0.030535" steps="125"/></proof>
-               </goal>
-              </transf>
-              </goal>
-              <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.0.1" expl="asserted formula">
-              <proof prover="3"><result status="valid" time="0.052225" steps="443"/></proof>
-              </goal>
-             </transf>
-             </goal>
-             <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
-             <proof prover="3"><result status="valid" time="0.041332" steps="189"/></proof>
-             </goal>
-            </transf>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.1" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.030592" steps="152"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.2" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.027485" steps="144"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.3" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.031329" steps="136"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.4" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.027217" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.5" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.029011" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.6" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.029897" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.0.7" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.026531" steps="125"/></proof>
-            </goal>
-           </transf>
-           </goal>
-           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.0.1" expl="asserted formula">
-           <proof prover="3"><result status="valid" time="0.128511" steps="654"/></proof>
-           </goal>
-          </transf>
-          </goal>
-          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.0.1" expl="apply premises">
-          <proof prover="3"><result status="valid" time="0.068580" steps="308"/></proof>
-          </goal>
-         </transf>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1" expl="apply premises">
-         <transf name="assert" arg1="abs
-(to_real (umul ny (sin_approx theta)) -&#39; (to_real ny *&#39; sin (to_real theta)))
-&lt;=&#39; ((abs (to_real ny *&#39; sin (to_real theta))
-      *&#39; (eps +&#39; (sin_error *&#39; (1.0 +&#39; eps))))
-     +&#39; eta)">
-          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0" expl="asserted formula">
-          <transf name="assert" arg1="abs
-(to_real (umul ny (sin_approx theta)) -&#39; (to_real ny *&#39; sin (to_real theta)))
-&lt;=&#39; (((eps +&#39; (((0.0 +&#39; sin_error) +&#39; (0.0 *&#39; sin_error)) *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real ny) *&#39; abs (sin (to_real theta))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real ny))
-            +&#39; ((0.0 +&#39; (0.0 *&#39; sin_error)) *&#39; abs (sin (to_real theta))))
-           +&#39; (0.0 *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0" expl="asserted formula">
-           <transf name="apply" arg1="umul_single_error_propagation">
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.0" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.032316" steps="131"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.1" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.035595" steps="152"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.2" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.027915" steps="135"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.3" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.028746" steps="136"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.4" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.034408" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.5" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.027412" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.6" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.031331" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.0.7" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.029506" steps="125"/></proof>
-            </goal>
-           </transf>
-           </goal>
-           <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.0.1" expl="asserted formula">
-           <proof prover="3"><result status="valid" time="0.048290" steps="418"/></proof>
-           </goal>
-          </transf>
-          </goal>
-          <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.1.1" expl="apply premises">
-          <proof prover="3"><result status="valid" time="0.036237" steps="189"/></proof>
-          </goal>
-         </transf>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.2" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.030547" steps="145"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.3" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.036594" steps="144"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.4" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.030551" steps="125"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.5" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.030060" steps="125"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.6" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.026952" steps="137"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.0.0.0.7" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.029358" steps="125"/></proof>
-         </goal>
-        </transf>
-        </goal>
-        <goal name="raytracer&#39;vc.0.0.0.0.0.0.1" expl="asserted formula">
-        <proof prover="3"><result status="valid" time="0.345723" steps="677"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="raytracer&#39;vc.0.0.0.0.0.1" expl="apply premises">
-       <proof prover="3"><result status="valid" time="0.299794" steps="669"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.1" expl="apply premises">
-      <transf name="assert" arg1="abs
-(to_real (umul (umul nz (cos_approx theta)) (sin_approx phi))
- -&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
-&lt;=&#39; (((abs ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi))
-       *&#39; (((((cos_error *&#39; sin_error) *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))
-             +&#39; (eps *&#39; (2.0 +&#39; eps)))
-            +&#39; (sin_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps)))))
-           +&#39; (cos_error *&#39; (1.0 +&#39; (eps *&#39; (2.0 +&#39; eps))))))
-      +&#39; (abs (sin (to_real phi))
-          *&#39; ((eta *&#39; (1.0 +&#39; eps)) +&#39; (sin_error *&#39; (eta *&#39; (1.0 +&#39; eps))))))
-     +&#39; eta)">
-       <goal name="raytracer&#39;vc.0.0.0.0.1.0" expl="asserted formula">
-       <transf name="assert" arg1="abs
-(to_real (umul (umul nz (cos_approx theta)) (sin_approx phi))
- -&#39; ((to_real nz *&#39; cos (to_real theta)) *&#39; sin (to_real phi)))
-&lt;=&#39; (((eps
-       +&#39; ((((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) +&#39; sin_error)
-            +&#39; ((eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))) *&#39; sin_error))
-           *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real nz *&#39; cos (to_real theta)) *&#39; abs (sin (to_real phi))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps)))))
-             *&#39; abs (to_real nz *&#39; cos (to_real theta)))
-            +&#39; ((eta +&#39; (eta *&#39; sin_error)) *&#39; abs (sin (to_real phi))))
-           +&#39; (eta *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-        <goal name="raytracer&#39;vc.0.0.0.0.1.0.0" expl="asserted formula">
-        <transf name="apply" arg1="umul_single_error_propagation">
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0" expl="apply premises">
-         <transf name="assert" arg1="abs
-(to_real (umul nz (cos_approx theta)) -&#39; (to_real nz *&#39; cos (to_real theta)))
-&lt;=&#39; ((abs (to_real nz *&#39; cos (to_real theta))
-      *&#39; (eps +&#39; (cos_error *&#39; (1.0 +&#39; eps))))
-     +&#39; eta)">
-          <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0" expl="asserted formula">
-          <transf name="assert" arg1="abs
-(to_real (umul nz (cos_approx theta)) -&#39; (to_real nz *&#39; cos (to_real theta)))
-&lt;=&#39; (((eps +&#39; (((0.0 +&#39; cos_error) +&#39; (0.0 *&#39; cos_error)) *&#39; (1.0 +&#39; eps)))
-      *&#39; (abs (to_real nz) *&#39; abs (cos (to_real theta))))
-     +&#39; ((((((0.0 +&#39; (0.0 *&#39; 0.0)) *&#39; abs (to_real nz))
-            +&#39; ((0.0 +&#39; (0.0 *&#39; cos_error)) *&#39; abs (cos (to_real theta))))
-           +&#39; (0.0 *&#39; 0.0))
-          *&#39; (1.0 +&#39; eps))
-         +&#39; eta))">
-           <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0" expl="asserted formula">
-           <transf name="apply" arg1="umul_single_error_propagation">
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.0" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.025699" steps="131"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.1" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.032022" steps="159"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.2" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.036248" steps="135"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.3" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.028165" steps="137"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.4" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.027489" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.5" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.030352" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.6" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.029925" steps="125"/></proof>
-            </goal>
-            <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.0.7" expl="apply premises">
-            <proof prover="3"><result status="valid" time="0.029004" steps="125"/></proof>
-            </goal>
-           </transf>
-           </goal>
-           <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.0.1" expl="asserted formula">
-           <proof prover="3"><result status="valid" time="0.047230" steps="443"/></proof>
-           </goal>
-          </transf>
-          </goal>
-          <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.0.1" expl="apply premises">
-          <proof prover="3"><result status="valid" time="0.033427" steps="189"/></proof>
-          </goal>
-         </transf>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.1" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.031119" steps="149"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.2" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.034244" steps="144"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.3" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.028805" steps="136"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.4" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.028361" steps="125"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.5" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.031878" steps="125"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.6" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.034003" steps="125"/></proof>
-         </goal>
-         <goal name="raytracer&#39;vc.0.0.0.0.1.0.0.7" expl="apply premises">
-         <proof prover="3"><result status="valid" time="0.032695" steps="125"/></proof>
-         </goal>
-        </transf>
-        </goal>
-        <goal name="raytracer&#39;vc.0.0.0.0.1.0.1" expl="asserted formula">
-        <proof prover="3"><result status="valid" time="0.161755" steps="681"/></proof>
-        </goal>
-       </transf>
-       </goal>
-       <goal name="raytracer&#39;vc.0.0.0.0.1.1" expl="apply premises">
-       <proof prover="3"><result status="valid" time="0.065378" steps="310"/></proof>
-       </goal>
-      </transf>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.2" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.029445" steps="210"/></proof>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.3" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.034146" steps="145"/></proof>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.4" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.026346" steps="128"/></proof>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.5" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.030934" steps="128"/></proof>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.6" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.045097" steps="151"/></proof>
-      </goal>
-      <goal name="raytracer&#39;vc.0.0.0.0.7" expl="apply premises">
-      <proof prover="3"><result status="valid" time="0.028498" steps="137"/></proof>
-      </goal>
-     </transf>
-     </goal>
-     <goal name="raytracer&#39;vc.0.0.0.1" expl="asserted formula">
-     <proof prover="0"><result status="valid" time="0.107339" steps="14513"/></proof>
-     <proof prover="3"><result status="timeout" time="5.000000" steps="2541"/></proof>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="raytracer&#39;vc.0.0.1" expl="postcondition">
-    <proof prover="0"><result status="valid" time="0.162953" steps="17806"/></proof>
-    <proof prover="1" obsolete="true"><result status="unknown" time="0.072160"/></proof>
-    <proof prover="2" obsolete="true"><result status="outofmemory" time="5.222052"/></proof>
-    <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="1754"/></proof>
-    <proof prover="4" obsolete="true"><result status="timeout" time="5.000000" steps="1717"/></proof>
-    <proof prover="5" obsolete="true"><result status="outofmemory" time="4.570120"/></proof>
-    </goal>
-   </transf>
-   </goal>
-  </transf>
-  </goal>
- </transf>
- </goal>
- <goal name="stest&#39;vc" expl="VC for stest">
- <transf name="split_vc" >
-  <goal name="stest&#39;vc.0" expl="postcondition">
   </goal>
  </transf>
  </goal>
