@@ -558,7 +558,7 @@ PLUG_STRATEGIES = forward_propagation
 PLUG_TPTP = tptp_parser tptp_typing tptp_lexer tptp_printer
 PLUG_COMA = coma_logic coma_syntax coma_parser coma_lexer \
 	coma_typing while_syntax while_parser while_lexer \
-	coma_main
+	coma_main asm_syntax asm_cfg
 PLUG_MOME = mome_syntax mome_parser mome_lexer mome_main
 PLUG_PYTHON = py_parser py_lexer py_main
 PLUG_MICROC = mc_parser mc_lexer mc_printer mc_main
