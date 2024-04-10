@@ -1,0 +1,325 @@
+
+(** {1 VerifyThis 2024, challenge 1, Smart Array Copy by Shuffled Subsegments}
+
+  Team YYY: Jean-Christophe Filliâtre (CNRS)
+
+  Summary:
+  - Smart Array Copy version 0 implemented and verified
+  - Smart Array Copy version 1 implemented and verified
+  - Smart Array Copy version 2 not implemented
+*)
+
+use int.Int
+use int.EuclideanDivision
+use array.Array
+
+(** Task a
+
+    Function `permute` also returns the inverse permutation,
+    as a ghost output. This proved useful in the verification. *)
+
+predicate permutation (l: int) (p: array int) =
+  0 <= l <= length p &&
+  (forall i. 0 <= i < l -> 0 <= p[i] < l) &&
+  (forall i j. 0 <= i < l -> 0 <= j < l -> i <> j -> p[i] <> p[j])
+
+predicate permutation_pair (l: int) (p invp: array int) =
+  permutation l p && permutation l invp &&
+  (forall i. 0 <= i < l -> p[invp[i]] = i) &&
+  (forall i. 0 <= i < l -> invp[p[i]] = i)
+
+val permute (l: int) : (p: array int, ghost invp: array int)
+  requires { l > 0 }
+  ensures  { permutation_pair l p invp }
+
+val function identity (l: int) : array int
+  requires { l > 0 }
+  ensures  { forall i. 0 <= i < l -> result[i] = i }
+  ensures  { permutation_pair l result result }
+
+(** Array elements belong to some uninterpreted type. *)
+type elt
+
+(** Shortcut predicates *)
+predicate valid_chunk (a: array elt) (ofs len: int) =
+  0 <= ofs <= ofs+len <= length a
+
+predicate copy (src dst: array elt) (ofs len: int) =
+  valid_chunk src ofs len && length src = length dst &&
+  forall i. ofs <= i < ofs+len -> dst[i] = src[i]
+
+(** Helper lemma function: when all subsegments are copied,
+    the segment is copied *)
+
+let lemma all_subsegments (start k l: int) (src dst: array elt)
+  (sigma invsigma: array int)
+  requires { k > 0 && l > 0 }
+  requires { valid_chunk src start (k*l) }
+  requires { length dst = length src }
+  requires { forall j. 0 <= j < l ->
+               copy src dst (start + sigma[j]*k) k }
+  requires { permutation_pair l sigma invsigma }
+  ensures  { copy src dst start (k*l) }
+= let m = k*l in
+  assert { forall i. start <= i < start + m ->
+    dst[i] = src[i]
+    by let q = div (i - start) k in
+       let r = mod (i - start) k in
+       let j = invsigma[q] in
+       i = start + q*k + r
+    so i = start + sigma[j]*k + r
+  }
+
+(** Smart Array Copy version 0 *)
+
+let smart_array_copy_0 (n k l q r: int) (src dst: array elt) : unit
+  requires { length src = length dst = n > 0 }
+  requires { k > 0 && l > 0 && q >= 0 && 0 <= r < k*l }
+  requires { n = q * k*l + r }
+  writes   { dst }
+  ensures  { copy src dst 0 n }
+= let m = k*l in
+  for s = 0 to q - 1 do
+    invariant { copy src dst 0 (s*m) }
+    let start = s*m in
+    let sigma, invsigma = permute l in
+    for j = 0 to l - 1 do
+      invariant { copy src dst 0 (s*m) }
+      invariant {
+        forall j'. 0 <= j' < j -> copy src dst (start + sigma[j']*k) k }
+      let startj = start + sigma[j]*k in
+      for i = 0 to k - 1 do
+        invariant { copy src dst 0 (s*m) }
+        invariant {
+          forall j'. 0 <= j' < j -> copy src dst (start + sigma[j']*k) k }
+        invariant { copy src dst startj i }
+        dst[startj + i] <- src[startj + i]
+      done
+    done;
+    all_subsegments start k l src dst sigma invsigma
+  done;
+  let last = q*m in
+  for i = 0 to r - 1 do
+    invariant { copy src dst 0 (q*m) }
+    invariant { copy src dst last i }
+    dst[last + i] <- src[last + i]
+  done
+
+(** Smart Array Copy version 0, variant
+
+    This time we introduce a function `copy_chunk` that copies a chunk
+    from `src` to `dst`, possibly at different offsets. *)
+
+predicate copy_to (src dst: array elt) (ofss ofsd len: int) =
+  valid_chunk src ofss len && valid_chunk dst ofsd len && length src = length dst &&
+  (forall i. 0 <= i < len -> dst[ofsd + i] = src[ofss + i]) &&
+  (forall i. ofsd <= i < ofsd+len -> dst[i] = src[i + (ofss - ofsd)])
+
+let copy_chunk (src dst: array elt) (ofss ofsd len: int) : unit
+  requires { length src = length dst }
+  requires { valid_chunk src ofss len }
+  requires { valid_chunk dst ofsd len }
+  writes   { dst }
+  ensures  { copy_to src dst ofss ofsd len }
+  (* frame *)
+  ensures  { forall i. 0 <= i < ofsd -> dst[i] = (old dst)[i] }
+  ensures  { forall i. ofsd+len <= i < length dst -> dst[i] = (old dst)[i] }
+= for i = 0 to len - 1 do
+    invariant { copy_to src dst ofss ofsd i }
+    invariant { forall i. 0 <= i < ofsd -> dst[i] = (old dst)[i] }
+    invariant { forall i. ofsd+len <= i < length dst -> dst[i] = (old dst)[i] }
+    dst[ofsd + i] <- src[ofss + i]
+  done
+
+(** Re-implementation of Smart Array Copy version 0 using `copy_chunk` *)
+let smart_array_copy_0b (n k l q r: int) (src dst: array elt) : unit
+  requires { length src = length dst = n > 0 }
+  requires { k > 0 && l > 0 && q >= 0 && 0 <= r < k*l }
+  requires { n = q * k*l + r }
+  writes   { dst }
+  ensures  { copy src dst 0 n }
+= let m = k*l in
+  for s = 0 to q - 1 do
+    invariant { copy src dst 0 (s*m) }
+    let start = s*m in
+    let sigma, invsigma = permute l in
+    for j = 0 to l - 1 do
+      invariant { copy src dst 0 (s*m) }
+      invariant {
+        forall j'. 0 <= j' < j -> copy src dst (start + sigma[j']*k) k }
+      let startj = start + sigma[j]*k in
+      copy_chunk src dst startj startj k
+    done;
+    all_subsegments start k l src dst sigma invsigma
+  done;
+  let last = q*m in
+  copy_chunk src dst last last r
+
+(** Smart Array Copy version 1 *)
+
+(*
+let function decompose (start i k l: int) (sigma invsigma tau invtau: array int) : (j: int, r: int, o: int)
+  requires { k > 0 && l > 0 }
+  requires { 0 <= start <= i < start + k*l }
+  requires { permutation_pair l sigma invsigma }
+  requires { permutation_pair l tau   invtau   }
+  ensures  { 0 <= j < l }
+  ensures  { 0 <= r < k }
+  ensures  { i = start + tau[sigma[j]]*k + r }
+  ensures  { start <= o = start + sigma[j]*k + r < start + k*l }
+= let q = div (i - start) k in
+  let r = mod (i - start) k in
+  let j = invsigma[invtau[q]] in
+  (j, r, start + sigma[j]*k+r)
+
+let lemma decompose_unique (start k l: int) (sigma invsigma tau invtau: array int) (i1 i2: int)
+  requires { k > 0 && l > 0 }
+  requires { permutation_pair l sigma invsigma }
+  requires { permutation_pair l tau   invtau   }
+  requires { 0 <= start <= i1 < start + k*l }
+  requires { 0 <= start <= i2 < start + k*l }
+  requires { i1 <> i2 }
+  ensures  {
+    let j1,r1,o1 = decompose start i1 k l sigma invsigma tau invtau in
+    let j2,r2,o2 = decompose start i2 k l sigma invsigma tau invtau in
+    (j1 <> j2 || r1 <> r2) && o1 <> o2
+  }
+= ()
+*)
+
+(** We have copied `src[..size]` into `dst[..size]`,
+    according to a permutation given by `p`/`invp`. *)
+predicate copy_perm (src dst: array elt) (size: int) (p invp: array int) =
+  valid_chunk src 0 size && length src = length dst &&
+  permutation_pair size p invp &&
+  (forall i. 0 <= i < size -> 0 <=    p[i] < size) &&
+  (forall i. 0 <= i < size -> 0 <= invp[i] < size) &&
+  (forall i. 0 <= i < size -> dst[i] = src[p[i]]) &&
+  (forall i. 0 <= i < size -> src[i] = dst[invp[i]])
+
+(*
+let ghost copy_perm_add_segment (s k l: int) (src dst: array elt)
+  (sigma invsigma tau invtau p invp: array int)
+  requires { k > 0 && l > 0 }
+  requires { valid_chunk src start (k*l) }
+  requires { length dst = length src }
+  requires { forall j. 0 <= j < l ->
+               copy_to src dst (start +     sigma[j] *k)
+                               (start + tau[sigma[j]]*k) k }
+  requires { permutation_pair l sigma invsigma }
+  requires { permutation_pair l tau   invtau   }
+  requires { permutation_pair (length src) p invp }
+  requires { copy_perm src dst 0 start       p invp }
+  ensures  { permutation_pair (length src) p invp }
+  ensures  { copy_perm src dst 0 (start+k*l) p invp }
+= let m = k*l in
+  assert { start + m <= length src };
+  for i = start to start + m - 1 do
+    invariant { forall j. 0 <= j < start || start+m <= j < length src ->
+                  p[j] = (old p)[j] }
+    invariant { forall j. 0 <= j < start || start+m <= j < length src ->
+                  invp[j] = (old invp)[j] }
+    invariant { forall j. start <= j < i -> start <= p[j] < start+m }
+    invariant { forall j. start <= j < i ->
+       let _,_,oj = decompose start j k l sigma invsigma tau invtau in
+       p[j] = oj }
+    invariant { forall j1 j2. start <= j1 < i -> start <= j2 < i ->
+                  j1 <> j2 -> p[j1] <> p[j2] }
+    invariant { forall j. start <= j < i -> invp[p[j]] = j }
+    invariant { forall j. start <= j < i -> dst[j] = src[p[j]] }
+    let j, r, pi = decompose start i k l sigma invsigma tau invtau in
+    p[i] <- pi;
+    invp[pi] <- i;
+  done
+
+let lemma copy_segment_frame
+  (src dst1 dst2: array elt) (ofss ofsd len: int)
+  requires { length src = length dst1 = length dst2 }
+  requires { valid_chunk src ofss len }
+  requires { valid_chunk dst1 ofsd len }
+  requires { copy_to src dst1 ofss ofsd len }
+  requires { forall i. ofsd <= i < ofsd+len -> dst2[i] = dst1[i] }
+  ensures  { copy_to src dst2 ofss ofsd len }
+= ()
+*)
+
+(** We have copied subsegment `sigma[j]` to `tau[sigma[j]]`,
+    and `p`/`invp` are set accordingly. *)
+predicate copy_subsegment (src dst: array elt) (s k l j: int)
+    (sigma tau p invp: array int) =
+  (* k > 0 && 0 <= j < l && s >= 0 && *)
+  let start  = s*(k*l) in
+  let starts = start + sigma[j]*k in
+  let startd = start + tau[sigma[j]]*k in
+  copy_to src dst starts startd k &&
+  (forall i. 0 <= i < k -> p[startd+i] = starts+i) &&
+  (forall i. 0 <= i < k -> invp[starts+i] = startd+i)
+
+(** Distinct subsegments are indeed distinct, in both source
+    (`sigma`) and destination (`sigma` then `tau`). *)
+let lemma distinct_subsegments (s k l j1 j2: int) (sigma tau: array int)
+  requires { k > 0 && l > 0 && s >= 0 }
+  requires { 0 <= j1 < l && 0 <= j2 < l && j1 <> j2 }
+  requires { permutation l sigma }
+  requires { permutation l tau }
+  ensures  {
+    let start  = s*(k*l) in
+    let starts1 = start + sigma[j1]*k in
+    let startd1 = start + tau[sigma[j1]]*k in
+    let starts2 = start + sigma[j2]*k in
+    let startd2 = start + tau[sigma[j2]]*k in
+    forall i. 0 <= i < k -> starts1+i <> starts2+i && startd1+i <> startd2+i }
+= ()
+
+let smart_array_copy_1 (n k l q r: int) (src dst: array elt) :
+  (ghost p: array int, ghost invp: array int)
+  requires { length src = length dst = n > 0 }
+  requires { k > 0 && l > 0 && q >= 0 && 0 <= r < k*l }
+  requires { n = q * k*l + r }
+  writes   { dst }
+  ensures  { copy_perm src dst n p invp }
+= let ghost p    = identity n in
+  let ghost invp = identity n in
+  let m = k*l in
+  for s = 0 to q - 1 do
+    invariant { permutation_pair (s*m) p invp }
+    invariant { copy_perm src dst (s*m) p invp }
+    let start = s*m in
+    assert { start+m <= n };
+    let sigma, invsigma = permute l in
+    let tau,   invtau   = permute l in
+    for j = 0 to l - 1 do
+      invariant { permutation_pair (s*m) p invp }
+      invariant { copy_perm src dst (s*m) p invp }
+      invariant { forall j'. 0 <= j' < j ->
+                  copy_subsegment src dst s k l j' sigma tau p invp }
+      let startsrc = start +     sigma[j] *k in
+      assert { startsrc + k <= start + m };
+      let startdst = start + tau[sigma[j]]*k in
+      assert { startdst + k <= start + m };
+      label L in
+      for i = 0 to k - 1 do
+        invariant { permutation_pair (s*m) p invp }
+        invariant { copy_perm src dst (s*m) p invp }
+        invariant { forall j'. 0 <= j' < j ->
+                    copy_subsegment src dst s k l j' sigma tau p invp }
+        invariant { copy_to src dst startsrc startdst i }
+        invariant { forall i. 0 <= i < startdst -> dst[i] = (dst at L)[i] }
+        invariant { forall i. startdst+k <= i < length dst -> dst[i] = (dst at L)[i] }
+        dst[startdst + i] <- src[startsrc + i];
+        p  [startdst + i] <-     startsrc + i;
+        invp[startsrc + i] <- startdst + i
+      done
+    done
+    (* copy_perm_add_segment s k l src dst *)
+    (*   sigma invsigma tau invtau p invp *)
+  done;
+  let last = q*m in
+  for i = 0 to r - 1 do
+    invariant { permutation_pair (last+i) p invp }
+    invariant { copy_perm src dst (last+i) p invp }
+    dst[last + i] <- src[last + i];
+    p[last + i] <- last + i;
+    invp[last + i] <- last + i
+  done;
+  (p, invp)
