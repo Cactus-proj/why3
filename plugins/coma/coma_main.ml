@@ -59,7 +59,6 @@ let add_def c muc flat bl =
 
 let add_top env cenv menv (c,muc) = function
   | Blo b -> add_def c muc false b
-  | Def d -> add_def c muc true [d]
   | Mlw d ->
       c, Typing.Unsafe.add_decl muc env menv d
   | Use (Puseexport q) ->
@@ -110,7 +109,7 @@ let read_channel_while env path file c =
       } }
   in
   Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block [e];
-  Mstr.singleton "While" (Pmodule.close_module (snd (add_top state (Def e))))
+  Mstr.singleton "While" (Pmodule.close_module (snd (add_top state (Blo [e]))))
 
 let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
   ~desc:"While ~> Coma"
