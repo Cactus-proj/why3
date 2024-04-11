@@ -30,10 +30,12 @@ predicate permutation_pair (l: int) (p invp: array int) =
 
 val permute (l: int) : (p: array int, ghost invp: array int)
   requires { l > 0 }
+  ensures  { length p = length invp = l }
   ensures  { permutation_pair l p invp }
 
 val function identity (l: int) : array int
   requires { l > 0 }
+  ensures  { length result = l }
   ensures  { forall i. 0 <= i < l -> result[i] = i }
   ensures  { permutation_pair l result result }
 
@@ -155,7 +157,31 @@ let smart_array_copy_0b (n k l q r: int) (src dst: array elt) : unit
   let last = q*m in
   copy_chunk src dst last last r
 
-(** Smart Array Copy version 1 *)
+(** Smart Array Copy version 1
+
+    The situation is as follows. We have already copied `s` segments,
+    each of length `m = kl`, and we currently copying the `l`
+    subsegments of the next segment from `src` to `dst`.
+
+                       <------------segment s-------------->
+                        sm   sigma[j]                      (s+1)m
+    +------------------+-----------------------------------+-----------------+
+src |  already copied  |  ?  | ... |  ?  | done|  ?  | done|                 |
+    +------------------+-----------------------------------+-----------------+
+         ^   |                  |
+        p|   |invp              +-----------------+
+         |   V                                    V
+    +------------------+-----------------------------------+-----------------+
+dst |  already copied  |     |     |     |     | ... |     |                 |
+    +------------------+-----------------------------------+-----------------+
+                                            tau[sigma[j]]
+
+    The arrays `p` and `invp` maintain the permutations between `src`
+    and `dst` (`p` maps indices from `dst` to `src`, and `invp` in the
+    other way back).  These permutations are only defined for the
+    segments and subsegments already copied.
+
+*)
 
 (*
 let function decompose (start i k l: int) (sigma invsigma tau invtau: array int) : (j: int, r: int, o: int)
@@ -290,6 +316,30 @@ let lemma frame_subsegment (src odst dst: array elt) (s k l j1 j2: int)
   ensures  { copy_subsegment src dst s k l j1 sigma tau p invp }
 = ()
 
+let lemma all_subsegments_perm (src dst: array elt)
+    (s k l: int) (sigma invsigma tau invtau p invp: array int)
+  requires { k > 0 && l > 0 && s >= 0 }
+  requires { length src = length dst = length p = length invp >= (s+1)*(k*l) }
+  requires { copy_perm src dst (s*(k*l)) p invp }
+  requires { permutation_pair (s*(k*l)) p invp }
+  requires { forall j. 0 <= j < l ->
+               copy_subsegment src dst s k l j sigma tau p invp }
+  ensures  { permutation_pair ((s+1)*(k*l)) p invp }
+  ensures  { copy_perm src dst ((s+1)*(k*l)) p invp }
+= let m = k*l in
+  let start = s*m in
+  (* assert { forall i. 0 <= i < start -> *)
+  (*            dst[i] = src[p[i]] && src[i] = dst[invp[i]] }; *)
+  assert { forall i. start <= i < start+m ->
+    (dst[i] = src[p[i]]
+      by let q = div (i - start) k in
+         let r = mod (i - start) k in
+         let j = invsigma[invtau[q]] in
+         0 <= j < l
+      && i = start + q*k + r
+      so i = start + sigma[j]*k + r)
+  }
+
 let smart_array_copy_1 (n k l q r: int) (src dst: array elt) :
   (ghost p: array int, ghost invp: array int)
   requires { length src = length dst = n > 0 }
@@ -332,9 +382,8 @@ let smart_array_copy_1 (n k l q r: int) (src dst: array elt) :
         p  [startdst + i] <-     startsrc + i;
         invp[startsrc + i] <- startdst + i
       done
-    done
-    (* copy_perm_add_segment s k l src dst *)
-    (*   sigma invsigma tau invtau p invp *)
+    done;
+    all_subsegments_perm src dst s k l sigma invsigma tau invtau p invp
   done;
   let last = q*m in
   for i = 0 to r - 1 do
