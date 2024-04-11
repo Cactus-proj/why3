@@ -271,6 +271,25 @@ let lemma distinct_subsegments (s k l j1 j2: int) (sigma tau: array int)
     forall i. 0 <= i < k -> starts1+i <> starts2+i && startd1+i <> startd2+i }
 = ()
 
+predicate frame (a1 a2: array 'a) (ofs len: int) =
+  length a2 = length a1 &&
+  (forall i. 0 <= i < ofs -> a2[i] = a1[i]) &&
+  (forall i. ofs+len <= i < length a2 -> a2[i] = a1[i])
+
+let lemma frame_subsegment (src odst dst: array elt) (s k l j1 j2: int)
+     (sigma tau op p oinvp invp: array int)
+  requires { k > 0 && l > 0 && s >= 0 }
+  requires { 0 <= j1 < l && 0 <= j2 < l && j1 <> j2 }
+  requires { length op = length p = length oinvp = length invp >= (s+1)*(k*l) }
+  requires { permutation l sigma }
+  requires { permutation l tau }
+  requires { copy_subsegment src odst s k l j1 sigma tau op oinvp }
+  requires { frame odst  dst  (s*(k*l) + tau[sigma[j2]]*k) k }
+  requires { frame op    p    (s*(k*l) + tau[sigma[j2]]*k) k }
+  requires { frame oinvp invp (s*(k*l) +     sigma[j2] *k) k }
+  ensures  { copy_subsegment src dst s k l j1 sigma tau p invp }
+= ()
+
 let smart_array_copy_1 (n k l q r: int) (src dst: array elt) :
   (ghost p: array int, ghost invp: array int)
   requires { length src = length dst = n > 0 }
@@ -301,11 +320,14 @@ let smart_array_copy_1 (n k l q r: int) (src dst: array elt) :
       for i = 0 to k - 1 do
         invariant { permutation_pair (s*m) p invp }
         invariant { copy_perm src dst (s*m) p invp }
+        invariant { copy_to src dst startsrc startdst i }
+        invariant { forall i'. 0 <= i' < i -> p[startdst+i'] = startsrc+i' }
+        invariant { forall i'. 0 <= i' < i -> invp[startsrc+i'] = startdst+i' }
+        invariant { frame (dst  at L) dst  startdst k }
+        invariant { frame (p    at L) p    startdst k }
+        invariant { frame (invp at L) invp startsrc k }
         invariant { forall j'. 0 <= j' < j ->
                     copy_subsegment src dst s k l j' sigma tau p invp }
-        invariant { copy_to src dst startsrc startdst i }
-        invariant { forall i. 0 <= i < startdst -> dst[i] = (dst at L)[i] }
-        invariant { forall i. startdst+k <= i < length dst -> dst[i] = (dst at L)[i] }
         dst[startdst + i] <- src[startsrc + i];
         p  [startdst + i] <-     startsrc + i;
         invp[startsrc + i] <- startdst + i
