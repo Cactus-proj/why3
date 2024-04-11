@@ -13,10 +13,14 @@ use int.Int
 use int.EuclideanDivision
 use array.Array
 
-(** Task a
+(** Permutations
 
-    Function `permute` also returns the inverse permutation,
-    as a ghost output. This proved useful in the verification. *)
+  Two key ideas here:
+  - A permutation is contained in a *prefix* of length `l`
+    of some array `p`.
+  - Function `permute` also returns the inverse permutation,
+    as a ghost output.
+ *)
 
 predicate permutation (l: int) (p: array int) =
   0 <= l <= length p &&
@@ -39,7 +43,8 @@ val function identity (l: int) : array int
   ensures  { forall i. 0 <= i < l -> result[i] = i }
   ensures  { permutation_pair l result result }
 
-(** Array elements belong to some uninterpreted type. *)
+(** The array elements belong to some uninterpreted type.
+    (In particular, they won't be confused with array indices.) *)
 type elt
 
 (** Shortcut predicates *)
@@ -51,8 +56,7 @@ predicate copy (src dst: array elt) (ofs len: int) =
   forall i. ofs <= i < ofs+len -> dst[i] = src[i]
 
 (** Helper lemma function: when all subsegments are copied,
-    the segment is copied *)
-
+    the whole segment is copied *)
 let lemma all_subsegments (start k l: int) (src dst: array elt)
   (sigma invsigma: array int)
   requires { k > 0 && l > 0 }
@@ -65,6 +69,7 @@ let lemma all_subsegments (start k l: int) (src dst: array elt)
 = let m = k*l in
   assert { forall i. start <= i < start + m ->
     dst[i] = src[i]
+    (* key idea here: Euclidean division + permutation inverse *)
     by let q = div (i - start) k in
        let r = mod (i - start) k in
        let j = invsigma[q] in
@@ -109,8 +114,9 @@ let smart_array_copy_0 (n k l q r: int) (src dst: array elt) : unit
 
 (** Smart Array Copy version 0, variant
 
-    This time we introduce a function `copy_chunk` that copies a chunk
-    from `src` to `dst`, possibly at different offsets. *)
+  This time we introduce a function `copy_chunk` that copies a chunk
+  from `src` to `dst`, possibly at different offsets. Will be reused
+  later in version 1. *)
 
 predicate copy_to (src dst: array elt) (ofss ofsd len: int) =
   valid_chunk src ofss len && valid_chunk dst ofsd len && length src = length dst &&
@@ -160,7 +166,7 @@ let smart_array_copy_0b (n k l q r: int) (src dst: array elt) : unit
 (** Smart Array Copy version 1
 
     The situation is as follows. We have already copied `s` segments,
-    each of length `m = kl`, and we currently copying the `l`
+    each of length `m = kl`, and we are currently copying the `l`
     subsegments of the next segment from `src` to `dst`.
 
                        <------------segment s-------------->
@@ -221,6 +227,8 @@ let lemma distinct_subsegments (s k l j1 j2: int) (sigma tau: array int)
     forall i. 0 <= i < k -> starts1+i <> starts2+i && startd1+i <> startd2+i }
 = ()
 
+(** Framing lemmas *)
+
 predicate frame (a1 a2: array 'a) (ofs len: int) =
   length a2 = length a1 &&
   (forall i. 0 <= i < ofs -> a2[i] = a1[i]) &&
@@ -250,6 +258,7 @@ let lemma frame_subsegment (src odst dst: array elt) (s k l j1 j2: int)
   ensures  { copy_subsegment src dst s k l j1 sigma tau p invp }
 = ()
 
+(** Find the subsegment in `src` contains `i`. *)
 let lemma decompose_sigma (s k l: int) (sigma invsigma: array int) (i: int) :
   (j: int, r: int)
   requires { k > 0 && l > 0 && s >= 0 }
@@ -267,6 +276,7 @@ let lemma decompose_sigma (s k l: int) (sigma invsigma: array int) (i: int) :
   assert { i = start + sigma[j]*k + r };
   (j, r)
 
+(** Find the subsegment in `dst` contains `i`. *)
 let lemma decompose_tau_sigma (s k l: int) (sigma invsigma tau invtau: array int) (i: int) :
   (j: int, r: int)
   requires { k > 0 && l > 0 && s >= 0 }
@@ -278,6 +288,10 @@ let lemma decompose_tau_sigma (s k l: int) (sigma invsigma tau invtau: array int
 = let (j, r) = decompose_sigma s k l tau invtau i in
   (invsigma[j], r)
 
+(** And now for the most difficult part: once all subsegments are copied,
+    we have copied the the whole segment. This is similar to `all_subsegments`
+    above, but much harder, for we have permutations to be taken into
+    account now. *)
 let lemma all_subsegments_perm (src dst: array elt)
     (s k l: int) (sigma invsigma tau invtau p invp: array int)
   requires { k > 0 && l > 0 && s >= 0 }
