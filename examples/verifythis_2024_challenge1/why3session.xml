@@ -5,10 +5,10 @@
 <prover id="0" name="CVC5" version="1.0.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="1" name="Z3" version="4.8.10" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="2" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
-<prover id="3" name="Alt-Ergo" version="2.4.0" timelimit="5" steplimit="0" memlimit="1000"/>
-<file format="whyml">
+<prover id="3" name="Alt-Ergo" version="2.4.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
 <path name=".."/><path name="verifythis_2024_challenge1.mlw"/>
-<theory name="Top">
+<theory name="Top" proved="true">
  <goal name="all_subsegments&#39;vc" expl="VC for all_subsegments" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="all_subsegments&#39;vc.0" expl="assertion" proved="true">
@@ -138,6 +138,9 @@
  <goal name="distinct_subsegments&#39;vc" expl="VC for distinct_subsegments" proved="true">
  <proof prover="1"><result status="valid" time="0.038244" steps="36389"/></proof>
  </goal>
+ <goal name="frame_permutation_pair&#39;vc" expl="VC for frame_permutation_pair" proved="true">
+ <proof prover="1"><result status="valid" time="0.081374" steps="90171"/></proof>
+ </goal>
  <goal name="frame_subsegment&#39;vc" expl="VC for frame_subsegment" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="frame_subsegment&#39;vc.0" expl="postcondition" proved="true">
@@ -151,19 +154,19 @@
       <goal name="frame_subsegment&#39;vc.0.0.0.0.0" expl="VC for frame_subsegment" proved="true">
       <transf name="split_vc" proved="true" >
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.0" expl="VC for frame_subsegment" proved="true">
-       <proof prover="1"><result status="valid" time="0.029859" steps="53113"/></proof>
+       <proof prover="1"><result status="valid" time="0.029859" steps="55198"/></proof>
        </goal>
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.1" expl="VC for frame_subsegment" proved="true">
-       <proof prover="1"><result status="valid" time="0.040133" steps="52190"/></proof>
+       <proof prover="1"><result status="valid" time="0.040133" steps="54155"/></proof>
        </goal>
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.2" expl="VC for frame_subsegment" proved="true">
-       <proof prover="1"><result status="valid" time="0.044603" steps="54613"/></proof>
+       <proof prover="1"><result status="valid" time="0.044603" steps="56578"/></proof>
        </goal>
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.3" expl="VC for frame_subsegment" proved="true">
-       <proof prover="2"><result status="valid" time="0.682080" steps="79941"/></proof>
+       <proof prover="2"><result status="valid" time="0.682080" steps="80535"/></proof>
        </goal>
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.4" expl="VC for frame_subsegment" proved="true">
-       <proof prover="2" timelimit="5"><result status="valid" time="4.593498" steps="444143"/></proof>
+       <proof prover="2" timelimit="5"><result status="valid" time="2.979872" steps="444949"/></proof>
        </goal>
       </transf>
       </goal>
@@ -180,10 +183,10 @@
          <goal name="frame_subsegment&#39;vc.0.0.0.1.0.0.0.0" expl="true case" proved="true">
          <transf name="rewrite" proved="true" arg1="Requires2">
           <goal name="frame_subsegment&#39;vc.0.0.0.1.0.0.0.0.0" expl="true case" proved="true">
-          <proof prover="3" timelimit="1"><result status="valid" time="0.137427" steps="696"/></proof>
+          <proof prover="3"><result status="valid" time="0.137427" steps="696"/></proof>
           </goal>
           <goal name="frame_subsegment&#39;vc.0.0.0.1.0.0.0.0.1" expl="rewrite premises" proved="true">
-          <proof prover="2"><result status="valid" time="0.891456" steps="116929"/></proof>
+          <proof prover="2"><result status="valid" time="0.891456" steps="110484"/></proof>
           </goal>
          </transf>
          </goal>
@@ -198,10 +201,10 @@
          <goal name="frame_subsegment&#39;vc.0.0.0.1.0.1.0.0" expl="false case" proved="true">
          <transf name="rewrite" proved="true" arg1="Requires1">
           <goal name="frame_subsegment&#39;vc.0.0.0.1.0.1.0.0.0" expl="false case" proved="true">
-          <proof prover="3" timelimit="1"><result status="valid" time="0.127578" steps="696"/></proof>
+          <proof prover="3"><result status="valid" time="0.127578" steps="696"/></proof>
           </goal>
           <goal name="frame_subsegment&#39;vc.0.0.0.1.0.1.0.0.1" expl="rewrite premises" proved="true">
-          <proof prover="0"><result status="valid" time="0.808340" steps="70245"/></proof>
+          <proof prover="0"><result status="valid" time="1.014076" steps="70547"/></proof>
           </goal>
          </transf>
          </goal>
@@ -224,20 +227,20 @@
          <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.0" expl="true case" proved="true">
          <transf name="rewrite" proved="true" arg1="Requires1">
           <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.0.0" expl="true case" proved="true">
-          <proof prover="3" timelimit="1"><result status="valid" time="0.121355" steps="619"/></proof>
+          <proof prover="3"><result status="valid" time="0.121355" steps="619"/></proof>
           </goal>
           <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.0.1" expl="rewrite premises" proved="true">
-          <proof prover="2"><result status="valid" time="0.542559" steps="85218"/></proof>
+          <proof prover="2"><result status="valid" time="0.542559" steps="85732"/></proof>
           </goal>
          </transf>
          </goal>
          <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.1" expl="false case" proved="true">
          <transf name="rewrite" proved="true" arg1="Requires">
           <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.1.0" expl="false case" proved="true">
-          <proof prover="3" timelimit="1"><result status="valid" time="0.117532" steps="619"/></proof>
+          <proof prover="3"><result status="valid" time="0.117532" steps="619"/></proof>
           </goal>
           <goal name="frame_subsegment&#39;vc.0.0.0.2.0.0.0.1.1" expl="rewrite premises" proved="true">
-          <proof prover="2"><result status="valid" time="0.272687" steps="40462"/></proof>
+          <proof prover="2"><result status="valid" time="0.272687" steps="40962"/></proof>
           </goal>
          </transf>
          </goal>
@@ -257,431 +260,636 @@
   </goal>
  </transf>
  </goal>
- <goal name="all_subsegments_perm&#39;vc" expl="VC for all_subsegments_perm">
- <transf name="split_vc" >
-  <goal name="all_subsegments_perm&#39;vc.0" expl="assertion">
-  <transf name="split_vc" >
-   <goal name="all_subsegments_perm&#39;vc.0.0" expl="assertion">
-   <proof prover="0" timelimit="5" obsolete="true"><result status="unknown" time="1.984106" steps="187420"/></proof>
-   <proof prover="1" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="155033216"/></proof>
-   <proof prover="2" timelimit="5" obsolete="true"><result status="unknown" time="0.183983" steps="25440"/></proof>
-   <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="19904"/></proof>
+ <goal name="decompose_sigma&#39;vc" expl="VC for decompose_sigma" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="decompose_sigma&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.014799" steps="4535"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023105" steps="4535"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.2" expl="index in array bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.381331" steps="37489"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.3" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.274948" steps="849172"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.4" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.040626" steps="50531"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.5" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.082910" steps="214460"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.017767" steps="4916"/></proof>
+  </goal>
+  <goal name="decompose_sigma&#39;vc.7" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.022514" steps="3439"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="decompose_tau_sigma&#39;vc" expl="VC for decompose_tau_sigma" proved="true">
+ <proof prover="1"><result status="valid" time="0.115113" steps="70012"/></proof>
+ </goal>
+ <goal name="all_subsegments_perm&#39;vc" expl="VC for all_subsegments_perm" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="all_subsegments_perm&#39;vc.0" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.024678" steps="4819"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.262579" steps="35293"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.021842" steps="7121"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.022349" steps="4912"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.029172" steps="30647"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.5" expl="postcondition" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="all_subsegments_perm&#39;vc.5.0" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.024678" steps="4780"/></proof>
    </goal>
-   <goal name="all_subsegments_perm&#39;vc.0.1" expl="assertion">
-   <proof prover="0" timelimit="5" obsolete="true"><result status="unknown" time="2.210159" steps="187360"/></proof>
-   <proof prover="1" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="28837695"/></proof>
-   <proof prover="2" timelimit="5" obsolete="true"><result status="unknown" time="0.195878" steps="25464"/></proof>
-   <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="19922"/></proof>
+   <goal name="all_subsegments_perm&#39;vc.5.1" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.019924" steps="4780"/></proof>
    </goal>
-   <goal name="all_subsegments_perm&#39;vc.0.2" expl="assertion" proved="true">
-   <proof prover="1"><result status="valid" time="0.034175" steps="61944"/></proof>
+   <goal name="all_subsegments_perm&#39;vc.5.2" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.020037" steps="4790"/></proof>
    </goal>
-   <goal name="all_subsegments_perm&#39;vc.0.3" expl="VC for all_subsegments_perm">
-   <proof prover="0" obsolete="true"><result status="timeout" time="2.000000" steps="150071"/></proof>
-   <proof prover="1" obsolete="true"><result status="timeout" time="1.000000" steps="6069511"/></proof>
-   <proof prover="2" obsolete="true"><result status="unknown" time="0.206977" steps="36045"/></proof>
-   <proof prover="3" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="1945"/></proof>
+   <goal name="all_subsegments_perm&#39;vc.5.3" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.016115" steps="4790"/></proof>
    </goal>
-   <goal name="all_subsegments_perm&#39;vc.0.4" expl="VC for all_subsegments_perm">
-   <proof prover="0" obsolete="true"><result status="timeout" time="2.000000" steps="181799"/></proof>
-   <proof prover="1" obsolete="true"><result status="timeout" time="1.000000" steps="6379405"/></proof>
-   <proof prover="2" obsolete="true"><result status="unknown" time="0.197813" steps="33177"/></proof>
-   <proof prover="3" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="3572"/></proof>
+   <goal name="all_subsegments_perm&#39;vc.5.4" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.019957" steps="4814"/></proof>
    </goal>
   </transf>
   </goal>
-  <goal name="all_subsegments_perm&#39;vc.1" expl="postcondition">
-  <proof prover="1"><result status="timeout" time="1.067802" steps="9284013"/></proof>
-  <transf name="unfold" arg1="permutation_pair">
-   <goal name="all_subsegments_perm&#39;vc.1.0" expl="VC for all_subsegments_perm">
-   <transf name="split_vc" >
-    <goal name="all_subsegments_perm&#39;vc.1.0.0" expl="VC for all_subsegments_perm">
-    <proof prover="0" timelimit="5"><result status="unknown" time="2.952058" steps="208742"/></proof>
-    <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="97643836"/></proof>
-    <proof prover="2" timelimit="5"><result status="unknown" time="0.153399" steps="27660"/></proof>
-    <proof prover="3"><result status="timeout" time="5.000000" steps="23790"/></proof>
-    <transf name="unfold" arg1="permutation">
-     <goal name="all_subsegments_perm&#39;vc.1.0.0.0" expl="VC for all_subsegments_perm">
-     <transf name="split_vc" >
-      <goal name="all_subsegments_perm&#39;vc.1.0.0.0.0" expl="VC for all_subsegments_perm" proved="true">
-      <proof prover="1"><result status="valid" time="0.042484" steps="61375"/></proof>
-      </goal>
-      <goal name="all_subsegments_perm&#39;vc.1.0.0.0.1" expl="VC for all_subsegments_perm" proved="true">
-      <proof prover="1"><result status="valid" time="0.043112" steps="58627"/></proof>
-      </goal>
-      <goal name="all_subsegments_perm&#39;vc.1.0.0.0.2" expl="VC for all_subsegments_perm">
-      <proof prover="0"><result status="timeout" time="1.000000" steps="94115"/></proof>
-      <proof prover="1"><result status="timeout" time="1.000000" steps="6508349"/></proof>
-      <proof prover="2"><result status="unknown" time="0.199713" steps="29184"/></proof>
-      <proof prover="3" timelimit="1"><result status="timeout" time="1.000000" steps="5143"/></proof>
-      </goal>
-      <goal name="all_subsegments_perm&#39;vc.1.0.0.0.3" expl="VC for all_subsegments_perm">
-      <proof prover="0"><result status="timeout" time="1.000000" steps="91984"/></proof>
-      <proof prover="1"><result status="timeout" time="1.000000" steps="6587620"/></proof>
-      <proof prover="2"><result status="unknown" time="0.220054" steps="31017"/></proof>
-      <proof prover="3" timelimit="1"><result status="timeout" time="1.000000" steps="5483"/></proof>
-      </goal>
-      <goal name="all_subsegments_perm&#39;vc.1.0.0.0.4" expl="VC for all_subsegments_perm">
-      <proof prover="0"><result status="timeout" time="1.000000" steps="91614"/></proof>
-      <proof prover="1"><result status="timeout" time="1.000000" steps="6562378"/></proof>
-      <proof prover="2"><result status="unknown" time="0.201405" steps="29062"/></proof>
-      <proof prover="3" timelimit="1"><result status="timeout" time="1.000000" steps="5116"/></proof>
-      </goal>
-     </transf>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="all_subsegments_perm&#39;vc.1.0.1" expl="VC for all_subsegments_perm">
-    <proof prover="0" timelimit="5"><result status="unknown" time="3.036208" steps="209876"/></proof>
-    <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="23228072"/></proof>
-    <proof prover="2" timelimit="5"><result status="unknown" time="0.178063" steps="30907"/></proof>
-    <proof prover="3"><result status="timeout" time="5.000000" steps="15678"/></proof>
-    </goal>
-    <goal name="all_subsegments_perm&#39;vc.1.0.2" expl="VC for all_subsegments_perm">
-    <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="338529"/></proof>
-    <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="176936628"/></proof>
-    <proof prover="2" timelimit="5"><result status="unknown" time="0.251918" steps="38338"/></proof>
-    <proof prover="3"><result status="timeout" time="5.000000" steps="19056"/></proof>
-    </goal>
-    <goal name="all_subsegments_perm&#39;vc.1.0.3" expl="VC for all_subsegments_perm" proved="true">
-    <proof prover="1"><result status="valid" time="0.036811" steps="68128"/></proof>
-    </goal>
-   </transf>
+  <goal name="all_subsegments_perm&#39;vc.6" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023491" steps="6937"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.022275" steps="4802"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.026378" steps="4807"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.9" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.028950" steps="29290"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.10" expl="postcondition" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="all_subsegments_perm&#39;vc.10.0" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.038595" steps="4846"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.10.1" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.023129" steps="4846"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.10.2" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.018341" steps="4856"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.10.3" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.044583" steps="4856"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.10.4" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.040642" steps="4882"/></proof>
    </goal>
   </transf>
   </goal>
-  <goal name="all_subsegments_perm&#39;vc.2" expl="postcondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.043358" steps="69312"/></proof>
+  <goal name="all_subsegments_perm&#39;vc.11" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.018637" steps="7020"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.12" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.039603" steps="79490"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.13" expl="assertion" proved="true">
+  <proof prover="3"><result status="valid" time="0.148335" steps="614"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.14" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="1.898445" steps="147526"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.15" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.027712" steps="7115"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.16" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.035143" steps="80341"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.17" expl="assertion" proved="true">
+  <proof prover="3"><result status="valid" time="0.207915" steps="602"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.18" expl="postcondition" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="all_subsegments_perm&#39;vc.18.0" expl="postcondition" proved="true">
+   <proof prover="1"><result status="valid" time="0.055495" steps="96534"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.18.1" expl="postcondition" proved="true">
+   <proof prover="2"><result status="valid" time="0.395606" steps="60284"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.19" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023725" steps="7257"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.20" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.043333" steps="82043"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.21" expl="assertion" proved="true">
+  <proof prover="3"><result status="valid" time="0.214071" steps="627"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.22" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023392" steps="7408"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.23" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.037684" steps="83690"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.24" expl="assertion" proved="true">
+  <proof prover="3" timelimit="5"><result status="valid" time="4.643995" steps="3419"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.25" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.043837" steps="88900"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.26" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.053369" steps="88932"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.27" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.053922" steps="89116"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.28" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.045721" steps="89146"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.29" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.022609" steps="5302"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.30" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.039200" steps="89058"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.31" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.046367" steps="89088"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.32" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.045473" steps="89246"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.33" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.048384" steps="89216"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.34" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.020210" steps="5319"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.35" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.288208" steps="498054"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.36" expl="postcondition" proved="true">
+  <transf name="case" proved="true" arg1="(o1 = j)">
+   <goal name="all_subsegments_perm&#39;vc.36.0" expl="true case (postcondition)" proved="true">
+   <proof prover="3" timelimit="5"><result status="valid" time="2.447855" steps="1105"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.36.1" expl="false case (postcondition)" proved="true">
+   <proof prover="3" timelimit="5"><result status="valid" time="2.442759" steps="1082"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.37" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.018431" steps="7388"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.38" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.047735" steps="83161"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.39" expl="assertion" proved="true">
+  <proof prover="3"><result status="valid" time="0.181946" steps="614"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.40" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.016865" steps="7539"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.41" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.043234" steps="84808"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.42" expl="assertion" proved="true">
+  <proof prover="3" timelimit="5"><result status="valid" time="3.553792" steps="3287"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.43" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.044447" steps="90106"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.44" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.043316" steps="92266"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.45" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.043721" steps="90138"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.46" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.048079" steps="92266"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.47" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.053486" steps="90336"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.48" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.053652" steps="92480"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.49" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.042802" steps="90364"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.50" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.044954" steps="92480"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.51" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.017857" steps="5399"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.52" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.044902" steps="90282"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.53" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.050608" steps="92440"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.54" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.042052" steps="90310"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.55" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.052857" steps="92440"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.56" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.045687" steps="90472"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.57" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.049725" steps="92586"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.58" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.051190" steps="90444"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.59" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.055025" steps="92586"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.60" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.014393" steps="5416"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.61" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.071924" steps="242692"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.62" expl="postcondition" proved="true">
+  <transf name="case" proved="true" arg1="(o1 = j)">
+   <goal name="all_subsegments_perm&#39;vc.62.0" expl="true case (postcondition)" proved="true">
+   <proof prover="3" timelimit="5"><result status="valid" time="3.211599" steps="1857"/></proof>
+   </goal>
+   <goal name="all_subsegments_perm&#39;vc.62.1" expl="false case (postcondition)" proved="true">
+   <proof prover="3" timelimit="5"><result status="valid" time="3.317517" steps="1833"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.63" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023323" steps="7472"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.64" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.041024" steps="83692"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.65" expl="postcondition" proved="true">
+  <proof prover="3" timelimit="5"><result status="valid" time="0.340074" steps="1244"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.66" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.024342" steps="7551"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.67" expl="assertion" proved="true">
+  <proof prover="1"><result status="valid" time="0.039602" steps="84562"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.68" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.023513" steps="7669"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.69" expl="postcondition" proved="true">
+  <proof prover="3" timelimit="5"><result status="valid" time="0.241196" steps="1264"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.70" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.053662" steps="119735"/></proof>
+  </goal>
+  <goal name="all_subsegments_perm&#39;vc.71" expl="postcondition" proved="true">
+  <proof prover="1" timelimit="5"><result status="valid" time="0.043792" steps="90652"/></proof>
   </goal>
  </transf>
  </goal>
  <goal name="smart_array_copy_1&#39;vc" expl="VC for smart_array_copy_1" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="smart_array_copy_1&#39;vc.0" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.024778" steps="3966"/></proof>
+  <proof prover="1"><result status="valid" time="0.024778" steps="4868"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.1" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.016150" steps="4149"/></proof>
+  <proof prover="1"><result status="valid" time="0.016150" steps="5027"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.2" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.032012" steps="70637"/></proof>
+  <proof prover="1"><result status="valid" time="0.032012" steps="83251"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.3" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.032621" steps="67717"/></proof>
+  <proof prover="1"><result status="valid" time="0.032621" steps="79573"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.4" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.697071" steps="56603"/></proof>
+  <proof prover="0"><result status="valid" time="0.697071" steps="58072"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.5" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.024011" steps="4291"/></proof>
+  <proof prover="1"><result status="valid" time="0.024011" steps="5169"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.6" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.020598" steps="4315"/></proof>
+  <proof prover="1"><result status="valid" time="0.020598" steps="5193"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.7" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.015256" steps="4358"/></proof>
+  <proof prover="1"><result status="valid" time="0.015256" steps="5236"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.8" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.023881" steps="4363"/></proof>
+  <proof prover="1"><result status="valid" time="0.023881" steps="5241"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.9" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.019227" steps="4386"/></proof>
+  <proof prover="1"><result status="valid" time="0.019227" steps="5264"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.10" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.030152" steps="72926"/></proof>
+  <proof prover="1"><result status="valid" time="0.030152" steps="85526"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.11" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.743277" steps="63927"/></proof>
+  <proof prover="0"><result status="valid" time="0.743277" steps="65540"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.12" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.036955" steps="73203"/></proof>
+  <proof prover="1"><result status="valid" time="0.036955" steps="85803"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.13" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.032633" steps="81030"/></proof>
+  <proof prover="1"><result status="valid" time="0.032633" steps="93652"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.14" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="1.244955" steps="82791"/></proof>
+  <proof prover="0"><result status="valid" time="0.991300" steps="84322"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.15" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.025000" steps="4509"/></proof>
+  <proof prover="1"><result status="valid" time="0.035206" steps="89479"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.16" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.027157" steps="4514"/></proof>
+  <proof prover="1"><result status="valid" time="0.029745" steps="89422"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.17" expl="loop invariant init" proved="true">
-  <proof prover="2"><result status="valid" time="0.173837" steps="25747"/></proof>
+  <proof prover="1"><result status="valid" time="0.024173" steps="89892"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.18" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.023629" steps="4564"/></proof>
+  <proof prover="1"><result status="valid" time="0.025000" steps="5356"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.19" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.011852" steps="4637"/></proof>
+  <proof prover="1"><result status="valid" time="0.027157" steps="5361"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.20" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.035206" steps="77593"/></proof>
+  <proof prover="1" timelimit="5"><result status="valid" time="0.050557" steps="118827"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.21" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.029745" steps="77738"/></proof>
+  <proof prover="1"><result status="valid" time="0.023629" steps="5401"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.22" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.024173" steps="78148"/></proof>
+  <proof prover="1"><result status="valid" time="0.011852" steps="5474"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.23" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.041005" steps="78983"/></proof>
+  <proof prover="1"><result status="valid" time="0.041005" steps="91401"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.24" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.253872" steps="21069"/></proof>
+  <proof prover="0"><result status="valid" time="0.253872" steps="22549"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.25" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.255093" steps="21082"/></proof>
+  <proof prover="0"><result status="valid" time="0.255093" steps="22562"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.26" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.052343" steps="91125"/></proof>
+  <proof prover="1"><result status="valid" time="0.052343" steps="103564"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.27" expl="index in array bounds" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="smart_array_copy_1&#39;vc.27.0" expl="index in array bounds" proved="true">
-   <proof prover="1"><result status="valid" time="0.044518" steps="87261"/></proof>
+   <proof prover="1"><result status="valid" time="0.044518" steps="99697"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.27.1" expl="index in array bounds" proved="true">
-   <proof prover="1"><result status="valid" time="0.040138" steps="77069"/></proof>
+   <proof prover="1"><result status="valid" time="0.040138" steps="89489"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.28" expl="loop invariant preservation" proved="true">
-  <transf name="unfold" proved="true" arg1="permutation_pair">
-   <goal name="smart_array_copy_1&#39;vc.28.0" expl="VC for smart_array_copy_1" proved="true">
-   <transf name="split_vc" proved="true" >
-    <goal name="smart_array_copy_1&#39;vc.28.0.0" expl="VC for smart_array_copy_1" proved="true">
-    <transf name="unfold" proved="true" arg1="permutation">
-     <goal name="smart_array_copy_1&#39;vc.28.0.0.0" expl="VC for smart_array_copy_1" proved="true">
-     <transf name="split_vc" proved="true" >
-      <goal name="smart_array_copy_1&#39;vc.28.0.0.0.0" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1"><result status="valid" time="0.043925" steps="87776"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.0.0.1" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1"><result status="valid" time="0.055790" steps="77456"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.0.0.2" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1"><result status="valid" time="0.058003" steps="91819"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.0.0.3" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="3"><result status="valid" time="3.478848" steps="5528"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.0.0.4" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="3" timelimit="10" memlimit="4000"><result status="valid" time="7.270375" steps="8880"/></proof>
-      </goal>
-     </transf>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="smart_array_copy_1&#39;vc.28.0.1" expl="VC for smart_array_copy_1" proved="true">
-    <transf name="unfold" proved="true" arg1="permutation">
-     <goal name="smart_array_copy_1&#39;vc.28.0.1.0" expl="VC for smart_array_copy_1" proved="true">
-     <transf name="split_vc" proved="true" >
-      <goal name="smart_array_copy_1&#39;vc.28.0.1.0.0" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1" timelimit="5"><result status="valid" time="0.033668" steps="83170"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.1.0.1" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1" timelimit="5"><result status="valid" time="0.043393" steps="77544"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.1.0.2" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="1" timelimit="5"><result status="valid" time="0.073296" steps="93206"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.1.0.3" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="3" timelimit="30"><result status="valid" time="5.186122" steps="8274"/></proof>
-      </goal>
-      <goal name="smart_array_copy_1&#39;vc.28.0.1.0.4" expl="VC for smart_array_copy_1" proved="true">
-      <proof prover="3"><result status="valid" time="4.016383" steps="5489"/></proof>
-      </goal>
-     </transf>
-     </goal>
-    </transf>
-    </goal>
-    <goal name="smart_array_copy_1&#39;vc.28.0.2" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="2"><result status="valid" time="0.180921" steps="28169"/></proof>
-    </goal>
-    <goal name="smart_array_copy_1&#39;vc.28.0.3" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="1"><result status="valid" time="0.055532" steps="107305"/></proof>
-    </goal>
-   </transf>
-   </goal>
-  </transf>
+  <proof prover="1"><result status="valid" time="0.068654" steps="109538"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.29" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.310321" steps="255240"/></proof>
+  <proof prover="0" timelimit="5"><result status="valid" time="0.422094" steps="33367"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.30" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.429111" steps="34078"/></proof>
+  </goal>
+  <goal name="smart_array_copy_1&#39;vc.31" expl="loop invariant preservation" proved="true">
+  <proof prover="0" timelimit="5"><result status="valid" time="1.103113" steps="97119"/></proof>
+  </goal>
+  <goal name="smart_array_copy_1&#39;vc.32" expl="loop invariant preservation" proved="true">
+  <proof prover="1" timelimit="5"><result status="valid" time="2.973280" steps="1674375"/></proof>
+  </goal>
+  <goal name="smart_array_copy_1&#39;vc.33" expl="loop invariant preservation" proved="true">
   <transf name="unfold" proved="true" arg1="copy_to">
-   <goal name="smart_array_copy_1&#39;vc.30.0" expl="VC for smart_array_copy_1" proved="true">
+   <goal name="smart_array_copy_1&#39;vc.33.0" expl="VC for smart_array_copy_1" proved="true">
    <transf name="split_vc" proved="true" >
-    <goal name="smart_array_copy_1&#39;vc.30.0.0" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="1" timelimit="5"><result status="valid" time="0.047920" steps="91228"/></proof>
+    <goal name="smart_array_copy_1&#39;vc.33.0.0" expl="VC for smart_array_copy_1" proved="true">
+    <proof prover="1" timelimit="5"><result status="valid" time="0.047920" steps="105497"/></proof>
     </goal>
-    <goal name="smart_array_copy_1&#39;vc.30.0.1" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="1" timelimit="5"><result status="valid" time="0.047564" steps="91936"/></proof>
+    <goal name="smart_array_copy_1&#39;vc.33.0.1" expl="VC for smart_array_copy_1" proved="true">
+    <proof prover="1" timelimit="5"><result status="valid" time="0.047564" steps="106360"/></proof>
     </goal>
-    <goal name="smart_array_copy_1&#39;vc.30.0.2" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="1" timelimit="5"><result status="valid" time="0.050673" steps="84218"/></proof>
+    <goal name="smart_array_copy_1&#39;vc.33.0.2" expl="VC for smart_array_copy_1" proved="true">
+    <proof prover="1" timelimit="5"><result status="valid" time="0.050673" steps="98019"/></proof>
     </goal>
-    <goal name="smart_array_copy_1&#39;vc.30.0.3" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="1" timelimit="5"><result status="valid" time="2.088624" steps="1765866"/></proof>
+    <goal name="smart_array_copy_1&#39;vc.33.0.3" expl="VC for smart_array_copy_1" proved="true">
+    <proof prover="1" timelimit="5"><result status="valid" time="0.056282" steps="132414"/></proof>
     </goal>
-    <goal name="smart_array_copy_1&#39;vc.30.0.4" expl="VC for smart_array_copy_1" proved="true">
-    <proof prover="0" timelimit="5"><result status="valid" time="0.445382" steps="28859"/></proof>
+    <goal name="smart_array_copy_1&#39;vc.33.0.4" expl="VC for smart_array_copy_1" proved="true">
+    <proof prover="0" timelimit="5"><result status="valid" time="0.445382" steps="31616"/></proof>
     </goal>
    </transf>
    </goal>
   </transf>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.31" expl="loop invariant preservation" proved="true">
-  <transf name="case" proved="true" arg1="(i&#39;=i)">
-   <goal name="smart_array_copy_1&#39;vc.31.0" expl="true case (loop invariant preservation)" proved="true">
-   <proof prover="1"><result status="valid" time="0.056205" steps="92883"/></proof>
-   </goal>
-   <goal name="smart_array_copy_1&#39;vc.31.1" expl="false case (loop invariant preservation)" proved="true">
-   <proof prover="3"><result status="valid" time="2.917911" steps="5114"/></proof>
-   </goal>
-  </transf>
-  </goal>
-  <goal name="smart_array_copy_1&#39;vc.32" expl="loop invariant preservation" proved="true">
-  <transf name="case" proved="true" arg1="(i&#39;=i)">
-   <goal name="smart_array_copy_1&#39;vc.32.0" expl="true case (loop invariant preservation)" proved="true">
-   <proof prover="1" timelimit="5"><result status="valid" time="0.050814" steps="93949"/></proof>
-   </goal>
-   <goal name="smart_array_copy_1&#39;vc.32.1" expl="false case (loop invariant preservation)" proved="true">
-   <proof prover="3"><result status="valid" time="2.812849" steps="5105"/></proof>
-   </goal>
-  </transf>
-  </goal>
-  <goal name="smart_array_copy_1&#39;vc.33" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.068654" steps="100057"/></proof>
-  </goal>
   <goal name="smart_array_copy_1&#39;vc.34" expl="loop invariant preservation" proved="true">
-  <proof prover="0" timelimit="5"><result status="valid" time="0.675388" steps="35922"/></proof>
+  <transf name="case" proved="true" arg1="(i&#39;=i)">
+   <goal name="smart_array_copy_1&#39;vc.34.0" expl="true case (loop invariant preservation)" proved="true">
+   <proof prover="1"><result status="valid" time="0.056205" steps="106955"/></proof>
+   </goal>
+   <goal name="smart_array_copy_1&#39;vc.34.1" expl="false case (loop invariant preservation)" proved="true">
+   <transf name="assert" proved="true" arg1="(p[startdst + i&#39;] = p1[startdst + i&#39;] = startsrc + i&#39;)">
+    <goal name="smart_array_copy_1&#39;vc.34.1.0" expl="asserted formula" proved="true">
+    <transf name="split_vc" proved="true" >
+     <goal name="smart_array_copy_1&#39;vc.34.1.0.0" proved="true">
+     <proof prover="1"><result status="valid" time="0.055621" steps="112484"/></proof>
+     </goal>
+     <goal name="smart_array_copy_1&#39;vc.34.1.0.1" proved="true">
+     <transf name="apply" proved="true" arg1="LoopInvariant8">
+      <goal name="smart_array_copy_1&#39;vc.34.1.0.1.0" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.051560" steps="90260"/></proof>
+      </goal>
+     </transf>
+     </goal>
+    </transf>
+    </goal>
+    <goal name="smart_array_copy_1&#39;vc.34.1.1" expl="false case (loop invariant preservation)" proved="true">
+    <proof prover="1"><result status="valid" time="0.054180" steps="111585"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.35" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.588996" steps="36337"/></proof>
+  <transf name="case" proved="true" arg1="(i&#39;=i)">
+   <goal name="smart_array_copy_1&#39;vc.35.0" expl="true case (loop invariant preservation)" proved="true">
+   <proof prover="1" timelimit="5"><result status="valid" time="0.050814" steps="108021"/></proof>
+   </goal>
+   <goal name="smart_array_copy_1&#39;vc.35.1" expl="false case (loop invariant preservation)" proved="true">
+   <transf name="assert" proved="true" arg1="(invp[startsrc + i&#39;] = invp1[startsrc + i&#39;] = startdst + i&#39;)">
+    <goal name="smart_array_copy_1&#39;vc.35.1.0" expl="asserted formula" proved="true">
+    <transf name="split_vc" proved="true" >
+     <goal name="smart_array_copy_1&#39;vc.35.1.0.0" proved="true">
+     <proof prover="1"><result status="valid" time="0.056651" steps="113562"/></proof>
+     </goal>
+     <goal name="smart_array_copy_1&#39;vc.35.1.0.1" proved="true">
+     <transf name="apply" proved="true" arg1="LoopInvariant8">
+      <goal name="smart_array_copy_1&#39;vc.35.1.0.1.0" expl="apply premises" proved="true">
+      <proof prover="1"><result status="valid" time="0.048055" steps="91325"/></proof>
+      </goal>
+     </transf>
+     </goal>
+    </transf>
+    </goal>
+    <goal name="smart_array_copy_1&#39;vc.35.1.1" expl="false case (loop invariant preservation)" proved="true">
+    <proof prover="1"><result status="valid" time="0.048307" steps="112609"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.36" expl="loop invariant preservation" proved="true">
   <transf name="apply" proved="true" arg1="frame_subsegment" arg2="with" arg3="dst2,j,p2,invp2">
    <goal name="smart_array_copy_1&#39;vc.36.0" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.024356" steps="7468"/></proof>
+   <proof prover="1"><result status="valid" time="0.024356" steps="8698"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.1" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.042777" steps="88854"/></proof>
+   <proof prover="1"><result status="valid" time="0.042777" steps="101292"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.2" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.050935" steps="91872"/></proof>
+   <proof prover="1"><result status="valid" time="0.050935" steps="104310"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.3" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.048297" steps="88605"/></proof>
+   <proof prover="1"><result status="valid" time="0.048297" steps="101043"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.4" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.053321" steps="88609"/></proof>
+   <proof prover="1"><result status="valid" time="0.053321" steps="101047"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.5" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.052266" steps="88580"/></proof>
+   <proof prover="1"><result status="valid" time="0.052266" steps="101018"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.6" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.023321" steps="4954"/></proof>
+   <proof prover="1"><result status="valid" time="0.023321" steps="5816"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.7" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.031160" steps="4954"/></proof>
+   <proof prover="1"><result status="valid" time="0.031160" steps="5816"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.36.8" expl="apply premises" proved="true">
-   <proof prover="1"><result status="valid" time="0.025120" steps="4954"/></proof>
+   <proof prover="1"><result status="valid" time="0.025120" steps="5816"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.37" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.025611" steps="4765"/></proof>
+  <proof prover="1"><result status="valid" time="0.025611" steps="5627"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.38" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.022388" steps="4770"/></proof>
+  <proof prover="1"><result status="valid" time="0.022388" steps="5632"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.39" expl="loop invariant preservation" proved="true">
   <transf name="case" proved="true" arg1="(j&#39; = j)">
    <goal name="smart_array_copy_1&#39;vc.39.0" expl="true case (loop invariant preservation)" proved="true">
-   <proof prover="3" timelimit="30"><result status="valid" time="14.428236" steps="36114"/></proof>
+   <transf name="unfold" proved="true" arg1="copy_subsegment">
+    <goal name="smart_array_copy_1&#39;vc.39.0.0" expl="VC for smart_array_copy_1" proved="true">
+    <transf name="split_vc" proved="true" >
+     <goal name="smart_array_copy_1&#39;vc.39.0.0.0" expl="VC for smart_array_copy_1" proved="true">
+     <proof prover="1"><result status="valid" time="0.034021" steps="31321"/></proof>
+     </goal>
+     <goal name="smart_array_copy_1&#39;vc.39.0.0.1" expl="VC for smart_array_copy_1" proved="true">
+     <proof prover="3"><result status="valid" time="0.151524" steps="536"/></proof>
+     </goal>
+     <goal name="smart_array_copy_1&#39;vc.39.0.0.2" expl="VC for smart_array_copy_1" proved="true">
+     <proof prover="3"><result status="valid" time="0.153715" steps="536"/></proof>
+     </goal>
+    </transf>
+    </goal>
+   </transf>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.39.1" expl="false case (loop invariant preservation)" proved="true">
-   <proof prover="1"><result status="valid" time="0.035120" steps="83209"/></proof>
+   <proof prover="1"><result status="valid" time="0.035120" steps="95627"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.40" expl="out of loop bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.037762" steps="73765"/></proof>
+  <proof prover="1"><result status="valid" time="0.037762" steps="86352"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.41" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.021740" steps="6488"/></proof>
+  <proof prover="1"><result status="valid" time="0.021740" steps="7742"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.42" expl="precondition" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="smart_array_copy_1&#39;vc.42.0" expl="precondition" proved="true">
-   <proof prover="1"><result status="valid" time="0.047704" steps="75701"/></proof>
+   <proof prover="1"><result status="valid" time="0.047704" steps="88315"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.42.1" expl="precondition" proved="true">
-   <proof prover="1"><result status="valid" time="0.045021" steps="75714"/></proof>
+   <proof prover="1"><result status="valid" time="0.045021" steps="88328"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.42.2" expl="precondition" proved="true">
-   <proof prover="1"><result status="valid" time="0.040890" steps="75714"/></proof>
+   <proof prover="1"><result status="valid" time="0.040890" steps="88328"/></proof>
    </goal>
    <goal name="smart_array_copy_1&#39;vc.42.3" expl="precondition" proved="true">
-   <proof prover="1"><result status="valid" time="0.043457" steps="72819"/></proof>
+   <proof prover="1"><result status="valid" time="0.043457" steps="85419"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.43" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.024293" steps="4510"/></proof>
+  <proof prover="1"><result status="valid" time="0.031489" steps="5388"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.44" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.021820" steps="4515"/></proof>
+  <proof prover="1"><result status="valid" time="0.030952" steps="5393"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.45" expl="precondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.037689" steps="77003"/></proof>
+  <proof prover="1"><result status="valid" time="0.024293" steps="5398"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.46" expl="loop invariant preservation" proved="true">
-  <proof prover="1" timelimit="5"><result status="valid" time="0.045000" steps="4476"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.46" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.021820" steps="5403"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.47" expl="loop invariant preservation" proved="true">
-  <proof prover="1" timelimit="5"><result status="valid" time="0.019674" steps="4481"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.47" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.037689" steps="89627"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.48" expl="out of loop bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.026588" steps="72423"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.48" expl="loop invariant preservation" proved="true">
+  <proof prover="1" timelimit="5"><result status="valid" time="0.045000" steps="5354"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.49" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.021385" steps="4301"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.49" expl="loop invariant preservation" proved="true">
+  <proof prover="1" timelimit="5"><result status="valid" time="0.019674" steps="5359"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.50" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.014620" steps="4310"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.50" expl="out of loop bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.026588" steps="84981"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.51" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.033805" steps="76410"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.51" expl="loop invariant init" proved="true">
+  <proof prover="1"><result status="valid" time="0.021385" steps="5179"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.52" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.034222" steps="76515"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.52" expl="loop invariant init" proved="true">
+  <proof prover="1"><result status="valid" time="0.014620" steps="5188"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.53" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.033871" steps="76125"/></proof>
+  <proof prover="1"><result status="valid" time="0.033805" steps="89024"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.54" expl="index in array bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.034034" steps="76084"/></proof>
+  <proof prover="1"><result status="valid" time="0.034222" steps="89129"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.55" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.100629" steps="175946"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.55" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.033871" steps="88717"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.56" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.039774" steps="102329"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.56" expl="index in array bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.034034" steps="88717"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.57" expl="postcondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.024877" steps="23728"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.57" expl="loop invariant preservation" proved="true">
+  <proof prover="1"><result status="valid" time="0.100629" steps="197715"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.58" expl="VC for smart_array_copy_1" proved="true">
-  <proof prover="1"><result status="valid" time="0.017254" steps="4301"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.58" expl="loop invariant preservation" proved="true">
+  <proof prover="1"><result status="valid" time="0.039774" steps="117463"/></proof>
   </goal>
-  <goal name="smart_array_copy_1&#39;vc.59" expl="out of loop bounds" proved="true">
-  <proof prover="1"><result status="valid" time="0.021629" steps="4655"/></proof>
+  <goal name="smart_array_copy_1&#39;vc.59" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.024877" steps="28482"/></proof>
+  </goal>
+  <goal name="smart_array_copy_1&#39;vc.60" expl="VC for smart_array_copy_1" proved="true">
+  <proof prover="1"><result status="valid" time="0.017254" steps="5179"/></proof>
+  </goal>
+  <goal name="smart_array_copy_1&#39;vc.61" expl="out of loop bounds" proved="true">
+  <proof prover="1"><result status="valid" time="0.021629" steps="5533"/></proof>
   </goal>
  </transf>
  </goal>
