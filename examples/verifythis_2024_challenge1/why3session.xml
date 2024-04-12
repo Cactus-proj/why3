@@ -59,7 +59,7 @@
   <proof prover="0"><result status="valid" time="1.084226" steps="78078"/></proof>
   </goal>
   <goal name="smart_array_copy_0&#39;vc.9" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.863755" steps="78114"/></proof>
+  <proof prover="0"><result status="valid" time="1.206118" steps="78114"/></proof>
   </goal>
   <goal name="smart_array_copy_0&#39;vc.10" expl="loop invariant preservation" proved="true">
   <proof prover="1"><result status="valid" time="0.031258" steps="40960"/></proof>
@@ -133,7 +133,7 @@
  <proof prover="1"><result status="valid" time="0.037344" steps="45706"/></proof>
  </goal>
  <goal name="smart_array_copy_0b&#39;vc" expl="VC for smart_array_copy_0b" proved="true">
- <proof prover="2"><result status="valid" time="1.150793" steps="131851"/></proof>
+ <proof prover="2"><result status="valid" time="1.451115" steps="131851"/></proof>
  </goal>
  <goal name="distinct_subsegments&#39;vc" expl="VC for distinct_subsegments" proved="true">
  <proof prover="1"><result status="valid" time="0.038244" steps="36389"/></proof>
@@ -166,7 +166,7 @@
        <proof prover="2"><result status="valid" time="0.682080" steps="80535"/></proof>
        </goal>
        <goal name="frame_subsegment&#39;vc.0.0.0.0.0.4" expl="VC for frame_subsegment" proved="true">
-       <proof prover="2" timelimit="5"><result status="valid" time="2.979872" steps="444949"/></proof>
+       <proof prover="2" timelimit="5"><result status="valid" time="5.347727" steps="444949"/></proof>
        </goal>
       </transf>
       </goal>
@@ -269,10 +269,10 @@
   <proof prover="1"><result status="valid" time="0.023105" steps="4535"/></proof>
   </goal>
   <goal name="decompose_sigma&#39;vc.2" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.381331" steps="37489"/></proof>
+  <proof prover="0"><result status="valid" time="0.541910" steps="37489"/></proof>
   </goal>
   <goal name="decompose_sigma&#39;vc.3" expl="assertion" proved="true">
-  <proof prover="1"><result status="valid" time="0.274948" steps="849172"/></proof>
+  <proof prover="1"><result status="valid" time="0.443281" steps="849172"/></proof>
   </goal>
   <goal name="decompose_sigma&#39;vc.4" expl="assertion" proved="true">
   <proof prover="1"><result status="valid" time="0.040626" steps="50531"/></proof>
@@ -368,7 +368,7 @@
   <proof prover="3"><result status="valid" time="0.148335" steps="614"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.14" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="1.898445" steps="147526"/></proof>
+  <proof prover="0" timelimit="30"><result status="valid" time="1.344842" steps="147526"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.15" expl="precondition" proved="true">
   <proof prover="1"><result status="valid" time="0.027712" steps="7115"/></proof>
@@ -385,7 +385,7 @@
    <proof prover="1"><result status="valid" time="0.055495" steps="96534"/></proof>
    </goal>
    <goal name="all_subsegments_perm&#39;vc.18.1" expl="postcondition" proved="true">
-   <proof prover="2"><result status="valid" time="0.395606" steps="60284"/></proof>
+   <proof prover="2"><result status="valid" time="0.643670" steps="60284"/></proof>
    </goal>
   </transf>
   </goal>
@@ -405,7 +405,7 @@
   <proof prover="1"><result status="valid" time="0.037684" steps="83690"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.24" expl="assertion" proved="true">
-  <proof prover="3" timelimit="5"><result status="valid" time="4.643995" steps="3419"/></proof>
+  <proof prover="3" timelimit="5"><result status="valid" time="3.880738" steps="3419"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.25" expl="index in array bounds" proved="true">
   <proof prover="1"><result status="valid" time="0.043837" steps="88900"/></proof>
@@ -438,12 +438,12 @@
   <proof prover="1"><result status="valid" time="0.020210" steps="5319"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.35" expl="assertion" proved="true">
-  <proof prover="1"><result status="valid" time="0.288208" steps="498054"/></proof>
+  <proof prover="1"><result status="valid" time="0.423230" steps="498054"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.36" expl="postcondition" proved="true">
   <transf name="case" proved="true" arg1="(o1 = j)">
    <goal name="all_subsegments_perm&#39;vc.36.0" expl="true case (postcondition)" proved="true">
-   <proof prover="3" timelimit="5"><result status="valid" time="2.447855" steps="1105"/></proof>
+   <proof prover="3" timelimit="5"><result status="valid" time="2.008189" steps="1105"/></proof>
    </goal>
    <goal name="all_subsegments_perm&#39;vc.36.1" expl="false case (postcondition)" proved="true">
    <proof prover="3" timelimit="5"><result status="valid" time="2.442759" steps="1082"/></proof>
@@ -542,7 +542,7 @@
   <proof prover="1"><result status="valid" time="0.041024" steps="83692"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.65" expl="postcondition" proved="true">
-  <proof prover="3" timelimit="5"><result status="valid" time="0.340074" steps="1244"/></proof>
+  <proof prover="3" timelimit="5"><result status="valid" time="0.520569" steps="1244"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.66" expl="precondition" proved="true">
   <proof prover="1"><result status="valid" time="0.024342" steps="7551"/></proof>
@@ -554,7 +554,7 @@
   <proof prover="1"><result status="valid" time="0.023513" steps="7669"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.69" expl="postcondition" proved="true">
-  <proof prover="3" timelimit="5"><result status="valid" time="0.241196" steps="1264"/></proof>
+  <proof prover="3" timelimit="5"><result status="valid" time="0.509952" steps="1264"/></proof>
   </goal>
   <goal name="all_subsegments_perm&#39;vc.70" expl="postcondition" proved="true">
   <proof prover="1"><result status="valid" time="0.053662" steps="119735"/></proof>
@@ -579,7 +579,7 @@
   <proof prover="1"><result status="valid" time="0.032621" steps="79573"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.4" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.697071" steps="58072"/></proof>
+  <proof prover="0"><result status="valid" time="0.969540" steps="58072"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.5" expl="precondition" proved="true">
   <proof prover="1"><result status="valid" time="0.024011" steps="5169"/></proof>
@@ -600,7 +600,7 @@
   <proof prover="1"><result status="valid" time="0.030152" steps="85526"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.11" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.743277" steps="65540"/></proof>
+  <proof prover="0"><result status="valid" time="1.130854" steps="65540"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.12" expl="index in array bounds" proved="true">
   <proof prover="1"><result status="valid" time="0.036955" steps="85803"/></proof>
@@ -609,7 +609,7 @@
   <proof prover="1"><result status="valid" time="0.032633" steps="93652"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.14" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.991300" steps="84322"/></proof>
+  <proof prover="0"><result status="valid" time="1.391234" steps="84322"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.15" expl="loop invariant init" proved="true">
   <proof prover="1"><result status="valid" time="0.035206" steps="89479"/></proof>
@@ -667,7 +667,7 @@
   <proof prover="0"><result status="valid" time="0.429111" steps="34078"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.31" expl="loop invariant preservation" proved="true">
-  <proof prover="0" timelimit="5"><result status="valid" time="1.103113" steps="97119"/></proof>
+  <proof prover="0" timelimit="5"><result status="valid" time="1.625368" steps="97119"/></proof>
   </goal>
   <goal name="smart_array_copy_1&#39;vc.32" expl="loop invariant preservation" proved="true">
   <proof prover="1" timelimit="5"><result status="valid" time="2.973280" steps="1674375"/></proof>
