@@ -1,5 +1,7 @@
 
-(** {VerifyThis 2024, challenge 0, The Rope Data Structure}
+(** {1 VerifyThis 2024, challenge 0, The Rope Data Structure}
+
+  See https://www.pm.inf.ethz.ch/research/verifythis.html
 
   Team YYY: Jean-Christophe Filliâtre (CNRS)
 *)
