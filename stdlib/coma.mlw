@@ -38,7 +38,6 @@ module Binom
     ensures  { result >= 1 }
   = if k = 0 || k = n then 1 else comb (n-1) k + comb (n-1) (k-1)
 
-
   let rec lemma prop1 (n k: int)
     requires { 0 <= k <= n }
     ensures  { comb n (n - k) = comb n k }
@@ -177,4 +176,144 @@ module Regexp
 
   (* lemma concat_assoc : forall r1 r2 r3: regexp.
     Concat r1 (Concat r2 r3) === Concat (Concat r1 r2) r3 *)
+end
+
+module Sat
+
+  use int.Int
+  use seq.Seq
+
+  type var = int
+
+  type polarity = Pos | Neg
+
+  type lit = { v: var; p: polarity } invariant { v >= 0 }
+
+  type clause = seq lit
+
+  let function max (c: clause) : int
+    requires { length c > 0 }
+    ensures  { forall i. 0 <= i < c.length -> result >= c[i].v }
+    ensures  { exists i. 0 <= i < c.length && result  = c[i].v }
+  =
+    assert { forall i. 0 <= i < c.length -> 0 <= c[i].v };
+    let ref m = c[0].v in
+    for i=0 to c.length - 1 do
+      invariant { forall j. 0 <= j < i -> m >= c[j].v }
+      invariant { i = 0 && m = c[0].v || exists j. 0 <= j < i /\ m = c[j].v }
+      if c[i].v > m then
+        m <- c[i].v
+    done;
+    m
+
+  predicate in_range (c: clause) =
+    forall i. 0 <= i < length c -> c[i].v <= max c
+
+  predicate wf_fmla (cs: seq clause) =
+    forall i. 0 <= i < cs.length -> length cs[i] > 0 && in_range cs[i]
+
+  type fmla = {
+    cl: seq clause;
+  } invariant { wf_fmla cl }
+    by { cl = empty }
+
+  meta coercion function cl
+
+  type ternary =
+    | T (* true *)
+    | F (* false *)
+    | U (* undef *)
+
+  let function to_bool (t:ternary)
+    requires { t <> U }
+  = match t with
+    | T -> true
+    | F -> false
+    | U -> absurd
+    end
+
+
+  let function maxf (cl: seq clause) : int
+    requires { 0 < cl.length }
+    requires { forall i. 0 <= i < cl.length -> length cl[i] > 0 }
+    ensures  { forall i. 0 <= i < cl.length -> result >= max cl[i] }
+    ensures  { exists i. 0 <= i < cl.length && result  = max cl[i] }
+  = let ref m = max cl[0] in
+    for i=0 to cl.length - 1 do
+      invariant { forall j. 0 <= j < i -> m >= max cl[j] }
+      invariant { i = 0 && m = max cl[0] || exists j. 0 <= j < i /\ m = max cl[j] }
+      if max cl[i] > m then
+        m <- max cl[i]
+    done;
+    m
+
+  type env = seq ternary
+  predicate cover_l (m: env) (l:lit) = l.v < m.length
+  predicate cover_c (m: env) (c:clause) = max c < m.length
+  predicate cover_f (m: env) (f:seq clause) = maxf f < m.length
+
+  let function void_env (cl: seq clause): env
+    requires { 0 < cl.length }
+    requires { forall i. 0 <= i < cl.length -> length cl[i] > 0 }
+    ensures  { length result = 1 + maxf cl }
+    ensures  { forall i. 0 <= i <= maxf cl -> result[i] = U }
+    ensures  { cover_f result cl }
+  = create (maxf cl + 1) (fun _ -> U)
+
+  predicate closed_clause (c: clause) (m: env) =
+    cover_c m c /\
+    forall i. 0 <= i <= max c -> m[i] <> U
+
+  predicate closed (f: seq clause) (m: env) =
+    forall i. 0 <= i < f.length -> closed_clause f[i] m
+
+  let function eval_lit (m: env) (l: lit) : bool
+    requires { m[l.v] <> U }
+  = match l.p with
+    | Pos -> to_bool m[l.v]
+    | Neg -> to_bool m[l.v]
+    end
+
+  let function eval_clause (m: env) (cl: clause) : (int, bool)
+    requires { closed_clause cl m }
+    requires { length cl > 0 }
+    ensures  { let i, r = result in
+               if r then 0 <= i < cl.length && eval_lit m cl[i]
+               else i = -1 }
+    ensures  { let i, r = result in
+               not r -> i = -1 }
+  = for i=0 to cl.length - 1 do
+      invariant { forall j. 0 <= j < i -> not eval_lit m cl[j] }
+      if eval_lit m cl[i] then return i, true
+    done;
+    -1, false
+
+  let function snd (x: ('a, 'b)) : 'b
+  = let _, r = x in r
+
+  (* let function eval_clause (m: env) (cl: clause) : bool
+    requires { closed_clause cl m }
+    requires { length cl > 0 }
+    ensures  { result <-> exists i. 0 <= i < cl.length && eval_lit m cl[i] }
+  = let i, r = _eval_clause m cl in
+    assert {
+      if r then 0 <= i < cl.length && eval_lit m cl[i] 
+      else  i = -1 } ;
+    r *)
+
+  let function eval (f: seq clause) (m: env) : bool
+    requires { closed f m }
+    requires { forall i. 0 <= i < f.length -> length f[i] > 0 }
+  = for i=0 to f.length - 1 do
+      invariant { forall j. 0 <= j < i -> snd (eval_clause m f[j]) }
+      if not snd (eval_clause m f[i]) then return false
+    done;
+    true
+
+  predicate sat (f: seq clause) (m: env) = eval f m
+  predicate is_sat (f: seq clause) = exists m. eval f m
+
+  predicate unsat (f: seq clause) (m: env) = not sat f m
+  predicate is_unsat (f: seq clause) = forall m. not eval f m
+
 end
