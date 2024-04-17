@@ -17,13 +17,6 @@ open Coma_syntax
 let mk_pexpr d loc = { pexpr_desc = d; pexpr_loc = Loc.extract loc }
 let mk_defn d loc = { pdefn_desc = d; pdefn_loc = Loc.extract loc }
 
-let name = ref ""
-
-let pre         () = ATstr (Ident.create_attribute ("expl:precondition "   ^ !name))
-let pre_assume  () = ATstr (Ident.create_attribute ("expl:preassumption "  ^ !name))
-let post_assume () = ATstr (Ident.create_attribute ("expl:postassumption " ^ !name))
-let post        () = ATstr (Ident.create_attribute ("expl:postcondition "  ^ !name))
-
 %}
 
 %token BANG QUESTION LEFTMINBRC RIGHTMINBRC
@@ -64,13 +57,9 @@ coma_top_lvl:
   { Use $1 }
 
 defn(X):
-| id=attrs(lword_nq_named) w=prewrites p=coma_params X e=coma_prog
+| id=attrs(lword_nq) w=prewrites p=coma_params X e=coma_prog
   { mk_defn { pdefn_name = id; pdefn_writes = w;
               pdefn_params = p; pdefn_body = e } $loc }
-
-%inline lword_nq_named:
-| lident_nq { name := $1.id_str; $1 }
-| lkeyword  { name := $1; mk_id $1 $startpos $endpos }
 
 coma_prog:
 | e=coma_expr bl=coma_bloc*
@@ -203,20 +192,16 @@ coma_param_common:
 coma_param:
 | coma_param_common { $1 }
 | LEFTBRC t=term RIGHTBRC
-  { let t = { term_desc = Tattr (pre (), t); term_loc = t.term_loc } in
-    [PPa (t,true)] }
+  { [PPa (t,true)] }
 | LEFTMINBRC t=term RIGHTMINBRC
-  { let t = { term_desc = Tattr (pre_assume (), t); term_loc = t.term_loc } in
-    [PPa (t,false)] }
+  { [PPa (t,false)] }
 
 coma_param_depth:
 | coma_param_common { $1 }
 | LEFTBRC t=term RIGHTBRC
-  { let t = { term_desc = Tattr (post (), t); term_loc = t.term_loc } in
-    [PPa (t,true)] }
+  { [PPa (t,true)] }
 | LEFTMINBRC t=term RIGHTMINBRC
-  { let t = { term_desc = Tattr (post_assume (), t); term_loc = t.term_loc } in
-    [PPa (t,false)] }
+  { [PPa (t,false)] }
 
 coma_binder:
 | id=attrs(lword_nq)
@@ -235,7 +220,7 @@ lword:
 | lident    { $1 }
 | lkeyword  { mk_id $1 $startpos $endpos }
 
-%inline lword_nq:
+lword_nq:
 | lident_nq { $1 }
 | lkeyword  { mk_id $1 $startpos $endpos }
 
