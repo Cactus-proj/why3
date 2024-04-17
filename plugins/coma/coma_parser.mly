@@ -19,10 +19,10 @@ let mk_defn d loc = { pdefn_desc = d; pdefn_loc = Loc.extract loc }
 
 let name = ref ""
 
-let pre         () = ATstr (Ident.create_attribute ("expl:precondition_"   ^ !name))
-let pre_assume  () = ATstr (Ident.create_attribute ("expl:preassumption_"  ^ !name))
-let post_assume () = ATstr (Ident.create_attribute ("expl:postassumption_" ^ !name))
-let post        () = ATstr (Ident.create_attribute ("expl:postcondition_"  ^ !name))
+let pre         () = ATstr (Ident.create_attribute ("expl:precondition "   ^ !name))
+let pre_assume  () = ATstr (Ident.create_attribute ("expl:preassumption "  ^ !name))
+let post_assume () = ATstr (Ident.create_attribute ("expl:postassumption " ^ !name))
+let post        () = ATstr (Ident.create_attribute ("expl:postcondition "  ^ !name))
 
 %}
 
