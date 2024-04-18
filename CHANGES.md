@@ -32,7 +32,6 @@ Bug fixes
   * fixed various bugs in the lexer of `why3 doc`
   * made prover detection more reliable when paths need escaping
 
-
 Version 1.7.1, January 20, 2024
 -------------------------------
 
