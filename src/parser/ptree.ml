@@ -294,6 +294,8 @@ and expr_desc =
   | Ematch of expr * reg_branch list * exn_branch list
   (** match expression, including both regular patterns and exception
      patterns (those lists cannot be both empty) *)
+  | Ematch_ind of ident * ind_branch list
+  (** inductive match expression: case analysis over inductive predicates *)
   | Eabsurd
   (** [absurd] statement to mark unreachable branches *)
   | Epure of term
@@ -327,6 +329,9 @@ and reg_branch = pattern * expr
 
 (** An exception match branch *)
 and exn_branch = qualid * pattern option * expr
+
+(** An inductive match branch *)
+and ind_branch = qualid * binder list * expr
 
 (** Local function definition *)
 and fundef = ident * ghost * Expr.rs_kind *

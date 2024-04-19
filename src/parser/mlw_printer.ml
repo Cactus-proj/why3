@@ -739,6 +739,8 @@ and pp_expr ~attr =
           (pp_expr ~attr).marked e pp_xcases xcases
     | Ematch (e, cases, xcases) ->
         pp_match ~attr (pp_expr ~attr) (pp_pattern ~attr) fmt e cases xcases
+    | Ematch_ind (i, cases) ->
+        fprintf fmt "TODO: print match inductive"
     | Eabsurd ->
         pp_print_string fmt "absurd"
     | Epure t ->

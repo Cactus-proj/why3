@@ -1097,6 +1097,28 @@ let rec dexpr muc denv {expr_desc = desc; expr_loc = loc} =
         let e = dexpr muc denv e in
         xs, pp, e in
       DEmatch (e1, List.map rbranch bl, List.map xbranch xl)
+  (* TODO: Translation of match inductive. *)
+  | Ptree.Ematch_ind (i1, bl) ->
+      (* Resolve i1 in local context (requires and local variables). *)
+      (* - The local context maps strings to idents of inductive predicates *)
+      (*   (without arguments or types). *)
+
+      (* Check that i1 is indeed an instance of an inductive predicate. *)
+      (* - Test that this identifier has not been rebinded locally. *)
+      (*   (check shadowing ? not necessarily necessary) *)
+
+      (* Find the definition of said predicate. *)
+      (* (known_map: ident -> declarations) *)
+
+      (* Check exhaustivity, arity, names. *)
+
+      (* Construct skeleton ghost functions per case, with placeholders for *)
+      (* preconditions (unification and case premises). *)
+
+      (* Afterwards, during well-foundness check, complete the contracts for *)
+      (* said ghost functions. (location TBD) *)
+
+      assert false
   | Ptree.Eif (e1, e2, e3) ->
       let e1 = dexpr muc denv e1 in
       let e2 = dexpr muc denv e2 in
@@ -1281,7 +1303,8 @@ let type_wit muc nms fl dwit =
     | Eor (_, _) | Enot _ | Ptree.Eabsurd | Ptree.Epure _
     | Eidpur _
     | Ptree.Eraise (_, _)
-    | Ptree.Efor (_, _, _, _, _, _) | Ptree.Eassert (_, _) ->
+    | Ptree.Efor (_, _, _, _, _, _) | Ptree.Eassert (_, _)
+    | Ptree.Ematch_ind (_, _) ->
         (* Those cases can't be the resulting tuple to convert *)
         e
     | Ptree.Escope (a, e) -> add_loc @@ Ptree.Escope (a, convert e)
@@ -1291,6 +1314,7 @@ let type_wit muc nms fl dwit =
         let brl = List.map (fun (a,e) -> (a,convert e)) brl in
         let exnl = List.map (fun (a,b,e) -> (a,b,convert e)) exnl in
         add_loc @@ Ptree.Ematch (e, brl, exnl)
+    (* TODO: translate match inductive *)
     | Erec (a, e) -> add_loc @@ Erec(a, convert e)
     | Elabel (a, e) -> add_loc @@ Elabel(a, convert e)
     | Eattr (a, e) -> add_loc @@ Eattr(a, convert e)
