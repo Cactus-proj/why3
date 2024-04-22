@@ -201,6 +201,8 @@ val register_env_transform_l :
 val register_transform   : desc:Pp.formatted -> string -> task trans -> unit
 val register_transform_l : desc:Pp.formatted -> string -> task tlist -> unit
 
+val unregister_transform : string -> unit
+
 val lookup_transform   : string -> Env.env -> task trans
 val lookup_transform_l : string -> Env.env -> task tlist
 

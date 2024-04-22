@@ -40,7 +40,7 @@ val bisect : (Task.task -> bool) -> Task.task -> rem
  *)
 
 type bisect_step =
-| BSdone of rem
+| BSdone of rem * (Decl.decl * bool) array
 | BSstep of rem * (bool -> bisect_step)
 
 val bisect_step : Task.task -> bisect_step

@@ -375,6 +375,8 @@ let register_transform ~desc s p =
   if Hstr.mem transforms s then raise (KnownTrans s);
   Hstr.replace transforms s (desc, fun _ -> named s p)
 
+let unregister_transform s = Hstr.remove transforms s
+
 let register_transform_l ~desc s p =
   if Hstr.mem transforms_l s then raise (KnownTrans s);
   Hstr.replace transforms_l s (desc, fun _ -> named s p)
