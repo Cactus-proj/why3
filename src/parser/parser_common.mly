@@ -766,6 +766,8 @@ single_term_:
     { Tlet ($2, $3, $5) }
 | MATCH term WITH match_cases(term) END
     { Tcase ($2, $4) }
+| MATCH INDUCTIVE term WITH match_ind_cases(term) END
+    { assert false }
 | quant comma_list1(quant_vars) triggers DOT term
     { let l = List.concat $2 in
       Tquant ($1, l, $3, $5) }
@@ -840,6 +842,9 @@ field_list1(X):
 
 match_cases(X):
 | cl = bar_list1(match_case(X)) { cl }
+
+match_ind_cases(X):
+| cl = bar_list1(ind_handler(X)) { cl }
 
 %public match_case(X):
 | mc = separated_pair(pattern, ARROW, X) { mc }
@@ -1096,6 +1101,8 @@ single_expr_:
         [mk_pat Pwild $startpos($3) $endpos($3),
          mk_expr Eabsurd $startpos($3) $endpos($3)] else bl in
       Ematch ($2, bl, xl) }
+| MATCH INDUCTIVE lident WITH ind_match_cases END
+    { Ematch_ind ($3, $5) }
 | EXCEPTION attrs(uident) IN seq_expr
     { Eexn ($2, PTtuple [], Ity.MaskVisible, $4) }
 | EXCEPTION attrs(uident) return IN seq_expr
@@ -1276,6 +1283,19 @@ ext_match_cases0:
 
 exn_handler:
 | uqualid pat_arg? ARROW seq_expr { $1, $2, $4 }
+
+ind_match_cases:
+| ioption(BAR) ind_match_cases1  { $2 }
+
+ind_match_cases1:
+| ind_handler(seq_expr) ind_match_cases0 { $1::$2 }
+
+ind_match_cases0:
+| (* epsilon *)         { [] }
+| BAR ind_match_cases1  { $2 }
+
+ind_handler(X):
+| uqualid binders ARROW X { $1, $2, $4 }
 
 %public assertion_kind:
 | ASSERT  { "Assert", Expr.Assert }

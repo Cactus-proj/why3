@@ -1097,7 +1097,6 @@ let rec dexpr muc denv {expr_desc = desc; expr_loc = loc} =
         let e = dexpr muc denv e in
         xs, pp, e in
       DEmatch (e1, List.map rbranch bl, List.map xbranch xl)
-  (* TODO: Translation of match inductive. *)
   | Ptree.Ematch_ind (i1, bl) ->
       (* Resolve i1 in local context (requires and local variables). *)
       (* - The local context maps strings to idents of inductive predicates *)
@@ -1314,7 +1313,6 @@ let type_wit muc nms fl dwit =
         let brl = List.map (fun (a,e) -> (a,convert e)) brl in
         let exnl = List.map (fun (a,b,e) -> (a,b,convert e)) exnl in
         add_loc @@ Ptree.Ematch (e, brl, exnl)
-    (* TODO: translate match inductive *)
     | Erec (a, e) -> add_loc @@ Erec(a, convert e)
     | Elabel (a, e) -> add_loc @@ Elabel(a, convert e)
     | Eattr (a, e) -> add_loc @@ Eattr(a, convert e)
