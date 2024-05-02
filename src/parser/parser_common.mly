@@ -1289,8 +1289,11 @@ ind_match_cases0:
 | (* epsilon *)         { [] }
 | BAR ind_match_cases1  { $2 }
 
+ind_binders:
+| binders? { match $1 with None -> [] | Some l -> l }
+
 ind_handler:
-| uqualid binders ARROW seq_expr { $1, $2, $4 }
+| uqualid ind_binders ARROW seq_expr { $1, $2, $4 }
 
 %public assertion_kind:
 | ASSERT  { "Assert", Expr.Assert }

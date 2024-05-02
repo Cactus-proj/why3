@@ -945,15 +945,20 @@ let extract_inductive muc pind sp =
   let rec collect name pind p = match p.term_desc with
     | Tattr (ATstr {attr_string=at}, t) -> collect (hyp_name name at) pind t
     | Tattr (_, t) -> collect name pind t
-    | Tidapp (q, _) when name <> "" ->
-        let ls = find_lsymbol muc.muc_theory q in
-        let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
-        (match d.d_node with
-         | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il) pind
+    | Tapply (q, _) when name <> "" ->
+        (match q.term_desc with
+         | Tident q ->
+             let ls = find_lsymbol muc.muc_theory q in
+             let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
+             (match d.d_node with
+              | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il) pind
+              | _ -> Mstr.remove name pind)
+         | Tapply _ -> collect name pind q
          | _ -> Mstr.remove name pind)
     | _ -> Mstr.remove name pind in
   let collect pind p = try collect "" pind p with _ -> pind in
   List.fold_left collect pind sp.sp_pre
+
 
 let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
   let expr_app loc e el =
@@ -1129,22 +1134,22 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
         let e = dexpr muc denv tail pind e in
         xs, pp, e in
       DEmatch (e1, List.map rbranch bl, List.map xbranch xl)
-  | Ptree.Ematch_ind (i1, bl) ->
-      (* Resolve i1 in local context (requires and local variables). *)
-      (* - The local context maps strings to idents of inductive predicates *)
-      (*   (without arguments or types). *)
-
-      (* Check that i1 is indeed an instance of an inductive predicate. *)
-
-      (* Check exhaustivity, arity, names. *)
-
-      (* Construct skeleton ghost functions per case, with placeholders for *)
-      (* preconditions (unification and case premises). *)
-
-      (* Afterwards, during well-foundness check, complete the contracts for *)
-      (* said ghost functions. (location TBD) *)
-
-      assert false
+  | Ptree.Ematch_ind (i, bl) ->
+      if not tail then
+        Loc.errorm ~loc "match inductive should be in tail position";
+      let _, pl = try Mstr.find i.id_str pind with Not_found ->
+        Loc.errorm ~loc "unknown inductive predicate instance: %s" i.id_str in
+      let ind_branch acc br = ind_branch muc denv pind loc pl acc br in
+      let bl = List.fold_left ind_branch [] bl in
+      if List.length bl <> List.length pl then
+        Loc.errorm ~loc "this pattern matching is not exhaustive";
+      let rec let_seq = function
+        | [] ->
+            DEassert (Expr.Assume, dassert muc (Ptree_helpers.term ~loc Tfalse))
+        | (s, e) :: t ->
+            DElet ((id_fresh s, false, RKnone, e), Dexpr.dexpr ~loc (let_seq t))
+      in
+      let_seq bl
   | Ptree.Eif (e1, e2, e3) ->
       let e1 = dexpr muc denv false pind e1 in
       let e2 = dexpr muc denv tail pind e2 in
@@ -1254,6 +1259,59 @@ and drec_defn muc denv pind fdl =
     create_user_prog_id id, gh, kind, bl, dity, msk, pre in
   Dexpr.drec_defn denv (List.map prep fdl)
 
+and ind_branch muc denv pind loc pl acc (qu, bl, e) =
+  let s = (match qu with Qident s | Qdot (_, s) -> s.id_str) in
+  let _, t = try List.find (fun (p, _) -> p.pr_name.id_string = s) pl
+             with Not_found -> Loc.errorm ~loc "unknown case: %s" s in
+
+  let associate t bl =
+    let rec associate t bl hyp =
+      let rec consume acc vl bl = match vl, bl with
+        | [], _        -> List.rev acc, bl
+        | _, []        -> Loc.errorm ~loc "Missing arguments for case %s" s
+        | v::vl, b::bl -> consume ((v, b) :: acc) vl bl in
+      match t.t_node with
+      | Tbinop (Timplies, l, r) ->
+          let vl, hl, bl = associate l bl true in
+          let vr, hr, bl = associate r bl false in
+          vl @ vr, hl @ hr, bl
+      | Tquant (Tforall, q)     ->
+          let v,  _,  t  = t_open_quant q in
+          let vl, bl     = consume [] v bl in
+          let vt, ht, bl = associate t bl false in
+          vl @ vt, ht, bl
+      | Tapp (_, _)             -> (
+        match bl, hyp with
+        | [],    false -> [], [], []
+        | b::bl, true  -> [], [(t, b)], bl
+        | [],    true  -> Loc.errorm ~loc "Missing arguments for case %s" s
+        | _,     false -> Loc.errorm ~loc "Too many arguments for case %s" s)
+      | _ -> [], [], bl in
+    let v, h, bl = associate t bl false in
+    if bl = [] then v, h
+    else Loc.errorm ~loc "Too many arguments for case %s" s in
+  let add_var d (v, b) =
+    let i = match b with _, Some i, _, _ -> i | _ -> assert false in
+    denv_add_var d (id_fresh i.id_str) (dity_of_ity (ity_of_ty v.vs_ty)) in
+  let add_hyp_pind p (h, (_, i, _, _)) = match h.t_node with
+    | Tapp (ls, _) ->
+        let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
+        (match d.d_node, i with
+         | Dind (Ind, l), Some i -> Mstr.add i.id_str (ls, List.assq ls l) p
+         | _ -> p)
+    | _ -> p in
+  let ghost_fn_of_branch v _ loc e =
+    let bl = List.map (fun (_, b) -> b) v in
+    let pat = Ptree_helpers.pat ~loc Pwild in
+    let sp = Ptree_helpers.empty_spec in
+    let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
+    Ptree_helpers.expr ~loc (Eghost f)
+  in
+
+  let vars, hyps = associate t bl in
+  let denv = List.fold_left add_var denv vars in
+  let pind = List.fold_left add_hyp_pind pind hyps in
+  (s, dexpr muc denv true pind (ghost_fn_of_branch vars hyps loc e)) :: acc
 
 let type_expr_in_muc muc ?(denv=Dexpr.denv_empty) expr =
   let e = dexpr muc denv false Mstr.empty expr in
