@@ -11,7 +11,6 @@
 
 %{
 open Why3
-open Ptree
 open Coma_syntax
 
 let mk_pexpr d loc = { pexpr_desc = d; pexpr_loc = Loc.extract loc }
@@ -103,10 +102,14 @@ coma_desc_no_assert:
     let e = List.fold_left app e at in
     e.pexpr_desc }
 
+coma_named_term:
+| s=STRING BAR t=term { name_term (Some (mk_id s $startpos(s) $endpos(s))) "Assert" t }
+| t=term { name_term None "Assert" t }
+
 coma_assert_assume:
-| LEFTBRC t=term RIGHTBRC
+| LEFTBRC t=coma_named_term RIGHTBRC
   { t, true }
-| LEFTMINBRC t=term RIGHTMINBRC
+| LEFTMINBRC t=coma_named_term RIGHTMINBRC
   { t, false }
 
 coma_desc:
@@ -191,16 +194,16 @@ coma_param_common:
 
 coma_param:
 | coma_param_common { $1 }
-| LEFTBRC t=term RIGHTBRC
+| LEFTBRC t=coma_named_term RIGHTBRC
   { [PPa (t,true)] }
-| LEFTMINBRC t=term RIGHTMINBRC
+| LEFTMINBRC t=coma_named_term RIGHTMINBRC
   { [PPa (t,false)] }
 
 coma_param_depth:
 | coma_param_common { $1 }
-| LEFTBRC t=term RIGHTBRC
+| LEFTBRC t=coma_named_term RIGHTBRC
   { [PPa (t,true)] }
-| LEFTMINBRC t=term RIGHTMINBRC
+| LEFTMINBRC t=coma_named_term RIGHTMINBRC
   { [PPa (t,false)] }
 
 coma_binder:
