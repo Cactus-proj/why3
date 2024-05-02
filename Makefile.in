@@ -238,7 +238,7 @@ LIBGENERATED = \
 	src/session/strategy_parser.ml
 
 LIB_UTIL = exn_printer mysexplib config bigInt mlmpfr_wrapper util opt lists strings \
-	   pp extmap extset exthtbl weakhtbl diffmap \
+	   pp extmap extset exthtbl weakhtbl diffmap hcpt \
 	   hashcons wstdlib getopt \
 	   json_base json_parser json_lexer \
 	   debug loc lexlib print_tree \
@@ -733,9 +733,9 @@ install-bin::
 	$(MKDIR_P) $(TOOLDIR)
 	$(INSTALL_DATA) $(TOOLS_BIN:%=bin/%.$(SHAREDBEST)) $(TOOLDIR)
 
-install_local:: bin/why3 $(TOOLS_BIN:%=bin/%.$(SHAREDBEST))
+install_local:: bin/why3$(EXE) $(TOOLS_BIN:%=bin/%.$(SHAREDBEST))
 
-bin/%:	bin/%.@OCAMLBEST@
+bin/why3$(EXE): bin/why3.@OCAMLBEST@
 	ln -sf $(notdir $<) $@
 
 install_local:: share/drivers share/extraction_drivers share/stdlib
@@ -1688,13 +1688,13 @@ trywhy3-full.tar.gz: $(addprefix src/trywhy3/, $(TRYWHY3_FULL_PACK))
 trywhy3: src/trywhy3/trywhy3.js src/trywhy3/why3_worker.js
 
 src/trywhy3/trywhy3.js: src/trywhy3/trywhy3.byte
-	js_of_ocaml $(JSOO_DEBUG) $<
+	js_of_ocaml $(JSOO_DEBUG) --Werror $<
 
 src/trywhy3/trywhy3.byte: $(addprefix src/trywhy3/, json_base.cmo json_parser.cmo json_lexer.cmo bindings.cmo worker_proto.cmo shortener.cmo trywhy3.cmo)
 	$(OCAMLFIND) ocamlc -o $@ -package js_of_ocaml -package menhirLib -linkpkg $^
 
 src/trywhy3/why3_worker.js: src/trywhy3/why3_worker.byte src/trywhy3/trywhy3.conf src/trywhy3/try_alt_ergo.drv
-	js_of_ocaml $(JSOO_DEBUG) --extern-fs -I . -I src/trywhy3 \
+	js_of_ocaml $(JSOO_DEBUG) --Werror --extern-fs -I . -I src/trywhy3 \
 		--file=trywhy3.conf:/ \
 		--file=try_alt_ergo.drv:/ \
 	  `find stdlib -name "*.mlw" -exec printf " --file=%s:/%s" {} {} ";"` \
@@ -1947,7 +1947,8 @@ MODULESTODOC = \
 	mlw/ity mlw/expr mlw/pdecl mlw/pmodule mlw/vc \
 	mlw/pinterp_core mlw/rac mlw/pinterp mlw/check_ce \
 	session/session_itp session/controller_itp \
-	session/itp_communication session/itp_server
+	session/itp_communication session/itp_server \
+	session/strategy
 
 ifeq (@enable_bddinfer@,yes)
 	MODULESTODOC +=	bddinfer/why3infer
@@ -2038,6 +2039,7 @@ STDLIBS = \
 	random real ref regexp relations \
 	seq set stack string \
 	tree \
+	ufloat \
 	witness \
 	$(addprefix mach/, $(STDMACHLIBS))
 
