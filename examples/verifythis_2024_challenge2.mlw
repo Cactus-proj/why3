@@ -186,6 +186,8 @@ let sequential () : unit
     requires { 0 <= i < p }
     requires { executed[t.id] = 0 } (* task d *)
     requires { disjoint_bags (snoc q[i] t) }
+    requires { unexecutedTree executed t }
+    requires { unexecutedTrees executed q[i] }
     reads    { subtask }
     writes   { executed, q }
     ensures  { executed = (old executed)[t.id <- 1 + old executed[t.id]] }
@@ -195,13 +197,17 @@ let sequential () : unit
                               if tr = no_task then q else snoc q (S.get tasks tr) }
     ensures  { disjoint_bags q[i] }
     ensures  { valid_queue q[i] }
+    ensures  { unexecutedTrees executed q[i] }
     (* ensures  { forall j. 0 <= j < S.length (old q[i]) -> *)
     (*              S.get q[i] j = S.get (old q[i]) j } *)
   = executed[t.id] <- executed[t.id] + 1;
     assert { disjoint_bags q[i] };
     let tl, tr = subtask[t.id] in
     assert { match t.tree with Empty -> false
-      | Node _ left right -> (tl <> no_task -> left = (S.get tasks tl).tree)
+      | Node _ left right -> (tl <> no_task -> left = (S.get tasks tl).tree
+                                                && unexecutedTree executed (S.get tasks tl))
+                          && (tr <> no_task -> right = (S.get tasks tr).tree
+                                                && unexecutedTree executed (S.get tasks tr))
       end };
     assert { t = S.get (snoc q[i] t) (S.length q[i]) };
     assert { forall j. 0 <= j < S.length q[i] ->
