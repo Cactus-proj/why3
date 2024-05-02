@@ -1,0 +1,233 @@
+
+(** {1 VerifyThis 2024, challenge 2, Work-Stealing for Task Trees}
+
+    ...
+*)
+
+use int.Int
+use import seq.Seq as S
+use seq.FreeMonoid
+use seq.Distinct
+use array.Array
+use bag.Bag as B
+
+(** Task a: we define a type for task tree... *)
+type bintree =
+  | Empty
+  | Node int bintree bintree
+
+function bag_of_tree (t: bintree) : B.bag int =
+  match t with
+  | Empty -> B.empty_bag
+  | Node t l r -> B.add t (B.union (bag_of_tree l) (bag_of_tree r))
+  end
+
+val constant nTasks: int
+  ensures { result > 0 }
+
+let constant no_task: int = -1
+
+type task = {
+  id: int;
+  ghost tree: bintree;
+  ghost bag: B.bag int;
+} invariant { 0 <= id < nTasks }
+  invariant { match tree with Empty -> false | Node t _ _ -> t = id end }
+  invariant { bag = bag_of_tree tree }
+  invariant { forall x: int. B.nb_occ x bag <= 1 }
+  invariant { forall x: int. B.mem x bag -> 0 <= x < nTasks }
+by { id = 0; tree = Node 0 Empty Empty; bag = B.singleton 0 }
+
+val constant tasks: seq task
+  ensures { S.length result = nTasks }
+  ensures { forall i. 0 <= i < nTasks -> (S.get result i).id = i }
+
+let constant root_task: task = S.get tasks 0
+
+val subtask: array (int, int)
+
+predicate valid_subtask (subtask: array (int, int)) =
+  length subtask = nTasks &&
+  forall i. 0 <= i < nTasks ->
+    let t = S.get tasks i in
+    t.id = i && match t.tree with
+    | Empty -> false
+    | Node _ li ri ->
+       let tl, tr = subtask[i] in
+       no_task <= tl < nTasks && no_task <= tr < nTasks &&
+       (tl <> no_task -> (S.get tasks tl).tree = li) &&
+       (tr <> no_task -> (S.get tasks tr).tree = ri)
+    end
+
+predicate valid_queue (q: seq task) =
+  forall i. 0 <= i < S.length q ->
+    let ti = S.get q i in ti = S.get tasks ti.id
+
+(** number of workers *)
+val constant p: int
+  ensures { result > 0 }
+
+(** Task b: Dequeues
+
+  Since Why3 won't allow us to have mutable dequeue stored into an array,
+  we model here immutable deqeueues. *)
+
+scope Q
+
+  import S
+
+  type dequeue = abstract { elts: seq task }
+  meta coercion function elts
+
+  val function is_empty (dq: dequeue) : bool
+    ensures { result <-> length dq = 0 }
+
+  val function push_bottom (dq: dequeue) (t: task) : dequeue
+    ensures { result = snoc dq t }
+    (* ensures { forall i. 0 <= i < length dq -> result[i] = dq[i] } *)
+    (* ensures { result[length dq] = t } *)
+
+  val function pop_bottom (dq: dequeue) : (r: dequeue, t: task)
+    requires { not (is_empty dq) }
+    ensures  { dq = snoc r t }
+    ensures  { forall i. 0 <= i < length r -> r[i] = dq[i] }
+
+  val function peek_top (dq: dequeue) : (t: task)
+    requires { not (is_empty dq) }
+    ensures  { t = dq[0] }
+
+  val function pop_top (dq: dequeue) : (t: task, r: dequeue)
+    requires { not (is_empty dq) }
+    ensures  { dq = cons t r }
+
+  val function push_top (t: task) (dq: dequeue) : (r: dequeue)
+    ensures  { r = cons t dq }
+
+end
+
+(** Version 0: Sequential Task Processing *)
+
+use array.NumOfEq
+
+(** All the tasks in a tree are not executed *)
+predicate unexecutedTree (executed: array int) (t: task) =
+  forall i. B.mem i t.bag -> executed[i] = 0
+
+predicate unexecutedTrees (executed: array int) (q: seq task) =
+  forall i. 0 <= i < S.length q -> unexecutedTree executed (S.get q i)
+
+predicate disjoint (b1 b2: B.bag int) =
+  forall x. B.mem x b1 -> B.mem x b2 -> false
+
+lemma disjoint_subtrees:
+  forall b t l r. disjoint b (bag_of_tree (Node t l r)) ->
+  disjoint b (bag_of_tree l) && disjoint b (bag_of_tree r)
+
+predicate disjoint_bags (q: seq task) =
+  forall i j. 0 <= i < S.length q -> 0 <= j < S.length q ->
+    i <> j -> disjoint (S.get q i).bag (S.get q j).bag
+
+predicate included (b1 b2: B.bag int) =
+  forall x. B.nb_occ x b1 <= B.nb_occ x b2
+
+lemma included_left:
+  forall t l r. included (bag_of_tree l) (bag_of_tree (Node t l r))
+
+(** To prove termination, we count the number of False values in the
+    array `executed`. The following lemma function helps SMT solvers
+    figuring out that this number indeed decreases when a value
+    changes from False to True. *)
+
+let lemma numof_decreases (executed: array int) (i n: int)
+  requires { 0 <= i < length executed = n }
+  requires { executed[i] = 0 }
+  ensures  { numof executed[i<-1] 0 0 n <
+             numof executed       0 0 n }
+= let b = executed in
+  let a = executed[i <- 1] in
+  assert { numof b 0 0 n =
+           1 + numof b 0 0 i + numof b 0 (i+1) n };
+  assert { numof a 0 0 n =
+               numof a 0 0 i + numof a 0 (i+1) n };
+  ()
+
+(***
+let rec ghost function bag (trees: seq bintree) (lo hi: int)
+  requires { 0 <= lo <= hi <= S.length trees }
+  variant  { hi - lo }
+= if lo >= hi then B.empty_bag
+  else B.union (bag trees lo (hi-1)) (allTasks (S.get trees (hi-1)))
+***)
+
+val q: array Q.dequeue
+
+val executed: array int
+
+(* task c ensured by Why3 *)
+let sequential () : unit
+  requires { valid_subtask subtask }
+  requires { p = 1 }
+  requires { length q = p }
+  requires { Q.is_empty q[0] }
+  requires { length executed = nTasks }
+  requires { forall i. 0 <= i < nTasks -> executed[i] = 0 }
+  ensures  { forall i. B.mem i root_task.bag -> executed[i] = 1 (* task f *) }
+  ensures  { forall i. 0 <= i < nTasks -> executed[i] > 0 -> B.mem i root_task.bag }
+= let add_task (i: int) (t: int) : unit
+    requires { 0 <= i < p }
+    requires { no_task <= t < nTasks }
+    writes   { q }
+    ensures  { q[i] = if t = no_task then old q[i] else snoc (old q[i]) (S.get tasks t) }
+  = if t <> no_task then q[i] <- Q.push_bottom q[i] (S.get tasks t)
+  in
+  let execute (i: int) (t: task) : unit
+    requires { t = S.get tasks t.id }
+    requires { valid_queue q[i] }
+    requires { 0 <= i < p }
+    requires { executed[t.id] = 0 } (* task d *)
+    requires { disjoint_bags (snoc q[i] t) }
+    reads    { subtask }
+    writes   { executed, q }
+    ensures  { executed = (old executed)[t.id <- 1 + old executed[t.id]] }
+    ensures  { let tl, tr = subtask[t.id] in
+               q[i] = let q = old q[i] in
+                      let q = if tl = no_task then q else snoc q (S.get tasks tl) in
+                              if tr = no_task then q else snoc q (S.get tasks tr) }
+    ensures  { disjoint_bags q[i] }
+    ensures  { valid_queue q[i] }
+    (* ensures  { forall j. 0 <= j < S.length (old q[i]) -> *)
+    (*              S.get q[i] j = S.get (old q[i]) j } *)
+  = executed[t.id] <- executed[t.id] + 1;
+    assert { disjoint_bags q[i] };
+    let tl, tr = subtask[t.id] in
+    assert { match t.tree with Empty -> false
+      | Node _ left right -> (tl <> no_task -> left = (S.get tasks tl).tree)
+      end };
+    assert { t = S.get (snoc q[i] t) (S.length q[i]) };
+    assert { forall j. 0 <= j < S.length q[i] ->
+             disjoint t.bag (S.get q[i] j).bag };
+    assert { tl <> no_task -> forall j. 0 <= j < S.length q[i] ->
+             disjoint (S.get tasks tl).bag (S.get q[i] j).bag
+          by included (S.get tasks tl).bag t.bag };
+    add_task i tl;
+    assert { disjoint_bags q[i] };
+    assert { tr <> no_task -> forall j. 0 <= j < S.length q[i] ->
+             disjoint (S.get tasks tr).bag (S.get q[i] j).bag
+          by included (S.get tasks tr).bag t.bag
+          && (tl <> no_task -> disjoint (S.get tasks tl).bag (S.get tasks tr).bag) };
+    add_task i tr
+  in
+  q[0] <- Q.push_bottom q[0] root_task;
+  while not (Q.is_empty q[0]) do
+    (* invariant { distinctTasks (bag trees 0 (S.length trees)) } *)
+    (* invariant { consistentTrees q0 trees } *)
+    invariant { valid_queue q[0] }
+    invariant { disjoint_bags q[0] }
+    invariant { unexecutedTrees executed q[0] } (* task e *)
+    variant   { numof executed 0 0 nTasks } (* tasks f, g *)
+    let q', t = Q.pop_bottom q[0] in
+    assert { executed[t.id] = 0 };
+    assert { disjoint_bags q' };
+    q[0] <- q';
+    execute 0 t
+  done
