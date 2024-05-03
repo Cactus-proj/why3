@@ -4,8 +4,9 @@
 <why3session shape_version="6">
 <prover id="0" name="Alt-Ergo" version="2.4.0" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="1" name="CVC4" version="1.8" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="2" name="CVC5" version="1.0.5" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="CVC5" version="1.0.5" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="3" name="Z3" version="4.8.10" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="4" name="Eprover" version="2.0" timelimit="30" steplimit="0" memlimit="1000"/>
 <file format="whyml">
 <path name=".."/><path name="verifythis_2024_challenge2.mlw"/>
 <theory name="Top">
@@ -13,22 +14,22 @@
  <proof prover="3"><result status="valid" time="0.027754" steps="4142"/></proof>
  </goal>
  <goal name="task&#39;vc" expl="VC for task" proved="true">
- <proof prover="2"><result status="valid" time="0.114765" steps="11841"/></proof>
+ <proof prover="2" timelimit="1"><result status="valid" time="0.114765" steps="11841"/></proof>
  </goal>
  <goal name="tasks&#39;vc" expl="VC for tasks" proved="true">
  <proof prover="3"><result status="valid" time="0.017549" steps="4462"/></proof>
  </goal>
+ <goal name="included_left" proved="true">
+ <proof prover="3"><result status="valid" time="0.050228" steps="84662"/></proof>
+ </goal>
  <goal name="p&#39;vc" expl="VC for p" proved="true">
- <proof prover="3"><result status="valid" time="0.023145" steps="4639"/></proof>
+ <proof prover="3"><result status="valid" time="0.023145" steps="4701"/></proof>
  </goal>
  <goal name="disjoint_subtrees" proved="true">
- <proof prover="0" timelimit="1"><result status="valid" time="0.123933" steps="718"/></proof>
- </goal>
- <goal name="included_left" proved="true">
- <proof prover="3"><result status="valid" time="0.050228" steps="114251"/></proof>
+ <proof prover="0" timelimit="1"><result status="valid" time="0.123933" steps="674"/></proof>
  </goal>
  <goal name="numof_decreases&#39;vc" expl="VC for numof_decreases" proved="true">
- <proof prover="1"><result status="valid" time="2.522453" steps="236246"/></proof>
+ <proof prover="1"><result status="valid" time="3.110692" steps="236240"/></proof>
  </goal>
  <goal name="sequential&#39;vc" expl="VC for sequential">
  <transf name="split_vc" >
@@ -45,122 +46,126 @@
   <proof prover="3"><result status="valid" time="0.061671" steps="14019"/></proof>
   </goal>
   <goal name="sequential&#39;vc.4" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.049032" steps="159806"/></proof>
+  <proof prover="3"><result status="valid" time="0.048584" steps="161768"/></proof>
   </goal>
   <goal name="sequential&#39;vc.5" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.048584" steps="159806"/></proof>
+  <proof prover="3"><result status="valid" time="0.049032" steps="161768"/></proof>
   </goal>
   <goal name="sequential&#39;vc.6" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="2.068505" steps="6070"/></proof>
-  <proof prover="3"><result status="valid" time="0.231770" steps="337590"/></proof>
+  <proof prover="0"><result status="valid" time="3.075656" steps="6577"/></proof>
+  <proof prover="3"><result status="valid" time="0.231770" steps="347592"/></proof>
   </goal>
   <goal name="sequential&#39;vc.7" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.063504" steps="158885"/></proof>
+  <proof prover="3"><result status="valid" time="0.063504" steps="160695"/></proof>
   </goal>
   <goal name="sequential&#39;vc.8" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="sequential&#39;vc.8.0" expl="assertion" proved="true">
-   <proof prover="3"><result status="valid" time="0.067187" steps="154036"/></proof>
+   <proof prover="3"><result status="valid" time="0.067187" steps="155300"/></proof>
    </goal>
    <goal name="sequential&#39;vc.8.1" expl="assertion" proved="true">
-   <proof prover="3"><result status="valid" time="0.074703" steps="168420"/></proof>
+   <proof prover="3"><result status="valid" time="0.074703" steps="170631"/></proof>
    </goal>
    <goal name="sequential&#39;vc.8.2" expl="assertion" proved="true">
-   <proof prover="1" timelimit="1"><result status="valid" time="0.671532" steps="108284"/></proof>
+   <proof prover="3" timelimit="5"><result status="valid" time="1.724526" steps="1315787"/></proof>
    </goal>
    <goal name="sequential&#39;vc.8.3" expl="assertion" proved="true">
-   <proof prover="3"><result status="valid" time="0.065513" steps="168908"/></proof>
+   <proof prover="3"><result status="valid" time="0.065513" steps="171119"/></proof>
    </goal>
    <goal name="sequential&#39;vc.8.4" expl="assertion" proved="true">
-   <proof prover="3" timelimit="5"><result status="valid" time="1.325886" steps="1256129"/></proof>
+   <proof prover="3" timelimit="5"><result status="valid" time="3.084156" steps="1316166"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="sequential&#39;vc.9" expl="assertion" proved="true">
-  <proof prover="3"><result status="valid" time="0.060805" steps="158377"/></proof>
+  <proof prover="3"><result status="valid" time="0.060805" steps="159665"/></proof>
   </goal>
   <goal name="sequential&#39;vc.10" expl="assertion" proved="true">
-  <proof prover="3"><result status="valid" time="0.160191" steps="368735"/></proof>
+  <proof prover="3"><result status="valid" time="0.277567" steps="381902"/></proof>
   </goal>
   <goal name="sequential&#39;vc.11" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="sequential&#39;vc.11.0" expl="assertion" proved="true">
-   <proof prover="3"><result status="valid" time="0.062366" steps="160045"/></proof>
+   <proof prover="3"><result status="valid" time="0.062366" steps="161281"/></proof>
    </goal>
    <goal name="sequential&#39;vc.11.1" expl="VC for sequential" proved="true">
-   <proof prover="3"><result status="valid" time="0.106752" steps="265645"/></proof>
+   <proof prover="3"><result status="valid" time="0.237446" steps="272541"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="sequential&#39;vc.12" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.035826" steps="16983"/></proof>
+  <proof prover="3"><result status="valid" time="0.036574" steps="17046"/></proof>
   </goal>
   <goal name="sequential&#39;vc.13" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.832866" steps="635854"/></proof>
+  <proof prover="3"><result status="valid" time="1.144927" steps="669124"/></proof>
   </goal>
   <goal name="sequential&#39;vc.14" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="3.325850" steps="12480"/></proof>
+  <proof prover="0"><result status="valid" time="4.328612" steps="13425"/></proof>
   </goal>
   <goal name="sequential&#39;vc.15" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="sequential&#39;vc.15.0" expl="assertion" proved="true">
-   <proof prover="3"><result status="valid" time="0.173293" steps="242527"/></proof>
+   <proof prover="3"><result status="valid" time="0.173293" steps="249187"/></proof>
    </goal>
    <goal name="sequential&#39;vc.15.1" expl="assertion" proved="true">
-   <proof prover="3" timelimit="5"><result status="valid" time="0.221055" steps="288141"/></proof>
+   <proof prover="3" timelimit="5"><result status="valid" time="0.221055" steps="296878"/></proof>
    </goal>
    <goal name="sequential&#39;vc.15.2" expl="VC for sequential" proved="true">
-   <proof prover="0" timelimit="1"><result status="valid" time="0.926801" steps="3541"/></proof>
+   <proof prover="0" timelimit="1"><result status="valid" time="0.926801" steps="3742"/></proof>
    </goal>
   </transf>
   </goal>
   <goal name="sequential&#39;vc.16" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.036574" steps="17243"/></proof>
+  <proof prover="3"><result status="valid" time="0.035826" steps="17306"/></proof>
   </goal>
   <goal name="sequential&#39;vc.17" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="1.009066" steps="668641"/></proof>
+  <proof prover="3"><result status="valid" time="1.009066" steps="701804"/></proof>
   </goal>
   <goal name="sequential&#39;vc.18" expl="postcondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.035906" steps="11665"/></proof>
+  <proof prover="3"><result status="valid" time="0.035906" steps="17345"/></proof>
   </goal>
   <goal name="sequential&#39;vc.19" expl="postcondition" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="sequential&#39;vc.19.0" expl="postcondition" proved="true">
-   <proof prover="2"><result status="valid" time="0.258018" steps="20367"/></proof>
+   <proof prover="2" timelimit="1"><result status="valid" time="0.258018" steps="20392"/></proof>
    </goal>
   </transf>
   </goal>
-  <goal name="sequential&#39;vc.20" expl="postcondition" proved="true">
-  <transf name="split_vc" proved="true" >
-   <goal name="sequential&#39;vc.20.0" expl="postcondition" proved="true">
-   <transf name="unfold" proved="true" arg1="disjoint_bags">
-    <goal name="sequential&#39;vc.20.0.0" expl="VC for sequential" proved="true">
-    <transf name="split_vc" proved="true" >
-     <goal name="sequential&#39;vc.20.0.0.0" expl="VC for sequential" proved="true">
-     <transf name="destruct" proved="true" arg1="Ensures">
-      <goal name="sequential&#39;vc.20.0.0.0.0" expl="VC for sequential" proved="true">
-      <transf name="case" proved="true" arg1="(x1 &lt;&gt; no_task)">
-       <goal name="sequential&#39;vc.20.0.0.0.0.0" expl="true case" proved="true">
-       <transf name="case" proved="true" arg1="(x &lt;&gt; no_task)">
-        <goal name="sequential&#39;vc.20.0.0.0.0.0.0" expl="true case" proved="true">
-        <transf name="case" proved="true" arg1="(j = length1 q1[i1])">
-         <goal name="sequential&#39;vc.20.0.0.0.0.0.0.0" expl="true case" proved="true">
-         <proof prover="1" timelimit="1"><result status="valid" time="1.091610" steps="108543"/></proof>
+  <goal name="sequential&#39;vc.20" expl="postcondition">
+  <transf name="split_vc" >
+   <goal name="sequential&#39;vc.20.0" expl="postcondition">
+   <transf name="unfold" arg1="disjoint_bags">
+    <goal name="sequential&#39;vc.20.0.0" expl="VC for sequential">
+    <transf name="split_vc" >
+     <goal name="sequential&#39;vc.20.0.0.0" expl="VC for sequential">
+     <transf name="destruct" arg1="Ensures">
+      <goal name="sequential&#39;vc.20.0.0.0.0" expl="VC for sequential">
+      <transf name="case" arg1="(x1 &lt;&gt; no_task)">
+       <goal name="sequential&#39;vc.20.0.0.0.0.0" expl="true case">
+       <transf name="case" arg1="(x &lt;&gt; no_task)">
+        <goal name="sequential&#39;vc.20.0.0.0.0.0.0" expl="true case">
+        <transf name="case" arg1="(j = length1 q1[i1])">
+         <goal name="sequential&#39;vc.20.0.0.0.0.0.0.0" expl="true case">
+         <proof prover="0" timelimit="10" memlimit="4000"><result status="unknown" time="0.037907"/></proof>
+         <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="1256604"/></proof>
+         <proof prover="2" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="522781"/></proof>
+         <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="3243606"/></proof>
+         <proof prover="4"><result status="outofmemory" time="21.343641"/></proof>
          </goal>
          <goal name="sequential&#39;vc.20.0.0.0.0.0.0.1" expl="false case (true case)" proved="true">
          <transf name="case" proved="true" arg1="(i = length1 q1[i1])">
           <goal name="sequential&#39;vc.20.0.0.0.0.0.0.1.0" expl="false case (true case)" proved="true">
-          <proof prover="2"><result status="valid" time="0.911237" steps="83303"/></proof>
+          <proof prover="2" timelimit="1"><result status="valid" time="1.237133" steps="82253"/></proof>
           </goal>
           <goal name="sequential&#39;vc.20.0.0.0.0.0.0.1.1" expl="false case (true case)" proved="true">
-          <proof prover="2"><result status="valid" time="0.952664" steps="74984"/></proof>
+          <proof prover="2" timelimit="1"><result status="valid" time="0.952664" steps="71181"/></proof>
           </goal>
          </transf>
          </goal>
         </transf>
         </goal>
         <goal name="sequential&#39;vc.20.0.0.0.0.0.1" expl="false case (true case)" proved="true">
-        <proof prover="3" timelimit="5"><result status="valid" time="0.106925" steps="214721"/></proof>
+        <proof prover="3" timelimit="5"><result status="valid" time="0.106925" steps="224684"/></proof>
         </goal>
        </transf>
        </goal>
@@ -171,20 +176,20 @@
          <goal name="sequential&#39;vc.20.0.0.0.0.1.0.0" expl="false case (true case)" proved="true">
          <transf name="case" proved="true" arg1="(i = length1 q1[i1])">
           <goal name="sequential&#39;vc.20.0.0.0.0.1.0.0.0" expl="false case (true case)" proved="true">
-          <proof prover="2"><result status="valid" time="0.212969" steps="19528"/></proof>
+          <proof prover="2" timelimit="1"><result status="valid" time="0.167891" steps="19551"/></proof>
           </goal>
           <goal name="sequential&#39;vc.20.0.0.0.0.1.0.0.1" expl="false case (true case)" proved="true">
-          <proof prover="1" timelimit="10" memlimit="4000"><result status="valid" time="5.810469" steps="412320"/></proof>
+          <proof prover="1" timelimit="10" memlimit="4000"><result status="valid" time="4.742205" steps="411311"/></proof>
           </goal>
          </transf>
          </goal>
          <goal name="sequential&#39;vc.20.0.0.0.0.1.0.1" expl="false case (true case)" proved="true">
-         <proof prover="2" timelimit="10" memlimit="4000"><result status="valid" time="6.886675" steps="392471"/></proof>
+         <proof prover="2" timelimit="10" memlimit="4000"><result status="valid" time="5.441648" steps="361214"/></proof>
          </goal>
         </transf>
         </goal>
         <goal name="sequential&#39;vc.20.0.0.0.0.1.1" expl="false case" proved="true">
-        <proof prover="3" timelimit="5"><result status="valid" time="0.087539" steps="180423"/></proof>
+        <proof prover="3" timelimit="5"><result status="valid" time="0.087539" steps="183475"/></proof>
         </goal>
        </transf>
        </goal>
@@ -198,21 +203,31 @@
    </goal>
   </transf>
   </goal>
-  <goal name="sequential&#39;vc.21" expl="postcondition" proved="true">
-  <transf name="split_vc" proved="true" >
-   <goal name="sequential&#39;vc.21.0" expl="postcondition" proved="true">
-   <transf name="unfold" proved="true" arg1="valid_queue">
-    <goal name="sequential&#39;vc.21.0.0" expl="VC for sequential" proved="true">
-    <transf name="split_vc" proved="true" >
+  <goal name="sequential&#39;vc.21" expl="postcondition">
+  <proof prover="0" obsolete="true"><result status="unknown" time="0.060728"/></proof>
+  <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="513801"/></proof>
+  <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="265190"/></proof>
+  <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="2166061"/></proof>
+  <transf name="split_vc" >
+   <goal name="sequential&#39;vc.21.0" expl="postcondition">
+   <transf name="unfold" arg1="valid_queue">
+    <goal name="sequential&#39;vc.21.0.0" expl="VC for sequential">
+    <transf name="split_vc" >
      <goal name="sequential&#39;vc.21.0.0.0" expl="VC for sequential" proved="true">
      <transf name="case" proved="true" arg1="(i &lt; length1 q2[i1])">
       <goal name="sequential&#39;vc.21.0.0.0.0" expl="true case" proved="true">
-      <proof prover="1"><result status="valid" time="1.584019" steps="230450"/></proof>
+      <proof prover="1"><result status="valid" time="1.865490" steps="220259"/></proof>
       </goal>
       <goal name="sequential&#39;vc.21.0.0.0.1" expl="false case" proved="true">
-      <proof prover="2" timelimit="5"><result status="valid" time="2.702330" steps="180076"/></proof>
+      <proof prover="2"><result status="valid" time="2.147833" steps="142276"/></proof>
       </goal>
      </transf>
+     </goal>
+     <goal name="sequential&#39;vc.21.0.0.1" expl="VC for sequential">
+     <proof prover="0" timelimit="10" memlimit="4000"><result status="unknown" time="0.057894"/></proof>
+     <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="1167263"/></proof>
+     <proof prover="2" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="410414"/></proof>
+     <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="3296852"/></proof>
      </goal>
     </transf>
     </goal>
@@ -221,51 +236,55 @@
   </transf>
   </goal>
   <goal name="sequential&#39;vc.22" expl="postcondition">
+  <proof prover="0" obsolete="true"><result status="unknown" time="0.043335"/></proof>
+  <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="550179"/></proof>
+  <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="309300"/></proof>
+  <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="2494346"/></proof>
   <transf name="destruct" arg1="Ensures2">
    <goal name="sequential&#39;vc.22.0" expl="postcondition">
    <transf name="unfold" arg1="unexecutedTrees">
     <goal name="sequential&#39;vc.22.0.0" expl="VC for sequential">
     <transf name="split_vc" >
      <goal name="sequential&#39;vc.22.0.0.0" expl="VC for sequential">
-     <proof prover="0" obsolete="true"><result status="unknown" time="0.034652"/></proof>
-     <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="540681"/></proof>
-     <proof prover="2" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="307315"/></proof>
-     <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="2614489"/></proof>
+     <proof prover="0"><result status="unknown" time="0.034652"/></proof>
+     <proof prover="1"><result status="timeout" time="5.000000" steps="544844"/></proof>
+     <proof prover="2"><result status="timeout" time="5.000000" steps="337114"/></proof>
+     <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="2332800"/></proof>
      <transf name="case" arg1="(tl &lt;&gt; no_task)">
       <goal name="sequential&#39;vc.22.0.0.0.0" expl="true case">
       <proof prover="0" timelimit="1" obsolete="true"><result status="unknown" time="0.027266"/></proof>
       <proof prover="1" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="197506"/></proof>
-      <proof prover="2" obsolete="true"><result status="timeout" time="1.000000" steps="87966"/></proof>
+      <proof prover="2" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="87966"/></proof>
       <proof prover="3" obsolete="true"><result status="timeout" time="1.000000" steps="1151185"/></proof>
       <transf name="case" arg1="(tr &lt;&gt; no_task)">
        <goal name="sequential&#39;vc.22.0.0.0.0.0" expl="true case">
-       <proof prover="0" timelimit="10" memlimit="4000"><result status="unknown" time="0.028376"/></proof>
-       <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="707990"/></proof>
-       <proof prover="2" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="462102"/></proof>
-       <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="2348074"/></proof>
+       <proof prover="0"><result status="unknown" time="0.028376"/></proof>
+       <proof prover="1"><result status="timeout" time="5.000000" steps="260385"/></proof>
+       <proof prover="2"><result status="timeout" time="5.000000" steps="220134"/></proof>
+       <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="2299852"/></proof>
        </goal>
        <goal name="sequential&#39;vc.22.0.0.0.0.1" expl="false case (true case)">
-       <proof prover="0" timelimit="10" memlimit="4000"><result status="unknown" time="0.027822"/></proof>
-       <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="1229975"/></proof>
-       <proof prover="2" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="495856"/></proof>
-       <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="3036169"/></proof>
+       <proof prover="0"><result status="unknown" time="0.027822"/></proof>
+       <proof prover="1"><result status="timeout" time="5.000000" steps="494930"/></proof>
+       <proof prover="2"><result status="timeout" time="5.000000" steps="227054"/></proof>
+       <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="2212824"/></proof>
        </goal>
       </transf>
       </goal>
       <goal name="sequential&#39;vc.22.0.0.0.1" expl="false case">
       <proof prover="0" timelimit="1" obsolete="true"><result status="unknown" time="0.026885"/></proof>
       <proof prover="1" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="176909"/></proof>
-      <proof prover="2" obsolete="true"><result status="timeout" time="1.000000" steps="105182"/></proof>
+      <proof prover="2" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="105182"/></proof>
       <proof prover="3" obsolete="true"><result status="timeout" time="1.000000" steps="1216795"/></proof>
       <transf name="case" arg1="(tr &lt;&gt; no_task)">
        <goal name="sequential&#39;vc.22.0.0.0.1.0" expl="false case (true case)">
-       <proof prover="0" timelimit="10" memlimit="4000"><result status="unknown" time="0.028788"/></proof>
-       <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="824556"/></proof>
-       <proof prover="2" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="411697"/></proof>
-       <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="2461839"/></proof>
+       <proof prover="0"><result status="unknown" time="0.028788"/></proof>
+       <proof prover="1"><result status="timeout" time="5.000000" steps="285752"/></proof>
+       <proof prover="2"><result status="timeout" time="5.000000" steps="247948"/></proof>
+       <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="2262560"/></proof>
        </goal>
        <goal name="sequential&#39;vc.22.0.0.0.1.1" expl="false case" proved="true">
-       <proof prover="2" timelimit="5"><result status="valid" time="3.079308" steps="260004"/></proof>
+       <proof prover="2"><result status="valid" time="1.081187" steps="72316"/></proof>
        </goal>
       </transf>
       </goal>
@@ -284,34 +303,37 @@
   <proof prover="3"><result status="valid" time="0.017324" steps="13950"/></proof>
   </goal>
   <goal name="sequential&#39;vc.25" expl="loop invariant init" proved="true">
-  <proof prover="2"><result status="valid" time="0.244448" steps="19941"/></proof>
+  <proof prover="2" timelimit="1"><result status="valid" time="0.244448" steps="22918"/></proof>
   </goal>
   <goal name="sequential&#39;vc.26" expl="loop invariant init" proved="true">
-  <proof prover="2"><result status="valid" time="0.215539" steps="19727"/></proof>
+  <proof prover="2" timelimit="1"><result status="valid" time="0.215539" steps="19749"/></proof>
   </goal>
   <goal name="sequential&#39;vc.27" expl="loop invariant init" proved="true">
-  <proof prover="3"><result status="valid" time="0.093398" steps="183358"/></proof>
+  <proof prover="3"><result status="valid" time="0.093398" steps="184685"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.28" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.019377" steps="15103"/></proof>
+  <goal name="sequential&#39;vc.28" expl="loop invariant init" proved="true">
+  <proof prover="2" timelimit="1"><result status="valid" time="0.239418" steps="23971"/></proof>
   </goal>
   <goal name="sequential&#39;vc.29" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.023108" steps="16449"/></proof>
+  <proof prover="3"><result status="valid" time="0.019377" steps="15347"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.30" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.020108" steps="11315"/></proof>
+  <goal name="sequential&#39;vc.30" expl="index in array bounds" proved="true">
+  <proof prover="3"><result status="valid" time="0.023108" steps="16687"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.31" expl="assertion" proved="true">
-  <proof prover="3"><result status="valid" time="0.180084" steps="298833"/></proof>
+  <goal name="sequential&#39;vc.31" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.020108" steps="11473"/></proof>
   </goal>
   <goal name="sequential&#39;vc.32" expl="assertion" proved="true">
+  <proof prover="3"><result status="valid" time="0.180084" steps="245210"/></proof>
+  </goal>
+  <goal name="sequential&#39;vc.33" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
-   <goal name="sequential&#39;vc.32.0" expl="assertion" proved="true">
+   <goal name="sequential&#39;vc.33.0" expl="assertion" proved="true">
    <transf name="unfold" proved="true" arg1="disjoint_bags">
-    <goal name="sequential&#39;vc.32.0.0" expl="VC for sequential" proved="true">
+    <goal name="sequential&#39;vc.33.0.0" expl="VC for sequential" proved="true">
     <transf name="split_vc" proved="true" >
-     <goal name="sequential&#39;vc.32.0.0.0" expl="VC for sequential" proved="true">
-     <proof prover="3"><result status="valid" time="0.112215" steps="197196"/></proof>
+     <goal name="sequential&#39;vc.33.0.0.0" expl="VC for sequential" proved="true">
+     <proof prover="3"><result status="valid" time="0.112215" steps="203938"/></proof>
      </goal>
     </transf>
     </goal>
@@ -319,53 +341,125 @@
    </goal>
   </transf>
   </goal>
-  <goal name="sequential&#39;vc.33" expl="index in array bounds" proved="true">
-  <proof prover="3"><result status="valid" time="0.027608" steps="16573"/></proof>
-  </goal>
-  <goal name="sequential&#39;vc.34" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.115403" steps="179388"/></proof>
+  <goal name="sequential&#39;vc.34" expl="index in array bounds" proved="true">
+  <proof prover="3"><result status="valid" time="0.027608" steps="16811"/></proof>
   </goal>
   <goal name="sequential&#39;vc.35" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.190449" steps="264155"/></proof>
+  <proof prover="3"><result status="valid" time="0.115403" steps="185398"/></proof>
   </goal>
   <goal name="sequential&#39;vc.36" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.027865" steps="11450"/></proof>
+  <proof prover="3"><result status="valid" time="0.069431" steps="198870"/></proof>
   </goal>
   <goal name="sequential&#39;vc.37" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.098515" steps="11457"/></proof>
+  <proof prover="0" timelimit="1"><result status="valid" time="0.142197" steps="1087"/></proof>
   </goal>
   <goal name="sequential&#39;vc.38" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.070916" steps="173834"/></proof>
+  <proof prover="3"><result status="valid" time="0.027865" steps="11621"/></proof>
   </goal>
   <goal name="sequential&#39;vc.39" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.090658" steps="192760"/></proof>
+  <proof prover="3"><result status="valid" time="0.098515" steps="11628"/></proof>
   </goal>
   <goal name="sequential&#39;vc.40" expl="precondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.102712" steps="265894"/></proof>
+  <proof prover="3"><result status="valid" time="0.070916" steps="180137"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.41" expl="loop variant decrease" proved="true">
-  <proof prover="2"><result status="valid" time="0.338627" steps="34298"/></proof>
+  <goal name="sequential&#39;vc.41" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.090658" steps="200537"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.42" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.035359" steps="11532"/></proof>
+  <goal name="sequential&#39;vc.42" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.102712" steps="277223"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.43" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.036068" steps="11537"/></proof>
+  <goal name="sequential&#39;vc.43" expl="loop variant decrease" proved="true">
+  <proof prover="2" timelimit="1"><result status="valid" time="0.480780" steps="35009"/></proof>
   </goal>
   <goal name="sequential&#39;vc.44" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.018682" steps="11542"/></proof>
+  <proof prover="3"><result status="valid" time="0.035359" steps="11684"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.45" expl="postcondition">
-  <proof prover="0"><result status="timeout" time="5.000000" steps="36417"/></proof>
-  <proof prover="1"><result status="timeout" time="5.000000" steps="288919"/></proof>
-  <proof prover="2" timelimit="5"><result status="timeout" time="5.000000" steps="235695"/></proof>
-  <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="1603668"/></proof>
+  <goal name="sequential&#39;vc.45" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.036068" steps="11689"/></proof>
   </goal>
-  <goal name="sequential&#39;vc.46" expl="postcondition">
-  <proof prover="0"><result status="timeout" time="5.000000" steps="51454"/></proof>
-  <proof prover="1"><result status="timeout" time="5.000000" steps="777623"/></proof>
-  <proof prover="2" timelimit="5"><result status="timeout" time="5.000000" steps="235871"/></proof>
-  <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="1926705"/></proof>
+  <goal name="sequential&#39;vc.46" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.018682" steps="11694"/></proof>
+  </goal>
+  <goal name="sequential&#39;vc.47" expl="loop invariant preservation">
+  <proof prover="0" timelimit="1"><result status="timeout" time="5.000000" steps="22261"/></proof>
+  <proof prover="1" timelimit="1"><result status="timeout" time="5.000000" steps="639241"/></proof>
+  <proof prover="2"><result status="timeout" time="5.000000" steps="228619"/></proof>
+  <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="2154541"/></proof>
+  <transf name="unfold" arg1="executed_tasks">
+   <goal name="sequential&#39;vc.47.0" expl="VC for sequential">
+   <transf name="split_vc" >
+    <goal name="sequential&#39;vc.47.0.0" expl="VC for sequential">
+    <proof prover="0" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="7162"/></proof>
+    <proof prover="1" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="173220"/></proof>
+    <proof prover="2" timelimit="1" obsolete="true"><result status="timeout" time="1.000000" steps="103295"/></proof>
+    <proof prover="3" obsolete="true"><result status="timeout" time="1.000000" steps="1135144"/></proof>
+    <transf name="assert" arg1="(executed1[x.id] = 0)">
+     <goal name="sequential&#39;vc.47.0.0.0" expl="asserted formula" proved="true">
+     <proof prover="3"><result status="valid" time="0.032484" steps="11721"/></proof>
+     </goal>
+     <goal name="sequential&#39;vc.47.0.0.1" expl="VC for sequential">
+     <proof prover="0"><result status="timeout" time="5.000000" steps="23430"/></proof>
+     <proof prover="1"><result status="timeout" time="5.000000" steps="589867"/></proof>
+     <proof prover="2"><result status="timeout" time="5.000000" steps="229586"/></proof>
+     <proof prover="3" timelimit="5"><result status="timeout" time="5.000000" steps="1721127"/></proof>
+     <transf name="destruct" arg1="Ensures3">
+      <goal name="sequential&#39;vc.47.0.0.1.0" expl="VC for sequential">
+      <transf name="case" arg1="(x1 = no_task)">
+       <goal name="sequential&#39;vc.47.0.0.1.0.0" expl="true case">
+       <proof prover="0" obsolete="true"><result status="unknown" time="0.034424"/></proof>
+       <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="273956"/></proof>
+       <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="211811"/></proof>
+       <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="1731425"/></proof>
+       <transf name="case" arg1="(x = no_task)">
+        <goal name="sequential&#39;vc.47.0.0.1.0.0.0" expl="true case">
+        <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="unknown" time="0.031459"/></proof>
+        <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="798137"/></proof>
+        <proof prover="2" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="378927"/></proof>
+        <proof prover="3" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="2680679"/></proof>
+        </goal>
+        <goal name="sequential&#39;vc.47.0.0.1.0.0.1" expl="false case (true case)">
+        <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="unknown" time="0.058778"/></proof>
+        <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="1091899"/></proof>
+        <proof prover="2" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="443367"/></proof>
+        <proof prover="3" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="2272624"/></proof>
+        </goal>
+       </transf>
+       </goal>
+       <goal name="sequential&#39;vc.47.0.0.1.0.1" expl="false case">
+       <proof prover="0" timelimit="1" obsolete="true"><result status="unknown" time="0.044469"/></proof>
+       <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="348158"/></proof>
+       <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="210025"/></proof>
+       <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="1747861"/></proof>
+       <transf name="case" arg1="(x = no_task)">
+        <goal name="sequential&#39;vc.47.0.0.1.0.1.0" expl="false case (true case)">
+        <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="unknown" time="0.038274"/></proof>
+        <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="729665"/></proof>
+        <proof prover="2" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="467710"/></proof>
+        <proof prover="3" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="2272740"/></proof>
+        </goal>
+        <goal name="sequential&#39;vc.47.0.0.1.0.1.1" expl="false case">
+        <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="unknown" time="0.046975"/></proof>
+        <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="853411"/></proof>
+        <proof prover="2" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="395744"/></proof>
+        <proof prover="3" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="2728830"/></proof>
+        </goal>
+       </transf>
+       </goal>
+      </transf>
+      </goal>
+     </transf>
+     </goal>
+    </transf>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="sequential&#39;vc.48" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.077670" steps="195799"/></proof>
+  </goal>
+  <goal name="sequential&#39;vc.49" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.076528" steps="176901"/></proof>
   </goal>
  </transf>
  </goal>
