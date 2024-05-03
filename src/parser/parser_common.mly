@@ -1096,7 +1096,7 @@ single_expr_:
         [mk_pat Pwild $startpos($3) $endpos($3),
          mk_expr Eabsurd $startpos($3) $endpos($3)] else bl in
       Ematch ($2, bl, xl) }
-| MATCH INDUCTIVE id=lident WITH cl=ind_match_cases END
+| MATCH INDUCTIVE id=ident WITH cl=ind_match_cases END
     { Ematch_ind (id, cl) }
 | EXCEPTION attrs(uident) IN seq_expr
     { Eexn ($2, PTtuple [], Ity.MaskVisible, $4) }
@@ -1289,11 +1289,12 @@ ind_match_cases0:
 | (* epsilon *)         { [] }
 | BAR ind_match_cases1  { $2 }
 
-ind_binders:
-| binders? { match $1 with None -> [] | Some l -> l }
+ind_binder:
+| binder { $1 }
+| uident { [$1.id_loc, Some $1, true, None] }
 
 ind_handler:
-| uqualid ind_binders ARROW seq_expr { $1, $2, $4 }
+| qualid ind_binder* ARROW seq_expr { $1, List.concat $2, $4 }
 
 %public assertion_kind:
 | ASSERT  { "Assert", Expr.Assert }

@@ -1,0 +1,18 @@
+
+type elt
+
+predicate r elt elt
+
+inductive star elt elt =
+| R: forall x: elt. star x x
+| T: forall x y z. r x y -> star y z -> star x z
+
+let rec lemma star_trans (x y z: elt)
+  requires i { star x y }
+  requires   { star y z }
+  ensures    { star x z }
+  variant    { 0 }
+= match inductive i with
+  | R a -> ()
+  | T a b c H1 H2 -> star_trans b c z
+  end
