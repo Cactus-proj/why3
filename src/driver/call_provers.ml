@@ -410,18 +410,27 @@ let actualcommand ~config command limit file =
   let arglist = Cmdline.cmdline_split command in
   let use_stdin = ref true in
   let on_timelimit = ref false in
-  let cmd_regexp = Re.Str.regexp "%\\([.]?.\\)" in
-  let replace s = match Re.Str.matched_group 1 s with
-    | "%" -> "%"
-    | "f" -> use_stdin := false; file
-    | "t" -> on_timelimit := true; stime
-    | ".t" -> on_timelimit := true; stimef
-    | "T" -> on_timelimit := true; stimems
-    | "m" -> smem
-    | "l" -> Whyconf.libdir config
-    | "d" -> Whyconf.datadir config
-    | "S" -> string_of_int limit.limit_steps
-    | _ -> failwith "unknown specifier, use %%, %f, %t, %.t, %T, %m, %l, %d or %S"
+  let cmd_regexp = Re.Str.regexp {|%\([^ld][t]?\)\|%\([ld]\)/\([^ ]+\)|} in
+(*  let replace s = match Re.Str.matched_group 1 s with *)
+  let replace s =
+    match Re.Str.matched_group 1 s with
+      | "%" -> "%"
+      | "f" -> use_stdin := false; file
+      | "t" -> on_timelimit := true; stime
+      | ".t" -> on_timelimit := true; stimef
+      | "T" -> on_timelimit := true; stimems
+      | "m" -> smem
+      | "S" -> string_of_int limit.limit_steps
+      | id -> failwith
+       (Format.sprintf "unknown specifier %s, %s" id
+               "use %%, %f, %t, %.t, %T, %m, %S, %l/... or %d/...")
+      | exception Not_found -> begin
+      let suffix = Sysutil.replace_dir_sep (Re.Str.matched_group 3 s) in
+      match Re.Str.matched_group 2 s with
+      | "l" -> Sysutil.lookup_from_paths (Whyconf.libdir config) suffix
+      | "d" -> Sysutil.lookup_from_paths (Whyconf.datadir config) suffix
+      | _ -> assert false (* absurd matched by the regexp *)
+   end
   in
   let args =
     List.map (Re.Str.global_substitute cmd_regexp replace) arglist
