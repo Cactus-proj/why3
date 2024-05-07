@@ -1144,9 +1144,8 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       let mpr = List.fold_left (fun m (pr,t) -> Mpr.add pr t m) Mpr.empty pl in
       let ind_branch acc br = ind_branch muc denv pind loc acc br in
       let mpr, bl = List.fold_left ind_branch (mpr, []) bl in
-      (* FIXME: check that constructors are pairwise distinct *)
-      (* if List.length bl <> List.length pl then *)
-      (*   Loc.errorm ~loc "this pattern matching is not exhaustive"; *)
+      let absurd_branch acc b = absurd_branch muc denv pind loc acc b in
+      let bl = List.fold_left absurd_branch bl (Mpr.bindings mpr) in
       let add_let (id, e) d =
         DElet ((id_clone id, true, RKnone, e), Dexpr.dexpr ~loc d) in
       let d =
@@ -1267,37 +1266,66 @@ and ind_branch muc denv pind loc (mpr, acc) (qu, bl, e) =
   let t = try Mpr.find pr mpr with Not_found ->
     Loc.errorm ~loc "unknown or duplicate case: %s" str in
   let mpr = Mpr.remove pr mpr in
-  let rec associate vars pind t bl = match t.t_node, bl with
+  let rec associate vars hyps pind t bl = match t.t_node, bl with
     | Tbinop (Timplies, _, _), (loc, _, _, Some _) :: _ ->
         Loc.errorm ~loc "illegal type annotation"
     | Tbinop (Timplies, _, r), (_, None, _, None) :: bl ->
-        associate vars pind r bl
+        associate vars (None::hyps) pind r bl
     | Tbinop (Timplies, {t_node = Tapp (ps,_)}, r),
       (_, Some id, _, None) :: bl ->
         let pind = extract_inductive_ls muc pind id.id_str ps in
-        associate vars pind r bl
+        associate vars (Some id.id_str::hyps) pind r bl
     | Tbinop (Timplies, _, r),(_, Some id, _, None) :: bl ->
-        associate vars (Mstr.remove id.id_str pind) r bl
+        associate vars (Some id.id_str::hyps) (Mstr.remove id.id_str pind) r bl
+    | Tbinop (Timplies, _, r), [] ->
+        Loc.errorm ~loc "Missing arguments for case %s" str
     | Tquant (Tforall, q), bl ->
         let vl, _, t = t_open_quant q in
         let rec consume vars vl bl = match vl, bl with
-          | [], _        -> associate vars pind t bl
+          | [], _        -> associate vars hyps pind t bl
           | _, []        -> Loc.errorm ~loc "Missing arguments for case %s" str
           | _::vl, b::bl -> consume (b :: vars) vl bl in
         consume vars vl bl
     | _, _ :: _ ->
         Loc.errorm ~loc "Too many arguments for case %s" str
     | Tapp _, [] ->
-        let bl = List.rev vars in
-        let pat = Ptree_helpers.pat ~loc (Ptuple []) in
-        let sp = Ptree_helpers.empty_spec in
-        let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
-        let e = Ptree_helpers.expr ~loc (Eghost f) in
-        dexpr muc denv true pind e
+        ghost_fun muc denv pind loc vars hyps e
     | _ ->
         Loc.errorm ~loc "unexpected inductive clause (please report)"
   in
-  mpr, (pr.pr_name, associate [] pind t bl) :: acc
+  mpr, (pr.pr_name, associate [] [] pind t bl) :: acc
+
+and absurd_branch muc denv pind loc bl (pr, t) =
+  let rec decompose vars hyps pind t = match t.t_node with
+    | Tbinop (Timplies, _, r) ->
+        decompose vars (None :: hyps) pind r
+    | Tquant (Tforall, q) ->
+        let vl, _, t = t_open_quant q in
+        let rec binders vars = function
+          | []    -> decompose vars hyps pind t
+          | v::vl ->
+              let b = Ptree_helpers.ident v.vs_name.id_string in
+              binders ((loc, Some b, true, None) :: vars) vl
+        in
+        binders vars vl
+    | Tapp _ ->
+        ghost_fun muc denv pind loc vars hyps (Ptree_helpers.expr ~loc Eabsurd)
+    | _ ->
+        Loc.errorm ~loc "unexpected inductive clause (please report)"
+  in
+  (pr.pr_name, decompose [] [] pind t) :: bl
+
+and ghost_fun muc denv pind loc vars hyps e =
+  let bl = List.rev vars in
+  let pre = List.rev_map
+    (fun h -> Ptree_helpers.term (match h with
+      | Some h -> Tattr (ATstr (create_attribute h), Ptree_helpers.term Ttrue)
+      | None -> Ttrue)) hyps in
+  let pat = Ptree_helpers.pat ~loc (Ptuple []) in
+  let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
+  let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
+  let e = Ptree_helpers.expr ~loc (Eghost f) in
+  dexpr muc denv true pind e
 
 let type_expr_in_muc muc ?(denv=Dexpr.denv_empty) expr =
   let e = dexpr muc denv false Mstr.empty expr in
