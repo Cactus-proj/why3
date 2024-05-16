@@ -6,9 +6,9 @@ module X86
 
   type reg64
 
-  function to_bv64 reg64 : BV64.t
-  function to_uint reg64 : int
-  function to_int reg64 : int
+  val function to_bv64 reg64 : BV64.t
+  val function to_uint reg64 : int
+  val function to_int reg64 : int
 
   predicate uint_bounds (n: int) =
     0 <= n <= 0x1_0000_0000_0000_0000
@@ -39,11 +39,46 @@ module X86
   val function add (x y: reg64) : (z: reg64)
     ensures { let n = to_int x + to_int y in
               int_bounds n -> to_int z = n }
+    ensures { let n = to_uint x + to_uint y in
+              uint_bounds n -> to_uint z = n }
+
+  val function inc (x: reg64) : (y: reg64)
+    ensures { let n = to_int x + 1 in
+              int_bounds n -> to_int y = n }
+    ensures { let n = to_uint x + 1 in
+              uint_bounds n -> to_uint y = n }
+
+  val function sub (x y: reg64) : (z: reg64)
+    ensures { let n = to_int x - to_int y in
+              int_bounds n -> to_int z = n }
+    ensures { let n = to_uint x - to_uint y in
+              uint_bounds n -> to_uint z = n }
+
+  (* function lea (n: int) (x y: reg64) (m: int) : int = *)
+  (*   n + to_int x + to_int y * m *)
+
+  val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
+    requires { int_bounds n }
+    requires { m = 1 || m = 2 || m = 4 || m = 8 }
+    ensures  { let r = n + to_uint x + to_uint y * m in
+               uint_bounds r -> to_uint z = r }
+
+  val function mov_s (n: int) : reg64
+    requires { int_bounds n }
+    ensures  { to_int result = n }
+
+  val function mov_u (n: int) : reg64
+    requires { uint_bounds n }
+    ensures  { to_uint result = n }
+
+  val function cond_a (x: reg64) : bool
+    ensures { result <-> to_uint x > 0 }
 
 end
 
 module Test
 
+  use int.Int
   use X86
 
   let test1 (x: reg64) =
@@ -53,5 +88,43 @@ module Test
     assert { to_int z = 0 };
     assert { to_uint z = 0 }
 
-end
+(*
+isqrt:
+        xorq    %rax, %rax      # c dans %rax (car return c à la fin)
+        movq    $1, %rcx        # s dans %rcx (caller-save)
+        jmp     T1
+L1:     incq    %rax
+        leaq    1(%rcx, %rax, 2), %rcx
+T1:     cmpq    %rdi, %rcx      # s <= n ?
+        jle     L1
+        ret
 
+int isqrt(int n) {
+  int c = 0, s = 1;
+  while (s <= n) {
+    c++;
+    s += 2*c + 1;
+  }
+  return c;
+}
+*)
+  let isqrt (ref rdi rcx rax: reg64) (ref flagu: int) : unit
+    requires { to_uint rdi <= 100 }
+    writes   { flagu, rcx, rax }
+    ensures  { let s = to_uint rax in
+               s*s <= to_uint rdi < (s+1)*(s+1) }
+  = rax <- xor rax rax;
+    rcx <- mov_u 1;
+    while true do
+      invariant { let s = to_uint rcx in
+                  let c = to_uint rax in
+                  c <= 10 &&
+                  c*c <= to_uint rdi && s = (c+1) * (c+1) }
+      variant   { to_uint rdi - to_uint rcx }
+      (* cmp *) flagu <- to_uint rcx - to_uint rdi;
+      if (* ja *) flagu > 0 then return;
+      rax <- inc rax;
+      rcx <- lea 1 rcx rax 2
+    done
+
+end
