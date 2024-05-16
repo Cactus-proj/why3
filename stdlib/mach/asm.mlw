@@ -1,0 +1,57 @@
+
+module X86
+
+  use int.Int
+  use bv.BV64 as BV64
+
+  type reg64
+
+  function to_bv64 reg64 : BV64.t
+  function to_uint reg64 : int
+  function to_int reg64 : int
+
+  predicate uint_bounds (n: int) =
+    0 <= n <= 0x1_0000_0000_0000_0000
+
+  axiom to_uint_bounds:
+    forall r: reg64. uint_bounds (to_uint r)
+
+  predicate int_bounds (n: int) =
+    -0x8000_0000_0000_0000 <= n <= 0x7fff_ffff_ffff_ffff
+
+  axiom to_int_bounds:
+    forall r: reg64. int_bounds (to_int r)
+
+  axiom bv_int_consistency:
+    forall r: reg64.
+      to_uint r = BV64.t'int  (to_bv64 r) /\
+      to_int  r = BV64.to_int (to_bv64 r)
+
+  val constant zero : reg64
+    ensures { to_bv64 result = BV64.zeros }
+    ensures { to_int  result = 0 }
+    ensures { to_uint result = 0 }
+
+  val function xor (x y: reg64) : (z: reg64)
+    ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
+    ensures { x=y -> z=zero }
+
+  val function add (x y: reg64) : (z: reg64)
+    ensures { let n = to_int x + to_int y in
+              int_bounds n -> to_int z = n }
+
+end
+
+module Test
+
+  use X86
+
+  let test1 (x: reg64) =
+    let y = xor x x in
+    assert { to_int y = 0 };
+    let z = add y y in
+    assert { to_int z = 0 };
+    assert { to_uint z = 0 }
+
+end
+
