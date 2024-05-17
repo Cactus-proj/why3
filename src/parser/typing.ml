@@ -1148,8 +1148,11 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       let bl = List.fold_left absurd_branch bl (Mpr.bindings mpr) in
       let add_let (id, e) d =
         DElet ((id_clone id, true, RKnone, e), Dexpr.dexpr ~loc d) in
+      let a =
+        Dexpr.dexpr ~loc (DEassert
+          (Expr.Assume, dassert muc (Ptree_helpers.term ~loc Tfalse))) in
       let d =
-        DEassert (Expr.Assume, dassert muc (Ptree_helpers.term ~loc Tfalse)) in
+        DElet ((id_user "_" loc, true, RKnone, a), Dexpr.dexpr ~loc DEabsurd) in
       List.fold_right add_let bl d
   | Ptree.Eif (e1, e2, e3) ->
       let e1 = dexpr muc denv false pind e1 in
@@ -1277,7 +1280,7 @@ and ind_branch muc denv pind loc (mpr, acc) (qu, bl, e) =
         associate vars (Some id.id_str::hyps) pind r bl
     | Tbinop (Timplies, _, r),(_, Some id, _, None) :: bl ->
         associate vars (Some id.id_str::hyps) (Mstr.remove id.id_str pind) r bl
-    | Tbinop (Timplies, _, r), [] ->
+    | Tbinop (Timplies, _, _), [] ->
         Loc.errorm ~loc "Missing arguments for case %s" str
     | Tquant (Tforall, q), bl ->
         let vl, _, t = t_open_quant q in
@@ -1321,7 +1324,7 @@ and ghost_fun muc denv pind loc vars hyps e =
     (fun h -> Ptree_helpers.term (match h with
       | Some h -> Tattr (ATstr (create_attribute h), Ptree_helpers.term Ttrue)
       | None -> Ttrue)) hyps in
-  let pat = Ptree_helpers.pat ~loc (Ptuple []) in
+  let pat = Ptree_helpers.pat ~loc Pwild in
   let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
   let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
   let e = Ptree_helpers.expr ~loc (Eghost f) in
