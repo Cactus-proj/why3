@@ -1312,6 +1312,9 @@ let ls_decr_of_rec_defn = function
   | { rec_rsym = {rs_cty = {cty_pre = {t_node = Tapp (ls,_)}::_}} } -> Some ls
   | _ -> None
 
+let process_match_inductive ld =
+  ld
+
 (* pretty-printing *)
 
 open Format
