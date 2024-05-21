@@ -201,6 +201,8 @@ type pre_fun_defn = preid * ghost * rs_kind * dbinder list *
 
 val drec_defn : denv -> pre_fun_defn list -> denv * drec_defn
 
+val dexpr_expected_type : dexpr -> dity -> unit
+
 val undereference : dexpr -> dexpr
 (** @raise Not_found if the argument is not auto-dereferenced. *)
 

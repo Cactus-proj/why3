@@ -632,6 +632,9 @@ let create_let_decl ld =
     abst @ List.map mk_ax defn in
   mk_decl (PDlet ld) (abst @ defn @ axms)
 
+let create_let_decl ld =
+  create_let_decl (process_match_inductive ld)
+
 let create_exn_decl xs =
   if not (ity_closed xs.xs_ity) then Loc.errorm ?loc:xs.xs_name.id_loc
     "Top-level exception %a has a polymorphic type" print_xs xs;

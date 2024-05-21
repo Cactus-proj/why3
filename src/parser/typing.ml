@@ -1128,19 +1128,22 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
         Loc.errorm ~loc "match inductive should be in tail position";
       let _, pl = try Mstr.find i.id_str pind with Not_found ->
         Loc.errorm ~loc "unknown inductive predicate instance: %s" i.id_str in
+      let abs = Dexpr.dexpr ~loc DEabsurd in
       let mpr = List.fold_left (fun m (pr,t) -> Mpr.add pr t m) Mpr.empty pl in
-      let ind_branch acc br = ind_branch muc denv pind loc acc br in
+      let ind_branch acc br = ind_branch muc denv pind abs loc acc br in
       let mpr, bl = List.fold_left ind_branch (mpr, []) bl in
-      let absurd_branch acc b = absurd_branch muc denv pind loc acc b in
+      let absurd_branch acc b = absurd_branch muc denv pind abs loc acc b in
       let bl = List.fold_left absurd_branch bl (Mpr.bindings mpr) in
-      let add_let (id, e) d =
+      let bm = List.fold_left (fun bm (id,b) -> Mid.add id b bm) Mid.empty bl in
+      let add_let ({pr_name=id}, _) d =
+        let e = Mid.find id bm in
         DElet ((id_clone id, true, RKnone, e), Dexpr.dexpr ~loc d) in
       let a =
         Dexpr.dexpr ~loc (DEassert
           (Expr.Assume, dassert muc (Ptree_helpers.term ~loc Tfalse))) in
       let d =
-        DElet ((id_user "_" loc, true, RKnone, a), Dexpr.dexpr ~loc DEabsurd) in
-      List.fold_right add_let bl d
+        DElet ((id_user "_" loc, true, RKnone, a), abs) in
+      DEghost (Dexpr.dexpr ~loc (List.fold_right add_let pl d))
   | Ptree.Eif (e1, e2, e3) ->
       let e1 = dexpr muc denv false pind e1 in
       let e2 = dexpr muc denv tail pind e2 in
@@ -1250,7 +1253,7 @@ and drec_defn muc denv pind fdl =
     create_user_prog_id id, gh, kind, bl, dity, msk, pre in
   Dexpr.drec_defn denv (List.map prep fdl)
 
-and ind_branch muc denv pind loc (mpr, acc) (qu, bl, e) =
+and ind_branch muc denv pind abs loc (mpr, acc) (qu, bl, e) =
   let pr = find_prop muc.muc_theory qu in
   let str = pr.pr_name.id_string in
   let t = try Mpr.find pr mpr with Not_found ->
@@ -1279,13 +1282,13 @@ and ind_branch muc denv pind loc (mpr, acc) (qu, bl, e) =
     | _, _ :: _ ->
         Loc.errorm ~loc "Too many arguments for case %s" str
     | Tapp _, [] ->
-        ghost_fun muc denv pind loc vars hyps e
+        ghost_fun muc denv pind abs loc vars hyps e
     | _ ->
         Loc.errorm ~loc "unexpected inductive clause (please report)"
   in
   mpr, (pr.pr_name, associate [] [] pind t bl) :: acc
 
-and absurd_branch muc denv pind loc bl (pr, t) =
+and absurd_branch muc denv pind abs loc bl (pr, t) =
   let rec decompose vars hyps pind t = match t.t_node with
     | Tbinop (Timplies, _, r) ->
         decompose vars (None :: hyps) pind r
@@ -1299,13 +1302,13 @@ and absurd_branch muc denv pind loc bl (pr, t) =
         in
         binders vars vl
     | Tapp _ ->
-        ghost_fun muc denv pind loc vars hyps (Ptree_helpers.expr ~loc Eabsurd)
+        ghost_fun muc denv pind abs loc vars hyps (Ptree_helpers.expr ~loc Eabsurd)
     | _ ->
         Loc.errorm ~loc "unexpected inductive clause (please report)"
   in
   (pr.pr_name, decompose [] [] pind t) :: bl
 
-and ghost_fun muc denv pind loc vars hyps e =
+and ghost_fun muc denv pind abs loc vars hyps e =
   let bl = List.rev vars in
   let pre = List.rev_map
     (fun h -> Ptree_helpers.term (match h with
@@ -1315,7 +1318,9 @@ and ghost_fun muc denv pind loc vars hyps e =
   let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
   let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
   let e = Ptree_helpers.expr ~loc (Eghost f) in
-  dexpr muc denv true pind e
+  let e = dexpr muc denv true pind e in
+  dexpr_expected_type e (snd abs.de_dvty);
+  e
 
 let type_expr_in_muc muc ?(denv=Dexpr.denv_empty) expr =
   let e = dexpr muc denv false Mstr.empty expr in
