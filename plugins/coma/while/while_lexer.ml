@@ -1,4 +1,4 @@
-# 18 "plugins/coma/while_lexer.mll"
+# 18 "plugins/coma/while/while_lexer.mll"
  
   open Why3
   open While_parser
@@ -91,7 +91,7 @@
         "writes", WRITES;
       ]
 
-# 95 "plugins/coma/while_lexer.ml"
+# 95 "plugins/coma/while/while_lexer.ml"
 let __ocaml_lex_tables = {
   Lexing.lex_base =
    "\000\000\196\255\197\255\198\255\094\000\129\000\166\000\201\000\
@@ -1999,488 +1999,488 @@ and __ocaml_lex_token_rec lexbuf __ocaml_lex_state =
   match Lexing.new_engine __ocaml_lex_tables __ocaml_lex_state lexbuf with
       | 0 ->
 let
-# 147 "plugins/coma/while_lexer.mll"
+# 147 "plugins/coma/while/while_lexer.mll"
                                                    file
-# 2005 "plugins/coma/while_lexer.ml"
+# 2005 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme_opt lexbuf lexbuf.Lexing.lex_mem.(5) lexbuf.Lexing.lex_mem.(4)
 and
-# 148 "plugins/coma/while_lexer.mll"
+# 148 "plugins/coma/while/while_lexer.mll"
                     line
-# 2010 "plugins/coma/while_lexer.ml"
+# 2010 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(0) lexbuf.Lexing.lex_mem.(1)
 and
-# 148 "plugins/coma/while_lexer.mll"
+# 148 "plugins/coma/while/while_lexer.mll"
                                           char
-# 2015 "plugins/coma/while_lexer.ml"
+# 2015 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(2) lexbuf.Lexing.lex_mem.(3) in
-# 149 "plugins/coma/while_lexer.mll"
+# 149 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.update_loc lexbuf file (int_of_string line) (int_of_string char);
         token lexbuf )
-# 2020 "plugins/coma/while_lexer.ml"
+# 2020 "plugins/coma/while/while_lexer.ml"
 
   | 1 ->
 let
-# 151 "plugins/coma/while_lexer.mll"
+# 151 "plugins/coma/while/while_lexer.mll"
                                                  file
-# 2026 "plugins/coma/while_lexer.ml"
+# 2026 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(0) lexbuf.Lexing.lex_mem.(1)
 and
-# 152 "plugins/coma/while_lexer.mll"
+# 152 "plugins/coma/while/while_lexer.mll"
              bline
-# 2031 "plugins/coma/while_lexer.ml"
+# 2031 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(2) lexbuf.Lexing.lex_mem.(3)
 and
-# 152 "plugins/coma/while_lexer.mll"
+# 152 "plugins/coma/while/while_lexer.mll"
                                     bchar
-# 2036 "plugins/coma/while_lexer.ml"
+# 2036 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(4) lexbuf.Lexing.lex_mem.(5)
 and
-# 153 "plugins/coma/while_lexer.mll"
+# 153 "plugins/coma/while/while_lexer.mll"
              eline
-# 2041 "plugins/coma/while_lexer.ml"
+# 2041 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(6) lexbuf.Lexing.lex_mem.(7)
 and
-# 153 "plugins/coma/while_lexer.mll"
+# 153 "plugins/coma/while/while_lexer.mll"
                                     echar
-# 2046 "plugins/coma/while_lexer.ml"
+# 2046 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(8) lexbuf.Lexing.lex_mem.(9) in
-# 154 "plugins/coma/while_lexer.mll"
+# 154 "plugins/coma/while/while_lexer.mll"
       ( POSITION (Loc.user_position file
                     (int_of_string bline) (int_of_string bchar)
                     (int_of_string eline) (int_of_string echar)) )
-# 2052 "plugins/coma/while_lexer.ml"
+# 2052 "plugins/coma/while/while_lexer.ml"
 
   | 2 ->
 let
-# 157 "plugins/coma/while_lexer.mll"
+# 157 "plugins/coma/while/while_lexer.mll"
                                                                 lbl
-# 2058 "plugins/coma/while_lexer.ml"
+# 2058 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(0) lexbuf.Lexing.lex_mem.(1) in
-# 158 "plugins/coma/while_lexer.mll"
+# 158 "plugins/coma/while/while_lexer.mll"
       ( ATTRIBUTE lbl )
-# 2062 "plugins/coma/while_lexer.ml"
+# 2062 "plugins/coma/while/while_lexer.ml"
 
   | 3 ->
-# 160 "plugins/coma/while_lexer.mll"
+# 160 "plugins/coma/while/while_lexer.mll"
       ( Lexing.new_line lexbuf; token lexbuf )
-# 2067 "plugins/coma/while_lexer.ml"
+# 2067 "plugins/coma/while/while_lexer.ml"
 
   | 4 ->
-# 162 "plugins/coma/while_lexer.mll"
+# 162 "plugins/coma/while/while_lexer.mll"
       ( token lexbuf )
-# 2072 "plugins/coma/while_lexer.ml"
+# 2072 "plugins/coma/while/while_lexer.ml"
 
   | 5 ->
-# 164 "plugins/coma/while_lexer.mll"
+# 164 "plugins/coma/while/while_lexer.mll"
       ( UNDERSCORE )
-# 2077 "plugins/coma/while_lexer.ml"
+# 2077 "plugins/coma/while/while_lexer.ml"
 
   | 6 ->
 let
-# 165 "plugins/coma/while_lexer.mll"
+# 165 "plugins/coma/while/while_lexer.mll"
               id
-# 2083 "plugins/coma/while_lexer.ml"
+# 2083 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 166 "plugins/coma/while_lexer.mll"
+# 166 "plugins/coma/while/while_lexer.mll"
       ( try Hashtbl.find keywords id with Not_found -> LIDENT id )
-# 2087 "plugins/coma/while_lexer.ml"
+# 2087 "plugins/coma/while/while_lexer.ml"
 
   | 7 ->
 let
-# 167 "plugins/coma/while_lexer.mll"
+# 167 "plugins/coma/while/while_lexer.mll"
                    id
-# 2093 "plugins/coma/while_lexer.ml"
+# 2093 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 168 "plugins/coma/while_lexer.mll"
+# 168 "plugins/coma/while/while_lexer.mll"
       ( CORE_LIDENT id )
-# 2097 "plugins/coma/while_lexer.ml"
+# 2097 "plugins/coma/while/while_lexer.ml"
 
   | 8 ->
 let
-# 169 "plugins/coma/while_lexer.mll"
+# 169 "plugins/coma/while/while_lexer.mll"
               id
-# 2103 "plugins/coma/while_lexer.ml"
+# 2103 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 170 "plugins/coma/while_lexer.mll"
+# 170 "plugins/coma/while/while_lexer.mll"
       ( UIDENT id )
-# 2107 "plugins/coma/while_lexer.ml"
+# 2107 "plugins/coma/while/while_lexer.ml"
 
   | 9 ->
 let
-# 171 "plugins/coma/while_lexer.mll"
+# 171 "plugins/coma/while/while_lexer.mll"
                    id
-# 2113 "plugins/coma/while_lexer.ml"
+# 2113 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 172 "plugins/coma/while_lexer.mll"
+# 172 "plugins/coma/while/while_lexer.mll"
       ( CORE_UIDENT id )
-# 2117 "plugins/coma/while_lexer.ml"
+# 2117 "plugins/coma/while/while_lexer.ml"
 
   | 10 ->
 let
-# 173 "plugins/coma/while_lexer.mll"
+# 173 "plugins/coma/while/while_lexer.mll"
                     s
-# 2123 "plugins/coma/while_lexer.ml"
+# 2123 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 174 "plugins/coma/while_lexer.mll"
+# 174 "plugins/coma/while/while_lexer.mll"
       ( INTEGER Number.(int_literal ILitDec ~neg:false (Lexlib.remove_underscores s)) )
-# 2127 "plugins/coma/while_lexer.ml"
+# 2127 "plugins/coma/while/while_lexer.ml"
 
   | 11 ->
 let
-# 175 "plugins/coma/while_lexer.mll"
+# 175 "plugins/coma/while/while_lexer.mll"
                                    s
-# 2133 "plugins/coma/while_lexer.ml"
+# 2133 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 2) lexbuf.Lexing.lex_curr_pos in
-# 176 "plugins/coma/while_lexer.mll"
+# 176 "plugins/coma/while/while_lexer.mll"
       ( INTEGER Number.(int_literal ILitHex ~neg:false (Lexlib.remove_underscores s)) )
-# 2137 "plugins/coma/while_lexer.ml"
+# 2137 "plugins/coma/while/while_lexer.ml"
 
   | 12 ->
 let
-# 177 "plugins/coma/while_lexer.mll"
+# 177 "plugins/coma/while/while_lexer.mll"
                                    s
-# 2143 "plugins/coma/while_lexer.ml"
+# 2143 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 2) lexbuf.Lexing.lex_curr_pos in
-# 178 "plugins/coma/while_lexer.mll"
+# 178 "plugins/coma/while/while_lexer.mll"
       ( INTEGER Number.(int_literal ILitOct ~neg:false (Lexlib.remove_underscores s)) )
-# 2147 "plugins/coma/while_lexer.ml"
+# 2147 "plugins/coma/while/while_lexer.ml"
 
   | 13 ->
 let
-# 179 "plugins/coma/while_lexer.mll"
+# 179 "plugins/coma/while/while_lexer.mll"
                                    s
-# 2153 "plugins/coma/while_lexer.ml"
+# 2153 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 2) lexbuf.Lexing.lex_curr_pos in
-# 180 "plugins/coma/while_lexer.mll"
+# 180 "plugins/coma/while/while_lexer.mll"
       ( INTEGER Number.(int_literal ILitBin ~neg:false (Lexlib.remove_underscores s)) )
-# 2157 "plugins/coma/while_lexer.ml"
+# 2157 "plugins/coma/while/while_lexer.ml"
 
   | 14 ->
 let
-# 181 "plugins/coma/while_lexer.mll"
+# 181 "plugins/coma/while/while_lexer.mll"
              i
-# 2163 "plugins/coma/while_lexer.ml"
+# 2163 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos (lexbuf.Lexing.lex_curr_pos + -2) in
-# 182 "plugins/coma/while_lexer.mll"
+# 182 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.backjump lexbuf 2; INTEGER Number.(int_literal ILitDec ~neg:false i) )
-# 2167 "plugins/coma/while_lexer.ml"
+# 2167 "plugins/coma/while/while_lexer.ml"
 
   | 15 ->
 let
-# 183 "plugins/coma/while_lexer.mll"
+# 183 "plugins/coma/while/while_lexer.mll"
                            i
-# 2173 "plugins/coma/while_lexer.ml"
+# 2173 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 2) (lexbuf.Lexing.lex_curr_pos + -2) in
-# 184 "plugins/coma/while_lexer.mll"
+# 184 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.backjump lexbuf 2; INTEGER Number.(int_literal ILitHex ~neg:false i) )
-# 2177 "plugins/coma/while_lexer.ml"
+# 2177 "plugins/coma/while/while_lexer.ml"
 
   | 16 ->
 let
-# 185 "plugins/coma/while_lexer.mll"
+# 185 "plugins/coma/while/while_lexer.mll"
              i
-# 2183 "plugins/coma/while_lexer.ml"
+# 2183 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(5) lexbuf.Lexing.lex_mem.(4)
 and
-# 185 "plugins/coma/while_lexer.mll"
+# 185 "plugins/coma/while/while_lexer.mll"
                            f
-# 2188 "plugins/coma/while_lexer.ml"
+# 2188 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(3) lexbuf.Lexing.lex_mem.(2)
 and
-# 185 "plugins/coma/while_lexer.mll"
+# 185 "plugins/coma/while/while_lexer.mll"
                                                                e
-# 2193 "plugins/coma/while_lexer.ml"
+# 2193 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme_opt lexbuf lexbuf.Lexing.lex_mem.(1) lexbuf.Lexing.lex_mem.(0) in
-# 188 "plugins/coma/while_lexer.mll"
+# 188 "plugins/coma/while/while_lexer.mll"
       ( REAL (Number.real_literal ~radix:10 ~neg:false ~int:i ~frac:f ~exp:(Option.map Lexlib.remove_leading_plus e)) )
-# 2197 "plugins/coma/while_lexer.ml"
+# 2197 "plugins/coma/while/while_lexer.ml"
 
   | 17 ->
 let
-# 189 "plugins/coma/while_lexer.mll"
+# 189 "plugins/coma/while/while_lexer.mll"
                            i
-# 2203 "plugins/coma/while_lexer.ml"
+# 2203 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(5) lexbuf.Lexing.lex_mem.(4)
 and
-# 189 "plugins/coma/while_lexer.mll"
+# 189 "plugins/coma/while/while_lexer.mll"
                                      f
-# 2208 "plugins/coma/while_lexer.ml"
+# 2208 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_mem.(3) lexbuf.Lexing.lex_mem.(2)
 and
-# 189 "plugins/coma/while_lexer.mll"
+# 189 "plugins/coma/while/while_lexer.mll"
                                                                       e
-# 2213 "plugins/coma/while_lexer.ml"
+# 2213 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme_opt lexbuf lexbuf.Lexing.lex_mem.(1) lexbuf.Lexing.lex_mem.(0) in
-# 194 "plugins/coma/while_lexer.mll"
+# 194 "plugins/coma/while/while_lexer.mll"
       ( REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:(Option.map Lexlib.remove_leading_plus e)) )
-# 2217 "plugins/coma/while_lexer.ml"
+# 2217 "plugins/coma/while/while_lexer.ml"
 
   | 18 ->
-# 196 "plugins/coma/while_lexer.mll"
+# 196 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.backjump lexbuf 2; LEFTPAR )
-# 2222 "plugins/coma/while_lexer.ml"
+# 2222 "plugins/coma/while/while_lexer.ml"
 
   | 19 ->
-# 198 "plugins/coma/while_lexer.mll"
+# 198 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.comment lexbuf; token lexbuf )
-# 2227 "plugins/coma/while_lexer.ml"
+# 2227 "plugins/coma/while/while_lexer.ml"
 
   | 20 ->
 let
-# 199 "plugins/coma/while_lexer.mll"
+# 199 "plugins/coma/while/while_lexer.mll"
                           id
-# 2233 "plugins/coma/while_lexer.ml"
+# 2233 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 1) lexbuf.Lexing.lex_curr_pos in
-# 200 "plugins/coma/while_lexer.mll"
+# 200 "plugins/coma/while/while_lexer.mll"
       ( QUOTE_LIDENT id )
-# 2237 "plugins/coma/while_lexer.ml"
+# 2237 "plugins/coma/while/while_lexer.ml"
 
   | 21 ->
-# 202 "plugins/coma/while_lexer.mll"
+# 202 "plugins/coma/while/while_lexer.mll"
       ( COMMA )
-# 2242 "plugins/coma/while_lexer.ml"
+# 2242 "plugins/coma/while/while_lexer.ml"
 
   | 22 ->
-# 204 "plugins/coma/while_lexer.mll"
+# 204 "plugins/coma/while/while_lexer.mll"
       ( LEFTPAR )
-# 2247 "plugins/coma/while_lexer.ml"
+# 2247 "plugins/coma/while/while_lexer.ml"
 
   | 23 ->
-# 206 "plugins/coma/while_lexer.mll"
+# 206 "plugins/coma/while/while_lexer.mll"
       ( RIGHTPAR )
-# 2252 "plugins/coma/while_lexer.ml"
+# 2252 "plugins/coma/while/while_lexer.ml"
 
   | 24 ->
-# 208 "plugins/coma/while_lexer.mll"
+# 208 "plugins/coma/while/while_lexer.mll"
       ( LEFTBRC )
-# 2257 "plugins/coma/while_lexer.ml"
+# 2257 "plugins/coma/while/while_lexer.ml"
 
   | 25 ->
-# 210 "plugins/coma/while_lexer.mll"
+# 210 "plugins/coma/while/while_lexer.mll"
       ( RIGHTBRC )
-# 2262 "plugins/coma/while_lexer.ml"
+# 2262 "plugins/coma/while/while_lexer.ml"
 
   | 26 ->
-# 212 "plugins/coma/while_lexer.mll"
+# 212 "plugins/coma/while/while_lexer.mll"
       ( COLON )
-# 2267 "plugins/coma/while_lexer.ml"
+# 2267 "plugins/coma/while/while_lexer.ml"
 
   | 27 ->
-# 214 "plugins/coma/while_lexer.mll"
+# 214 "plugins/coma/while/while_lexer.mll"
       ( SEMICOLON )
-# 2272 "plugins/coma/while_lexer.ml"
+# 2272 "plugins/coma/while/while_lexer.ml"
 
   | 28 ->
-# 216 "plugins/coma/while_lexer.mll"
+# 216 "plugins/coma/while/while_lexer.mll"
       ( ARROW )
-# 2277 "plugins/coma/while_lexer.ml"
+# 2277 "plugins/coma/while/while_lexer.ml"
 
   | 29 ->
-# 218 "plugins/coma/while_lexer.mll"
+# 218 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.backjump lexbuf 1; ARROW )
-# 2282 "plugins/coma/while_lexer.ml"
+# 2282 "plugins/coma/while/while_lexer.ml"
 
   | 30 ->
-# 220 "plugins/coma/while_lexer.mll"
+# 220 "plugins/coma/while/while_lexer.mll"
       ( LARROW )
-# 2287 "plugins/coma/while_lexer.ml"
+# 2287 "plugins/coma/while/while_lexer.ml"
 
   | 31 ->
-# 222 "plugins/coma/while_lexer.mll"
+# 222 "plugins/coma/while/while_lexer.mll"
       ( LRARROW )
-# 2292 "plugins/coma/while_lexer.ml"
+# 2292 "plugins/coma/while/while_lexer.ml"
 
   | 32 ->
-# 224 "plugins/coma/while_lexer.mll"
+# 224 "plugins/coma/while/while_lexer.mll"
       ( AMPAMP )
-# 2297 "plugins/coma/while_lexer.ml"
+# 2297 "plugins/coma/while/while_lexer.ml"
 
   | 33 ->
-# 226 "plugins/coma/while_lexer.mll"
+# 226 "plugins/coma/while/while_lexer.mll"
       ( BARBAR )
-# 2302 "plugins/coma/while_lexer.ml"
+# 2302 "plugins/coma/while/while_lexer.ml"
 
   | 34 ->
-# 228 "plugins/coma/while_lexer.mll"
+# 228 "plugins/coma/while/while_lexer.mll"
       ( AND )
-# 2307 "plugins/coma/while_lexer.ml"
+# 2307 "plugins/coma/while/while_lexer.ml"
 
   | 35 ->
-# 230 "plugins/coma/while_lexer.mll"
+# 230 "plugins/coma/while/while_lexer.mll"
       ( OR )
-# 2312 "plugins/coma/while_lexer.ml"
+# 2312 "plugins/coma/while/while_lexer.ml"
 
   | 36 ->
-# 232 "plugins/coma/while_lexer.mll"
+# 232 "plugins/coma/while/while_lexer.mll"
       ( DOT )
-# 2317 "plugins/coma/while_lexer.ml"
+# 2317 "plugins/coma/while/while_lexer.ml"
 
   | 37 ->
-# 234 "plugins/coma/while_lexer.mll"
+# 234 "plugins/coma/while/while_lexer.mll"
       ( DOTDOT )
-# 2322 "plugins/coma/while_lexer.ml"
+# 2322 "plugins/coma/while/while_lexer.ml"
 
   | 38 ->
-# 236 "plugins/coma/while_lexer.mll"
+# 236 "plugins/coma/while/while_lexer.mll"
       ( AMP )
-# 2327 "plugins/coma/while_lexer.ml"
+# 2327 "plugins/coma/while/while_lexer.ml"
 
   | 39 ->
-# 238 "plugins/coma/while_lexer.mll"
+# 238 "plugins/coma/while/while_lexer.mll"
       ( BAR )
-# 2332 "plugins/coma/while_lexer.ml"
+# 2332 "plugins/coma/while/while_lexer.ml"
 
   | 40 ->
-# 240 "plugins/coma/while_lexer.mll"
+# 240 "plugins/coma/while/while_lexer.mll"
       ( LT )
-# 2337 "plugins/coma/while_lexer.ml"
+# 2337 "plugins/coma/while/while_lexer.ml"
 
   | 41 ->
-# 242 "plugins/coma/while_lexer.mll"
+# 242 "plugins/coma/while/while_lexer.mll"
       ( GT )
-# 2342 "plugins/coma/while_lexer.ml"
+# 2342 "plugins/coma/while/while_lexer.ml"
 
   | 42 ->
-# 244 "plugins/coma/while_lexer.mll"
+# 244 "plugins/coma/while/while_lexer.mll"
       ( LTGT )
-# 2347 "plugins/coma/while_lexer.ml"
+# 2347 "plugins/coma/while/while_lexer.ml"
 
   | 43 ->
-# 246 "plugins/coma/while_lexer.mll"
+# 246 "plugins/coma/while/while_lexer.mll"
       ( EQUAL )
-# 2352 "plugins/coma/while_lexer.ml"
+# 2352 "plugins/coma/while/while_lexer.ml"
 
   | 44 ->
-# 248 "plugins/coma/while_lexer.mll"
+# 248 "plugins/coma/while/while_lexer.mll"
       ( MINUS )
-# 2357 "plugins/coma/while_lexer.ml"
+# 2357 "plugins/coma/while/while_lexer.ml"
 
   | 45 ->
-# 250 "plugins/coma/while_lexer.mll"
+# 250 "plugins/coma/while/while_lexer.mll"
       ( LEFTSQ )
-# 2362 "plugins/coma/while_lexer.ml"
+# 2362 "plugins/coma/while/while_lexer.ml"
 
   | 46 ->
-# 252 "plugins/coma/while_lexer.mll"
+# 252 "plugins/coma/while/while_lexer.mll"
       ( RIGHTSQ )
-# 2367 "plugins/coma/while_lexer.ml"
+# 2367 "plugins/coma/while/while_lexer.ml"
 
   | 47 ->
 let
-# 253 "plugins/coma/while_lexer.mll"
+# 253 "plugins/coma/while/while_lexer.mll"
                    s
-# 2373 "plugins/coma/while_lexer.ml"
+# 2373 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 1) lexbuf.Lexing.lex_curr_pos in
-# 254 "plugins/coma/while_lexer.mll"
+# 254 "plugins/coma/while/while_lexer.mll"
       ( RIGHTSQ_QUOTE s )
-# 2377 "plugins/coma/while_lexer.ml"
+# 2377 "plugins/coma/while/while_lexer.ml"
 
   | 48 ->
 let
-# 255 "plugins/coma/while_lexer.mll"
+# 255 "plugins/coma/while/while_lexer.mll"
                                            s
-# 2383 "plugins/coma/while_lexer.ml"
+# 2383 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 1) lexbuf.Lexing.lex_curr_pos in
-# 256 "plugins/coma/while_lexer.mll"
+# 256 "plugins/coma/while/while_lexer.mll"
       ( RIGHTPAR_QUOTE s )
-# 2387 "plugins/coma/while_lexer.ml"
+# 2387 "plugins/coma/while/while_lexer.ml"
 
   | 49 ->
 let
-# 257 "plugins/coma/while_lexer.mll"
+# 257 "plugins/coma/while/while_lexer.mll"
                                           s
-# 2393 "plugins/coma/while_lexer.ml"
+# 2393 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 1) lexbuf.Lexing.lex_curr_pos in
-# 258 "plugins/coma/while_lexer.mll"
+# 258 "plugins/coma/while/while_lexer.mll"
       ( RIGHTPAR_USCORE s )
-# 2397 "plugins/coma/while_lexer.ml"
+# 2397 "plugins/coma/while/while_lexer.ml"
 
   | 50 ->
-# 260 "plugins/coma/while_lexer.mll"
+# 260 "plugins/coma/while/while_lexer.mll"
       ( LEFTSQBAR )
-# 2402 "plugins/coma/while_lexer.ml"
+# 2402 "plugins/coma/while/while_lexer.ml"
 
   | 51 ->
-# 262 "plugins/coma/while_lexer.mll"
+# 262 "plugins/coma/while/while_lexer.mll"
       ( BARRIGHTSQ )
-# 2407 "plugins/coma/while_lexer.ml"
+# 2407 "plugins/coma/while/while_lexer.ml"
 
   | 52 ->
 let
-# 263 "plugins/coma/while_lexer.mll"
+# 263 "plugins/coma/while/while_lexer.mll"
                                       s
-# 2413 "plugins/coma/while_lexer.ml"
+# 2413 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 264 "plugins/coma/while_lexer.mll"
+# 264 "plugins/coma/while/while_lexer.mll"
       ( OPPREF s )
-# 2417 "plugins/coma/while_lexer.ml"
+# 2417 "plugins/coma/while/while_lexer.ml"
 
   | 53 ->
 let
-# 265 "plugins/coma/while_lexer.mll"
+# 265 "plugins/coma/while/while_lexer.mll"
                                                     s
-# 2423 "plugins/coma/while_lexer.ml"
+# 2423 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 266 "plugins/coma/while_lexer.mll"
+# 266 "plugins/coma/while/while_lexer.mll"
       ( OP1 s )
-# 2427 "plugins/coma/while_lexer.ml"
+# 2427 "plugins/coma/while/while_lexer.ml"
 
   | 54 ->
 let
-# 267 "plugins/coma/while_lexer.mll"
+# 267 "plugins/coma/while/while_lexer.mll"
                                                   s
-# 2433 "plugins/coma/while_lexer.ml"
+# 2433 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 268 "plugins/coma/while_lexer.mll"
+# 268 "plugins/coma/while/while_lexer.mll"
       ( OP2 s )
-# 2437 "plugins/coma/while_lexer.ml"
+# 2437 "plugins/coma/while/while_lexer.ml"
 
   | 55 ->
 let
-# 269 "plugins/coma/while_lexer.mll"
+# 269 "plugins/coma/while/while_lexer.mll"
                                                 s
-# 2443 "plugins/coma/while_lexer.ml"
+# 2443 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 270 "plugins/coma/while_lexer.mll"
+# 270 "plugins/coma/while/while_lexer.mll"
       ( OP3 s )
-# 2447 "plugins/coma/while_lexer.ml"
+# 2447 "plugins/coma/while/while_lexer.ml"
 
   | 56 ->
 let
-# 271 "plugins/coma/while_lexer.mll"
+# 271 "plugins/coma/while/while_lexer.mll"
                   s
-# 2453 "plugins/coma/while_lexer.ml"
+# 2453 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 272 "plugins/coma/while_lexer.mll"
+# 272 "plugins/coma/while/while_lexer.mll"
       ( OP4 s )
-# 2457 "plugins/coma/while_lexer.ml"
+# 2457 "plugins/coma/while/while_lexer.ml"
 
   | 57 ->
-# 274 "plugins/coma/while_lexer.mll"
+# 274 "plugins/coma/while/while_lexer.mll"
       ( STRING (Lexlib.string lexbuf) )
-# 2462 "plugins/coma/while_lexer.ml"
+# 2462 "plugins/coma/while/while_lexer.ml"
 
   | 58 ->
-# 276 "plugins/coma/while_lexer.mll"
+# 276 "plugins/coma/while/while_lexer.mll"
       ( EOF )
-# 2467 "plugins/coma/while_lexer.ml"
+# 2467 "plugins/coma/while/while_lexer.ml"
 
   | 59 ->
 let
-# 277 "plugins/coma/while_lexer.mll"
+# 277 "plugins/coma/while/while_lexer.mll"
          c
-# 2473 "plugins/coma/while_lexer.ml"
+# 2473 "plugins/coma/while/while_lexer.ml"
 = Lexing.sub_lexeme_char lexbuf lexbuf.Lexing.lex_start_pos in
-# 278 "plugins/coma/while_lexer.mll"
+# 278 "plugins/coma/while/while_lexer.mll"
       ( Lexlib.illegal_character c lexbuf )
-# 2477 "plugins/coma/while_lexer.ml"
+# 2477 "plugins/coma/while/while_lexer.ml"
 
   | __ocaml_lex_state -> lexbuf.Lexing.refill_buff lexbuf;
       __ocaml_lex_token_rec lexbuf __ocaml_lex_state
 
 ;;
 
-# 280 "plugins/coma/while_lexer.mll"
+# 280 "plugins/coma/while/while_lexer.mll"
  
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
@@ -2498,4 +2498,4 @@ let
                (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
 
 
-# 2502 "plugins/coma/while_lexer.ml"
+# 2502 "plugins/coma/while/while_lexer.ml"

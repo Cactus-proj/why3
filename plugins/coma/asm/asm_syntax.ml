@@ -37,20 +37,21 @@ type 'instr cfg = {
   cfg_code : 'instr basic_block Mid.t;
 }
 
-open Format
+module PP = struct
+  open Format
 
-let print_cfg print_instr fmt cfg =
-  let print_id fmt id = fprintf fmt "%s" id.id_string in
-  let print_instr fmt i = fprintf fmt "%a@\n" print_instr i in
-  let print_exit fmt = function
-    | Ehalt -> fprintf fmt "halt"
-    | Ejump id -> fprintf fmt "jump %a" print_id id
-    | Ebranch (id1, id2) -> fprintf fmt "branch %a,%a" print_id id1 print_id id2 in
-  let print_code fmt bb =
-    List.iter (print_instr fmt) bb.bb_code;
-    print_exit fmt bb.bb_exit in
-  let print_block _ bb =
-    fprintf fmt "%a:@[%a@]@\n" print_id bb.bb_name print_code bb in
-  Mid.iter print_block cfg.cfg_code;
-  fprintf fmt "entry: %s@\n" cfg.cfg_entry.id_string
-
+  let cfg print_instr fmt cfg =
+    let print_id fmt id = fprintf fmt "%s" id.id_string in
+    let print_instr fmt i = fprintf fmt "%a@\n" print_instr i in
+    let print_exit fmt = function
+      | Ehalt -> fprintf fmt "halt"
+      | Ejump id -> fprintf fmt "jump %a" print_id id
+      | Ebranch (id1, id2) -> fprintf fmt "branch %a,%a" print_id id1 print_id id2 in
+    let print_code fmt bb =
+      List.iter (print_instr fmt) bb.bb_code;
+      print_exit fmt bb.bb_exit in
+    let print_block _ bb =
+      fprintf fmt "%a:@[%a@]@\n" print_id bb.bb_name print_code bb in
+    Mid.iter print_block cfg.cfg_code;
+    fprintf fmt "entry: %s@\n" cfg.cfg_entry.id_string
+end

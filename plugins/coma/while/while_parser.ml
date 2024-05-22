@@ -24,7 +24,7 @@ module MenhirBasics = struct
     | UIDENT of (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 27 "plugins/coma/while_parser.ml"
+# 27 "plugins/coma/while/while_parser.ml"
   )
     | TYPE
     | TRY
@@ -35,7 +35,7 @@ module MenhirBasics = struct
     | STRING of (
 # 295 "src/parser/parser_common.mly"
        (string)
-# 38 "plugins/coma/while_parser.ml"
+# 38 "plugins/coma/while/while_parser.ml"
   )
     | SO
     | SKIP
@@ -44,18 +44,18 @@ module MenhirBasics = struct
     | RIGHTSQ_QUOTE of (
 # 299 "src/parser/parser_common.mly"
        (string)
-# 47 "plugins/coma/while_parser.ml"
+# 47 "plugins/coma/while/while_parser.ml"
   )
     | RIGHTSQ
     | RIGHTPAR_USCORE of (
 # 301 "src/parser/parser_common.mly"
        (string)
-# 53 "plugins/coma/while_parser.ml"
+# 53 "plugins/coma/while/while_parser.ml"
   )
     | RIGHTPAR_QUOTE of (
 # 300 "src/parser/parser_common.mly"
        (string)
-# 58 "plugins/coma/while_parser.ml"
+# 58 "plugins/coma/while/while_parser.ml"
   )
     | RIGHTPAR
     | RIGHTBRC
@@ -67,7 +67,7 @@ module MenhirBasics = struct
     | REAL of (
 # 294 "src/parser/parser_common.mly"
        (Number.real_constant)
-# 70 "plugins/coma/while_parser.ml"
+# 70 "plugins/coma/while/while_parser.ml"
   )
     | READS
     | RANGE
@@ -76,7 +76,7 @@ module MenhirBasics = struct
     | QUOTE_LIDENT of (
 # 298 "src/parser/parser_common.mly"
        (string)
-# 79 "plugins/coma/while_parser.ml"
+# 79 "plugins/coma/while/while_parser.ml"
   )
     | PURE
     | PRIVATE
@@ -84,7 +84,7 @@ module MenhirBasics = struct
     | POSITION of (
 # 297 "src/parser/parser_common.mly"
        (Loc.position)
-# 87 "plugins/coma/while_parser.ml"
+# 87 "plugins/coma/while/while_parser.ml"
   )
     | PARTIAL
     | PARAM
@@ -92,27 +92,27 @@ module MenhirBasics = struct
     | OPPREF of (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 95 "plugins/coma/while_parser.ml"
+# 95 "plugins/coma/while/while_parser.ml"
   )
     | OP4 of (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 100 "plugins/coma/while_parser.ml"
+# 100 "plugins/coma/while/while_parser.ml"
   )
     | OP3 of (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 105 "plugins/coma/while_parser.ml"
+# 105 "plugins/coma/while/while_parser.ml"
   )
     | OP2 of (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 110 "plugins/coma/while_parser.ml"
+# 110 "plugins/coma/while/while_parser.ml"
   )
     | OP1 of (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 115 "plugins/coma/while_parser.ml"
+# 115 "plugins/coma/while/while_parser.ml"
   )
     | OLD
     | NOT
@@ -127,7 +127,7 @@ module MenhirBasics = struct
     | LIDENT of (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 130 "plugins/coma/while_parser.ml"
+# 130 "plugins/coma/while/while_parser.ml"
   )
     | LET
     | LEMMA
@@ -141,7 +141,7 @@ module MenhirBasics = struct
     | INTEGER of (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 144 "plugins/coma/while_parser.ml"
+# 144 "plugins/coma/while/while_parser.ml"
   )
     | INDUCTIVE
     | IN
@@ -177,12 +177,12 @@ module MenhirBasics = struct
     | CORE_UIDENT of (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 180 "plugins/coma/while_parser.ml"
+# 180 "plugins/coma/while/while_parser.ml"
   )
     | CORE_LIDENT of (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 185 "plugins/coma/while_parser.ml"
+# 185 "plugins/coma/while/while_parser.ml"
   )
     | CONTINUE
     | CONSTANT
@@ -201,7 +201,7 @@ module MenhirBasics = struct
     | ATTRIBUTE of (
 # 296 "src/parser/parser_common.mly"
        (string)
-# 204 "plugins/coma/while_parser.ml"
+# 204 "plugins/coma/while/while_parser.ml"
   )
     | AT
     | ASSUME
@@ -220,7 +220,7 @@ end
 
 include MenhirBasics
 
-# 12 "plugins/coma/while_parser.mly"
+# 12 "plugins/coma/while/while_parser.mly"
   
 open Why3
 open While_syntax
@@ -228,7 +228,7 @@ open While_syntax
 let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
 
 
-# 231 "plugins/coma/while_parser.ml"
+# 231 "plugins/coma/while/while_parser.ml"
 
 # 19 "src/parser/parser_common.mly"
   
@@ -500,7 +500,7 @@ let mk_pstmt d loc = { pstmt_desc = d; pstmt_loc = Loc.extract loc }
     Ptree.Eattr (Ptree.ATstr Ident.funlit, e)
 
 
-# 503 "plugins/coma/while_parser.ml"
+# 503 "plugins/coma/while/while_parser.ml"
 
 module Tables = struct
   
@@ -1069,7 +1069,7 @@ module Tables = struct
         let _v : 'tv_abstract = 
 # 509 "src/parser/parser_common.mly"
                     ( Private )
-# 1072 "plugins/coma/while_parser.ml"
+# 1072 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1094,7 +1094,7 @@ module Tables = struct
         let _v : 'tv_abstract = 
 # 510 "src/parser/parser_common.mly"
                     ( Abstract )
-# 1097 "plugins/coma/while_parser.ml"
+# 1097 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1133,7 +1133,7 @@ module Tables = struct
         let _v : 'tv_alias = 
 # 1319 "src/parser/parser_common.mly"
                                 ( _1, _3 )
-# 1136 "plugins/coma/while_parser.ml"
+# 1136 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1158,7 +1158,7 @@ module Tables = struct
         let _v : 'tv_assertion_kind = 
 # 1281 "src/parser/parser_common.mly"
           ( "Assert", Expr.Assert )
-# 1161 "plugins/coma/while_parser.ml"
+# 1161 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1183,7 +1183,7 @@ module Tables = struct
         let _v : 'tv_assertion_kind = 
 # 1282 "src/parser/parser_common.mly"
           ( "Assume", Expr.Assume )
-# 1186 "plugins/coma/while_parser.ml"
+# 1186 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1208,7 +1208,7 @@ module Tables = struct
         let _v : 'tv_assertion_kind = 
 # 1283 "src/parser/parser_common.mly"
           ( "Check", Expr.Check )
-# 1211 "plugins/coma/while_parser.ml"
+# 1211 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1233,7 +1233,7 @@ module Tables = struct
         let _v : 'tv_assign_expr = 
 # 968 "src/parser/parser_common.mly"
                                   ( _1 )
-# 1236 "plugins/coma/while_parser.ml"
+# 1236 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1309,7 +1309,7 @@ module Tables = struct
         | Etuple _, _ -> Loc.errorm ~loc "Invalid parallel assignment"
         | _, _ -> down [] [] [_1] [_3] in
       { expr_desc = d; expr_loc = loc } )
-# 1312 "plugins/coma/while_parser.ml"
+# 1312 "plugins/coma/while/while_parser.ml"
            : 'tv_assign_expr)
         in
         {
@@ -1331,7 +1331,7 @@ module Tables = struct
         let _1 : (
 # 296 "src/parser/parser_common.mly"
        (string)
-# 1334 "plugins/coma/while_parser.ml"
+# 1334 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -1339,7 +1339,7 @@ module Tables = struct
         let _v : 'tv_attr = 
 # 1612 "src/parser/parser_common.mly"
             ( ATstr (Ident.create_attribute _1) )
-# 1342 "plugins/coma/while_parser.ml"
+# 1342 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1360,7 +1360,7 @@ module Tables = struct
         let _1 : (
 # 297 "src/parser/parser_common.mly"
        (Loc.position)
-# 1363 "plugins/coma/while_parser.ml"
+# 1363 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -1368,7 +1368,7 @@ module Tables = struct
         let _v : 'tv_attr = 
 # 1613 "src/parser/parser_common.mly"
             ( ATpos _1 )
-# 1371 "plugins/coma/while_parser.ml"
+# 1371 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1400,7 +1400,7 @@ module Tables = struct
         let _v : 'tv_attrs_ident_nq_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1403 "plugins/coma/while_parser.ml"
+# 1403 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1432,7 +1432,7 @@ module Tables = struct
         let _v : 'tv_attrs_lident_nq_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1435 "plugins/coma/while_parser.ml"
+# 1435 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1464,7 +1464,7 @@ module Tables = struct
         let _v : 'tv_attrs_lident_op_nq_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1467 "plugins/coma/while_parser.ml"
+# 1467 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1496,7 +1496,7 @@ module Tables = struct
         let _v : 'tv_attrs_lident_rich_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1499 "plugins/coma/while_parser.ml"
+# 1499 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1528,7 +1528,7 @@ module Tables = struct
         let _v : 'tv_attrs_quote_lident_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1531 "plugins/coma/while_parser.ml"
+# 1531 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1560,7 +1560,7 @@ module Tables = struct
         let _v : 'tv_attrs_uident_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1563 "plugins/coma/while_parser.ml"
+# 1563 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1592,7 +1592,7 @@ module Tables = struct
         let _v : 'tv_attrs_uident_nq_ = 
 # 1609 "src/parser/parser_common.mly"
                           ( add_attr _1 _2 )
-# 1595 "plugins/coma/while_parser.ml"
+# 1595 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -1618,12 +1618,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 1621 "plugins/coma/while_parser.ml"
+# 1621 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1626 "plugins/coma/while_parser.ml"
+# 1626 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_exn_handler_)
         in
         {
@@ -1657,12 +1657,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 1660 "plugins/coma/while_parser.ml"
+# 1660 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1665 "plugins/coma/while_parser.ml"
+# 1665 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_exn_handler_)
         in
         {
@@ -1689,12 +1689,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 1692 "plugins/coma/while_parser.ml"
+# 1692 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1697 "plugins/coma/while_parser.ml"
+# 1697 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_ind_case_)
         in
         {
@@ -1728,12 +1728,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 1731 "plugins/coma/while_parser.ml"
+# 1731 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1736 "plugins/coma/while_parser.ml"
+# 1736 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_ind_case_)
         in
         {
@@ -1760,12 +1760,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 1763 "plugins/coma/while_parser.ml"
+# 1763 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1768 "plugins/coma/while_parser.ml"
+# 1768 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_match_case_term__)
         in
         {
@@ -1799,12 +1799,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 1802 "plugins/coma/while_parser.ml"
+# 1802 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1807 "plugins/coma/while_parser.ml"
+# 1807 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_match_case_term__)
         in
         {
@@ -1831,12 +1831,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 1834 "plugins/coma/while_parser.ml"
+# 1834 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1839 "plugins/coma/while_parser.ml"
+# 1839 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_raises_)
         in
         {
@@ -1870,12 +1870,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 1873 "plugins/coma/while_parser.ml"
+# 1873 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1878 "plugins/coma/while_parser.ml"
+# 1878 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_raises_)
         in
         {
@@ -1902,12 +1902,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 1905 "plugins/coma/while_parser.ml"
+# 1905 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1910 "plugins/coma/while_parser.ml"
+# 1910 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_type_case_)
         in
         {
@@ -1941,12 +1941,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 1944 "plugins/coma/while_parser.ml"
+# 1944 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1618 "src/parser/parser_common.mly"
                                                       ( xl )
-# 1949 "plugins/coma/while_parser.ml"
+# 1949 "plugins/coma/while/while_parser.ml"
            : 'tv_bar_list1_type_case_)
         in
         {
@@ -1972,7 +1972,7 @@ module Tables = struct
         let _v : 'tv_binder = 
 # 639 "src/parser/parser_common.mly"
     ( let l,i = _1 in [l, i, false, None] )
-# 1975 "plugins/coma/while_parser.ml"
+# 1975 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2007,7 +2007,7 @@ module Tables = struct
           (
 # 641 "src/parser/parser_common.mly"
     ( [floc _startpos _endpos, Some (add_attr _1 _2), false, None] )
-# 2010 "plugins/coma/while_parser.ml"
+# 2010 "plugins/coma/while/while_parser.ml"
            : 'tv_binder)
         in
         {
@@ -2042,7 +2042,7 @@ module Tables = struct
       | PTparen (PTtyapp (Qident id, [])) ->
               [floc _startpos _endpos, binder_of_id id, false, None]
       | _ ->  [floc _startpos _endpos, None, false, Some _1] )
-# 2045 "plugins/coma/while_parser.ml"
+# 2045 "plugins/coma/while/while_parser.ml"
            : 'tv_binder)
         in
         {
@@ -2097,7 +2097,7 @@ module Tables = struct
       | PTtyapp (Qident id, []) ->
               [floc _startpos _endpos, binder_of_id id, true, None]
       | _ ->  [floc _startpos _endpos, None, true, Some _3] )
-# 2100 "plugins/coma/while_parser.ml"
+# 2100 "plugins/coma/while/while_parser.ml"
            : 'tv_binder)
         in
         {
@@ -2138,7 +2138,7 @@ module Tables = struct
 # 658 "src/parser/parser_common.mly"
     ( match snd _2 with [l,i] -> [l, set_ref_opt l (fst _2) i, false, None]
       | _ -> error_loc (floc _startpos__3_ _endpos__3_) )
-# 2141 "plugins/coma/while_parser.ml"
+# 2141 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2185,7 +2185,7 @@ module Tables = struct
 # 661 "src/parser/parser_common.mly"
     ( match snd _3 with [l,i] -> [l, set_ref_opt l (fst _3) i, true, None]
       | _ -> error_loc (floc _startpos__4_ _endpos__4_) )
-# 2188 "plugins/coma/while_parser.ml"
+# 2188 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2232,7 +2232,7 @@ module Tables = struct
 # 664 "src/parser/parser_common.mly"
     ( let r = fst _2 in let ty = if r then PTref [_3] else _3 in
       List.map (fun (l,i) -> l, set_ref_opt l r i, false, Some ty) (snd _2) )
-# 2235 "plugins/coma/while_parser.ml"
+# 2235 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2286,7 +2286,7 @@ module Tables = struct
 # 667 "src/parser/parser_common.mly"
     ( let r = fst _3 in let ty = if r then PTref [_4] else _4 in
       List.map (fun (l,i) -> l, set_ref_opt l r i, true, Some ty) (snd _3) )
-# 2289 "plugins/coma/while_parser.ml"
+# 2289 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2314,7 +2314,7 @@ module Tables = struct
           (
 # 702 "src/parser/parser_common.mly"
                         ( floc _startpos _endpos, Some _1 )
-# 2317 "plugins/coma/while_parser.ml"
+# 2317 "plugins/coma/while/while_parser.ml"
            : 'tv_binder_var)
         in
         {
@@ -2340,7 +2340,7 @@ module Tables = struct
         let _v : 'tv_binder_var = 
 # 703 "src/parser/parser_common.mly"
                         ( _1 )
-# 2343 "plugins/coma/while_parser.ml"
+# 2343 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2367,7 +2367,7 @@ module Tables = struct
                     ( fst _1, match snd _1 with
                         | [] -> raise Error
                         | bl -> List.rev bl )
-# 2370 "plugins/coma/while_parser.ml"
+# 2370 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2392,7 +2392,7 @@ module Tables = struct
         let _v : 'tv_binder_vars = 
 # 674 "src/parser/parser_common.mly"
                     ( _1 )
-# 2395 "plugins/coma/while_parser.ml"
+# 2395 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2427,7 +2427,7 @@ module Tables = struct
       | PTtyapp (Qident id, l) ->
           false, List.fold_left push [of_id id] l
       | _ -> raise Error )
-# 2430 "plugins/coma/while_parser.ml"
+# 2430 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2470,7 +2470,7 @@ module Tables = struct
         | (l, Some id) :: bl ->
             (Loc.join l l2, Some (add_attr id _2)) :: bl
         | _ -> error_loc l2) _3 )
-# 2473 "plugins/coma/while_parser.ml"
+# 2473 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2509,7 +2509,7 @@ module Tables = struct
         let _v : 'tv_binder_vars_rest = 
 # 684 "src/parser/parser_common.mly"
     ( fst _1, List.rev_append (snd _1) (_2 :: _3) )
-# 2512 "plugins/coma/while_parser.ml"
+# 2512 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2541,7 +2541,7 @@ module Tables = struct
         let _v : 'tv_binder_vars_rest = 
 # 686 "src/parser/parser_common.mly"
     ( false, _1 :: _2 )
-# 2544 "plugins/coma/while_parser.ml"
+# 2544 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2566,7 +2566,7 @@ module Tables = struct
         let _v : 'tv_binders = 
 # 613 "src/parser/parser_common.mly"
                          ( List.concat _1 )
-# 2569 "plugins/coma/while_parser.ml"
+# 2569 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2584,7 +2584,7 @@ module Tables = struct
         let _v : 'tv_boption_GHOST_ = 
 # 134 "<standard.mly>"
     ( false )
-# 2587 "plugins/coma/while_parser.ml"
+# 2587 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2609,7 +2609,7 @@ module Tables = struct
         let _v : 'tv_boption_GHOST_ = 
 # 137 "<standard.mly>"
     ( true )
-# 2612 "plugins/coma/while_parser.ml"
+# 2612 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2627,7 +2627,7 @@ module Tables = struct
         let _v : 'tv_boption_IMPORT_ = 
 # 134 "<standard.mly>"
     ( false )
-# 2630 "plugins/coma/while_parser.ml"
+# 2630 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2652,7 +2652,7 @@ module Tables = struct
         let _v : 'tv_boption_IMPORT_ = 
 # 137 "<standard.mly>"
     ( true )
-# 2655 "plugins/coma/while_parser.ml"
+# 2655 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2684,7 +2684,7 @@ module Tables = struct
         let _v : 'tv_cast = 
 # 599 "src/parser/parser_common.mly"
             ( _2 )
-# 2687 "plugins/coma/while_parser.ml"
+# 2687 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2702,7 +2702,7 @@ module Tables = struct
         let _v : 'tv_clone_subst = 
 # 410 "src/parser/parser_common.mly"
                                         ( [] )
-# 2705 "plugins/coma/while_parser.ml"
+# 2705 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2734,7 +2734,7 @@ module Tables = struct
         let _v : 'tv_clone_subst = 
 # 411 "src/parser/parser_common.mly"
                                         ( _2 )
-# 2737 "plugins/coma/while_parser.ml"
+# 2737 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2760,12 +2760,12 @@ module Tables = struct
           let xl = 
 # 241 "<standard.mly>"
     ( xs )
-# 2763 "plugins/coma/while_parser.ml"
+# 2763 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1630 "src/parser/parser_common.mly"
                                 ( xl )
-# 2768 "plugins/coma/while_parser.ml"
+# 2768 "plugins/coma/while/while_parser.ml"
            : 'tv_comma_list0_alias_)
         in
         {
@@ -2792,12 +2792,12 @@ module Tables = struct
           let xl = 
 # 241 "<standard.mly>"
     ( xs )
-# 2795 "plugins/coma/while_parser.ml"
+# 2795 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1630 "src/parser/parser_common.mly"
                                 ( xl )
-# 2800 "plugins/coma/while_parser.ml"
+# 2800 "plugins/coma/while/while_parser.ml"
            : 'tv_comma_list0_lqualid_)
         in
         {
@@ -2824,12 +2824,12 @@ module Tables = struct
           let xl = 
 # 241 "<standard.mly>"
     ( xs )
-# 2827 "plugins/coma/while_parser.ml"
+# 2827 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1630 "src/parser/parser_common.mly"
                                 ( xl )
-# 2832 "plugins/coma/while_parser.ml"
+# 2832 "plugins/coma/while/while_parser.ml"
            : 'tv_comma_list0_single_term_)
         in
         {
@@ -2855,7 +2855,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_meta_arg_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2858 "plugins/coma/while_parser.ml"
+# 2858 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2880,7 +2880,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_mk_pat_pat_uni___ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2883 "plugins/coma/while_parser.ml"
+# 2883 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2905,7 +2905,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_quant_vars_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2908 "plugins/coma/while_parser.ml"
+# 2908 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2930,7 +2930,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_ret_cast_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2933 "plugins/coma/while_parser.ml"
+# 2933 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2955,7 +2955,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_single_clone_subst_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2958 "plugins/coma/while_parser.ml"
+# 2958 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -2980,7 +2980,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_single_term_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 2983 "plugins/coma/while_parser.ml"
+# 2983 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3005,7 +3005,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_single_variant_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 3008 "plugins/coma/while_parser.ml"
+# 3008 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3030,7 +3030,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_ty_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 3033 "plugins/coma/while_parser.ml"
+# 3033 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3055,7 +3055,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_use_as_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 3058 "plugins/coma/while_parser.ml"
+# 3058 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3080,7 +3080,7 @@ module Tables = struct
         let _v : 'tv_comma_list1_xsymbol_ = 
 # 1627 "src/parser/parser_common.mly"
                                     ( _1 )
-# 3083 "plugins/coma/while_parser.ml"
+# 3083 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3119,7 +3119,7 @@ module Tables = struct
         let _v : 'tv_comma_list2_mk_pat_pat_uni___ = 
 # 1624 "src/parser/parser_common.mly"
                          ( _1 :: _3 )
-# 3122 "plugins/coma/while_parser.ml"
+# 3122 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3158,7 +3158,7 @@ module Tables = struct
         let _v : 'tv_comma_list2_ret_cast_ = 
 # 1624 "src/parser/parser_common.mly"
                          ( _1 :: _3 )
-# 3161 "plugins/coma/while_parser.ml"
+# 3161 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3197,7 +3197,7 @@ module Tables = struct
         let _v : 'tv_comma_list2_ty_ = 
 # 1624 "src/parser/parser_common.mly"
                          ( _1 :: _3 )
-# 3200 "plugins/coma/while_parser.ml"
+# 3200 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3230,7 +3230,7 @@ module Tables = struct
 # 942 "src/parser/parser_common.mly"
     ( let pat, ty, mask = _1 in
       Eany ([], Expr.RKnone, ty, pat, mask, apply_return pat _2) )
-# 3233 "plugins/coma/while_parser.ml"
+# 3233 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3269,7 +3269,7 @@ module Tables = struct
         let _v : 'tv_const_defn = 
 # 946 "src/parser/parser_common.mly"
                         ( { _3 with expr_desc = Ecast (_3, _1) } )
-# 3272 "plugins/coma/while_parser.ml"
+# 3272 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3301,7 +3301,7 @@ module Tables = struct
         let _v : 'tv_const_defn = 
 # 947 "src/parser/parser_common.mly"
                         ( _2 )
-# 3304 "plugins/coma/while_parser.ml"
+# 3304 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3345,7 +3345,7 @@ module Tables = struct
   ( { ld_ident = _1;
       ld_params = []; ld_type = Some _2;
       ld_def = _3; ld_loc = floc _startpos _endpos } )
-# 3348 "plugins/coma/while_parser.ml"
+# 3348 "plugins/coma/while/while_parser.ml"
            : 'tv_constant_decl)
         in
         {
@@ -3371,7 +3371,7 @@ module Tables = struct
         let _v : 'tv_contract_expr = 
 # 960 "src/parser/parser_common.mly"
                                   ( _1 )
-# 3374 "plugins/coma/while_parser.ml"
+# 3374 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3416,7 +3416,7 @@ module Tables = struct
       let d = Efun ([], None, p, Ity.MaskVisible, spec_union _2 _3, _1) in
       let d = Eattr (ATstr Vc.wb_attr, mk_expr d _startpos _endpos) in
       mk_expr d _startpos _endpos )
-# 3419 "plugins/coma/while_parser.ml"
+# 3419 "plugins/coma/while/while_parser.ml"
            : 'tv_contract_expr)
         in
         {
@@ -3461,13 +3461,13 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__4_ in
         let _v : (
-# 23 "plugins/coma/while_parser.mly"
+# 23 "plugins/coma/while/while_parser.mly"
        (unit)
-# 3466 "plugins/coma/while_parser.ml"
+# 3466 "plugins/coma/while/while_parser.ml"
         ) = 
-# 94 "plugins/coma/while_parser.mly"
+# 94 "plugins/coma/while/while_parser.mly"
     ( )
-# 3470 "plugins/coma/while_parser.ml"
+# 3470 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3490,9 +3490,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_dummy_decl = 
-# 97 "plugins/coma/while_parser.mly"
+# 97 "plugins/coma/while/while_parser.mly"
             ()
-# 3495 "plugins/coma/while_parser.ml"
+# 3495 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3515,9 +3515,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_dummy_decl = 
-# 98 "plugins/coma/while_parser.mly"
+# 98 "plugins/coma/while/while_parser.mly"
                          ()
-# 3520 "plugins/coma/while_parser.ml"
+# 3520 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3540,9 +3540,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_dummy_decl = 
-# 99 "plugins/coma/while_parser.mly"
+# 99 "plugins/coma/while/while_parser.mly"
             ()
-# 3545 "plugins/coma/while_parser.ml"
+# 3545 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3565,9 +3565,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_dummy_decl = 
-# 100 "plugins/coma/while_parser.mly"
+# 100 "plugins/coma/while/while_parser.mly"
             ()
-# 3570 "plugins/coma/while_parser.ml"
+# 3570 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3596,7 +3596,7 @@ module Tables = struct
 # 1323 "src/parser/parser_common.mly"
     ( let id = mk_id "result" _startpos _endpos in
       [mk_pat (Pvar id) _startpos _endpos, _1] )
-# 3599 "plugins/coma/while_parser.ml"
+# 3599 "plugins/coma/while/while_parser.ml"
            : 'tv_ensures)
         in
         {
@@ -3643,7 +3643,7 @@ module Tables = struct
         let _v : 'tv_exn_handler = 
 # 1278 "src/parser/parser_common.mly"
                                   ( _1, _2, _4 )
-# 3646 "plugins/coma/while_parser.ml"
+# 3646 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3668,7 +3668,7 @@ module Tables = struct
         let _v : 'tv_expr = 
 # 1007 "src/parser/parser_common.mly"
                                   ( _1 )
-# 3671 "plugins/coma/while_parser.ml"
+# 3671 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3710,7 +3710,7 @@ module Tables = struct
           (
 # 1009 "src/parser/parser_common.mly"
     ( mk_expr (Etuple (_1::_3)) _startpos _endpos )
-# 3713 "plugins/coma/while_parser.ml"
+# 3713 "plugins/coma/while/while_parser.ml"
            : 'tv_expr)
         in
         {
@@ -3736,7 +3736,7 @@ module Tables = struct
         let _v : 'tv_expr_arg = 
 # 1182 "src/parser/parser_common.mly"
                                  ( e )
-# 3739 "plugins/coma/while_parser.ml"
+# 3739 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3761,7 +3761,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1186 "src/parser/parser_common.mly"
                             ( Eident _1 )
-# 3764 "plugins/coma/while_parser.ml"
+# 3764 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3793,7 +3793,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1187 "src/parser/parser_common.mly"
                             ( Easref _2 )
-# 3796 "plugins/coma/while_parser.ml"
+# 3796 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3818,7 +3818,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1188 "src/parser/parser_common.mly"
                             ( Econst _1 )
-# 3821 "plugins/coma/while_parser.ml"
+# 3821 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3839,7 +3839,7 @@ module Tables = struct
         let _1 : (
 # 295 "src/parser/parser_common.mly"
        (string)
-# 3842 "plugins/coma/while_parser.ml"
+# 3842 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -3847,7 +3847,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1189 "src/parser/parser_common.mly"
                             ( Econst (Constant.ConstStr _1) )
-# 3850 "plugins/coma/while_parser.ml"
+# 3850 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3872,7 +3872,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1190 "src/parser/parser_common.mly"
                             ( Etrue )
-# 3875 "plugins/coma/while_parser.ml"
+# 3875 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3897,7 +3897,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1191 "src/parser/parser_common.mly"
                             ( Efalse )
-# 3900 "plugins/coma/while_parser.ml"
+# 3900 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -3925,7 +3925,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 3928 "plugins/coma/while_parser.ml"
+# 3928 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos_o_ in
@@ -3937,13 +3937,13 @@ module Tables = struct
             
 # 1588 "src/parser/parser_common.mly"
              ( mk_id (Ident.op_prefix o)  _startpos _endpos )
-# 3940 "plugins/coma/while_parser.ml"
+# 3940 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1192 "src/parser/parser_common.mly"
                             ( Eidapp (Qident o, [a]) )
-# 3946 "plugins/coma/while_parser.ml"
+# 3946 "plugins/coma/while/while_parser.ml"
            : 'tv_expr_arg_)
         in
         {
@@ -3969,7 +3969,7 @@ module Tables = struct
         let _v : 'tv_expr_arg_ = 
 # 1193 "src/parser/parser_common.mly"
                             ( _1 )
-# 3972 "plugins/coma/while_parser.ml"
+# 3972 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4010,7 +4010,7 @@ module Tables = struct
     ( let loc_begin = floc _startpos__1_ _endpos__1_ in
       let loc_end = floc _startpos__3_ _endpos__3_ in
       expr_fun_lit loc_begin loc_end _2 )
-# 4013 "plugins/coma/while_parser.ml"
+# 4013 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4067,7 +4067,7 @@ module Tables = struct
 # 1215 "src/parser/parser_common.mly"
     ( let p = mk_pat Pwild _startpos _endpos in
       Efun ([], None, p, Ity.MaskVisible, spec_union _2 _3, _4) )
-# 4070 "plugins/coma/while_parser.ml"
+# 4070 "plugins/coma/while/while_parser.ml"
            : 'tv_expr_block_)
         in
         {
@@ -4119,7 +4119,7 @@ module Tables = struct
     ( let e = mk_expr (Etuple []) _startpos _endpos in
       let p = mk_pat Pwild _startpos _endpos in
       Efun ([], None, p, Ity.MaskVisible, spec_union _2 _3, e) )
-# 4122 "plugins/coma/while_parser.ml"
+# 4122 "plugins/coma/while/while_parser.ml"
            : 'tv_expr_block_)
         in
         {
@@ -4159,7 +4159,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1221 "src/parser/parser_common.mly"
                                                     ( _2.expr_desc )
-# 4162 "plugins/coma/while_parser.ml"
+# 4162 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4198,7 +4198,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1222 "src/parser/parser_common.mly"
                                                     ( _2.expr_desc )
-# 4201 "plugins/coma/while_parser.ml"
+# 4201 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4230,7 +4230,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1223 "src/parser/parser_common.mly"
                                                     ( Etuple [] )
-# 4233 "plugins/coma/while_parser.ml"
+# 4233 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4262,7 +4262,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1224 "src/parser/parser_common.mly"
                                                     ( Etuple [] )
-# 4265 "plugins/coma/while_parser.ml"
+# 4265 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4301,7 +4301,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1225 "src/parser/parser_common.mly"
                                                     ( Erecord _2 )
-# 4304 "plugins/coma/while_parser.ml"
+# 4304 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4354,7 +4354,7 @@ module Tables = struct
         let _v : 'tv_expr_block_ = 
 # 1226 "src/parser/parser_common.mly"
                                                     ( Eupdate (_2, _4) )
-# 4357 "plugins/coma/while_parser.ml"
+# 4357 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4379,7 +4379,7 @@ module Tables = struct
         let _v : 'tv_expr_dot = 
 # 1183 "src/parser/parser_common.mly"
                                  ( e )
-# 4382 "plugins/coma/while_parser.ml"
+# 4382 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4404,7 +4404,7 @@ module Tables = struct
         let _v : 'tv_expr_dot_ = 
 # 1209 "src/parser/parser_common.mly"
                             ( Eident _1 )
-# 4407 "plugins/coma/while_parser.ml"
+# 4407 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4432,7 +4432,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 4435 "plugins/coma/while_parser.ml"
+# 4435 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos_o_ in
@@ -4444,13 +4444,13 @@ module Tables = struct
             
 # 1588 "src/parser/parser_common.mly"
              ( mk_id (Ident.op_prefix o)  _startpos _endpos )
-# 4447 "plugins/coma/while_parser.ml"
+# 4447 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1210 "src/parser/parser_common.mly"
                             ( Eidapp (Qident o, [a]) )
-# 4453 "plugins/coma/while_parser.ml"
+# 4453 "plugins/coma/while/while_parser.ml"
            : 'tv_expr_dot_)
         in
         {
@@ -4476,7 +4476,7 @@ module Tables = struct
         let _v : 'tv_expr_dot_ = 
 # 1211 "src/parser/parser_common.mly"
                             ( _1 )
-# 4479 "plugins/coma/while_parser.ml"
+# 4479 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4501,7 +4501,7 @@ module Tables = struct
         let _v : 'tv_expr_fun_lit = 
 # 1200 "src/parser/parser_common.mly"
                                     ( _1 )
-# 4504 "plugins/coma/while_parser.ml"
+# 4504 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4530,7 +4530,7 @@ module Tables = struct
         let econst = {expr_desc = Econst const; expr_loc  = e.expr_loc} in
         econst, e in
       List.mapi mk_index_pair _1, None )
-# 4533 "plugins/coma/while_parser.ml"
+# 4533 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4555,7 +4555,7 @@ module Tables = struct
         let _v : 'tv_expr_list1 = 
 # 1012 "src/parser/parser_common.mly"
                                   ( [_1] )
-# 4558 "plugins/coma/while_parser.ml"
+# 4558 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4594,7 +4594,7 @@ module Tables = struct
         let _v : 'tv_expr_list1 = 
 # 1013 "src/parser/parser_common.mly"
                                   ( _1::_3 )
-# 4597 "plugins/coma/while_parser.ml"
+# 4597 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4633,7 +4633,7 @@ module Tables = struct
         let _v : 'tv_expr_pure_ = 
 # 1229 "src/parser/parser_common.mly"
                                                     ( Eidpur _2 )
-# 4636 "plugins/coma/while_parser.ml"
+# 4636 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4686,7 +4686,7 @@ module Tables = struct
         let _v : 'tv_expr_pure_ = 
 # 1230 "src/parser/parser_common.mly"
                                                     ( Eidpur (Qdot (_1, _4)) )
-# 4689 "plugins/coma/while_parser.ml"
+# 4689 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4711,7 +4711,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1233 "src/parser/parser_common.mly"
                                                     ( _1 )
-# 4714 "plugins/coma/while_parser.ml"
+# 4714 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4736,7 +4736,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1234 "src/parser/parser_common.mly"
                                                     ( _1 )
-# 4739 "plugins/coma/while_parser.ml"
+# 4739 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4775,7 +4775,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1235 "src/parser/parser_common.mly"
                                                     ( Escope (_1, _3) )
-# 4778 "plugins/coma/while_parser.ml"
+# 4778 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4814,7 +4814,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1236 "src/parser/parser_common.mly"
                                                     ( Eapply (_3, _1) )
-# 4817 "plugins/coma/while_parser.ml"
+# 4817 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4853,7 +4853,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1237 "src/parser/parser_common.mly"
                                                     ( Eidapp (_3, [_1]) )
-# 4856 "plugins/coma/while_parser.ml"
+# 4856 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4899,7 +4899,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1238 "src/parser/parser_common.mly"
                                                     ( Epure _3 )
-# 4902 "plugins/coma/while_parser.ml"
+# 4902 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -4945,7 +4945,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1240 "src/parser/parser_common.mly"
     ( Eidapp (get_op _4 _startpos__2_ _endpos__2_, [_1;_3]) )
-# 4948 "plugins/coma/while_parser.ml"
+# 4948 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5005,7 +5005,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1242 "src/parser/parser_common.mly"
     ( Eidapp (upd_op _6 _startpos__2_ _endpos__2_, [_1;_3;_5]) )
-# 5008 "plugins/coma/while_parser.ml"
+# 5008 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5065,7 +5065,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1244 "src/parser/parser_common.mly"
     ( Eidapp (cut_op _6 _startpos__2_ _endpos__2_, [_1;_3;_5]) )
-# 5068 "plugins/coma/while_parser.ml"
+# 5068 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5118,7 +5118,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1246 "src/parser/parser_common.mly"
     ( Eidapp (rcut_op _5 _startpos__2_ _endpos__2_, [_1;_3]) )
-# 5121 "plugins/coma/while_parser.ml"
+# 5121 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5171,7 +5171,7 @@ module Tables = struct
         let _v : 'tv_expr_sub_ = 
 # 1248 "src/parser/parser_common.mly"
     ( Eidapp (lcut_op _5 _startpos__2_ _endpos__2_, [_1;_4]) )
-# 5174 "plugins/coma/while_parser.ml"
+# 5174 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5197,12 +5197,12 @@ module Tables = struct
           let _1 = 
 # 123 "<standard.mly>"
     ( None )
-# 5200 "plugins/coma/while_parser.ml"
+# 5200 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1267 "src/parser/parser_common.mly"
                                  ( _2 )
-# 5205 "plugins/coma/while_parser.ml"
+# 5205 "plugins/coma/while/while_parser.ml"
            : 'tv_ext_match_cases)
         in
         {
@@ -5236,12 +5236,12 @@ module Tables = struct
           let _1 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 5239 "plugins/coma/while_parser.ml"
+# 5239 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1267 "src/parser/parser_common.mly"
                                  ( _2 )
-# 5244 "plugins/coma/while_parser.ml"
+# 5244 "plugins/coma/while/while_parser.ml"
            : 'tv_ext_match_cases)
         in
         {
@@ -5260,7 +5260,7 @@ module Tables = struct
         let _v : 'tv_ext_match_cases0 = 
 # 1274 "src/parser/parser_common.mly"
                         ( [], [] )
-# 5263 "plugins/coma/while_parser.ml"
+# 5263 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5292,7 +5292,7 @@ module Tables = struct
         let _v : 'tv_ext_match_cases0 = 
 # 1275 "src/parser/parser_common.mly"
                         ( _2 )
-# 5295 "plugins/coma/while_parser.ml"
+# 5295 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5324,7 +5324,7 @@ module Tables = struct
         let _v : 'tv_ext_match_cases1 = 
 # 1270 "src/parser/parser_common.mly"
                                           ( let bl,xl = _2 in _1::bl, xl )
-# 5327 "plugins/coma/while_parser.ml"
+# 5327 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5363,7 +5363,7 @@ module Tables = struct
         let _v : 'tv_ext_match_cases1 = 
 # 1271 "src/parser/parser_common.mly"
                                           ( let bl,xl = _3 in bl, _2::xl )
-# 5366 "plugins/coma/while_parser.ml"
+# 5366 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5388,7 +5388,7 @@ module Tables = struct
         let _v : 'tv_field_list1_expr_ = 
 # 839 "src/parser/parser_common.mly"
                                                           ( fl )
-# 5391 "plugins/coma/while_parser.ml"
+# 5391 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5413,7 +5413,7 @@ module Tables = struct
         let _v : 'tv_field_list1_pattern_ = 
 # 839 "src/parser/parser_common.mly"
                                                           ( fl )
-# 5416 "plugins/coma/while_parser.ml"
+# 5416 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5438,7 +5438,7 @@ module Tables = struct
         let _v : 'tv_field_list1_term_ = 
 # 839 "src/parser/parser_common.mly"
                                                           ( fl )
-# 5441 "plugins/coma/while_parser.ml"
+# 5441 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5463,7 +5463,7 @@ module Tables = struct
         let _v : 'tv_for_dir = 
 # 1286 "src/parser/parser_common.mly"
           ( Expr.To )
-# 5466 "plugins/coma/while_parser.ml"
+# 5466 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5488,7 +5488,7 @@ module Tables = struct
         let _v : 'tv_for_dir = 
 # 1287 "src/parser/parser_common.mly"
           ( Expr.DownTo )
-# 5491 "plugins/coma/while_parser.ml"
+# 5491 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5528,7 +5528,7 @@ module Tables = struct
 # 937 "src/parser/parser_common.mly"
     ( let pat, ty, mask = _2 in
       Eany (_1, Expr.RKnone, ty, pat, mask, apply_return pat _3) )
-# 5531 "plugins/coma/while_parser.ml"
+# 5531 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5592,7 +5592,7 @@ module Tables = struct
       let id = mk_id return_id _startpos__4_ _endpos__4_ in
       let e = { _6 with expr_desc = Eoptexn (id, mask, _6) } in
       Efun (_1, ty, pat, mask, spec, e) )
-# 5595 "plugins/coma/while_parser.ml"
+# 5595 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5642,7 +5642,7 @@ module Tables = struct
 # 552 "src/parser/parser_common.mly"
   ( { ld_ident = _1; ld_params = _2; ld_type = Some _3;
       ld_def = _4; ld_loc = floc _startpos _endpos } )
-# 5645 "plugins/coma/while_parser.ml"
+# 5645 "plugins/coma/while/while_parser.ml"
            : 'tv_function_decl)
         in
         {
@@ -5661,7 +5661,7 @@ module Tables = struct
         let _v : 'tv_ghost = 
 # 903 "src/parser/parser_common.mly"
                 ( Regular )
-# 5664 "plugins/coma/while_parser.ml"
+# 5664 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5686,7 +5686,7 @@ module Tables = struct
         let _v : 'tv_ghost = 
 # 904 "src/parser/parser_common.mly"
                 ( Partial )
-# 5689 "plugins/coma/while_parser.ml"
+# 5689 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5711,7 +5711,7 @@ module Tables = struct
         let _v : 'tv_ghost = 
 # 905 "src/parser/parser_common.mly"
                 ( Ghost )
-# 5714 "plugins/coma/while_parser.ml"
+# 5714 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5747,7 +5747,7 @@ module Tables = struct
 # 907 "src/parser/parser_common.mly"
                 ( Loc.errorm ~loc:(floc _startpos _endpos)
                     "Ghost functions cannot be partial" )
-# 5750 "plugins/coma/while_parser.ml"
+# 5750 "plugins/coma/while/while_parser.ml"
            : 'tv_ghost)
         in
         {
@@ -5784,7 +5784,7 @@ module Tables = struct
 # 907 "src/parser/parser_common.mly"
                 ( Loc.errorm ~loc:(floc _startpos _endpos)
                     "Ghost functions cannot be partial" )
-# 5787 "plugins/coma/while_parser.ml"
+# 5787 "plugins/coma/while/while_parser.ml"
            : 'tv_ghost)
         in
         {
@@ -5810,7 +5810,7 @@ module Tables = struct
         let _v : 'tv_ident = 
 # 1492 "src/parser/parser_common.mly"
                   ( _1 )
-# 5813 "plugins/coma/while_parser.ml"
+# 5813 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5835,7 +5835,7 @@ module Tables = struct
         let _v : 'tv_ident = 
 # 1493 "src/parser/parser_common.mly"
                   ( _1 )
-# 5838 "plugins/coma/while_parser.ml"
+# 5838 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5860,7 +5860,7 @@ module Tables = struct
         let _v : 'tv_ident = 
 # 1494 "src/parser/parser_common.mly"
                   ( _1 )
-# 5863 "plugins/coma/while_parser.ml"
+# 5863 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5885,7 +5885,7 @@ module Tables = struct
         let _v : 'tv_ident_nq = 
 # 1497 "src/parser/parser_common.mly"
                   ( _1 )
-# 5888 "plugins/coma/while_parser.ml"
+# 5888 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5910,7 +5910,7 @@ module Tables = struct
         let _v : 'tv_ident_nq = 
 # 1498 "src/parser/parser_common.mly"
                   ( _1 )
-# 5913 "plugins/coma/while_parser.ml"
+# 5913 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5935,7 +5935,7 @@ module Tables = struct
         let _v : 'tv_ident_nq = 
 # 1499 "src/parser/parser_common.mly"
                   ( _1 )
-# 5938 "plugins/coma/while_parser.ml"
+# 5938 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -5977,7 +5977,7 @@ module Tables = struct
           (
 # 577 "src/parser/parser_common.mly"
                               ( floc _startpos _endpos, _1, _3 )
-# 5980 "plugins/coma/while_parser.ml"
+# 5980 "plugins/coma/while/while_parser.ml"
            : 'tv_ind_case)
         in
         {
@@ -5996,7 +5996,7 @@ module Tables = struct
         let _v : 'tv_ind_defn = 
 # 573 "src/parser/parser_common.mly"
                             ( [] )
-# 5999 "plugins/coma/while_parser.ml"
+# 5999 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6028,7 +6028,7 @@ module Tables = struct
         let _v : 'tv_ind_defn = 
 # 574 "src/parser/parser_common.mly"
                             ( _2 )
-# 6031 "plugins/coma/while_parser.ml"
+# 6031 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6071,7 +6071,7 @@ module Tables = struct
 # 569 "src/parser/parser_common.mly"
   ( { in_ident = _1; in_params = _2;
       in_def = _3; in_loc = floc _startpos _endpos } )
-# 6074 "plugins/coma/while_parser.ml"
+# 6074 "plugins/coma/while/while_parser.ml"
            : 'tv_inductive_decl)
         in
         {
@@ -6093,7 +6093,7 @@ module Tables = struct
         let _1 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 6096 "plugins/coma/while_parser.ml"
+# 6096 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -6101,7 +6101,7 @@ module Tables = struct
         let _v : 'tv_int_constant = 
 # 498 "src/parser/parser_common.mly"
                 ( _1.Number.il_int )
-# 6104 "plugins/coma/while_parser.ml"
+# 6104 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6128,7 +6128,7 @@ module Tables = struct
         let _2 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 6131 "plugins/coma/while_parser.ml"
+# 6131 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -6137,7 +6137,7 @@ module Tables = struct
         let _v : 'tv_int_constant = 
 # 499 "src/parser/parser_common.mly"
                 ( BigInt.minus (_2.Number.il_int) )
-# 6140 "plugins/coma/while_parser.ml"
+# 6140 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6190,7 +6190,7 @@ module Tables = struct
         let _v : 'tv_invariant = 
 # 1337 "src/parser/parser_common.mly"
     ( name_term _2 "LoopInvariant" _4 )
-# 6193 "plugins/coma/while_parser.ml"
+# 6193 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6211,7 +6211,7 @@ module Tables = struct
           (
 # 1263 "src/parser/parser_common.mly"
                 ( mk_id "it" _startpos _endpos)
-# 6214 "plugins/coma/while_parser.ml"
+# 6214 "plugins/coma/while/while_parser.ml"
            : 'tv_iterator)
         in
         {
@@ -6244,7 +6244,7 @@ module Tables = struct
         let _v : 'tv_iterator = 
 # 1264 "src/parser/parser_common.mly"
                 ( _2 )
-# 6247 "plugins/coma/while_parser.ml"
+# 6247 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6262,7 +6262,7 @@ module Tables = struct
         let _v : 'tv_kind = 
 # 911 "src/parser/parser_common.mly"
                 ( Expr.RKnone )
-# 6265 "plugins/coma/while_parser.ml"
+# 6265 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6287,7 +6287,7 @@ module Tables = struct
         let _v : 'tv_kind = 
 # 912 "src/parser/parser_common.mly"
                 ( Expr.RKfunc )
-# 6290 "plugins/coma/while_parser.ml"
+# 6290 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6312,7 +6312,7 @@ module Tables = struct
         let _v : 'tv_kind = 
 # 913 "src/parser/parser_common.mly"
                 ( Expr.RKfunc )
-# 6315 "plugins/coma/while_parser.ml"
+# 6315 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6337,7 +6337,7 @@ module Tables = struct
         let _v : 'tv_kind = 
 # 914 "src/parser/parser_common.mly"
                 ( Expr.RKpred )
-# 6340 "plugins/coma/while_parser.ml"
+# 6340 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6362,7 +6362,7 @@ module Tables = struct
         let _v : 'tv_kind = 
 # 915 "src/parser/parser_common.mly"
                 ( Expr.RKlemma )
-# 6365 "plugins/coma/while_parser.ml"
+# 6365 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6401,7 +6401,7 @@ module Tables = struct
         let _v : 'tv_lam_defn = 
 # 782 "src/parser/parser_common.mly"
                       ( Tquant (Dterm.DTlambda, _1, [], _3) )
-# 6404 "plugins/coma/while_parser.ml"
+# 6404 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6426,7 +6426,7 @@ module Tables = struct
         let _v : 'tv_let_pat_conj_ = 
 # 1436 "src/parser/parser_common.mly"
                                         ( _1 )
-# 6429 "plugins/coma/while_parser.ml"
+# 6429 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6465,7 +6465,7 @@ module Tables = struct
         let _v : 'tv_let_pat_conj_ = 
 # 1438 "src/parser/parser_common.mly"
                                         ( Ptuple (_1::_3) )
-# 6468 "plugins/coma/while_parser.ml"
+# 6468 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6490,7 +6490,7 @@ module Tables = struct
         let _v : 'tv_let_pat_uni_ = 
 # 1441 "src/parser/parser_common.mly"
                                         ( _1 )
-# 6493 "plugins/coma/while_parser.ml"
+# 6493 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6522,7 +6522,7 @@ module Tables = struct
         let _v : 'tv_let_pat_uni_ = 
 # 1442 "src/parser/parser_common.mly"
                                         ( Papp (_1,_2) )
-# 6525 "plugins/coma/while_parser.ml"
+# 6525 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6568,7 +6568,7 @@ module Tables = struct
         let _v : 'tv_let_pat_uni_ = 
 # 1444 "src/parser/parser_common.mly"
                                         ( Pas (_1,_4,_3) )
-# 6571 "plugins/coma/while_parser.ml"
+# 6571 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6600,7 +6600,7 @@ module Tables = struct
         let _v : 'tv_let_pat_uni_ = 
 # 1445 "src/parser/parser_common.mly"
                                         ( Pcast (_1,_2) )
-# 6603 "plugins/coma/while_parser.ml"
+# 6603 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6625,7 +6625,7 @@ module Tables = struct
         let _v : 'tv_let_pattern = 
 # 1429 "src/parser/parser_common.mly"
                                   ( _1 )
-# 6628 "plugins/coma/while_parser.ml"
+# 6628 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6650,7 +6650,7 @@ module Tables = struct
         let _v : 'tv_let_pattern_ = 
 # 1432 "src/parser/parser_common.mly"
                                         ( _1 )
-# 6653 "plugins/coma/while_parser.ml"
+# 6653 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6689,7 +6689,7 @@ module Tables = struct
         let _v : 'tv_let_pattern_ = 
 # 1433 "src/parser/parser_common.mly"
                                         ( Por (_1,_3) )
-# 6692 "plugins/coma/while_parser.ml"
+# 6692 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6710,7 +6710,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 6713 "plugins/coma/while_parser.ml"
+# 6713 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -6721,7 +6721,7 @@ module Tables = struct
           (
 # 1515 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 6724 "plugins/coma/while_parser.ml"
+# 6724 "plugins/coma/while/while_parser.ml"
            : 'tv_lident)
         in
         {
@@ -6750,7 +6750,7 @@ module Tables = struct
           (
 # 1516 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 6753 "plugins/coma/while_parser.ml"
+# 6753 "plugins/coma/while/while_parser.ml"
            : 'tv_lident)
         in
         {
@@ -6772,7 +6772,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 6775 "plugins/coma/while_parser.ml"
+# 6775 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -6783,7 +6783,7 @@ module Tables = struct
           (
 # 1517 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 6786 "plugins/coma/while_parser.ml"
+# 6786 "plugins/coma/while/while_parser.ml"
            : 'tv_lident)
         in
         {
@@ -6812,7 +6812,7 @@ module Tables = struct
           (
 # 1518 "src/parser/parser_common.mly"
                   ( mk_id "ref" _startpos _endpos )
-# 6815 "plugins/coma/while_parser.ml"
+# 6815 "plugins/coma/while/while_parser.ml"
            : 'tv_lident)
         in
         {
@@ -6838,7 +6838,7 @@ module Tables = struct
         let _v : 'tv_lident_keyword = 
 # 1530 "src/parser/parser_common.mly"
                   ( "range" )
-# 6841 "plugins/coma/while_parser.ml"
+# 6841 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6863,7 +6863,7 @@ module Tables = struct
         let _v : 'tv_lident_keyword = 
 # 1531 "src/parser/parser_common.mly"
                   ( "float" )
-# 6866 "plugins/coma/while_parser.ml"
+# 6866 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6884,7 +6884,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 6887 "plugins/coma/while_parser.ml"
+# 6887 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -6895,7 +6895,7 @@ module Tables = struct
           (
 # 1524 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 6898 "plugins/coma/while_parser.ml"
+# 6898 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_nq)
         in
         {
@@ -6924,7 +6924,7 @@ module Tables = struct
           (
 # 1525 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 6927 "plugins/coma/while_parser.ml"
+# 6927 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_nq)
         in
         {
@@ -6946,7 +6946,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 6949 "plugins/coma/while_parser.ml"
+# 6949 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -6955,7 +6955,7 @@ module Tables = struct
 # 1526 "src/parser/parser_common.mly"
                   ( let loc = floc _startpos__1_ _endpos__1_ in
                     Loc.errorm ~loc core_ident_error _1 )
-# 6958 "plugins/coma/while_parser.ml"
+# 6958 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -6994,7 +6994,7 @@ module Tables = struct
         let _v : 'tv_lident_op = 
 # 1546 "src/parser/parser_common.mly"
     ( mk_id _2 _startpos__2_ _endpos__2_ )
-# 6997 "plugins/coma/while_parser.ml"
+# 6997 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7027,7 +7027,7 @@ module Tables = struct
         let _3 : (
 # 301 "src/parser/parser_common.mly"
        (string)
-# 7030 "plugins/coma/while_parser.ml"
+# 7030 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _3 in
         let _2 : 'tv_lident_op_str = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
@@ -7040,7 +7040,7 @@ module Tables = struct
           (
 # 1548 "src/parser/parser_common.mly"
     ( mk_id (_2^_3) _startpos _endpos )
-# 7043 "plugins/coma/while_parser.ml"
+# 7043 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_op)
         in
         {
@@ -7074,7 +7074,7 @@ module Tables = struct
         let _3 : (
 # 300 "src/parser/parser_common.mly"
        (string)
-# 7077 "plugins/coma/while_parser.ml"
+# 7077 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _3 in
         let _2 : 'tv_lident_op_str = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
@@ -7087,7 +7087,7 @@ module Tables = struct
           (
 # 1550 "src/parser/parser_common.mly"
     ( mk_id (_2^_3) _startpos _endpos )
-# 7090 "plugins/coma/while_parser.ml"
+# 7090 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_op)
         in
         {
@@ -7127,7 +7127,7 @@ module Tables = struct
         let _v : 'tv_lident_op_nq = 
 # 1554 "src/parser/parser_common.mly"
     ( mk_id _2 _startpos__2_ _endpos__2_ )
-# 7130 "plugins/coma/while_parser.ml"
+# 7130 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7160,7 +7160,7 @@ module Tables = struct
         let _3 : (
 # 301 "src/parser/parser_common.mly"
        (string)
-# 7163 "plugins/coma/while_parser.ml"
+# 7163 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _3 in
         let _2 : 'tv_lident_op_str = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
@@ -7173,7 +7173,7 @@ module Tables = struct
           (
 # 1556 "src/parser/parser_common.mly"
     ( mk_id (_2^_3) _startpos _endpos )
-# 7176 "plugins/coma/while_parser.ml"
+# 7176 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_op_nq)
         in
         {
@@ -7207,7 +7207,7 @@ module Tables = struct
         let _3 : (
 # 300 "src/parser/parser_common.mly"
        (string)
-# 7210 "plugins/coma/while_parser.ml"
+# 7210 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _3 in
         let _2 : 'tv_lident_op_str = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
@@ -7221,7 +7221,7 @@ module Tables = struct
 # 1558 "src/parser/parser_common.mly"
     ( let loc = floc _startpos _endpos in
       Loc.errorm ~loc "Symbol (%s)%s cannot be user-defined" _2 _3 )
-# 7224 "plugins/coma/while_parser.ml"
+# 7224 "plugins/coma/while/while_parser.ml"
            : 'tv_lident_op_nq)
         in
         {
@@ -7247,7 +7247,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1562 "src/parser/parser_common.mly"
                                     ( Ident.op_infix _1 )
-# 7250 "plugins/coma/while_parser.ml"
+# 7250 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7279,7 +7279,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1563 "src/parser/parser_common.mly"
                                     ( Ident.op_prefix _1 )
-# 7282 "plugins/coma/while_parser.ml"
+# 7282 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7311,7 +7311,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1564 "src/parser/parser_common.mly"
                                     ( Ident.op_prefix "-" )
-# 7314 "plugins/coma/while_parser.ml"
+# 7314 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7336,7 +7336,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1565 "src/parser/parser_common.mly"
                                     ( Ident.op_infix "=" )
-# 7339 "plugins/coma/while_parser.ml"
+# 7339 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7361,7 +7361,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1566 "src/parser/parser_common.mly"
                                     ( Ident.op_infix "-" )
-# 7364 "plugins/coma/while_parser.ml"
+# 7364 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7389,7 +7389,7 @@ module Tables = struct
         let _1 : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 7392 "plugins/coma/while_parser.ml"
+# 7392 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -7397,7 +7397,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1567 "src/parser/parser_common.mly"
                                     ( Ident.op_prefix _1 )
-# 7400 "plugins/coma/while_parser.ml"
+# 7400 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7429,7 +7429,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1568 "src/parser/parser_common.mly"
                                     ( Ident.op_get _2 )
-# 7432 "plugins/coma/while_parser.ml"
+# 7432 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7468,7 +7468,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1569 "src/parser/parser_common.mly"
                                     ( Ident.op_set _2 )
-# 7471 "plugins/coma/while_parser.ml"
+# 7471 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7507,7 +7507,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1570 "src/parser/parser_common.mly"
                                     ( Ident.op_update _3 )
-# 7510 "plugins/coma/while_parser.ml"
+# 7510 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7546,7 +7546,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1571 "src/parser/parser_common.mly"
                                     ( Ident.op_cut _3 )
-# 7549 "plugins/coma/while_parser.ml"
+# 7549 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7592,7 +7592,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1572 "src/parser/parser_common.mly"
                                     ( Ident.op_rcut _4 )
-# 7595 "plugins/coma/while_parser.ml"
+# 7595 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7638,7 +7638,7 @@ module Tables = struct
         let _v : 'tv_lident_op_str = 
 # 1573 "src/parser/parser_common.mly"
                                     ( Ident.op_lcut _4 )
-# 7641 "plugins/coma/while_parser.ml"
+# 7641 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7663,7 +7663,7 @@ module Tables = struct
         let _v : 'tv_lident_rich = 
 # 1502 "src/parser/parser_common.mly"
                   ( _1 )
-# 7666 "plugins/coma/while_parser.ml"
+# 7666 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7688,7 +7688,7 @@ module Tables = struct
         let _v : 'tv_lident_rich = 
 # 1503 "src/parser/parser_common.mly"
                   ( _1 )
-# 7691 "plugins/coma/while_parser.ml"
+# 7691 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7706,7 +7706,7 @@ module Tables = struct
         let _v : 'tv_list_attr_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7709 "plugins/coma/while_parser.ml"
+# 7709 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7738,7 +7738,7 @@ module Tables = struct
         let _v : 'tv_list_attr_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7741 "plugins/coma/while_parser.ml"
+# 7741 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7756,7 +7756,7 @@ module Tables = struct
         let _v : 'tv_list_binder_var_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7759 "plugins/coma/while_parser.ml"
+# 7759 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7788,7 +7788,7 @@ module Tables = struct
         let _v : 'tv_list_binder_var_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7791 "plugins/coma/while_parser.ml"
+# 7791 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7806,7 +7806,7 @@ module Tables = struct
         let _v : 'tv_list_dummy_decl_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7809 "plugins/coma/while_parser.ml"
+# 7809 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7838,7 +7838,7 @@ module Tables = struct
         let _v : 'tv_list_dummy_decl_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7841 "plugins/coma/while_parser.ml"
+# 7841 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7856,7 +7856,7 @@ module Tables = struct
         let _v : 'tv_list_invariant_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7859 "plugins/coma/while_parser.ml"
+# 7859 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7888,7 +7888,7 @@ module Tables = struct
         let _v : 'tv_list_invariant_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7891 "plugins/coma/while_parser.ml"
+# 7891 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7906,7 +7906,7 @@ module Tables = struct
         let _v : 'tv_list_param_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7909 "plugins/coma/while_parser.ml"
+# 7909 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7938,7 +7938,7 @@ module Tables = struct
         let _v : 'tv_list_param_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7941 "plugins/coma/while_parser.ml"
+# 7941 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7956,7 +7956,7 @@ module Tables = struct
         let _v : 'tv_list_ty_var_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 7959 "plugins/coma/while_parser.ml"
+# 7959 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -7988,7 +7988,7 @@ module Tables = struct
         let _v : 'tv_list_ty_var_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 7991 "plugins/coma/while_parser.ml"
+# 7991 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8006,7 +8006,7 @@ module Tables = struct
         let _v : 'tv_list_type_invariant_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8009 "plugins/coma/while_parser.ml"
+# 8009 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8038,7 +8038,7 @@ module Tables = struct
         let _v : 'tv_list_type_invariant_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8041 "plugins/coma/while_parser.ml"
+# 8041 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8056,7 +8056,7 @@ module Tables = struct
         let _v : 'tv_list_uses_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8059 "plugins/coma/while_parser.ml"
+# 8059 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8088,7 +8088,7 @@ module Tables = struct
         let _v : 'tv_list_uses_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8091 "plugins/coma/while_parser.ml"
+# 8091 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8106,7 +8106,7 @@ module Tables = struct
         let _v : 'tv_list_while_assume_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8109 "plugins/coma/while_parser.ml"
+# 8109 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8138,7 +8138,7 @@ module Tables = struct
         let _v : 'tv_list_while_assume_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8141 "plugins/coma/while_parser.ml"
+# 8141 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8156,7 +8156,7 @@ module Tables = struct
         let _v : 'tv_list_while_invariant_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8159 "plugins/coma/while_parser.ml"
+# 8159 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8188,7 +8188,7 @@ module Tables = struct
         let _v : 'tv_list_while_invariant_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8191 "plugins/coma/while_parser.ml"
+# 8191 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8206,7 +8206,7 @@ module Tables = struct
         let _v : 'tv_list_while_param_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8209 "plugins/coma/while_parser.ml"
+# 8209 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8238,7 +8238,7 @@ module Tables = struct
         let _v : 'tv_list_while_param_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8241 "plugins/coma/while_parser.ml"
+# 8241 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8256,7 +8256,7 @@ module Tables = struct
         let _v : 'tv_list_while_stmt_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8259 "plugins/coma/while_parser.ml"
+# 8259 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8288,7 +8288,7 @@ module Tables = struct
         let _v : 'tv_list_while_stmt_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8291 "plugins/coma/while_parser.ml"
+# 8291 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8306,7 +8306,7 @@ module Tables = struct
         let _v : 'tv_list_with_logic_decl_ = 
 # 216 "<standard.mly>"
     ( [] )
-# 8309 "plugins/coma/while_parser.ml"
+# 8309 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8338,7 +8338,7 @@ module Tables = struct
         let _v : 'tv_list_with_logic_decl_ = 
 # 219 "<standard.mly>"
     ( x :: xs )
-# 8341 "plugins/coma/while_parser.ml"
+# 8341 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8366,7 +8366,7 @@ module Tables = struct
           (
 # 1636 "src/parser/parser_common.mly"
               ( _1, _startpos, _endpos )
-# 8369 "plugins/coma/while_parser.ml"
+# 8369 "plugins/coma/while/while_parser.ml"
            : 'tv_located_expr_arg_)
         in
         {
@@ -8395,7 +8395,7 @@ module Tables = struct
           (
 # 1636 "src/parser/parser_common.mly"
               ( _1, _startpos, _endpos )
-# 8398 "plugins/coma/while_parser.ml"
+# 8398 "plugins/coma/while/while_parser.ml"
            : 'tv_located_term_arg_)
         in
         {
@@ -8414,7 +8414,7 @@ module Tables = struct
         let _v : 'tv_loop_annotation = 
 # 1256 "src/parser/parser_common.mly"
     ( [], [] )
-# 8417 "plugins/coma/while_parser.ml"
+# 8417 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8446,7 +8446,7 @@ module Tables = struct
         let _v : 'tv_loop_annotation = 
 # 1258 "src/parser/parser_common.mly"
     ( let inv, var = _2 in _1 :: inv, var )
-# 8449 "plugins/coma/while_parser.ml"
+# 8449 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8478,7 +8478,7 @@ module Tables = struct
         let _v : 'tv_loop_annotation = 
 # 1260 "src/parser/parser_common.mly"
     ( let inv, var = _2 in inv, variant_union _1 var )
-# 8481 "plugins/coma/while_parser.ml"
+# 8481 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8499,7 +8499,7 @@ module Tables = struct
           (
 # 1251 "src/parser/parser_common.mly"
                   ( mk_expr (Etuple []) _startpos _endpos )
-# 8502 "plugins/coma/while_parser.ml"
+# 8502 "plugins/coma/while/while_parser.ml"
            : 'tv_loop_body)
         in
         {
@@ -8525,7 +8525,7 @@ module Tables = struct
         let _v : 'tv_loop_body = 
 # 1252 "src/parser/parser_common.mly"
                   ( _1 )
-# 8528 "plugins/coma/while_parser.ml"
+# 8528 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8543,7 +8543,7 @@ module Tables = struct
         let _v : 'tv_loption_semicolon_list1_type_field__ = 
 # 145 "<standard.mly>"
     ( [] )
-# 8546 "plugins/coma/while_parser.ml"
+# 8546 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8568,7 +8568,7 @@ module Tables = struct
         let _v : 'tv_loption_semicolon_list1_type_field__ = 
 # 148 "<standard.mly>"
     ( x )
-# 8571 "plugins/coma/while_parser.ml"
+# 8571 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8586,7 +8586,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_alias__ = 
 # 145 "<standard.mly>"
     ( [] )
-# 8589 "plugins/coma/while_parser.ml"
+# 8589 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8611,7 +8611,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_alias__ = 
 # 148 "<standard.mly>"
     ( x )
-# 8614 "plugins/coma/while_parser.ml"
+# 8614 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8629,7 +8629,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_lqualid__ = 
 # 145 "<standard.mly>"
     ( [] )
-# 8632 "plugins/coma/while_parser.ml"
+# 8632 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8654,7 +8654,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_lqualid__ = 
 # 148 "<standard.mly>"
     ( x )
-# 8657 "plugins/coma/while_parser.ml"
+# 8657 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8672,7 +8672,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_single_term__ = 
 # 145 "<standard.mly>"
     ( [] )
-# 8675 "plugins/coma/while_parser.ml"
+# 8675 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8697,7 +8697,7 @@ module Tables = struct
         let _v : 'tv_loption_separated_nonempty_list_COMMA_single_term__ = 
 # 148 "<standard.mly>"
     ( x )
-# 8700 "plugins/coma/while_parser.ml"
+# 8700 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8722,7 +8722,7 @@ module Tables = struct
         let _v : 'tv_lq_as_ref = 
 # 536 "src/parser/parser_common.mly"
                                   ( lq_as_ref _1 )
-# 8725 "plugins/coma/while_parser.ml"
+# 8725 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8754,7 +8754,7 @@ module Tables = struct
         let _v : 'tv_lq_as_ref_id = 
 # 537 "src/parser/parser_common.mly"
                                   ( lq_as_ref _1; set_ref _2 )
-# 8757 "plugins/coma/while_parser.ml"
+# 8757 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8779,7 +8779,7 @@ module Tables = struct
         let _v : 'tv_lqualid = 
 # 1472 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 8782 "plugins/coma/while_parser.ml"
+# 8782 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8818,7 +8818,7 @@ module Tables = struct
         let _v : 'tv_lqualid = 
 # 1473 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 8821 "plugins/coma/while_parser.ml"
+# 8821 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8843,7 +8843,7 @@ module Tables = struct
         let _v : 'tv_lqualid_rich = 
 # 1476 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 8846 "plugins/coma/while_parser.ml"
+# 8846 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8868,7 +8868,7 @@ module Tables = struct
         let _v : 'tv_lqualid_rich = 
 # 1477 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 8871 "plugins/coma/while_parser.ml"
+# 8871 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8907,7 +8907,7 @@ module Tables = struct
         let _v : 'tv_lqualid_rich = 
 # 1478 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 8910 "plugins/coma/while_parser.ml"
+# 8910 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8946,7 +8946,7 @@ module Tables = struct
         let _v : 'tv_lqualid_rich = 
 # 1479 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 8949 "plugins/coma/while_parser.ml"
+# 8949 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -8992,7 +8992,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_expr_ = 
 # 1639 "src/parser/parser_common.mly"
                                             ( [], Some _3 )
-# 8995 "plugins/coma/while_parser.ml"
+# 8995 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9038,7 +9038,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_expr_ = 
 # 1640 "src/parser/parser_common.mly"
                                             ( [_1, _3], None )
-# 9041 "plugins/coma/while_parser.ml"
+# 9041 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9091,7 +9091,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_expr_ = 
 # 1642 "src/parser/parser_common.mly"
     ( let l,d = _5 in (_1, _3) :: l, d )
-# 9094 "plugins/coma/while_parser.ml"
+# 9094 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9137,7 +9137,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_term_ = 
 # 1639 "src/parser/parser_common.mly"
                                             ( [], Some _3 )
-# 9140 "plugins/coma/while_parser.ml"
+# 9140 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9183,7 +9183,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_term_ = 
 # 1640 "src/parser/parser_common.mly"
                                             ( [_1, _3], None )
-# 9186 "plugins/coma/while_parser.ml"
+# 9186 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9236,7 +9236,7 @@ module Tables = struct
         let _v : 'tv_mapping_list_with_default_term_ = 
 # 1642 "src/parser/parser_common.mly"
     ( let l,d = _5 in (_1, _3) :: l, d )
-# 9239 "plugins/coma/while_parser.ml"
+# 9239 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9276,12 +9276,12 @@ module Tables = struct
           let mc = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 9279 "plugins/coma/while_parser.ml"
+# 9279 "plugins/coma/while/while_parser.ml"
            in
           (
 # 845 "src/parser/parser_common.mly"
                                          ( mc )
-# 9284 "plugins/coma/while_parser.ml"
+# 9284 "plugins/coma/while/while_parser.ml"
            : 'tv_match_case_seq_expr_)
         in
         {
@@ -9322,12 +9322,12 @@ module Tables = struct
           let mc = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 9325 "plugins/coma/while_parser.ml"
+# 9325 "plugins/coma/while/while_parser.ml"
            in
           (
 # 845 "src/parser/parser_common.mly"
                                          ( mc )
-# 9330 "plugins/coma/while_parser.ml"
+# 9330 "plugins/coma/while/while_parser.ml"
            : 'tv_match_case_term_)
         in
         {
@@ -9353,7 +9353,7 @@ module Tables = struct
         let _v : 'tv_match_cases_term_ = 
 # 842 "src/parser/parser_common.mly"
                                 ( cl )
-# 9356 "plugins/coma/while_parser.ml"
+# 9356 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9385,7 +9385,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 440 "src/parser/parser_common.mly"
                     ( Mty _2 )
-# 9388 "plugins/coma/while_parser.ml"
+# 9388 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9417,7 +9417,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 441 "src/parser/parser_common.mly"
                     ( Mfs _2 )
-# 9420 "plugins/coma/while_parser.ml"
+# 9420 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9449,7 +9449,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 442 "src/parser/parser_common.mly"
                     ( Mfs _2 )
-# 9452 "plugins/coma/while_parser.ml"
+# 9452 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9481,7 +9481,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 443 "src/parser/parser_common.mly"
                     ( Mps _2 )
-# 9484 "plugins/coma/while_parser.ml"
+# 9484 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9513,7 +9513,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 444 "src/parser/parser_common.mly"
                     ( Max _2 )
-# 9516 "plugins/coma/while_parser.ml"
+# 9516 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9545,7 +9545,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 445 "src/parser/parser_common.mly"
                     ( Mlm _2 )
-# 9548 "plugins/coma/while_parser.ml"
+# 9548 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9577,7 +9577,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 446 "src/parser/parser_common.mly"
                     ( Mgl _2 )
-# 9580 "plugins/coma/while_parser.ml"
+# 9580 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9609,7 +9609,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 447 "src/parser/parser_common.mly"
                     ( Mval _2 )
-# 9612 "plugins/coma/while_parser.ml"
+# 9612 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9630,7 +9630,7 @@ module Tables = struct
         let _1 : (
 # 295 "src/parser/parser_common.mly"
        (string)
-# 9633 "plugins/coma/while_parser.ml"
+# 9633 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -9638,7 +9638,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 448 "src/parser/parser_common.mly"
                     ( Mstr _1 )
-# 9641 "plugins/coma/while_parser.ml"
+# 9641 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9659,7 +9659,7 @@ module Tables = struct
         let _1 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 9662 "plugins/coma/while_parser.ml"
+# 9662 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -9667,7 +9667,7 @@ module Tables = struct
         let _v : 'tv_meta_arg = 
 # 449 "src/parser/parser_common.mly"
                     ( Mint (Number.to_small_integer _1) )
-# 9670 "plugins/coma/while_parser.ml"
+# 9670 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9713,7 +9713,7 @@ module Tables = struct
         let _v : 'tv_meta_decl = 
 # 436 "src/parser/parser_common.mly"
                                      ( Dmeta (_2, []) )
-# 9716 "plugins/coma/while_parser.ml"
+# 9716 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9752,7 +9752,7 @@ module Tables = struct
         let _v : 'tv_meta_decl = 
 # 437 "src/parser/parser_common.mly"
                                      ( Dmeta (_2, _3) )
-# 9755 "plugins/coma/while_parser.ml"
+# 9755 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9779,7 +9779,7 @@ module Tables = struct
         let _2 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 9782 "plugins/coma/while_parser.ml"
+# 9782 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -9788,7 +9788,7 @@ module Tables = struct
         let _v : 'tv_minus_numeral = 
 # 869 "src/parser/parser_common.mly"
                 ( Constant.(ConstInt (Number.neg_int _2)) )
-# 9791 "plugins/coma/while_parser.ml"
+# 9791 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9815,7 +9815,7 @@ module Tables = struct
         let _2 : (
 # 294 "src/parser/parser_common.mly"
        (Number.real_constant)
-# 9818 "plugins/coma/while_parser.ml"
+# 9818 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _2 in
         let _1 : unit = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -9824,7 +9824,7 @@ module Tables = struct
         let _v : 'tv_minus_numeral = 
 # 870 "src/parser/parser_common.mly"
                 ( Constant.(ConstReal (Number.neg_real _2)))
-# 9827 "plugins/coma/while_parser.ml"
+# 9827 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -9852,7 +9852,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 9855 "plugins/coma/while_parser.ml"
+# 9855 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_const_decl_)
         in
         {
@@ -9881,7 +9881,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 9884 "plugins/coma/while_parser.ml"
+# 9884 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_expr_arg__)
         in
         {
@@ -9910,7 +9910,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 9913 "plugins/coma/while_parser.ml"
+# 9913 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_expr_block__)
         in
         {
@@ -9939,7 +9939,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 9942 "plugins/coma/while_parser.ml"
+# 9942 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_expr_dot__)
         in
         {
@@ -9968,7 +9968,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 9971 "plugins/coma/while_parser.ml"
+# 9971 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_expr_pure__)
         in
         {
@@ -9997,7 +9997,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 10000 "plugins/coma/while_parser.ml"
+# 10000 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_fun_decl_)
         in
         {
@@ -10026,7 +10026,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 10029 "plugins/coma/while_parser.ml"
+# 10029 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_fun_defn_)
         in
         {
@@ -10055,7 +10055,7 @@ module Tables = struct
           (
 # 951 "src/parser/parser_common.mly"
                   ( mk_expr d _startpos _endpos )
-# 10058 "plugins/coma/while_parser.ml"
+# 10058 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_expr_single_expr__)
         in
         {
@@ -10084,7 +10084,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10087 "plugins/coma/while_parser.ml"
+# 10087 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_let_pat_conj__)
         in
         {
@@ -10113,7 +10113,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10116 "plugins/coma/while_parser.ml"
+# 10116 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_let_pat_uni__)
         in
         {
@@ -10142,7 +10142,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10145 "plugins/coma/while_parser.ml"
+# 10145 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_let_pattern__)
         in
         {
@@ -10171,7 +10171,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10174 "plugins/coma/while_parser.ml"
+# 10174 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_pat_arg__)
         in
         {
@@ -10200,7 +10200,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10203 "plugins/coma/while_parser.ml"
+# 10203 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_pat_block__)
         in
         {
@@ -10229,7 +10229,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10232 "plugins/coma/while_parser.ml"
+# 10232 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_pat_conj__)
         in
         {
@@ -10258,7 +10258,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10261 "plugins/coma/while_parser.ml"
+# 10261 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_pat_uni__)
         in
         {
@@ -10287,7 +10287,7 @@ module Tables = struct
           (
 # 1394 "src/parser/parser_common.mly"
              ( mk_pat _1 _startpos _endpos )
-# 10290 "plugins/coma/while_parser.ml"
+# 10290 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_pat_pattern__)
         in
         {
@@ -10316,7 +10316,7 @@ module Tables = struct
           (
 # 711 "src/parser/parser_common.mly"
                   ( mk_term d _startpos _endpos )
-# 10319 "plugins/coma/while_parser.ml"
+# 10319 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_term_lam_defn_)
         in
         {
@@ -10345,7 +10345,7 @@ module Tables = struct
           (
 # 711 "src/parser/parser_common.mly"
                   ( mk_term d _startpos _endpos )
-# 10348 "plugins/coma/while_parser.ml"
+# 10348 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_term_single_term__)
         in
         {
@@ -10374,7 +10374,7 @@ module Tables = struct
           (
 # 711 "src/parser/parser_common.mly"
                   ( mk_term d _startpos _endpos )
-# 10377 "plugins/coma/while_parser.ml"
+# 10377 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_term_term_arg__)
         in
         {
@@ -10403,7 +10403,7 @@ module Tables = struct
           (
 # 711 "src/parser/parser_common.mly"
                   ( mk_term d _startpos _endpos )
-# 10406 "plugins/coma/while_parser.ml"
+# 10406 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_term_term_block__)
         in
         {
@@ -10432,7 +10432,7 @@ module Tables = struct
           (
 # 711 "src/parser/parser_common.mly"
                   ( mk_term d _startpos _endpos )
-# 10435 "plugins/coma/while_parser.ml"
+# 10435 "plugins/coma/while/while_parser.ml"
            : 'tv_mk_term_term_dot__)
         in
         {
@@ -10465,7 +10465,7 @@ module Tables = struct
         let _v : 'tv_module_head_parsing_only = 
 # 381 "src/parser/parser_common.mly"
                            ( _2 )
-# 10468 "plugins/coma/while_parser.ml"
+# 10468 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10497,7 +10497,7 @@ module Tables = struct
         let _v : 'tv_module_head_parsing_only = 
 # 382 "src/parser/parser_common.mly"
                            ( _2 )
-# 10500 "plugins/coma/while_parser.ml"
+# 10500 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10522,7 +10522,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_attr_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10525 "plugins/coma/while_parser.ml"
+# 10525 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10554,7 +10554,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_attr_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10557 "plugins/coma/while_parser.ml"
+# 10557 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10579,7 +10579,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_binder_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10582 "plugins/coma/while_parser.ml"
+# 10582 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10611,7 +10611,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_binder_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10614 "plugins/coma/while_parser.ml"
+# 10614 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10636,7 +10636,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_binder_var_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10639 "plugins/coma/while_parser.ml"
+# 10639 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10668,7 +10668,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_binder_var_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10671 "plugins/coma/while_parser.ml"
+# 10671 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10693,7 +10693,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_located_expr_arg__ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10696 "plugins/coma/while_parser.ml"
+# 10696 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10725,7 +10725,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_located_expr_arg__ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10728 "plugins/coma/while_parser.ml"
+# 10728 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10750,7 +10750,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_located_term_arg__ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10753 "plugins/coma/while_parser.ml"
+# 10753 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10782,7 +10782,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_located_term_arg__ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10785 "plugins/coma/while_parser.ml"
+# 10785 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10807,7 +10807,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_param_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10810 "plugins/coma/while_parser.ml"
+# 10810 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10839,7 +10839,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_param_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10842 "plugins/coma/while_parser.ml"
+# 10842 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10864,7 +10864,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_pat_arg_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10867 "plugins/coma/while_parser.ml"
+# 10867 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10896,7 +10896,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_pat_arg_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10899 "plugins/coma/while_parser.ml"
+# 10899 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10921,7 +10921,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_ty_arg_ = 
 # 228 "<standard.mly>"
     ( [ x ] )
-# 10924 "plugins/coma/while_parser.ml"
+# 10924 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10953,7 +10953,7 @@ module Tables = struct
         let _v : 'tv_nonempty_list_ty_arg_ = 
 # 231 "<standard.mly>"
     ( x :: xs )
-# 10956 "plugins/coma/while_parser.ml"
+# 10956 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -10974,7 +10974,7 @@ module Tables = struct
         let _1 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 10977 "plugins/coma/while_parser.ml"
+# 10977 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -10982,7 +10982,7 @@ module Tables = struct
         let _v : 'tv_numeral = 
 # 873 "src/parser/parser_common.mly"
           ( Constant.ConstInt _1 )
-# 10985 "plugins/coma/while_parser.ml"
+# 10985 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11003,7 +11003,7 @@ module Tables = struct
         let _1 : (
 # 294 "src/parser/parser_common.mly"
        (Number.real_constant)
-# 11006 "plugins/coma/while_parser.ml"
+# 11006 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -11011,7 +11011,7 @@ module Tables = struct
         let _v : 'tv_numeral = 
 # 874 "src/parser/parser_common.mly"
           ( Constant.ConstReal _1 )
-# 11014 "plugins/coma/while_parser.ml"
+# 11014 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11041,9 +11041,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos_t_ in
         let _v : 'tv_oftyp = 
-# 88 "plugins/coma/while_parser.mly"
+# 88 "plugins/coma/while/while_parser.mly"
              ( t )
-# 11046 "plugins/coma/while_parser.ml"
+# 11046 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11064,7 +11064,7 @@ module Tables = struct
         let _1 : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 11067 "plugins/coma/while_parser.ml"
+# 11067 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -11072,7 +11072,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1580 "src/parser/parser_common.mly"
       ( _1 )
-# 11075 "plugins/coma/while_parser.ml"
+# 11075 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11093,7 +11093,7 @@ module Tables = struct
         let _1 : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 11096 "plugins/coma/while_parser.ml"
+# 11096 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -11101,7 +11101,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1581 "src/parser/parser_common.mly"
       ( _1 )
-# 11104 "plugins/coma/while_parser.ml"
+# 11104 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11122,7 +11122,7 @@ module Tables = struct
         let _1 : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 11125 "plugins/coma/while_parser.ml"
+# 11125 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -11130,7 +11130,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1582 "src/parser/parser_common.mly"
       ( _1 )
-# 11133 "plugins/coma/while_parser.ml"
+# 11133 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11151,7 +11151,7 @@ module Tables = struct
         let _1 : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 11154 "plugins/coma/while_parser.ml"
+# 11154 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -11159,7 +11159,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1583 "src/parser/parser_common.mly"
       ( _1 )
-# 11162 "plugins/coma/while_parser.ml"
+# 11162 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11184,7 +11184,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1584 "src/parser/parser_common.mly"
       ( "<" )
-# 11187 "plugins/coma/while_parser.ml"
+# 11187 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11209,7 +11209,7 @@ module Tables = struct
         let _v : 'tv_op_symbol = 
 # 1585 "src/parser/parser_common.mly"
       ( ">" )
-# 11212 "plugins/coma/while_parser.ml"
+# 11212 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11227,7 +11227,7 @@ module Tables = struct
         let _v : 'tv_option_SEMICOLON_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11230 "plugins/coma/while_parser.ml"
+# 11230 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11252,7 +11252,7 @@ module Tables = struct
         let _v : 'tv_option_SEMICOLON_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11255 "plugins/coma/while_parser.ml"
+# 11255 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11270,7 +11270,7 @@ module Tables = struct
         let _v : 'tv_option_UNDERSCORE_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11273 "plugins/coma/while_parser.ml"
+# 11273 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11295,7 +11295,7 @@ module Tables = struct
         let _v : 'tv_option_UNDERSCORE_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11298 "plugins/coma/while_parser.ml"
+# 11298 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11313,7 +11313,7 @@ module Tables = struct
         let _v : 'tv_option_cast_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11316 "plugins/coma/while_parser.ml"
+# 11316 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11338,7 +11338,7 @@ module Tables = struct
         let _v : 'tv_option_cast_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11341 "plugins/coma/while_parser.ml"
+# 11341 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11356,7 +11356,7 @@ module Tables = struct
         let _v : 'tv_option_expr_arg_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11359 "plugins/coma/while_parser.ml"
+# 11359 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11381,7 +11381,7 @@ module Tables = struct
         let _v : 'tv_option_expr_arg_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11384 "plugins/coma/while_parser.ml"
+# 11384 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11399,7 +11399,7 @@ module Tables = struct
         let _v : 'tv_option_ident_nq_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11402 "plugins/coma/while_parser.ml"
+# 11402 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11424,7 +11424,7 @@ module Tables = struct
         let _v : 'tv_option_ident_nq_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11427 "plugins/coma/while_parser.ml"
+# 11427 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11442,7 +11442,7 @@ module Tables = struct
         let _v : 'tv_option_pat_arg_ = 
 # 111 "<standard.mly>"
     ( None )
-# 11445 "plugins/coma/while_parser.ml"
+# 11445 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11467,7 +11467,7 @@ module Tables = struct
         let _v : 'tv_option_pat_arg_ = 
 # 114 "<standard.mly>"
     ( Some x )
-# 11470 "plugins/coma/while_parser.ml"
+# 11470 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11485,7 +11485,7 @@ module Tables = struct
         let _v : 'tv_option_preceded_AS_uident__ = 
 # 111 "<standard.mly>"
     ( None )
-# 11488 "plugins/coma/while_parser.ml"
+# 11488 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11518,12 +11518,12 @@ module Tables = struct
           let x = 
 # 188 "<standard.mly>"
     ( x )
-# 11521 "plugins/coma/while_parser.ml"
+# 11521 "plugins/coma/while/while_parser.ml"
            in
           (
 # 114 "<standard.mly>"
     ( Some x )
-# 11526 "plugins/coma/while_parser.ml"
+# 11526 "plugins/coma/while/while_parser.ml"
            : 'tv_option_preceded_AS_uident__)
         in
         {
@@ -11542,7 +11542,7 @@ module Tables = struct
         let _v : 'tv_option_preceded_EQUAL_term__ = 
 # 111 "<standard.mly>"
     ( None )
-# 11545 "plugins/coma/while_parser.ml"
+# 11545 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11575,12 +11575,12 @@ module Tables = struct
           let x = 
 # 188 "<standard.mly>"
     ( x )
-# 11578 "plugins/coma/while_parser.ml"
+# 11578 "plugins/coma/while/while_parser.ml"
            in
           (
 # 114 "<standard.mly>"
     ( Some x )
-# 11583 "plugins/coma/while_parser.ml"
+# 11583 "plugins/coma/while/while_parser.ml"
            : 'tv_option_preceded_EQUAL_term__)
         in
         {
@@ -11599,7 +11599,7 @@ module Tables = struct
         let _v : 'tv_option_preceded_WITH_lqualid__ = 
 # 111 "<standard.mly>"
     ( None )
-# 11602 "plugins/coma/while_parser.ml"
+# 11602 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11632,12 +11632,12 @@ module Tables = struct
           let x = 
 # 188 "<standard.mly>"
     ( x )
-# 11635 "plugins/coma/while_parser.ml"
+# 11635 "plugins/coma/while/while_parser.ml"
            in
           (
 # 114 "<standard.mly>"
     ( Some x )
-# 11640 "plugins/coma/while_parser.ml"
+# 11640 "plugins/coma/while/while_parser.ml"
            : 'tv_option_preceded_WITH_lqualid__)
         in
         {
@@ -11666,7 +11666,7 @@ module Tables = struct
           (
 # 617 "src/parser/parser_common.mly"
     ( error_param (floc _startpos _endpos) )
-# 11669 "plugins/coma/while_parser.ml"
+# 11669 "plugins/coma/while/while_parser.ml"
            : 'tv_param)
         in
         {
@@ -11702,7 +11702,7 @@ module Tables = struct
           (
 # 619 "src/parser/parser_common.mly"
     ( error_param (floc _startpos _endpos) )
-# 11705 "plugins/coma/while_parser.ml"
+# 11705 "plugins/coma/while/while_parser.ml"
            : 'tv_param)
         in
         {
@@ -11731,7 +11731,7 @@ module Tables = struct
           (
 # 621 "src/parser/parser_common.mly"
     ( [floc _startpos _endpos, None, false, _1] )
-# 11734 "plugins/coma/while_parser.ml"
+# 11734 "plugins/coma/while/while_parser.ml"
            : 'tv_param)
         in
         {
@@ -11781,7 +11781,7 @@ module Tables = struct
           (
 # 623 "src/parser/parser_common.mly"
     ( [floc _startpos _endpos, None, true, _3] )
-# 11784 "plugins/coma/while_parser.ml"
+# 11784 "plugins/coma/while/while_parser.ml"
            : 'tv_param)
         in
         {
@@ -11822,7 +11822,7 @@ module Tables = struct
 # 625 "src/parser/parser_common.mly"
     ( match snd _2 with [l,_] -> error_param l
       | _ -> error_loc (floc _startpos__3_ _endpos__3_) )
-# 11825 "plugins/coma/while_parser.ml"
+# 11825 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11869,7 +11869,7 @@ module Tables = struct
 # 628 "src/parser/parser_common.mly"
     ( match snd _3 with [l,_] -> error_param l
       | _ -> error_loc (floc _startpos__4_ _endpos__4_) )
-# 11872 "plugins/coma/while_parser.ml"
+# 11872 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11916,7 +11916,7 @@ module Tables = struct
 # 631 "src/parser/parser_common.mly"
     ( let r = fst _2 in let ty = if r then PTref [_3] else _3 in
       List.map (fun (l,i) -> l, set_ref_opt l r i, false, ty) (snd _2) )
-# 11919 "plugins/coma/while_parser.ml"
+# 11919 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11970,7 +11970,7 @@ module Tables = struct
 # 634 "src/parser/parser_common.mly"
     ( let r = fst _3 in let ty = if r then PTref [_4] else _4 in
       List.map (fun (l,i) -> l, set_ref_opt l r i, true, ty) (snd _3) )
-# 11973 "plugins/coma/while_parser.ml"
+# 11973 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -11995,7 +11995,7 @@ module Tables = struct
         let _v : 'tv_params = 
 # 609 "src/parser/parser_common.mly"
                  ( List.concat _1 )
-# 11998 "plugins/coma/while_parser.ml"
+# 11998 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12020,7 +12020,7 @@ module Tables = struct
         let _v : 'tv_params1 = 
 # 611 "src/parser/parser_common.mly"
                  ( List.concat _1 )
-# 12023 "plugins/coma/while_parser.ml"
+# 12023 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12045,7 +12045,7 @@ module Tables = struct
         let _v : 'tv_pat_arg = 
 # 1397 "src/parser/parser_common.mly"
                           ( _1 )
-# 12048 "plugins/coma/while_parser.ml"
+# 12048 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12070,7 +12070,7 @@ module Tables = struct
         let _v : 'tv_pat_arg_ = 
 # 1416 "src/parser/parser_common.mly"
                                         ( Pwild )
-# 12073 "plugins/coma/while_parser.ml"
+# 12073 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12095,7 +12095,7 @@ module Tables = struct
         let _v : 'tv_pat_arg_ = 
 # 1417 "src/parser/parser_common.mly"
                                         ( Pvar _1 )
-# 12098 "plugins/coma/while_parser.ml"
+# 12098 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12120,7 +12120,7 @@ module Tables = struct
         let _v : 'tv_pat_arg_ = 
 # 1418 "src/parser/parser_common.mly"
                                         ( Papp (_1,[]) )
-# 12123 "plugins/coma/while_parser.ml"
+# 12123 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12159,7 +12159,7 @@ module Tables = struct
         let _v : 'tv_pat_arg_ = 
 # 1419 "src/parser/parser_common.mly"
                                         ( Pscope (_1,_3) )
-# 12162 "plugins/coma/while_parser.ml"
+# 12162 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12184,7 +12184,7 @@ module Tables = struct
         let _v : 'tv_pat_arg_ = 
 # 1420 "src/parser/parser_common.mly"
                                         ( _1 )
-# 12187 "plugins/coma/while_parser.ml"
+# 12187 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12216,7 +12216,7 @@ module Tables = struct
         let _v : 'tv_pat_block_ = 
 # 1423 "src/parser/parser_common.mly"
                                         ( Ptuple [] )
-# 12219 "plugins/coma/while_parser.ml"
+# 12219 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12255,7 +12255,7 @@ module Tables = struct
         let _v : 'tv_pat_block_ = 
 # 1424 "src/parser/parser_common.mly"
                                         ( Pparen _2 )
-# 12258 "plugins/coma/while_parser.ml"
+# 12258 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12294,7 +12294,7 @@ module Tables = struct
         let _v : 'tv_pat_block_ = 
 # 1425 "src/parser/parser_common.mly"
                                         ( Prec _2 )
-# 12297 "plugins/coma/while_parser.ml"
+# 12297 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12319,7 +12319,7 @@ module Tables = struct
         let _v : 'tv_pat_conj_ = 
 # 1404 "src/parser/parser_common.mly"
                                         ( _1 )
-# 12322 "plugins/coma/while_parser.ml"
+# 12322 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12344,7 +12344,7 @@ module Tables = struct
         let _v : 'tv_pat_conj_ = 
 # 1405 "src/parser/parser_common.mly"
                                         ( Ptuple _1 )
-# 12347 "plugins/coma/while_parser.ml"
+# 12347 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12369,7 +12369,7 @@ module Tables = struct
         let _v : 'tv_pat_uni_ = 
 # 1408 "src/parser/parser_common.mly"
                                         ( _1 )
-# 12372 "plugins/coma/while_parser.ml"
+# 12372 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12401,7 +12401,7 @@ module Tables = struct
         let _v : 'tv_pat_uni_ = 
 # 1409 "src/parser/parser_common.mly"
                                         ( Papp (_1,_2) )
-# 12404 "plugins/coma/while_parser.ml"
+# 12404 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12433,7 +12433,7 @@ module Tables = struct
         let _v : 'tv_pat_uni_ = 
 # 1410 "src/parser/parser_common.mly"
                                         ( Pghost _2 )
-# 12436 "plugins/coma/while_parser.ml"
+# 12436 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12479,7 +12479,7 @@ module Tables = struct
         let _v : 'tv_pat_uni_ = 
 # 1412 "src/parser/parser_common.mly"
                                         ( Pas (_1,_4,_3) )
-# 12482 "plugins/coma/while_parser.ml"
+# 12482 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12511,7 +12511,7 @@ module Tables = struct
         let _v : 'tv_pat_uni_ = 
 # 1413 "src/parser/parser_common.mly"
                                         ( Pcast (_1,_2) )
-# 12514 "plugins/coma/while_parser.ml"
+# 12514 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12536,7 +12536,7 @@ module Tables = struct
         let _v : 'tv_pattern = 
 # 1396 "src/parser/parser_common.mly"
                           ( _1 )
-# 12539 "plugins/coma/while_parser.ml"
+# 12539 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12561,7 +12561,7 @@ module Tables = struct
         let _v : 'tv_pattern_ = 
 # 1400 "src/parser/parser_common.mly"
                                         ( _1 )
-# 12564 "plugins/coma/while_parser.ml"
+# 12564 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12600,7 +12600,7 @@ module Tables = struct
         let _v : 'tv_pattern_ = 
 # 1401 "src/parser/parser_common.mly"
                                         ( Por (_1,_3) )
-# 12603 "plugins/coma/while_parser.ml"
+# 12603 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12643,7 +12643,7 @@ module Tables = struct
 # 557 "src/parser/parser_common.mly"
   ( { ld_ident = _1; ld_params = _2; ld_type = None;
       ld_def = _3; ld_loc = floc _startpos _endpos } )
-# 12646 "plugins/coma/while_parser.ml"
+# 12646 "plugins/coma/while/while_parser.ml"
            : 'tv_predicate_decl)
         in
         {
@@ -12672,7 +12672,7 @@ module Tables = struct
           (
 # 1591 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_prefix _1)  _startpos _endpos )
-# 12675 "plugins/coma/while_parser.ml"
+# 12675 "plugins/coma/while/while_parser.ml"
            : 'tv_prefix_op)
         in
         {
@@ -12701,7 +12701,7 @@ module Tables = struct
           (
 # 1592 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_prefix "-") _startpos _endpos )
-# 12704 "plugins/coma/while_parser.ml"
+# 12704 "plugins/coma/while/while_parser.ml"
            : 'tv_prefix_op)
         in
         {
@@ -12753,13 +12753,13 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__5_ in
         let _v : (
-# 22 "plugins/coma/while_parser.mly"
+# 22 "plugins/coma/while/while_parser.mly"
        (While_syntax.prog)
-# 12758 "plugins/coma/while_parser.ml"
+# 12758 "plugins/coma/while/while_parser.ml"
         ) = 
-# 29 "plugins/coma/while_parser.mly"
+# 29 "plugins/coma/while/while_parser.mly"
   ( _1, _2, _3, _4 )
-# 12762 "plugins/coma/while_parser.ml"
+# 12762 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12812,7 +12812,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 880 "src/parser/parser_common.mly"
     ( Dlet (_4, ghost _2, _3, apply_partial _2 _5) )
-# 12815 "plugins/coma/while_parser.ml"
+# 12815 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12865,7 +12865,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 882 "src/parser/parser_common.mly"
     ( Dlet (_4, ghost _2, _3, apply_partial _2 _5) )
-# 12868 "plugins/coma/while_parser.ml"
+# 12868 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12920,7 +12920,7 @@ module Tables = struct
     ( let rf = mk_expr Eref _startpos__3_ _endpos__3_ in
       let ee = { _5 with expr_desc = Eapply (rf, _5) } in
       Dlet (_4, ghost _2, Expr.RKnone, apply_partial _2 ee) )
-# 12923 "plugins/coma/while_parser.ml"
+# 12923 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -12973,7 +12973,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 888 "src/parser/parser_common.mly"
     ( Dlet (_4, ghost _2, _3, apply_partial _2 _5) )
-# 12976 "plugins/coma/while_parser.ml"
+# 12976 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13026,7 +13026,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 890 "src/parser/parser_common.mly"
     ( Dlet (_4, ghost _2, _3, apply_partial _2 _5) )
-# 13029 "plugins/coma/while_parser.ml"
+# 13029 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13081,7 +13081,7 @@ module Tables = struct
     ( let rf = mk_expr Eref _startpos__3_ _endpos__3_ in
       let ee = { _5 with expr_desc = Eapply (rf, _5) } in
       Dlet (_4, ghost _2, Expr.RKnone, apply_partial _2 ee) )
-# 13084 "plugins/coma/while_parser.ml"
+# 13084 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13120,7 +13120,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 896 "src/parser/parser_common.mly"
     ( Drec _3 )
-# 13123 "plugins/coma/while_parser.ml"
+# 13123 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13152,7 +13152,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 898 "src/parser/parser_common.mly"
     ( Dexn (_2, PTtuple [], Ity.MaskVisible) )
-# 13155 "plugins/coma/while_parser.ml"
+# 13155 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13191,7 +13191,7 @@ module Tables = struct
         let _v : 'tv_prog_decl = 
 # 900 "src/parser/parser_common.mly"
     ( Dexn (_2, fst _3, snd _3) )
-# 13194 "plugins/coma/while_parser.ml"
+# 13194 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13223,7 +13223,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 454 "src/parser/parser_common.mly"
                                             ( Dtype _2 )
-# 13226 "plugins/coma/while_parser.ml"
+# 13226 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13255,7 +13255,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 455 "src/parser/parser_common.mly"
                                             ( Dlogic [_2] )
-# 13258 "plugins/coma/while_parser.ml"
+# 13258 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13294,7 +13294,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 456 "src/parser/parser_common.mly"
                                             ( Dlogic (_2::_3) )
-# 13297 "plugins/coma/while_parser.ml"
+# 13297 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13333,7 +13333,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 457 "src/parser/parser_common.mly"
                                             ( Dlogic (_2::_3) )
-# 13336 "plugins/coma/while_parser.ml"
+# 13336 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13365,7 +13365,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 458 "src/parser/parser_common.mly"
                                             ( Dind (Decl.Ind, _2) )
-# 13368 "plugins/coma/while_parser.ml"
+# 13368 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13397,7 +13397,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 459 "src/parser/parser_common.mly"
                                             ( Dind (Decl.Coind, _2) )
-# 13400 "plugins/coma/while_parser.ml"
+# 13400 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13443,7 +13443,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 460 "src/parser/parser_common.mly"
                                             ( Dprop (Decl.Paxiom, { _2 with id_ats = (Ptree.ATstr Ident.useraxiom_attr)::_2.id_ats; }, _4) )
-# 13446 "plugins/coma/while_parser.ml"
+# 13446 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13489,7 +13489,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 461 "src/parser/parser_common.mly"
                                             ( Dprop (Decl.Plemma, _2, _4) )
-# 13492 "plugins/coma/while_parser.ml"
+# 13492 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13535,7 +13535,7 @@ module Tables = struct
         let _v : 'tv_pure_decl = 
 # 462 "src/parser/parser_common.mly"
                                             ( Dprop (Decl.Pgoal, _2, _4) )
-# 13538 "plugins/coma/while_parser.ml"
+# 13538 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13560,7 +13560,7 @@ module Tables = struct
         let _v : 'tv_qualid = 
 # 1464 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 13563 "plugins/coma/while_parser.ml"
+# 13563 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13599,7 +13599,7 @@ module Tables = struct
         let _v : 'tv_qualid = 
 # 1465 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 13602 "plugins/coma/while_parser.ml"
+# 13602 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13624,7 +13624,7 @@ module Tables = struct
         let _v : 'tv_quant = 
 # 865 "src/parser/parser_common.mly"
           ( Dterm.DTforall )
-# 13627 "plugins/coma/while_parser.ml"
+# 13627 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13649,7 +13649,7 @@ module Tables = struct
         let _v : 'tv_quant = 
 # 866 "src/parser/parser_common.mly"
           ( Dterm.DTexists )
-# 13652 "plugins/coma/while_parser.ml"
+# 13652 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13681,7 +13681,7 @@ module Tables = struct
         let _v : 'tv_quant_vars = 
 # 848 "src/parser/parser_common.mly"
                     ( List.map (fun (l,i) -> l, i, false, _2) _1 )
-# 13684 "plugins/coma/while_parser.ml"
+# 13684 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13702,7 +13702,7 @@ module Tables = struct
         let _1 : (
 # 298 "src/parser/parser_common.mly"
        (string)
-# 13705 "plugins/coma/while_parser.ml"
+# 13705 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -13713,7 +13713,7 @@ module Tables = struct
           (
 # 1540 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 13716 "plugins/coma/while_parser.ml"
+# 13716 "plugins/coma/while/while_parser.ml"
            : 'tv_quote_lident)
         in
         {
@@ -13753,7 +13753,7 @@ module Tables = struct
         let _v : 'tv_raises = 
 # 1328 "src/parser/parser_common.mly"
     ( _1, Some (mk_pat (Ptuple []) _startpos__1_ _endpos__1_, _3) )
-# 13756 "plugins/coma/while_parser.ml"
+# 13756 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13799,7 +13799,7 @@ module Tables = struct
         let _v : 'tv_raises = 
 # 1330 "src/parser/parser_common.mly"
     ( _1, Some (_2, _4) )
-# 13802 "plugins/coma/while_parser.ml"
+# 13802 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13884,7 +13884,7 @@ module Tables = struct
       let id = mk_id return_id _startpos__7_ _endpos__7_ in
       let e = { _9 with expr_desc = Eoptexn (id, mask, _9) } in
       _3, ghost _1, _2, _4, ty, pat, mask, apply_partial_sp _1 spec, e )
-# 13887 "plugins/coma/while_parser.ml"
+# 13887 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13923,7 +13923,7 @@ module Tables = struct
         let _v : 'tv_ref_amp_id = 
 # 531 "src/parser/parser_common.mly"
                                   ( true,  double_ref _3 )
-# 13926 "plugins/coma/while_parser.ml"
+# 13926 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13955,7 +13955,7 @@ module Tables = struct
         let _v : 'tv_ref_amp_id = 
 # 532 "src/parser/parser_common.mly"
                                   ( true,  add_attr _1 _2 )
-# 13958 "plugins/coma/while_parser.ml"
+# 13958 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -13987,7 +13987,7 @@ module Tables = struct
         let _v : 'tv_ref_amp_id = 
 # 533 "src/parser/parser_common.mly"
                                   ( false, set_ref _2 )
-# 13990 "plugins/coma/while_parser.ml"
+# 13990 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14012,7 +14012,7 @@ module Tables = struct
         let _v : 'tv_ref_amp_id = 
 # 534 "src/parser/parser_common.mly"
                                   ( false, _1 )
-# 14015 "plugins/coma/while_parser.ml"
+# 14015 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14037,7 +14037,7 @@ module Tables = struct
         let _v : 'tv_ref_binder = 
 # 1458 "src/parser/parser_common.mly"
                           ( set_ref _1 )
-# 14040 "plugins/coma/while_parser.ml"
+# 14040 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14069,7 +14069,7 @@ module Tables = struct
         let _v : 'tv_ref_binder = 
 # 1459 "src/parser/parser_common.mly"
                           ( double_ref _2 )
-# 14072 "plugins/coma/while_parser.ml"
+# 14072 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14101,7 +14101,7 @@ module Tables = struct
         let _v : 'tv_ret_cast = 
 # 1365 "src/parser/parser_common.mly"
                         ( _1, _2, Ity.MaskVisible )
-# 14104 "plugins/coma/while_parser.ml"
+# 14104 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14140,7 +14140,7 @@ module Tables = struct
         let _v : 'tv_ret_cast = 
 # 1366 "src/parser/parser_common.mly"
                         ( _2, _3, Ity.MaskGhost )
-# 14143 "plugins/coma/while_parser.ml"
+# 14143 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14186,7 +14186,7 @@ module Tables = struct
         let _v : 'tv_ret_ghost = 
 # 1382 "src/parser/parser_common.mly"
                               ( [_1; _4], [Ity.MaskVisible; Ity.MaskGhost] )
-# 14189 "plugins/coma/while_parser.ml"
+# 14189 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14225,7 +14225,7 @@ module Tables = struct
         let _v : 'tv_ret_ghost = 
 # 1383 "src/parser/parser_common.mly"
                               ( _1::fst _3, Ity.MaskVisible::snd _3 )
-# 14228 "plugins/coma/while_parser.ml"
+# 14228 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14271,7 +14271,7 @@ module Tables = struct
         let _v : 'tv_ret_ghost = 
 # 1384 "src/parser/parser_common.mly"
                               ( _2::fst _4, Ity.MaskGhost::snd _4 )
-# 14274 "plugins/coma/while_parser.ml"
+# 14274 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14300,7 +14300,7 @@ module Tables = struct
 # 1370 "src/parser/parser_common.mly"
     ( let ats = ATstr Dterm.attr_w_unused_var_no :: id.id_ats in
       mk_pat (Pvar {id with id_ats = ats}) _startpos _endpos )
-# 14303 "plugins/coma/while_parser.ml"
+# 14303 "plugins/coma/while/while_parser.ml"
            : 'tv_ret_ident)
         in
         {
@@ -14329,7 +14329,7 @@ module Tables = struct
           (
 # 1373 "src/parser/parser_common.mly"
     ( mk_pat (Pvar (id_anonymous (floc _startpos _endpos))) _startpos _endpos )
-# 14332 "plugins/coma/while_parser.ml"
+# 14332 "plugins/coma/while/while_parser.ml"
            : 'tv_ret_ident)
         in
         {
@@ -14369,7 +14369,7 @@ module Tables = struct
         let _v : 'tv_ret_rest = 
 # 1387 "src/parser/parser_common.mly"
                               ( _1::fst _3, Ity.MaskVisible::snd _3 )
-# 14372 "plugins/coma/while_parser.ml"
+# 14372 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14415,7 +14415,7 @@ module Tables = struct
         let _v : 'tv_ret_rest = 
 # 1388 "src/parser/parser_common.mly"
                               ( _2::fst _4, Ity.MaskGhost::snd _4 )
-# 14418 "plugins/coma/while_parser.ml"
+# 14418 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14440,7 +14440,7 @@ module Tables = struct
         let _v : 'tv_ret_rest = 
 # 1389 "src/parser/parser_common.mly"
                               ( [_1], [Ity.MaskVisible] )
-# 14443 "plugins/coma/while_parser.ml"
+# 14443 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14472,7 +14472,7 @@ module Tables = struct
         let _v : 'tv_ret_rest = 
 # 1390 "src/parser/parser_common.mly"
                               ( [_2], [Ity.MaskGhost] )
-# 14475 "plugins/coma/while_parser.ml"
+# 14475 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14497,7 +14497,7 @@ module Tables = struct
         let _v : 'tv_return = 
 # 1376 "src/parser/parser_common.mly"
                               ( _1, Ity.MaskVisible )
-# 14500 "plugins/coma/while_parser.ml"
+# 14500 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14529,7 +14529,7 @@ module Tables = struct
         let _v : 'tv_return = 
 # 1377 "src/parser/parser_common.mly"
                               ( _2, Ity.MaskGhost )
-# 14532 "plugins/coma/while_parser.ml"
+# 14532 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14575,7 +14575,7 @@ module Tables = struct
         let _v : 'tv_return = 
 # 1378 "src/parser/parser_common.mly"
                               ( _3, Ity.MaskGhost )
-# 14578 "plugins/coma/while_parser.ml"
+# 14578 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14614,7 +14614,7 @@ module Tables = struct
         let _v : 'tv_return = 
 # 1379 "src/parser/parser_common.mly"
                               ( PTtuple (fst _2), Ity.MaskTuple (snd _2) )
-# 14617 "plugins/coma/while_parser.ml"
+# 14617 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14653,7 +14653,7 @@ module Tables = struct
         let _v : 'tv_return_named = 
 # 1356 "src/parser/parser_common.mly"
     ( _2 )
-# 14656 "plugins/coma/while_parser.ml"
+# 14656 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14697,7 +14697,7 @@ module Tables = struct
     ( mk_pat (Ptuple (List.map (fun (pat,_,_) -> pat) _2)) _startpos _endpos,
       PTtuple (List.map (fun (_,ty,_) -> ty) _2),
       Ity.MaskTuple (List.map (fun (_,_,mask) -> mask) _2) )
-# 14700 "plugins/coma/while_parser.ml"
+# 14700 "plugins/coma/while/while_parser.ml"
            : 'tv_return_named)
         in
         {
@@ -14726,7 +14726,7 @@ module Tables = struct
           (
 # 1362 "src/parser/parser_common.mly"
     ( let ty, mask = _1 in mk_pat Pwild _startpos _endpos, ty, mask )
-# 14729 "plugins/coma/while_parser.ml"
+# 14729 "plugins/coma/while/while_parser.ml"
            : 'tv_return_named)
         in
         {
@@ -14748,7 +14748,7 @@ module Tables = struct
           (
 # 1351 "src/parser/parser_common.mly"
                       ( mk_pat Pwild _startpos _endpos, None, Ity.MaskVisible )
-# 14751 "plugins/coma/while_parser.ml"
+# 14751 "plugins/coma/while/while_parser.ml"
            : 'tv_return_opt)
         in
         {
@@ -14781,7 +14781,7 @@ module Tables = struct
         let _v : 'tv_return_opt = 
 # 1352 "src/parser/parser_common.mly"
                       ( let pat, ty, mask = _2 in pat, Some ty, mask )
-# 14784 "plugins/coma/while_parser.ml"
+# 14784 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14806,7 +14806,7 @@ module Tables = struct
         let _v : 'tv_rightsq = 
 # 1576 "src/parser/parser_common.mly"
                   ( "" )
-# 14809 "plugins/coma/while_parser.ml"
+# 14809 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14827,7 +14827,7 @@ module Tables = struct
         let _1 : (
 # 299 "src/parser/parser_common.mly"
        (string)
-# 14830 "plugins/coma/while_parser.ml"
+# 14830 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -14835,7 +14835,7 @@ module Tables = struct
         let _v : 'tv_rightsq = 
 # 1577 "src/parser/parser_common.mly"
                   ( _1 )
-# 14838 "plugins/coma/while_parser.ml"
+# 14838 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -14877,7 +14877,7 @@ module Tables = struct
           (
 # 386 "src/parser/parser_common.mly"
     ( let loc = floc _startpos _endpos in (loc, _2, _3) )
-# 14880 "plugins/coma/while_parser.ml"
+# 14880 "plugins/coma/while/while_parser.ml"
            : 'tv_scope_head_parsing_only)
         in
         {
@@ -14904,12 +14904,12 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 14907 "plugins/coma/while_parser.ml"
+# 14907 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 14912 "plugins/coma/while_parser.ml"
+# 14912 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_expr_)
         in
         {
@@ -14945,13 +14945,13 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 14948 "plugins/coma/while_parser.ml"
+# 14948 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 14954 "plugins/coma/while_parser.ml"
+# 14954 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_expr_)
         in
         {
@@ -14991,7 +14991,7 @@ module Tables = struct
         let _v : 'tv_semicolon_list1_expr_ = 
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 14994 "plugins/coma/while_parser.ml"
+# 14994 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15031,17 +15031,17 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 15034 "plugins/coma/while_parser.ml"
+# 15034 "plugins/coma/while/while_parser.ml"
            in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15039 "plugins/coma/while_parser.ml"
+# 15039 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15044 "plugins/coma/while_parser.ml"
+# 15044 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_expr__)
         in
         {
@@ -15091,18 +15091,18 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 15094 "plugins/coma/while_parser.ml"
+# 15094 "plugins/coma/while/while_parser.ml"
             
           in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15100 "plugins/coma/while_parser.ml"
+# 15100 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15105 "plugins/coma/while_parser.ml"
+# 15105 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_expr__)
         in
         {
@@ -15157,12 +15157,12 @@ module Tables = struct
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15160 "plugins/coma/while_parser.ml"
+# 15160 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 15165 "plugins/coma/while_parser.ml"
+# 15165 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_expr__)
         in
         {
@@ -15203,17 +15203,17 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 15206 "plugins/coma/while_parser.ml"
+# 15206 "plugins/coma/while/while_parser.ml"
            in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15211 "plugins/coma/while_parser.ml"
+# 15211 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15216 "plugins/coma/while_parser.ml"
+# 15216 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_pattern__)
         in
         {
@@ -15263,18 +15263,18 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 15266 "plugins/coma/while_parser.ml"
+# 15266 "plugins/coma/while/while_parser.ml"
             
           in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15272 "plugins/coma/while_parser.ml"
+# 15272 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15277 "plugins/coma/while_parser.ml"
+# 15277 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_pattern__)
         in
         {
@@ -15329,12 +15329,12 @@ module Tables = struct
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15332 "plugins/coma/while_parser.ml"
+# 15332 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 15337 "plugins/coma/while_parser.ml"
+# 15337 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_pattern__)
         in
         {
@@ -15375,17 +15375,17 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 15378 "plugins/coma/while_parser.ml"
+# 15378 "plugins/coma/while/while_parser.ml"
            in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15383 "plugins/coma/while_parser.ml"
+# 15383 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15388 "plugins/coma/while_parser.ml"
+# 15388 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_term__)
         in
         {
@@ -15435,18 +15435,18 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 15438 "plugins/coma/while_parser.ml"
+# 15438 "plugins/coma/while/while_parser.ml"
             
           in
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15444 "plugins/coma/while_parser.ml"
+# 15444 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15449 "plugins/coma/while_parser.ml"
+# 15449 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_term__)
         in
         {
@@ -15501,12 +15501,12 @@ module Tables = struct
           let x = 
 # 180 "<standard.mly>"
     ( (x, y) )
-# 15504 "plugins/coma/while_parser.ml"
+# 15504 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 15509 "plugins/coma/while_parser.ml"
+# 15509 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_separated_pair_lqualid_EQUAL_term__)
         in
         {
@@ -15533,12 +15533,12 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 15536 "plugins/coma/while_parser.ml"
+# 15536 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15541 "plugins/coma/while_parser.ml"
+# 15541 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_term_)
         in
         {
@@ -15574,13 +15574,13 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 15577 "plugins/coma/while_parser.ml"
+# 15577 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15583 "plugins/coma/while_parser.ml"
+# 15583 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_term_)
         in
         {
@@ -15620,7 +15620,7 @@ module Tables = struct
         let _v : 'tv_semicolon_list1_term_ = 
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 15623 "plugins/coma/while_parser.ml"
+# 15623 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15646,12 +15646,12 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 15649 "plugins/coma/while_parser.ml"
+# 15649 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15654 "plugins/coma/while_parser.ml"
+# 15654 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_type_field_)
         in
         {
@@ -15687,13 +15687,13 @@ module Tables = struct
             
 # 126 "<standard.mly>"
     ( Some x )
-# 15690 "plugins/coma/while_parser.ml"
+# 15690 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1633 "src/parser/parser_common.mly"
                                               ( [x] )
-# 15696 "plugins/coma/while_parser.ml"
+# 15696 "plugins/coma/while/while_parser.ml"
            : 'tv_semicolon_list1_type_field_)
         in
         {
@@ -15733,7 +15733,7 @@ module Tables = struct
         let _v : 'tv_semicolon_list1_type_field_ = 
 # 1634 "src/parser/parser_common.mly"
                                               ( x :: xl )
-# 15736 "plugins/coma/while_parser.ml"
+# 15736 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15758,7 +15758,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_comma_list1_single_term__ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 15761 "plugins/coma/while_parser.ml"
+# 15761 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15797,7 +15797,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_comma_list1_single_term__ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 15800 "plugins/coma/while_parser.ml"
+# 15800 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15822,7 +15822,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_exn_handler_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 15825 "plugins/coma/while_parser.ml"
+# 15825 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15861,7 +15861,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_exn_handler_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 15864 "plugins/coma/while_parser.ml"
+# 15864 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15886,7 +15886,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_ind_case_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 15889 "plugins/coma/while_parser.ml"
+# 15889 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15925,7 +15925,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_ind_case_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 15928 "plugins/coma/while_parser.ml"
+# 15928 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15950,7 +15950,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_match_case_term__ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 15953 "plugins/coma/while_parser.ml"
+# 15953 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -15989,7 +15989,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_match_case_term__ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 15992 "plugins/coma/while_parser.ml"
+# 15992 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16014,7 +16014,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_raises_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16017 "plugins/coma/while_parser.ml"
+# 16017 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16053,7 +16053,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_raises_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16056 "plugins/coma/while_parser.ml"
+# 16056 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16078,7 +16078,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_type_case_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16081 "plugins/coma/while_parser.ml"
+# 16081 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16117,7 +16117,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_BAR_type_case_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16120 "plugins/coma/while_parser.ml"
+# 16120 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16142,7 +16142,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_alias_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16145 "plugins/coma/while_parser.ml"
+# 16145 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16181,7 +16181,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_alias_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16184 "plugins/coma/while_parser.ml"
+# 16184 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16206,7 +16206,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_lqualid_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16209 "plugins/coma/while_parser.ml"
+# 16209 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16245,7 +16245,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_lqualid_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16248 "plugins/coma/while_parser.ml"
+# 16248 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16270,7 +16270,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_meta_arg_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16273 "plugins/coma/while_parser.ml"
+# 16273 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16309,7 +16309,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_meta_arg_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16312 "plugins/coma/while_parser.ml"
+# 16312 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16334,7 +16334,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_mk_pat_pat_uni___ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16337 "plugins/coma/while_parser.ml"
+# 16337 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16373,7 +16373,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_mk_pat_pat_uni___ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16376 "plugins/coma/while_parser.ml"
+# 16376 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16398,7 +16398,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_quant_vars_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16401 "plugins/coma/while_parser.ml"
+# 16401 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16437,7 +16437,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_quant_vars_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16440 "plugins/coma/while_parser.ml"
+# 16440 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16462,7 +16462,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_ret_cast_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16465 "plugins/coma/while_parser.ml"
+# 16465 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16501,7 +16501,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_ret_cast_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16504 "plugins/coma/while_parser.ml"
+# 16504 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16526,7 +16526,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_clone_subst_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16529 "plugins/coma/while_parser.ml"
+# 16529 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16565,7 +16565,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_clone_subst_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16568 "plugins/coma/while_parser.ml"
+# 16568 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16590,7 +16590,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_term_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16593 "plugins/coma/while_parser.ml"
+# 16593 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16629,7 +16629,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_term_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16632 "plugins/coma/while_parser.ml"
+# 16632 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16654,7 +16654,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_variant_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16657 "plugins/coma/while_parser.ml"
+# 16657 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16693,7 +16693,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_single_variant_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16696 "plugins/coma/while_parser.ml"
+# 16696 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16718,7 +16718,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_ty_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16721 "plugins/coma/while_parser.ml"
+# 16721 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16757,7 +16757,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_ty_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16760 "plugins/coma/while_parser.ml"
+# 16760 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16782,7 +16782,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_use_as_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16785 "plugins/coma/while_parser.ml"
+# 16785 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16821,7 +16821,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_use_as_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16824 "plugins/coma/while_parser.ml"
+# 16824 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16846,7 +16846,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_xsymbol_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16849 "plugins/coma/while_parser.ml"
+# 16849 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16885,7 +16885,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_COMMA_xsymbol_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16888 "plugins/coma/while_parser.ml"
+# 16888 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16910,7 +16910,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_inductive_decl_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16913 "plugins/coma/while_parser.ml"
+# 16913 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16949,7 +16949,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_inductive_decl_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 16952 "plugins/coma/while_parser.ml"
+# 16952 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -16974,7 +16974,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_rec_defn_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 16977 "plugins/coma/while_parser.ml"
+# 16977 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17013,7 +17013,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_rec_defn_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 17016 "plugins/coma/while_parser.ml"
+# 17016 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17038,7 +17038,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_type_decl_ = 
 # 250 "<standard.mly>"
     ( [ x ] )
-# 17041 "plugins/coma/while_parser.ml"
+# 17041 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17077,7 +17077,7 @@ module Tables = struct
         let _v : 'tv_separated_nonempty_list_WITH_type_decl_ = 
 # 253 "<standard.mly>"
     ( x :: xs )
-# 17080 "plugins/coma/while_parser.ml"
+# 17080 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17102,7 +17102,7 @@ module Tables = struct
         let _v : 'tv_seq_expr = 
 # 954 "src/parser/parser_common.mly"
                                   ( _1 )
-# 17105 "plugins/coma/while_parser.ml"
+# 17105 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17134,7 +17134,7 @@ module Tables = struct
         let _v : 'tv_seq_expr = 
 # 955 "src/parser/parser_common.mly"
                                   ( _1 )
-# 17137 "plugins/coma/while_parser.ml"
+# 17137 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17176,7 +17176,7 @@ module Tables = struct
           (
 # 957 "src/parser/parser_common.mly"
     ( mk_expr (Esequence (_1, _3)) _startpos _endpos )
-# 17179 "plugins/coma/while_parser.ml"
+# 17179 "plugins/coma/while/while_parser.ml"
            : 'tv_seq_expr)
         in
         {
@@ -17202,7 +17202,7 @@ module Tables = struct
         let _v : 'tv_sident = 
 # 1534 "src/parser/parser_common.mly"
                   ( _1 )
-# 17205 "plugins/coma/while_parser.ml"
+# 17205 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17227,7 +17227,7 @@ module Tables = struct
         let _v : 'tv_sident = 
 # 1535 "src/parser/parser_common.mly"
                   ( _1 )
-# 17230 "plugins/coma/while_parser.ml"
+# 17230 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17248,7 +17248,7 @@ module Tables = struct
         let _1 : (
 # 295 "src/parser/parser_common.mly"
        (string)
-# 17251 "plugins/coma/while_parser.ml"
+# 17251 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -17259,7 +17259,7 @@ module Tables = struct
           (
 # 1536 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 17262 "plugins/coma/while_parser.ml"
+# 17262 "plugins/coma/while/while_parser.ml"
            : 'tv_sident)
         in
         {
@@ -17313,7 +17313,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 414 "src/parser/parser_common.mly"
                                 ( CStsym  (_2,_3,_5) )
-# 17316 "plugins/coma/while_parser.ml"
+# 17316 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17345,7 +17345,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 415 "src/parser/parser_common.mly"
                                 ( CStsym  (_2, [], PTtyapp (_2, [])) )
-# 17348 "plugins/coma/while_parser.ml"
+# 17348 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17391,7 +17391,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 416 "src/parser/parser_common.mly"
                                 ( CSfsym  (_2,_4) )
-# 17394 "plugins/coma/while_parser.ml"
+# 17394 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17423,7 +17423,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 417 "src/parser/parser_common.mly"
                                 ( CSfsym  (_2,_2) )
-# 17426 "plugins/coma/while_parser.ml"
+# 17426 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17469,7 +17469,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 418 "src/parser/parser_common.mly"
                                 ( CSfsym  (_2,_4) )
-# 17472 "plugins/coma/while_parser.ml"
+# 17472 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17501,7 +17501,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 419 "src/parser/parser_common.mly"
                                 ( CSfsym  (_2,_2) )
-# 17504 "plugins/coma/while_parser.ml"
+# 17504 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17547,7 +17547,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 420 "src/parser/parser_common.mly"
                                 ( CSpsym  (_2,_4) )
-# 17550 "plugins/coma/while_parser.ml"
+# 17550 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17579,7 +17579,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 421 "src/parser/parser_common.mly"
                                 ( CSpsym  (_2,_2) )
-# 17582 "plugins/coma/while_parser.ml"
+# 17582 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17625,7 +17625,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 422 "src/parser/parser_common.mly"
                                 ( CSvsym  (_2,_4) )
-# 17628 "plugins/coma/while_parser.ml"
+# 17628 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17657,7 +17657,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 423 "src/parser/parser_common.mly"
                                 ( CSvsym  (_2,_2) )
-# 17660 "plugins/coma/while_parser.ml"
+# 17660 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17703,7 +17703,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 424 "src/parser/parser_common.mly"
                                 ( CSxsym  (_2,_4) )
-# 17706 "plugins/coma/while_parser.ml"
+# 17706 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17735,7 +17735,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 425 "src/parser/parser_common.mly"
                                 ( CSxsym  (_2,_2) )
-# 17738 "plugins/coma/while_parser.ml"
+# 17738 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17767,7 +17767,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 426 "src/parser/parser_common.mly"
                                 ( CSaxiom (_2) )
-# 17770 "plugins/coma/while_parser.ml"
+# 17770 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17799,7 +17799,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 427 "src/parser/parser_common.mly"
                                 ( CSlemma (_2) )
-# 17802 "plugins/coma/while_parser.ml"
+# 17802 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17831,7 +17831,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 428 "src/parser/parser_common.mly"
                                 ( CSgoal  (_2) )
-# 17834 "plugins/coma/while_parser.ml"
+# 17834 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17863,7 +17863,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 429 "src/parser/parser_common.mly"
                                 ( CSprop  (Decl.Paxiom) )
-# 17866 "plugins/coma/while_parser.ml"
+# 17866 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17895,7 +17895,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 430 "src/parser/parser_common.mly"
                                 ( CSprop  (Decl.Plemma) )
-# 17898 "plugins/coma/while_parser.ml"
+# 17898 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17927,7 +17927,7 @@ module Tables = struct
         let _v : 'tv_single_clone_subst = 
 # 431 "src/parser/parser_common.mly"
                                 ( CSprop  (Decl.Pgoal) )
-# 17930 "plugins/coma/while_parser.ml"
+# 17930 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17952,7 +17952,7 @@ module Tables = struct
         let _v : 'tv_single_expr = 
 # 1015 "src/parser/parser_common.mly"
                                         ( e )
-# 17955 "plugins/coma/while_parser.ml"
+# 17955 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -17978,7 +17978,7 @@ module Tables = struct
 # 1019 "src/parser/parser_common.mly"
     ( match _1 with (* break the infix relation chain *)
       | Einfix (l,o,r) -> Einnfix (l,o,r) | d -> d )
-# 17981 "plugins/coma/while_parser.ml"
+# 17981 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18017,7 +18017,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1022 "src/parser/parser_common.mly"
     ( Eand (_1, _3) )
-# 18020 "plugins/coma/while_parser.ml"
+# 18020 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18056,7 +18056,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1024 "src/parser/parser_common.mly"
     ( Eor (_1, _3) )
-# 18059 "plugins/coma/while_parser.ml"
+# 18059 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18088,7 +18088,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1026 "src/parser/parser_common.mly"
     ( Enot _2 )
-# 18091 "plugins/coma/while_parser.ml"
+# 18091 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18120,7 +18120,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1028 "src/parser/parser_common.mly"
     ( Eidapp (Qident _1, [_2]) )
-# 18123 "plugins/coma/while_parser.ml"
+# 18123 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18145,7 +18145,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1030 "src/parser/parser_common.mly"
     ( Econst _1 )
-# 18148 "plugins/coma/while_parser.ml"
+# 18148 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18179,7 +18179,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 18182 "plugins/coma/while_parser.ml"
+# 18182 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_expr = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -18192,13 +18192,13 @@ module Tables = struct
             
 # 1595 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 18195 "plugins/coma/while_parser.ml"
+# 18195 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1032 "src/parser/parser_common.mly"
     ( Einfix (l,o,r) )
-# 18201 "plugins/coma/while_parser.ml"
+# 18201 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18242,13 +18242,13 @@ module Tables = struct
             
 # 1596 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "=")  _startpos _endpos )
-# 18245 "plugins/coma/while_parser.ml"
+# 18245 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1032 "src/parser/parser_common.mly"
     ( Einfix (l,o,r) )
-# 18251 "plugins/coma/while_parser.ml"
+# 18251 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18292,13 +18292,13 @@ module Tables = struct
             
 # 1597 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "<>") _startpos _endpos )
-# 18295 "plugins/coma/while_parser.ml"
+# 18295 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1032 "src/parser/parser_common.mly"
     ( Einfix (l,o,r) )
-# 18301 "plugins/coma/while_parser.ml"
+# 18301 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18342,13 +18342,13 @@ module Tables = struct
             
 # 1598 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "<")  _startpos _endpos )
-# 18345 "plugins/coma/while_parser.ml"
+# 18345 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1032 "src/parser/parser_common.mly"
     ( Einfix (l,o,r) )
-# 18351 "plugins/coma/while_parser.ml"
+# 18351 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18392,13 +18392,13 @@ module Tables = struct
             
 # 1599 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix ">")  _startpos _endpos )
-# 18395 "plugins/coma/while_parser.ml"
+# 18395 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1032 "src/parser/parser_common.mly"
     ( Einfix (l,o,r) )
-# 18401 "plugins/coma/while_parser.ml"
+# 18401 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18433,7 +18433,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 18436 "plugins/coma/while_parser.ml"
+# 18436 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_expr = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -18446,13 +18446,13 @@ module Tables = struct
             
 # 1602 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 18449 "plugins/coma/while_parser.ml"
+# 18449 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1034 "src/parser/parser_common.mly"
     ( Eidapp (Qident o, [l;r]) )
-# 18455 "plugins/coma/while_parser.ml"
+# 18455 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18487,7 +18487,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 18490 "plugins/coma/while_parser.ml"
+# 18490 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_expr = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -18500,13 +18500,13 @@ module Tables = struct
             
 # 1603 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 18503 "plugins/coma/while_parser.ml"
+# 18503 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1034 "src/parser/parser_common.mly"
     ( Eidapp (Qident o, [l;r]) )
-# 18509 "plugins/coma/while_parser.ml"
+# 18509 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18541,7 +18541,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 18544 "plugins/coma/while_parser.ml"
+# 18544 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_expr = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -18554,13 +18554,13 @@ module Tables = struct
             
 # 1604 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 18557 "plugins/coma/while_parser.ml"
+# 18557 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1034 "src/parser/parser_common.mly"
     ( Eidapp (Qident o, [l;r]) )
-# 18563 "plugins/coma/while_parser.ml"
+# 18563 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18604,13 +18604,13 @@ module Tables = struct
             
 # 1605 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "-")  _startpos _endpos )
-# 18607 "plugins/coma/while_parser.ml"
+# 18607 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 1034 "src/parser/parser_common.mly"
     ( Eidapp (Qident o, [l;r]) )
-# 18613 "plugins/coma/while_parser.ml"
+# 18613 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18646,7 +18646,7 @@ module Tables = struct
 # 1036 "src/parser/parser_common.mly"
     ( let join f (a,_,e) = mk_expr (Eapply (f,a)) _startpos e in
       (List.fold_left join _1 _2).expr_desc )
-# 18649 "plugins/coma/while_parser.ml"
+# 18649 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18707,7 +18707,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1039 "src/parser/parser_common.mly"
     ( Eif (_2, _4, _6) )
-# 18710 "plugins/coma/while_parser.ml"
+# 18710 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18756,7 +18756,7 @@ module Tables = struct
           (
 # 1041 "src/parser/parser_common.mly"
     ( Eif (_2, _4, mk_expr (Etuple []) _startpos _endpos) )
-# 18759 "plugins/coma/while_parser.ml"
+# 18759 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -18839,7 +18839,7 @@ module Tables = struct
       let pat = if ghost _2 then push _4 else _4 in
       let loc = floc _startpos__3_ _endpos__3_ in
       simplify_let_pattern ~loc _3 (apply_partial _2 _6) pat _8 )
-# 18842 "plugins/coma/while_parser.ml"
+# 18842 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18906,7 +18906,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1053 "src/parser/parser_common.mly"
     ( Elet (_4, ghost _2, _3, apply_partial _2 _5, _7) )
-# 18909 "plugins/coma/while_parser.ml"
+# 18909 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -18973,7 +18973,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1055 "src/parser/parser_common.mly"
     ( Elet (_4, ghost _2, _3, apply_partial _2 _5, _7) )
-# 18976 "plugins/coma/while_parser.ml"
+# 18976 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19040,7 +19040,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1057 "src/parser/parser_common.mly"
     ( Elet (_4, ghost _2, _3, apply_partial _2 _5, _7) )
-# 19043 "plugins/coma/while_parser.ml"
+# 19043 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19109,7 +19109,7 @@ module Tables = struct
     ( let rf = mk_expr Eref _startpos__3_ _endpos__3_ in
       let ee = { _5 with expr_desc = Eapply (rf, _5) } in
       Elet (_4, ghost _2, Expr.RKnone, apply_partial _2 ee, _7) )
-# 19112 "plugins/coma/while_parser.ml"
+# 19112 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19162,7 +19162,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1063 "src/parser/parser_common.mly"
     ( Erec (_3, _5) )
-# 19165 "plugins/coma/while_parser.ml"
+# 19165 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19228,7 +19228,7 @@ module Tables = struct
       let e = { _6 with expr_desc = Eoptexn (id, Ity.MaskVisible, _6) } in
       let p = mk_pat Pwild _startpos _endpos in
       Efun (_2, None, p, Ity.MaskVisible, spec_union _3 _5, e) )
-# 19231 "plugins/coma/while_parser.ml"
+# 19231 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -19285,7 +19285,7 @@ module Tables = struct
       let spec = { spec with sp_pre = spec.sp_pre @ pre } in
       let p = mk_pat Pwild _startpos _endpos in
       Eany ([], Expr.RKnone, Some ty, p, mask, spec) )
-# 19288 "plugins/coma/while_parser.ml"
+# 19288 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -19353,7 +19353,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1086 "src/parser/parser_common.mly"
     ( Elet (_4, ghost _2, _3, apply_partial _2 _5, _7) )
-# 19356 "plugins/coma/while_parser.ml"
+# 19356 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19420,7 +19420,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1088 "src/parser/parser_common.mly"
     ( Elet (_4, ghost _2, _3, apply_partial _2 _5, _7) )
-# 19423 "plugins/coma/while_parser.ml"
+# 19423 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19489,7 +19489,7 @@ module Tables = struct
     ( let rf = mk_expr Eref _startpos__3_ _endpos__3_ in
       let ee = { _5 with expr_desc = Eapply (rf, _5) } in
       Elet (_4, ghost _2, Expr.RKnone, apply_partial _2 ee, _7) )
-# 19492 "plugins/coma/while_parser.ml"
+# 19492 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19546,7 +19546,7 @@ module Tables = struct
         [mk_pat Pwild _startpos__3_ _endpos__3_,
          mk_expr Eabsurd _startpos__3_ _endpos__3_] else bl in
       Ematch (_2, bl, xl) )
-# 19549 "plugins/coma/while_parser.ml"
+# 19549 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19592,7 +19592,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1100 "src/parser/parser_common.mly"
     ( Eexn (_2, PTtuple [], Ity.MaskVisible, _4) )
-# 19595 "plugins/coma/while_parser.ml"
+# 19595 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19645,7 +19645,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1102 "src/parser/parser_common.mly"
     ( Eexn (_2, fst _3, snd _3, _5) )
-# 19648 "plugins/coma/while_parser.ml"
+# 19648 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19711,7 +19711,7 @@ module Tables = struct
             Eoptexn (id, Ity.MaskVisible, e)
         | d -> d in
       Elabel (id, over_loop e) )
-# 19714 "plugins/coma/while_parser.ml"
+# 19714 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -19778,7 +19778,7 @@ module Tables = struct
       let e = { _5 with expr_desc = Eoptexn (id_c, Ity.MaskVisible, _5) } in
       let e = mk_expr (Ewhile (_2, fst _4, snd _4, e)) _startpos _endpos in
       Eoptexn (id_b, Ity.MaskVisible, e) )
-# 19781 "plugins/coma/while_parser.ml"
+# 19781 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -19874,7 +19874,7 @@ module Tables = struct
       let e = { _9 with expr_desc = Eoptexn (id_c, Ity.MaskVisible, _9) } in
       let e = mk_expr (Efor (_2, _4, _5, _6, _8, e)) _startpos _endpos in
       Eoptexn (id_b, Ity.MaskVisible, e) )
-# 19877 "plugins/coma/while_parser.ml"
+# 19877 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -19985,7 +19985,7 @@ module Tables = struct
       let e = mk (Ematch (e, [], [q "Done", None, unit])) in
       let create = mk (Eidapp (q "create", [_4])) in
       Elet (_7, false, Expr.RKnone, create, e) )
-# 19988 "plugins/coma/while_parser.ml"
+# 19988 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20011,7 +20011,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1153 "src/parser/parser_common.mly"
     ( Eabsurd )
-# 20014 "plugins/coma/while_parser.ml"
+# 20014 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20050,7 +20050,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1155 "src/parser/parser_common.mly"
     ( Eraise (_2, _3) )
-# 20053 "plugins/coma/while_parser.ml"
+# 20053 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20103,7 +20103,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1157 "src/parser/parser_common.mly"
     ( Eraise (_3, _4) )
-# 20106 "plugins/coma/while_parser.ml"
+# 20106 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20129,13 +20129,13 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 20132 "plugins/coma/while_parser.ml"
+# 20132 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1159 "src/parser/parser_common.mly"
     ( let id = mk_id return_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, _2) )
-# 20138 "plugins/coma/while_parser.ml"
+# 20138 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20169,13 +20169,13 @@ module Tables = struct
           let _2 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 20172 "plugins/coma/while_parser.ml"
+# 20172 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1159 "src/parser/parser_common.mly"
     ( let id = mk_id return_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, _2) )
-# 20178 "plugins/coma/while_parser.ml"
+# 20178 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20202,7 +20202,7 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 20205 "plugins/coma/while_parser.ml"
+# 20205 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1162 "src/parser/parser_common.mly"
@@ -20210,7 +20210,7 @@ module Tables = struct
         | Some id -> { id with id_str = id.id_str ^ break_id }
         | None -> mk_id break_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, None) )
-# 20213 "plugins/coma/while_parser.ml"
+# 20213 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20244,7 +20244,7 @@ module Tables = struct
           let _2 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 20247 "plugins/coma/while_parser.ml"
+# 20247 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1162 "src/parser/parser_common.mly"
@@ -20252,7 +20252,7 @@ module Tables = struct
         | Some id -> { id with id_str = id.id_str ^ break_id }
         | None -> mk_id break_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, None) )
-# 20255 "plugins/coma/while_parser.ml"
+# 20255 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20279,7 +20279,7 @@ module Tables = struct
           let _2 = 
 # 123 "<standard.mly>"
     ( None )
-# 20282 "plugins/coma/while_parser.ml"
+# 20282 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1167 "src/parser/parser_common.mly"
@@ -20287,7 +20287,7 @@ module Tables = struct
         | Some id -> { id with id_str = id.id_str ^ continue_id }
         | None -> mk_id continue_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, None) )
-# 20290 "plugins/coma/while_parser.ml"
+# 20290 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20321,7 +20321,7 @@ module Tables = struct
           let _2 = 
 # 126 "<standard.mly>"
     ( Some x )
-# 20324 "plugins/coma/while_parser.ml"
+# 20324 "plugins/coma/while/while_parser.ml"
            in
           (
 # 1167 "src/parser/parser_common.mly"
@@ -20329,7 +20329,7 @@ module Tables = struct
         | Some id -> { id with id_str = id.id_str ^ continue_id }
         | None -> mk_id continue_id _startpos__1_ _endpos__1_ in
       Eraise (Qident id, None) )
-# 20332 "plugins/coma/while_parser.ml"
+# 20332 "plugins/coma/while/while_parser.ml"
            : 'tv_single_expr_)
         in
         {
@@ -20383,7 +20383,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1172 "src/parser/parser_common.mly"
     ( Ematch (_2, [], _4) )
-# 20386 "plugins/coma/while_parser.ml"
+# 20386 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20415,7 +20415,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1174 "src/parser/parser_common.mly"
     ( Eghost _2 )
-# 20418 "plugins/coma/while_parser.ml"
+# 20418 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20468,7 +20468,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1176 "src/parser/parser_common.mly"
     ( Eassert (snd _1, name_term _2 (fst _1) _4) )
-# 20471 "plugins/coma/while_parser.ml"
+# 20471 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20500,7 +20500,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1178 "src/parser/parser_common.mly"
     ( Eattr (_1, _2) )
-# 20503 "plugins/coma/while_parser.ml"
+# 20503 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20532,7 +20532,7 @@ module Tables = struct
         let _v : 'tv_single_expr_ = 
 # 1180 "src/parser/parser_common.mly"
     ( Ecast (_1, _2) )
-# 20535 "plugins/coma/while_parser.ml"
+# 20535 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20585,7 +20585,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1297 "src/parser/parser_common.mly"
     ( { empty_spec with sp_pre = [name_term _2 "Requires" _4] } )
-# 20588 "plugins/coma/while_parser.ml"
+# 20588 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20639,7 +20639,7 @@ module Tables = struct
 # 1299 "src/parser/parser_common.mly"
     ( let bindings = List.map (fun (p, t) -> p, name_term _2 "Ensures" t) _4 in
       { empty_spec with sp_post = [floc _startpos__4_ _endpos__4_, bindings] } )
-# 20642 "plugins/coma/while_parser.ml"
+# 20642 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20685,7 +20685,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1302 "src/parser/parser_common.mly"
     ( { empty_spec with sp_post = [floc _startpos__3_ _endpos__3_, _3] } )
-# 20688 "plugins/coma/while_parser.ml"
+# 20688 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20731,7 +20731,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1304 "src/parser/parser_common.mly"
     ( { empty_spec with sp_xpost = [floc _startpos__3_ _endpos__3_, _3] } )
-# 20734 "plugins/coma/while_parser.ml"
+# 20734 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20777,7 +20777,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1306 "src/parser/parser_common.mly"
     ( { empty_spec with sp_reads = _3; sp_checkrw = true } )
-# 20780 "plugins/coma/while_parser.ml"
+# 20780 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20823,7 +20823,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1308 "src/parser/parser_common.mly"
     ( { empty_spec with sp_writes = _3; sp_checkrw = true } )
-# 20826 "plugins/coma/while_parser.ml"
+# 20826 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20869,7 +20869,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1310 "src/parser/parser_common.mly"
     ( { empty_spec with sp_alias = _3; sp_checkrw = true } )
-# 20872 "plugins/coma/while_parser.ml"
+# 20872 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20915,7 +20915,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1312 "src/parser/parser_common.mly"
     ( { empty_spec with sp_xpost = [floc _startpos__3_ _endpos__3_, _3] } )
-# 20918 "plugins/coma/while_parser.ml"
+# 20918 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20940,7 +20940,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1314 "src/parser/parser_common.mly"
     ( { empty_spec with sp_diverge = true } )
-# 20943 "plugins/coma/while_parser.ml"
+# 20943 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20965,7 +20965,7 @@ module Tables = struct
         let _v : 'tv_single_spec = 
 # 1316 "src/parser/parser_common.mly"
     ( { empty_spec with sp_variant = _1 } )
-# 20968 "plugins/coma/while_parser.ml"
+# 20968 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -20990,7 +20990,7 @@ module Tables = struct
         let _v : 'tv_single_term = 
 # 722 "src/parser/parser_common.mly"
                                                ( t )
-# 20993 "plugins/coma/while_parser.ml"
+# 20993 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21018,7 +21018,7 @@ module Tables = struct
       | Tinfix (l,o,r) -> Tinnfix (l,o,r)
       | Tbinop (l,o,r) -> Tbinnop (l,o,r)
       | d -> d )
-# 21021 "plugins/coma/while_parser.ml"
+# 21021 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21050,7 +21050,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 731 "src/parser/parser_common.mly"
     ( Tnot _2 )
-# 21053 "plugins/coma/while_parser.ml"
+# 21053 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21082,7 +21082,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 733 "src/parser/parser_common.mly"
     ( Tat (_2, mk_id Dexpr.old_label _startpos__1_ _endpos__1_) )
-# 21085 "plugins/coma/while_parser.ml"
+# 21085 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21121,7 +21121,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 735 "src/parser/parser_common.mly"
     ( Tat (_1, _3) )
-# 21124 "plugins/coma/while_parser.ml"
+# 21124 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21153,7 +21153,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 737 "src/parser/parser_common.mly"
     ( Tidapp (Qident _1, [_2]) )
-# 21156 "plugins/coma/while_parser.ml"
+# 21156 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21178,7 +21178,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 739 "src/parser/parser_common.mly"
     ( Tconst _1 )
-# 21181 "plugins/coma/while_parser.ml"
+# 21181 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -21218,12 +21218,12 @@ module Tables = struct
           let o = 
 # 855 "src/parser/parser_common.mly"
           ( Dterm.DTimplies )
-# 21221 "plugins/coma/while_parser.ml"
+# 21221 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21226 "plugins/coma/while_parser.ml"
+# 21226 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21264,12 +21264,12 @@ module Tables = struct
           let o = 
 # 856 "src/parser/parser_common.mly"
           ( Dterm.DTiff )
-# 21267 "plugins/coma/while_parser.ml"
+# 21267 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21272 "plugins/coma/while_parser.ml"
+# 21272 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21310,12 +21310,12 @@ module Tables = struct
           let o = 
 # 857 "src/parser/parser_common.mly"
           ( Dterm.DTor )
-# 21313 "plugins/coma/while_parser.ml"
+# 21313 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21318 "plugins/coma/while_parser.ml"
+# 21318 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21356,12 +21356,12 @@ module Tables = struct
           let o = 
 # 858 "src/parser/parser_common.mly"
           ( Dterm.DTor_asym )
-# 21359 "plugins/coma/while_parser.ml"
+# 21359 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21364 "plugins/coma/while_parser.ml"
+# 21364 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21402,12 +21402,12 @@ module Tables = struct
           let o = 
 # 859 "src/parser/parser_common.mly"
           ( Dterm.DTand )
-# 21405 "plugins/coma/while_parser.ml"
+# 21405 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21410 "plugins/coma/while_parser.ml"
+# 21410 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21448,12 +21448,12 @@ module Tables = struct
           let o = 
 # 860 "src/parser/parser_common.mly"
           ( Dterm.DTand_asym )
-# 21451 "plugins/coma/while_parser.ml"
+# 21451 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21456 "plugins/coma/while_parser.ml"
+# 21456 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21494,12 +21494,12 @@ module Tables = struct
           let o = 
 # 861 "src/parser/parser_common.mly"
           ( Dterm.DTby )
-# 21497 "plugins/coma/while_parser.ml"
+# 21497 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21502 "plugins/coma/while_parser.ml"
+# 21502 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21540,12 +21540,12 @@ module Tables = struct
           let o = 
 # 862 "src/parser/parser_common.mly"
           ( Dterm.DTso )
-# 21543 "plugins/coma/while_parser.ml"
+# 21543 "plugins/coma/while/while_parser.ml"
            in
           (
 # 741 "src/parser/parser_common.mly"
     ( Tbinop (l, o, r) )
-# 21548 "plugins/coma/while_parser.ml"
+# 21548 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21580,7 +21580,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 21583 "plugins/coma/while_parser.ml"
+# 21583 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_term = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -21593,13 +21593,13 @@ module Tables = struct
             
 # 1595 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 21596 "plugins/coma/while_parser.ml"
+# 21596 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 743 "src/parser/parser_common.mly"
     ( Tinfix (l, o, r) )
-# 21602 "plugins/coma/while_parser.ml"
+# 21602 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21643,13 +21643,13 @@ module Tables = struct
             
 # 1596 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "=")  _startpos _endpos )
-# 21646 "plugins/coma/while_parser.ml"
+# 21646 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 743 "src/parser/parser_common.mly"
     ( Tinfix (l, o, r) )
-# 21652 "plugins/coma/while_parser.ml"
+# 21652 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21693,13 +21693,13 @@ module Tables = struct
             
 # 1597 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "<>") _startpos _endpos )
-# 21696 "plugins/coma/while_parser.ml"
+# 21696 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 743 "src/parser/parser_common.mly"
     ( Tinfix (l, o, r) )
-# 21702 "plugins/coma/while_parser.ml"
+# 21702 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21743,13 +21743,13 @@ module Tables = struct
             
 # 1598 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "<")  _startpos _endpos )
-# 21746 "plugins/coma/while_parser.ml"
+# 21746 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 743 "src/parser/parser_common.mly"
     ( Tinfix (l, o, r) )
-# 21752 "plugins/coma/while_parser.ml"
+# 21752 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21793,13 +21793,13 @@ module Tables = struct
             
 # 1599 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix ">")  _startpos _endpos )
-# 21796 "plugins/coma/while_parser.ml"
+# 21796 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 743 "src/parser/parser_common.mly"
     ( Tinfix (l, o, r) )
-# 21802 "plugins/coma/while_parser.ml"
+# 21802 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21834,7 +21834,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 21837 "plugins/coma/while_parser.ml"
+# 21837 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_term = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -21847,13 +21847,13 @@ module Tables = struct
             
 # 1602 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 21850 "plugins/coma/while_parser.ml"
+# 21850 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 745 "src/parser/parser_common.mly"
     ( Tidapp (Qident o, [l; r]) )
-# 21856 "plugins/coma/while_parser.ml"
+# 21856 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21888,7 +21888,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 21891 "plugins/coma/while_parser.ml"
+# 21891 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_term = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -21901,13 +21901,13 @@ module Tables = struct
             
 # 1603 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 21904 "plugins/coma/while_parser.ml"
+# 21904 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 745 "src/parser/parser_common.mly"
     ( Tidapp (Qident o, [l; r]) )
-# 21910 "plugins/coma/while_parser.ml"
+# 21910 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -21942,7 +21942,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 21945 "plugins/coma/while_parser.ml"
+# 21945 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let l : 'tv_single_term = Obj.magic l in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
@@ -21955,13 +21955,13 @@ module Tables = struct
             
 # 1604 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix o)    _startpos _endpos )
-# 21958 "plugins/coma/while_parser.ml"
+# 21958 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 745 "src/parser/parser_common.mly"
     ( Tidapp (Qident o, [l; r]) )
-# 21964 "plugins/coma/while_parser.ml"
+# 21964 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -22005,13 +22005,13 @@ module Tables = struct
             
 # 1605 "src/parser/parser_common.mly"
             ( mk_id (Ident.op_infix "-")  _startpos _endpos )
-# 22008 "plugins/coma/while_parser.ml"
+# 22008 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 745 "src/parser/parser_common.mly"
     ( Tidapp (Qident o, [l; r]) )
-# 22014 "plugins/coma/while_parser.ml"
+# 22014 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -22047,7 +22047,7 @@ module Tables = struct
 # 747 "src/parser/parser_common.mly"
     ( let join f (a,_,e) = mk_term (Tapply (f,a)) _startpos e in
       (List.fold_left join _1 _2).term_desc )
-# 22050 "plugins/coma/while_parser.ml"
+# 22050 "plugins/coma/while/while_parser.ml"
            : 'tv_single_term_)
         in
         {
@@ -22108,7 +22108,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 750 "src/parser/parser_common.mly"
     ( Tif (_2, _4, _6) )
-# 22111 "plugins/coma/while_parser.ml"
+# 22111 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22176,7 +22176,7 @@ module Tables = struct
         | Pwild -> Tlet (id_anonymous p.pat_loc, d, _6)
         | _ -> Tcase (d, [_2, _6]) in
       unfold _4 _2 )
-# 22179 "plugins/coma/while_parser.ml"
+# 22179 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22236,7 +22236,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 762 "src/parser/parser_common.mly"
     ( Tlet (_2, _4, _6) )
-# 22239 "plugins/coma/while_parser.ml"
+# 22239 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22289,7 +22289,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 764 "src/parser/parser_common.mly"
     ( Tlet (_2, _3, _5) )
-# 22292 "plugins/coma/while_parser.ml"
+# 22292 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22342,7 +22342,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 766 "src/parser/parser_common.mly"
     ( Tlet (_2, _3, _5) )
-# 22345 "plugins/coma/while_parser.ml"
+# 22345 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22395,7 +22395,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 768 "src/parser/parser_common.mly"
     ( Tcase (_2, _4) )
-# 22398 "plugins/coma/while_parser.ml"
+# 22398 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22449,7 +22449,7 @@ module Tables = struct
 # 770 "src/parser/parser_common.mly"
     ( let l = List.concat _2 in
       Tquant (_1, l, _3, _5) )
-# 22452 "plugins/coma/while_parser.ml"
+# 22452 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22495,7 +22495,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 773 "src/parser/parser_common.mly"
     ( Tquant (Dterm.DTlambda, _2, [], _4) )
-# 22498 "plugins/coma/while_parser.ml"
+# 22498 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22520,7 +22520,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 775 "src/parser/parser_common.mly"
     ( Loc.errorm "Epsilon terms are currently not supported in WhyML" )
-# 22523 "plugins/coma/while_parser.ml"
+# 22523 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22552,7 +22552,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 777 "src/parser/parser_common.mly"
     ( Tattr (_1, _2) )
-# 22555 "plugins/coma/while_parser.ml"
+# 22555 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22584,7 +22584,7 @@ module Tables = struct
         let _v : 'tv_single_term_ = 
 # 779 "src/parser/parser_common.mly"
     ( Tcast (_1, _2) )
-# 22587 "plugins/coma/while_parser.ml"
+# 22587 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22616,7 +22616,7 @@ module Tables = struct
         let _v : 'tv_single_variant = 
 # 1348 "src/parser/parser_common.mly"
                                        ( _1, _2 )
-# 22619 "plugins/coma/while_parser.ml"
+# 22619 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22634,7 +22634,7 @@ module Tables = struct
         let _v : 'tv_spec = 
 # 1292 "src/parser/parser_common.mly"
                                     ( empty_spec )
-# 22637 "plugins/coma/while_parser.ml"
+# 22637 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22666,7 +22666,7 @@ module Tables = struct
         let _v : 'tv_spec = 
 # 1293 "src/parser/parser_common.mly"
                                     ( spec_union _1 _2 )
-# 22669 "plugins/coma/while_parser.ml"
+# 22669 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22694,7 +22694,7 @@ module Tables = struct
           (
 # 706 "src/parser/parser_common.mly"
                         ( floc _startpos _endpos, None )
-# 22697 "plugins/coma/while_parser.ml"
+# 22697 "plugins/coma/while/while_parser.ml"
            : 'tv_special_binder)
         in
         {
@@ -22730,7 +22730,7 @@ module Tables = struct
           (
 # 707 "src/parser/parser_common.mly"
                         ( floc _startpos _endpos, Some (set_ref _2) )
-# 22733 "plugins/coma/while_parser.ml"
+# 22733 "plugins/coma/while/while_parser.ml"
            : 'tv_special_binder)
         in
         {
@@ -22756,7 +22756,7 @@ module Tables = struct
         let _v : 'tv_squalid = 
 # 1486 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 22759 "plugins/coma/while_parser.ml"
+# 22759 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22795,7 +22795,7 @@ module Tables = struct
         let _v : 'tv_squalid = 
 # 1487 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 22798 "plugins/coma/while_parser.ml"
+# 22798 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22820,7 +22820,7 @@ module Tables = struct
         let _v : 'tv_sym_binder = 
 # 1450 "src/parser/parser_common.mly"
                           ( _1 )
-# 22823 "plugins/coma/while_parser.ml"
+# 22823 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22852,7 +22852,7 @@ module Tables = struct
         let _v : 'tv_sym_binder = 
 # 1451 "src/parser/parser_common.mly"
                           ( set_ref _2 )
-# 22855 "plugins/coma/while_parser.ml"
+# 22855 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22877,7 +22877,7 @@ module Tables = struct
         let _v : 'tv_term = 
 # 714 "src/parser/parser_common.mly"
                                   ( _1 )
-# 22880 "plugins/coma/while_parser.ml"
+# 22880 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22919,7 +22919,7 @@ module Tables = struct
           (
 # 716 "src/parser/parser_common.mly"
     ( mk_term (Ttuple (_1::_3)) _startpos _endpos )
-# 22922 "plugins/coma/while_parser.ml"
+# 22922 "plugins/coma/while/while_parser.ml"
            : 'tv_term)
         in
         {
@@ -22945,7 +22945,7 @@ module Tables = struct
         let _v : 'tv_term_ = 
 # 719 "src/parser/parser_common.mly"
                                   ( [_1] )
-# 22948 "plugins/coma/while_parser.ml"
+# 22948 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -22984,7 +22984,7 @@ module Tables = struct
         let _v : 'tv_term_ = 
 # 720 "src/parser/parser_common.mly"
                                   ( _1::_3 )
-# 22987 "plugins/coma/while_parser.ml"
+# 22987 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23009,7 +23009,7 @@ module Tables = struct
         let _v : 'tv_term_arg = 
 # 784 "src/parser/parser_common.mly"
                              ( _1 )
-# 23012 "plugins/coma/while_parser.ml"
+# 23012 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23034,7 +23034,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 788 "src/parser/parser_common.mly"
                                     ( Tident _1 )
-# 23037 "plugins/coma/while_parser.ml"
+# 23037 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23066,7 +23066,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 789 "src/parser/parser_common.mly"
                                     ( Tasref _2 )
-# 23069 "plugins/coma/while_parser.ml"
+# 23069 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23091,7 +23091,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 790 "src/parser/parser_common.mly"
                                     ( Tconst _1 )
-# 23094 "plugins/coma/while_parser.ml"
+# 23094 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23112,7 +23112,7 @@ module Tables = struct
         let _1 : (
 # 295 "src/parser/parser_common.mly"
        (string)
-# 23115 "plugins/coma/while_parser.ml"
+# 23115 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -23120,7 +23120,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 791 "src/parser/parser_common.mly"
                                     ( Tconst (Constant.ConstStr _1) )
-# 23123 "plugins/coma/while_parser.ml"
+# 23123 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23145,7 +23145,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 792 "src/parser/parser_common.mly"
                                     ( Ttrue )
-# 23148 "plugins/coma/while_parser.ml"
+# 23148 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23170,7 +23170,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 793 "src/parser/parser_common.mly"
                                     ( Tfalse )
-# 23173 "plugins/coma/while_parser.ml"
+# 23173 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23198,7 +23198,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 23201 "plugins/coma/while_parser.ml"
+# 23201 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos_o_ in
@@ -23210,13 +23210,13 @@ module Tables = struct
             
 # 1588 "src/parser/parser_common.mly"
              ( mk_id (Ident.op_prefix o)  _startpos _endpos )
-# 23213 "plugins/coma/while_parser.ml"
+# 23213 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 794 "src/parser/parser_common.mly"
                                     ( Tidapp (Qident o, [a]) )
-# 23219 "plugins/coma/while_parser.ml"
+# 23219 "plugins/coma/while/while_parser.ml"
            : 'tv_term_arg_)
         in
         {
@@ -23242,7 +23242,7 @@ module Tables = struct
         let _v : 'tv_term_arg_ = 
 # 795 "src/parser/parser_common.mly"
                                     ( _1 )
-# 23245 "plugins/coma/while_parser.ml"
+# 23245 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23283,7 +23283,7 @@ module Tables = struct
     ( let loc_begin = floc _startpos__1_ _endpos__1_ in
       let loc_end = floc _startpos__3_ _endpos__3_ in
       term_fun_lit loc_begin loc_end _2 )
-# 23286 "plugins/coma/while_parser.ml"
+# 23286 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23322,7 +23322,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 807 "src/parser/parser_common.mly"
                                                     ( _2.term_desc )
-# 23325 "plugins/coma/while_parser.ml"
+# 23325 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23361,7 +23361,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 808 "src/parser/parser_common.mly"
                                                     ( _2.term_desc )
-# 23364 "plugins/coma/while_parser.ml"
+# 23364 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23393,7 +23393,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 809 "src/parser/parser_common.mly"
                                                     ( Ttuple [] )
-# 23396 "plugins/coma/while_parser.ml"
+# 23396 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23425,7 +23425,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 810 "src/parser/parser_common.mly"
                                                     ( Ttuple [] )
-# 23428 "plugins/coma/while_parser.ml"
+# 23428 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23464,7 +23464,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 811 "src/parser/parser_common.mly"
                                                     ( Trecord _2 )
-# 23467 "plugins/coma/while_parser.ml"
+# 23467 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23517,7 +23517,7 @@ module Tables = struct
         let _v : 'tv_term_block_ = 
 # 812 "src/parser/parser_common.mly"
                                                     ( Tupdate (_2,_4) )
-# 23520 "plugins/coma/while_parser.ml"
+# 23520 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23542,7 +23542,7 @@ module Tables = struct
         let _v : 'tv_term_dot = 
 # 785 "src/parser/parser_common.mly"
                              ( _1 )
-# 23545 "plugins/coma/while_parser.ml"
+# 23545 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23567,7 +23567,7 @@ module Tables = struct
         let _v : 'tv_term_dot_ = 
 # 802 "src/parser/parser_common.mly"
                             ( Tident _1 )
-# 23570 "plugins/coma/while_parser.ml"
+# 23570 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23595,7 +23595,7 @@ module Tables = struct
         let o : (
 # 293 "src/parser/parser_common.mly"
        (string)
-# 23598 "plugins/coma/while_parser.ml"
+# 23598 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic o in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos_o_ in
@@ -23607,13 +23607,13 @@ module Tables = struct
             
 # 1588 "src/parser/parser_common.mly"
              ( mk_id (Ident.op_prefix o)  _startpos _endpos )
-# 23610 "plugins/coma/while_parser.ml"
+# 23610 "plugins/coma/while/while_parser.ml"
             
           in
           (
 # 803 "src/parser/parser_common.mly"
                             ( Tidapp (Qident o, [a]) )
-# 23616 "plugins/coma/while_parser.ml"
+# 23616 "plugins/coma/while/while_parser.ml"
            : 'tv_term_dot_)
         in
         {
@@ -23639,7 +23639,7 @@ module Tables = struct
         let _v : 'tv_term_dot_ = 
 # 804 "src/parser/parser_common.mly"
                             ( _1 )
-# 23642 "plugins/coma/while_parser.ml"
+# 23642 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23664,7 +23664,7 @@ module Tables = struct
         let _v : 'tv_term_fun_lit = 
 # 830 "src/parser/parser_common.mly"
                                     ( _1 )
-# 23667 "plugins/coma/while_parser.ml"
+# 23667 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23693,7 +23693,7 @@ module Tables = struct
         let tconst = {term_desc = Tconst const; term_loc  = t.term_loc} in
         tconst, t in
       List.mapi mk_index_pair _1, None )
-# 23696 "plugins/coma/while_parser.ml"
+# 23696 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23718,7 +23718,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 815 "src/parser/parser_common.mly"
                                                     ( _1 )
-# 23721 "plugins/coma/while_parser.ml"
+# 23721 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23757,7 +23757,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 816 "src/parser/parser_common.mly"
                                                     ( Tscope (_1, _3) )
-# 23760 "plugins/coma/while_parser.ml"
+# 23760 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23796,7 +23796,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 817 "src/parser/parser_common.mly"
                                                     ( Tidapp (_3,[_1]) )
-# 23799 "plugins/coma/while_parser.ml"
+# 23799 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23842,7 +23842,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 819 "src/parser/parser_common.mly"
     ( Tidapp (get_op _4 _startpos__2_ _endpos__2_, [_1;_3]) )
-# 23845 "plugins/coma/while_parser.ml"
+# 23845 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23902,7 +23902,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 821 "src/parser/parser_common.mly"
     ( Tidapp (upd_op _6 _startpos__2_ _endpos__2_, [_1;_3;_5]) )
-# 23905 "plugins/coma/while_parser.ml"
+# 23905 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -23962,7 +23962,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 823 "src/parser/parser_common.mly"
     ( Tidapp (cut_op _6 _startpos__2_ _endpos__2_, [_1;_3;_5]) )
-# 23965 "plugins/coma/while_parser.ml"
+# 23965 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24015,7 +24015,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 825 "src/parser/parser_common.mly"
     ( Tidapp (rcut_op _5 _startpos__2_ _endpos__2_, [_1;_3]) )
-# 24018 "plugins/coma/while_parser.ml"
+# 24018 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24068,7 +24068,7 @@ module Tables = struct
         let _v : 'tv_term_sub_ = 
 # 827 "src/parser/parser_common.mly"
     ( Tidapp (lcut_op _5 _startpos__2_ _endpos__2_, [_1;_4]) )
-# 24071 "plugins/coma/while_parser.ml"
+# 24071 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24093,7 +24093,7 @@ module Tables = struct
         let _v : 'tv_tqualid = 
 # 1482 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 24096 "plugins/coma/while_parser.ml"
+# 24096 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24132,7 +24132,7 @@ module Tables = struct
         let _v : 'tv_tqualid = 
 # 1483 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 24135 "plugins/coma/while_parser.ml"
+# 24135 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24150,7 +24150,7 @@ module Tables = struct
         let _v : 'tv_triggers = 
 # 851 "src/parser/parser_common.mly"
                                                                         ( [] )
-# 24153 "plugins/coma/while_parser.ml"
+# 24153 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24189,7 +24189,7 @@ module Tables = struct
         let _v : 'tv_triggers = 
 # 852 "src/parser/parser_common.mly"
                                                                         ( _2 )
-# 24192 "plugins/coma/while_parser.ml"
+# 24192 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24214,7 +24214,7 @@ module Tables = struct
         let _v : 'tv_ty = 
 # 582 "src/parser/parser_common.mly"
                   ( _1 )
-# 24217 "plugins/coma/while_parser.ml"
+# 24217 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24246,7 +24246,7 @@ module Tables = struct
         let _v : 'tv_ty = 
 # 583 "src/parser/parser_common.mly"
                   ( PTtyapp (_1, _2) )
-# 24249 "plugins/coma/while_parser.ml"
+# 24249 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24285,7 +24285,7 @@ module Tables = struct
         let _v : 'tv_ty = 
 # 584 "src/parser/parser_common.mly"
                   ( PTarrow (_1, _3) )
-# 24288 "plugins/coma/while_parser.ml"
+# 24288 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24310,7 +24310,7 @@ module Tables = struct
         let _v : 'tv_ty_arg = 
 # 587 "src/parser/parser_common.mly"
                                     ( PTtyapp (_1, []) )
-# 24313 "plugins/coma/while_parser.ml"
+# 24313 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24335,7 +24335,7 @@ module Tables = struct
         let _v : 'tv_ty_arg = 
 # 588 "src/parser/parser_common.mly"
                                     ( PTtyvar _1 )
-# 24338 "plugins/coma/while_parser.ml"
+# 24338 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24374,7 +24374,7 @@ module Tables = struct
         let _v : 'tv_ty_arg = 
 # 589 "src/parser/parser_common.mly"
                                     ( PTscope (_1, _3) )
-# 24377 "plugins/coma/while_parser.ml"
+# 24377 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24399,7 +24399,7 @@ module Tables = struct
         let _v : 'tv_ty_arg = 
 # 590 "src/parser/parser_common.mly"
                                     ( _1 )
-# 24402 "plugins/coma/while_parser.ml"
+# 24402 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24438,7 +24438,7 @@ module Tables = struct
         let _v : 'tv_ty_block = 
 # 593 "src/parser/parser_common.mly"
                                     ( PTtuple _2 )
-# 24441 "plugins/coma/while_parser.ml"
+# 24441 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24470,7 +24470,7 @@ module Tables = struct
         let _v : 'tv_ty_block = 
 # 594 "src/parser/parser_common.mly"
                                     ( PTtuple [] )
-# 24473 "plugins/coma/while_parser.ml"
+# 24473 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24509,7 +24509,7 @@ module Tables = struct
         let _v : 'tv_ty_block = 
 # 595 "src/parser/parser_common.mly"
                                     ( PTparen _2 )
-# 24512 "plugins/coma/while_parser.ml"
+# 24512 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24548,7 +24548,7 @@ module Tables = struct
         let _v : 'tv_ty_block = 
 # 596 "src/parser/parser_common.mly"
                                     ( PTpure _2 )
-# 24551 "plugins/coma/while_parser.ml"
+# 24551 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24573,7 +24573,7 @@ module Tables = struct
         let _v : 'tv_ty_var = 
 # 479 "src/parser/parser_common.mly"
                       ( _1 )
-# 24576 "plugins/coma/while_parser.ml"
+# 24576 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -24608,7 +24608,7 @@ module Tables = struct
           (
 # 540 "src/parser/parser_common.mly"
                           ( floc _startpos _endpos, _1, _2 )
-# 24611 "plugins/coma/while_parser.ml"
+# 24611 "plugins/coma/while/while_parser.ml"
            : 'tv_type_case)
         in
         {
@@ -24669,7 +24669,7 @@ module Tables = struct
       td_vis = vis; td_mut = mut;
       td_inv = _4; td_wit = _5; td_def = def;
       td_loc = floc _startpos _endpos } )
-# 24672 "plugins/coma/while_parser.ml"
+# 24672 "plugins/coma/while/while_parser.ml"
            : 'tv_type_decl)
         in
         {
@@ -24703,7 +24703,7 @@ module Tables = struct
           let _1 = 
 # 520 "src/parser/parser_common.mly"
                 ( false, false )
-# 24706 "plugins/coma/while_parser.ml"
+# 24706 "plugins/coma/while/while_parser.ml"
            in
           let _startpos__1_ = _endpos__0_ in
           let _endpos = _endpos__3_ in
@@ -24714,7 +24714,7 @@ module Tables = struct
     let ty = if rff then PTref [_3] else _3 in
     { f_ident = id; f_mutable = mut; f_ghost = ghs;
       f_pty = ty; f_loc = floc _startpos _endpos } )
-# 24717 "plugins/coma/while_parser.ml"
+# 24717 "plugins/coma/while/while_parser.ml"
            : 'tv_type_field)
         in
         {
@@ -24755,7 +24755,7 @@ module Tables = struct
           let _1 = 
 # 521 "src/parser/parser_common.mly"
                 ( true,  false )
-# 24758 "plugins/coma/while_parser.ml"
+# 24758 "plugins/coma/while/while_parser.ml"
            in
           let _endpos = _endpos__3_ in
           let _startpos = _startpos__1_ in
@@ -24765,7 +24765,7 @@ module Tables = struct
     let ty = if rff then PTref [_3] else _3 in
     { f_ident = id; f_mutable = mut; f_ghost = ghs;
       f_pty = ty; f_loc = floc _startpos _endpos } )
-# 24768 "plugins/coma/while_parser.ml"
+# 24768 "plugins/coma/while/while_parser.ml"
            : 'tv_type_field)
         in
         {
@@ -24806,7 +24806,7 @@ module Tables = struct
           let _1 = 
 # 522 "src/parser/parser_common.mly"
                 ( false, true  )
-# 24809 "plugins/coma/while_parser.ml"
+# 24809 "plugins/coma/while/while_parser.ml"
            in
           let _endpos = _endpos__3_ in
           let _startpos = _startpos__1_ in
@@ -24816,7 +24816,7 @@ module Tables = struct
     let ty = if rff then PTref [_3] else _3 in
     { f_ident = id; f_mutable = mut; f_ghost = ghs;
       f_pty = ty; f_loc = floc _startpos _endpos } )
-# 24819 "plugins/coma/while_parser.ml"
+# 24819 "plugins/coma/while/while_parser.ml"
            : 'tv_type_field)
         in
         {
@@ -24864,7 +24864,7 @@ module Tables = struct
           let _1 = 
 # 523 "src/parser/parser_common.mly"
                 ( true,  true  )
-# 24867 "plugins/coma/while_parser.ml"
+# 24867 "plugins/coma/while/while_parser.ml"
            in
           let _endpos = _endpos__3_ in
           let _startpos = _startpos__1_ in
@@ -24874,7 +24874,7 @@ module Tables = struct
     let ty = if rff then PTref [_3] else _3 in
     { f_ident = id; f_mutable = mut; f_ghost = ghs;
       f_pty = ty; f_loc = floc _startpos _endpos } )
-# 24877 "plugins/coma/while_parser.ml"
+# 24877 "plugins/coma/while/while_parser.ml"
            : 'tv_type_field)
         in
         {
@@ -24922,7 +24922,7 @@ module Tables = struct
           let _1 = 
 # 524 "src/parser/parser_common.mly"
                 ( true,  true  )
-# 24925 "plugins/coma/while_parser.ml"
+# 24925 "plugins/coma/while/while_parser.ml"
            in
           let _endpos = _endpos__3_ in
           let _startpos = _startpos__1_ in
@@ -24932,7 +24932,7 @@ module Tables = struct
     let ty = if rff then PTref [_3] else _3 in
     { f_ident = id; f_mutable = mut; f_ghost = ghs;
       f_pty = ty; f_loc = floc _startpos _endpos } )
-# 24935 "plugins/coma/while_parser.ml"
+# 24935 "plugins/coma/while/while_parser.ml"
            : 'tv_type_field)
         in
         {
@@ -24986,7 +24986,7 @@ module Tables = struct
         let _v : 'tv_type_invariant = 
 # 1341 "src/parser/parser_common.mly"
     ( name_term _2 "TypeInvariant" _4 )
-# 24989 "plugins/coma/while_parser.ml"
+# 24989 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25004,7 +25004,7 @@ module Tables = struct
         let _v : 'tv_type_witness = 
 # 475 "src/parser/parser_common.mly"
                                           ( None )
-# 25007 "plugins/coma/while_parser.ml"
+# 25007 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25036,7 +25036,7 @@ module Tables = struct
         let _v : 'tv_type_witness = 
 # 476 "src/parser/parser_common.mly"
             ( Some _2 )
-# 25039 "plugins/coma/while_parser.ml"
+# 25039 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25054,7 +25054,7 @@ module Tables = struct
         let _v : 'tv_typedefn = 
 # 483 "src/parser/parser_common.mly"
     ( (Abstract, false), TDrecord [] )
-# 25057 "plugins/coma/while_parser.ml"
+# 25057 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25093,7 +25093,7 @@ module Tables = struct
         let _v : 'tv_typedefn = 
 # 485 "src/parser/parser_common.mly"
     ( _2, TDalgebraic _3 )
-# 25096 "plugins/coma/while_parser.ml"
+# 25096 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25146,7 +25146,7 @@ module Tables = struct
         let _v : 'tv_typedefn = 
 # 487 "src/parser/parser_common.mly"
     ( _2, TDrecord _4 )
-# 25149 "plugins/coma/while_parser.ml"
+# 25149 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25185,7 +25185,7 @@ module Tables = struct
         let _v : 'tv_typedefn = 
 # 489 "src/parser/parser_common.mly"
     ( _2, TDalias _3 )
-# 25188 "plugins/coma/while_parser.ml"
+# 25188 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25245,7 +25245,7 @@ module Tables = struct
         let _v : 'tv_typedefn = 
 # 492 "src/parser/parser_common.mly"
     ( (Public, false), TDrange (_4, _5) )
-# 25248 "plugins/coma/while_parser.ml"
+# 25248 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25297,12 +25297,12 @@ module Tables = struct
         let _5 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 25300 "plugins/coma/while_parser.ml"
+# 25300 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _5 in
         let _4 : (
 # 292 "src/parser/parser_common.mly"
        (Number.int_constant)
-# 25305 "plugins/coma/while_parser.ml"
+# 25305 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _4 in
         let _3 : unit = Obj.magic _3 in
         let _2 : unit = Obj.magic _2 in
@@ -25314,7 +25314,7 @@ module Tables = struct
 # 494 "src/parser/parser_common.mly"
     ( (Public, false),
       TDfloat (Number.to_small_integer _4, Number.to_small_integer _5) )
-# 25317 "plugins/coma/while_parser.ml"
+# 25317 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25335,7 +25335,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 25338 "plugins/coma/while_parser.ml"
+# 25338 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -25346,7 +25346,7 @@ module Tables = struct
           (
 # 1506 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 25349 "plugins/coma/while_parser.ml"
+# 25349 "plugins/coma/while/while_parser.ml"
            : 'tv_uident)
         in
         {
@@ -25368,7 +25368,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 25371 "plugins/coma/while_parser.ml"
+# 25371 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -25379,7 +25379,7 @@ module Tables = struct
           (
 # 1507 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 25382 "plugins/coma/while_parser.ml"
+# 25382 "plugins/coma/while/while_parser.ml"
            : 'tv_uident)
         in
         {
@@ -25401,7 +25401,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 25404 "plugins/coma/while_parser.ml"
+# 25404 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -25412,7 +25412,7 @@ module Tables = struct
           (
 # 1510 "src/parser/parser_common.mly"
                   ( mk_id _1 _startpos _endpos )
-# 25415 "plugins/coma/while_parser.ml"
+# 25415 "plugins/coma/while/while_parser.ml"
            : 'tv_uident_nq)
         in
         {
@@ -25434,7 +25434,7 @@ module Tables = struct
         let _1 : (
 # 291 "src/parser/parser_common.mly"
        (string)
-# 25437 "plugins/coma/while_parser.ml"
+# 25437 "plugins/coma/while/while_parser.ml"
         ) = Obj.magic _1 in
         let _endpos__0_ = _menhir_stack.MenhirLib.EngineTypes.endp in
         let _startpos = _startpos__1_ in
@@ -25443,7 +25443,7 @@ module Tables = struct
 # 1511 "src/parser/parser_common.mly"
                   ( let loc = floc _startpos__1_ _endpos__1_ in
                     Loc.errorm ~loc core_ident_error _1 )
-# 25446 "plugins/coma/while_parser.ml"
+# 25446 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25468,7 +25468,7 @@ module Tables = struct
         let _v : 'tv_uqualid = 
 # 1468 "src/parser/parser_common.mly"
                           ( Qident _1 )
-# 25471 "plugins/coma/while_parser.ml"
+# 25471 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25507,7 +25507,7 @@ module Tables = struct
         let _v : 'tv_uqualid = 
 # 1469 "src/parser/parser_common.mly"
                           ( Qdot (_1, _3) )
-# 25510 "plugins/coma/while_parser.ml"
+# 25510 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25539,7 +25539,7 @@ module Tables = struct
         let _v : 'tv_use_as = 
 # 407 "src/parser/parser_common.mly"
                                                ( (n, q) )
-# 25542 "plugins/coma/while_parser.ml"
+# 25542 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25578,7 +25578,7 @@ module Tables = struct
         let _v : 'tv_use_clone_parsing_only = 
 # 390 "src/parser/parser_common.mly"
     ( (Duseexport _3) )
-# 25581 "plugins/coma/while_parser.ml"
+# 25581 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25628,7 +25628,7 @@ module Tables = struct
 # 392 "src/parser/parser_common.mly"
     ( let loc = floc _startpos _endpos in
       (Dcloneexport (loc,_3, _4)) )
-# 25631 "plugins/coma/while_parser.ml"
+# 25631 "plugins/coma/while/while_parser.ml"
            : 'tv_use_clone_parsing_only)
         in
         {
@@ -25675,7 +25675,7 @@ module Tables = struct
       if _2 && not exists_as then Loc.warning ~loc warn_redundant_import
         "the keyword `import' is redundant here and can be omitted";
       (Duseimport (loc, _2, m_as_list)) )
-# 25678 "plugins/coma/while_parser.ml"
+# 25678 "plugins/coma/while/while_parser.ml"
            : 'tv_use_clone_parsing_only)
         in
         {
@@ -25735,7 +25735,7 @@ module Tables = struct
       if _2 && _4 = None then Loc.warning ~loc warn_redundant_import
         "the keyword `import' is redundant here and can be omitted";
       (Dcloneimport (loc, _2, _3, _4, _5)) )
-# 25738 "plugins/coma/while_parser.ml"
+# 25738 "plugins/coma/while/while_parser.ml"
            : 'tv_use_clone_parsing_only)
         in
         {
@@ -25773,9 +25773,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__3_ in
         let _v : 'tv_uses = 
-# 33 "plugins/coma/while_parser.mly"
+# 33 "plugins/coma/while/while_parser.mly"
   ( While_syntax.Coma.Use (While_syntax.Coma.Puseexport _3) )
-# 25778 "plugins/coma/while_parser.ml"
+# 25778 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25822,12 +25822,12 @@ module Tables = struct
           let _endpos = _endpos_q_ in
           let _startpos = _startpos__1_ in
           (
-# 35 "plugins/coma/while_parser.mly"
+# 35 "plugins/coma/while/while_parser.mly"
   ( let loc = floc _startpos _endpos in
     if _2 && q = None then Loc.warning ~loc warn_redundant_import
       "the keyword `import' is redundant here and can be omitted";
     While_syntax.Coma.Use (While_syntax.Coma.Puseimport (_2, n, q)) )
-# 25830 "plugins/coma/while_parser.ml"
+# 25830 "plugins/coma/while/while_parser.ml"
            : 'tv_uses)
         in
         {
@@ -25853,7 +25853,7 @@ module Tables = struct
         let _v : 'tv_var_binder = 
 # 1454 "src/parser/parser_common.mly"
                           ( _1 )
-# 25856 "plugins/coma/while_parser.ml"
+# 25856 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25885,7 +25885,7 @@ module Tables = struct
         let _v : 'tv_var_binder = 
 # 1455 "src/parser/parser_common.mly"
                           ( set_ref _2 )
-# 25888 "plugins/coma/while_parser.ml"
+# 25888 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25938,7 +25938,7 @@ module Tables = struct
         let _v : 'tv_variant = 
 # 1345 "src/parser/parser_common.mly"
     ( List.map (fun (t,r) -> (name_term _2 "Variant" t,r)) _4 )
-# 25941 "plugins/coma/while_parser.ml"
+# 25941 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25956,7 +25956,7 @@ module Tables = struct
         let _v : 'tv_vis_mut = 
 # 502 "src/parser/parser_common.mly"
                     ( Public, false )
-# 25959 "plugins/coma/while_parser.ml"
+# 25959 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -25981,7 +25981,7 @@ module Tables = struct
         let _v : 'tv_vis_mut = 
 # 503 "src/parser/parser_common.mly"
                     ( Public, true  )
-# 25984 "plugins/coma/while_parser.ml"
+# 25984 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26006,7 +26006,7 @@ module Tables = struct
         let _v : 'tv_vis_mut = 
 # 504 "src/parser/parser_common.mly"
                     ( _1, false )
-# 26009 "plugins/coma/while_parser.ml"
+# 26009 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26038,7 +26038,7 @@ module Tables = struct
         let _v : 'tv_vis_mut = 
 # 505 "src/parser/parser_common.mly"
                     ( _1, true )
-# 26041 "plugins/coma/while_parser.ml"
+# 26041 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26070,7 +26070,7 @@ module Tables = struct
         let _v : 'tv_vis_mut = 
 # 506 "src/parser/parser_common.mly"
                     ( _2, true )
-# 26073 "plugins/coma/while_parser.ml"
+# 26073 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26121,9 +26121,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__5_ in
         let _v : 'tv_while_assume = 
-# 77 "plugins/coma/while_parser.mly"
+# 77 "plugins/coma/while/while_parser.mly"
   ( t )
-# 26126 "plugins/coma/while_parser.ml"
+# 26126 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26150,9 +26150,9 @@ module Tables = struct
           let _startpos = _startpos__1_ in
           let _loc = (_startpos, _endpos) in
           (
-# 42 "plugins/coma/while_parser.mly"
+# 42 "plugins/coma/while/while_parser.mly"
   ( mk_pstmt (PSblock _1) _loc )
-# 26155 "plugins/coma/while_parser.ml"
+# 26155 "plugins/coma/while/while_parser.ml"
            : 'tv_while_block)
         in
         {
@@ -26197,9 +26197,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__4_ in
         let _v : 'tv_while_invariant = 
-# 85 "plugins/coma/while_parser.mly"
+# 85 "plugins/coma/while/while_parser.mly"
   ( t )
-# 26202 "plugins/coma/while_parser.ml"
+# 26202 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26243,9 +26243,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__4_ in
         let _v : 'tv_while_param = 
-# 81 "plugins/coma/while_parser.mly"
+# 81 "plugins/coma/while/while_parser.mly"
   ( id, ty )
-# 26248 "plugins/coma/while_parser.ml"
+# 26248 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26279,9 +26279,9 @@ module Tables = struct
           let _startpos = _startpos__1_ in
           let _loc = (_startpos, _endpos) in
           (
-# 46 "plugins/coma/while_parser.mly"
+# 46 "plugins/coma/while/while_parser.mly"
   ( mk_pstmt _1 _loc )
-# 26284 "plugins/coma/while_parser.ml"
+# 26284 "plugins/coma/while/while_parser.ml"
            : 'tv_while_stmt)
         in
         {
@@ -26319,9 +26319,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__3_ in
         let _v : 'tv_while_stmt_desc = 
-# 50 "plugins/coma/while_parser.mly"
+# 50 "plugins/coma/while/while_parser.mly"
   ( _2 )
-# 26324 "plugins/coma/while_parser.ml"
+# 26324 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26344,9 +26344,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_while_stmt_desc = 
-# 52 "plugins/coma/while_parser.mly"
+# 52 "plugins/coma/while/while_parser.mly"
   ( PShalt )
-# 26349 "plugins/coma/while_parser.ml"
+# 26349 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26369,9 +26369,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_while_stmt_desc = 
-# 54 "plugins/coma/while_parser.mly"
+# 54 "plugins/coma/while/while_parser.mly"
   ( PSskip )
-# 26374 "plugins/coma/while_parser.ml"
+# 26374 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26394,9 +26394,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_while_stmt_desc = 
-# 56 "plugins/coma/while_parser.mly"
+# 56 "plugins/coma/while/while_parser.mly"
   ( PSbreak )
-# 26399 "plugins/coma/while_parser.ml"
+# 26399 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26419,9 +26419,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__1_ in
         let _v : 'tv_while_stmt_desc = 
-# 58 "plugins/coma/while_parser.mly"
+# 58 "plugins/coma/while/while_parser.mly"
   ( PScontinue )
-# 26424 "plugins/coma/while_parser.ml"
+# 26424 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26465,9 +26465,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__4_ in
         let _v : 'tv_while_stmt_desc = 
-# 60 "plugins/coma/while_parser.mly"
+# 60 "plugins/coma/while/while_parser.mly"
   ( PScut t )
-# 26470 "plugins/coma/while_parser.ml"
+# 26470 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26532,9 +26532,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__7_ in
         let _v : 'tv_while_stmt_desc = 
-# 62 "plugins/coma/while_parser.mly"
+# 62 "plugins/coma/while/while_parser.mly"
   ( PSite (c, t, e) )
-# 26537 "plugins/coma/while_parser.ml"
+# 26537 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26589,9 +26589,9 @@ module Tables = struct
           let _startpos = _startpos__1_ in
           let _loc = (_startpos, _endpos) in
           (
-# 64 "plugins/coma/while_parser.mly"
+# 64 "plugins/coma/while/while_parser.mly"
   ( PSite (c, t, mk_pstmt PSskip _loc) )
-# 26594 "plugins/coma/while_parser.ml"
+# 26594 "plugins/coma/while/while_parser.ml"
            : 'tv_while_stmt_desc)
         in
         {
@@ -26650,9 +26650,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos__6_ in
         let _v : 'tv_while_stmt_desc = 
-# 66 "plugins/coma/while_parser.mly"
+# 66 "plugins/coma/while/while_parser.mly"
   ( PSloop (c, i, b) )
-# 26655 "plugins/coma/while_parser.ml"
+# 26655 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26703,9 +26703,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos_t_ in
         let _v : 'tv_while_stmt_desc = 
-# 68 "plugins/coma/while_parser.mly"
+# 68 "plugins/coma/while/while_parser.mly"
   ( PSlet (id, t, ty) )
-# 26708 "plugins/coma/while_parser.ml"
+# 26708 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26763,9 +26763,9 @@ module Tables = struct
         let _startpos = _startpos__1_ in
         let _endpos = _endpos_t_ in
         let _v : 'tv_while_stmt_desc = 
-# 70 "plugins/coma/while_parser.mly"
+# 70 "plugins/coma/while/while_parser.mly"
   ( PSmatch (hd, tl, t) )
-# 26768 "plugins/coma/while_parser.ml"
+# 26768 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26802,9 +26802,9 @@ module Tables = struct
         let _startpos = _startpos_id_ in
         let _endpos = _endpos_t_ in
         let _v : 'tv_while_stmt_desc = 
-# 72 "plugins/coma/while_parser.mly"
+# 72 "plugins/coma/while/while_parser.mly"
   ( PSset (id, t) )
-# 26807 "plugins/coma/while_parser.ml"
+# 26807 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26829,7 +26829,7 @@ module Tables = struct
         let _v : 'tv_with_list1_inductive_decl_ = 
 # 1621 "src/parser/parser_common.mly"
                                     ( _1 )
-# 26832 "plugins/coma/while_parser.ml"
+# 26832 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26854,7 +26854,7 @@ module Tables = struct
         let _v : 'tv_with_list1_rec_defn_ = 
 # 1621 "src/parser/parser_common.mly"
                                     ( _1 )
-# 26857 "plugins/coma/while_parser.ml"
+# 26857 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26879,7 +26879,7 @@ module Tables = struct
         let _v : 'tv_with_list1_type_decl_ = 
 # 1621 "src/parser/parser_common.mly"
                                     ( _1 )
-# 26882 "plugins/coma/while_parser.ml"
+# 26882 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26936,7 +26936,7 @@ module Tables = struct
 # 562 "src/parser/parser_common.mly"
   ( { ld_ident = _2; ld_params = _3; ld_type = _4;
       ld_def = _5; ld_loc = floc _startpos _endpos } )
-# 26939 "plugins/coma/while_parser.ml"
+# 26939 "plugins/coma/while/while_parser.ml"
            : 'tv_with_logic_decl)
         in
         {
@@ -26962,7 +26962,7 @@ module Tables = struct
         let _v : 'tv_xsymbol = 
 # 1333 "src/parser/parser_common.mly"
           ( _1, None )
-# 26965 "plugins/coma/while_parser.ml"
+# 26965 "plugins/coma/while/while_parser.ml"
          in
         {
           MenhirLib.EngineTypes.state = _menhir_s;
@@ -26990,17 +26990,17 @@ end
 
 let prog =
   fun lexer lexbuf : (
-# 22 "plugins/coma/while_parser.mly"
+# 22 "plugins/coma/while/while_parser.mly"
        (While_syntax.prog)
-# 26995 "plugins/coma/while_parser.ml"
+# 26995 "plugins/coma/while/while_parser.ml"
   ) ->
     Obj.magic (MenhirInterpreter.entry `Legacy 1288 lexer lexbuf)
 
 and dummy =
   fun lexer lexbuf : (
-# 23 "plugins/coma/while_parser.mly"
+# 23 "plugins/coma/while/while_parser.mly"
        (unit)
-# 27003 "plugins/coma/while_parser.ml"
+# 27003 "plugins/coma/while/while_parser.ml"
   ) ->
     Obj.magic (MenhirInterpreter.entry `Legacy 0 lexer lexbuf)
 
@@ -27008,17 +27008,17 @@ module Incremental = struct
   
   let prog =
     fun initial_position : (
-# 22 "plugins/coma/while_parser.mly"
+# 22 "plugins/coma/while/while_parser.mly"
        (While_syntax.prog)
-# 27013 "plugins/coma/while_parser.ml"
+# 27013 "plugins/coma/while/while_parser.ml"
     ) MenhirInterpreter.checkpoint ->
       Obj.magic (MenhirInterpreter.start 1288 initial_position)
   
   and dummy =
     fun initial_position : (
-# 23 "plugins/coma/while_parser.mly"
+# 23 "plugins/coma/while/while_parser.mly"
        (unit)
-# 27021 "plugins/coma/while_parser.ml"
+# 27021 "plugins/coma/while/while_parser.ml"
     ) MenhirInterpreter.checkpoint ->
       Obj.magic (MenhirInterpreter.start 0 initial_position)
   
