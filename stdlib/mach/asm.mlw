@@ -27,6 +27,15 @@ module X86
       to_uint r = BV64.t'int  (to_bv64 r) /\
       to_int  r = BV64.to_int (to_bv64 r)
 
+  type flags
+
+  val predicate condition_l flags
+  val predicate condition_a flags
+
+  predicate flags (r: reg64) (f: flags) =
+  ( condition_l f <-> to_int r < 0)
+    /\ (condition_a f <-> to_uint r > 0)
+
   val constant zero : reg64
     ensures { to_bv64 result = BV64.zeros }
     ensures { to_int  result = 0 }
@@ -48,11 +57,14 @@ module X86
     ensures { let n = to_uint x + 1 in
               uint_bounds n -> to_uint y = n }
 
-  val function sub (x y: reg64) : (z: reg64)
+
+  val function sub (x y: reg64) : (z: reg64, f: flags)
     ensures { let n = to_int x - to_int y in
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x - to_uint y in
               uint_bounds n -> to_uint z = n }
+    (* ensures { flags z f } *)
+    ensures { condition_a f <-> to_uint x > to_uint y }
 
   (* function lea (n: int) (x y: reg64) (m: int) : int = *)
   (*   n + to_int x + to_int y * m *)
@@ -70,9 +82,6 @@ module X86
   val function mov_u (n: int) : reg64
     requires { uint_bounds n }
     ensures  { to_uint result = n }
-
-  val function cond_a (x: reg64) : bool
-    ensures { result <-> to_uint x > 0 }
 
 end
 
@@ -108,9 +117,9 @@ int isqrt(int n) {
   return c;
 }
 *)
-  let isqrt (ref rdi rcx rax: reg64) (ref flagu: int) : unit
+  let isqrt (ref rdi rcx rax: reg64) (ref flags: flags) : unit
     requires { to_uint rdi <= 100 }
-    writes   { flagu, rcx, rax }
+    writes   { flags, rcx, rax }
     ensures  { let s = to_uint rax in
                s*s <= to_uint rdi < (s+1)*(s+1) }
   = rax <- xor rax rax;
@@ -121,8 +130,9 @@ int isqrt(int n) {
                   c <= 10 &&
                   c*c <= to_uint rdi && s = (c+1) * (c+1) }
       variant   { to_uint rdi - to_uint rcx }
-      (* cmp *) flagu <- to_uint rcx - to_uint rdi;
-      if (* ja *) flagu > 0 then return;
+      let z, f = sub rcx rdi in
+      flags <- f;
+      if condition_a flags then return;
       rax <- inc rax;
       rcx <- lea 1 rcx rax 2
     done
