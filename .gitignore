@@ -215,6 +215,10 @@ pvsbin/
 /plugins/coma/while_parser.ml
 /plugins/coma/while_parser.mli
 /plugins/coma/while_parser.conflicts
+/plugins/coma/asm/asm_x86_lexer.ml
+/plugins/coma/asm/asm_x86_parser.ml
+/plugins/coma/asm/asm_x86_parser.mli
+/plugins/coma/asm/asm_x86_parser.conflicts
 
 # /plugins/mome/
 /plugins/mome/mome_lexer.ml
