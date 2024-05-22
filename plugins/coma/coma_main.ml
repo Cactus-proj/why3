@@ -123,10 +123,10 @@ let read_channel_asm env path file c =
   let asm1_to_asm2 _ = assert false in
   let instrs = asm1_to_asm2 ast in
   let cfg = Asm_cfg.build_cfg instrs in
-  let e = Asm_cfg2coma.transl (assert false) in
+  let e = Asm_cfg2coma.transl cfg in
   Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block e;
   Mstr.singleton "ASM" (Pmodule.close_module (snd (add_top state (Blo e))))
 
 let () =
-  Env.register_format Pmodule.mlw_language "asm-x86-64" ["x86";"s";"x86-64"]
-    read_channel_asm ~desc:"While ~> Coma"
+  Env.register_format Pmodule.mlw_language "x86-64" ["x86";"s";"x86-64"]
+    read_channel_asm ~desc:"x86 ~> Coma"

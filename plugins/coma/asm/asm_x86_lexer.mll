@@ -1,8 +1,8 @@
 {
   open Lexing
-  open Parser
-  open Error
-  open Instr
+  open Asm_x86_parser
+  open Asm_x86_error
+  open Asm_x86_parser
 
   let string_buffer = Buffer.create 1024
 
