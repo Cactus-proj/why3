@@ -130,7 +130,7 @@ module PP= struct
 
   let operand fmt o =
     match o with
-      Oimm i -> fprintf fmt "$%a" immediate i
+      Oimm i -> fprintf fmt "$%a" immediate i 
     | Oreg r -> fprintf fmt "%a" register r
     | Oabs l -> fprintf fmt "%a" label l
     | Oind (i0, r0, r1, i1) -> 
@@ -141,6 +141,7 @@ module PP= struct
     match oo with
       None   -> fprintf fmt ""
     | Some o -> fprintf fmt ", %a" operand o
+
   let instr  fmt i=
     match i with 
       Add(i, o1, o2) -> 
@@ -242,7 +243,7 @@ module PP= struct
   let text_instr fmt ti =
       match ti with
         Tbranch l -> 
-          fprintf fmt "\tjmp %a" label l
+          fprintf fmt "\tjmp %a"  label l 
       | Tjump(j, l) ->
           fprintf fmt "\tj%a %a" jump j label l
       | Tinstr i ->

@@ -127,7 +127,7 @@ text_instruction:
 | a= X86_ASSERTION X86_EOL+
     { Tassert a }
 | X86_GLOBL l=X86_LAB X86_EOL+
-    { Tdir(Globl, [Estr(l)])}
+    { Tdir(Globl, [Elab(l)])}
 
 
 (* Instructions *)
