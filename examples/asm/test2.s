@@ -30,7 +30,7 @@ T1:     cmpq    %rdi, %rcx      # s <= n ?
 main:
         pushq   %rbx            # sauvegarde %rbx et aligne la pile
         movq    $0, %rbx        # n dans %rbx (callee-save)
-L2:     movq    %rbx, %rdi
+.L2:     movq    %rbx, %rdi
         call    isqrt
         movq	$format, %rdi   # premier argument (format)
         movq    %rbx, %rsi      # deuxième argument (n)
@@ -39,12 +39,12 @@ L2:     movq    %rbx, %rdi
 	call	printf
         incq    %rbx            # n++
         cmpq    $20, %rbx       # n <= 20 ?
-        jle     L2
+        jle     .L2
         xorq    %rax, %rax      # sortie avec code 0
         popq    %rbx
 	ret
 
-        .data
+        .data 
 format:
 	.string	"sqrt(%2d) = %2d\n"
         

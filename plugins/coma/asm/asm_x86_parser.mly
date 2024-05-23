@@ -48,7 +48,7 @@ let string_to_cc s=
 %token <string> X86_ASSERTION
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
-
+%token <string> X86_UNKNWN
 
 %token <Asm_x86_syntax.register> X86_REG
 /* %token <string> TINS */
@@ -80,16 +80,24 @@ section:
 | X86_DATA X86_EOL+ dl = list(data_instruction) { Sdata dl}
 
 data_instruction:
-|l=X86_LAB COLON X86_EOL* dl=list(data_directives) { Ddecl(l, dl) }
+|l=X86_LAB COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
 
-data_directives:
+directives:
 |X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
-|X86_BSS X86_EOL+              { (Bss,    [Enone]) }
+|X86_BSS X86_EOL+              { (Bss,    []) }
 |X86_ASCIZ s=X86_STR X86_EOL+  { (Asciz,  [Estr(s)]) }
 |X86_STRING s=X86_STR X86_EOL+ { (String, [Estr(s)]) }
 |X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
 |X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
 |X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
+| X86_GLOBL l=X86_LAB X86_EOL+ { (Globl,  [Elab(l)]) }
+|d=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
+                               { (Unknown d, el)}
+
+dir_expr:
+|s=X86_STR  { Estr s }
+|i=X86_INT  { Eint i }
+|l=X86_LAB  { Elab l}
 
 text_instruction:
 | a=add_instr X86_EOL+
@@ -126,16 +134,18 @@ text_instruction:
     { Tlabel l }
 | a= X86_ASSERTION X86_EOL+
     { Tassert a }
-| X86_GLOBL l=X86_LAB X86_EOL+
-    { Tdir(Globl, [Elab(l)])}
+| d = directives 
+    { Tdir d}
 
 
 (* Instructions *)
 %inline retcall_instr:
 |X86_RET
-    {Ret}
+    { Ret }
 |X86_CALL l=X86_LAB
-    {Call l}
+    { Call l }
+
+
 (* Arithmetic ops *)
 %inline add_instr :
 | i=X86_ADD r1=X86_REG COMMA r2 = X86_REG

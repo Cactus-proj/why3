@@ -43,7 +43,7 @@ let space = [' ' '\t']*
 let digit = ['0'-'9']*
 let letter = ['a'-'z' 'A'-'Z']
 let ident = letter (digit|letter)*
-let label = '.' ? (ident | '_')+
+let label = ('.'|''') ? (ident | '_')+
 
 
 (* Numbers *)
@@ -125,7 +125,7 @@ rule token = parse
   | ".long"              { X86_LONG }
   | ".space"             { X86_SPACE }
   | ".global" | ".globl" { X86_GLOBL }
-
+  | '.' (ident as id)      { X86_UNKNWN id }
   (* Branch and Jump*)
   | "jmp"                { X86_BRANCH }
   | "j"(cc as cond)      { X86_JMP(cond) }
@@ -201,8 +201,6 @@ rule token = parse
   (* Special instructions   *)
   |"call"      { X86_CALL }
   |"ret"       { X86_RET }
-  (* |"leave"     { X86_LEAVE } *)
-  (* |"enter"     { X86_ENTER } *)
 
   |"$"         { X86_DOL }
 
@@ -217,7 +215,7 @@ rule token = parse
 
   | integer as i         { X86_INT (int_of_string i) }
   | label as l           { X86_LAB l }
-  | '\"'                      { X86_STR(str lexbuf) }
+  | '\"'                 { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
   |"#@"space assrt space ([^'\n']* as ass) space '\n'

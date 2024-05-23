@@ -44,8 +44,7 @@ type instr =
   | Movz of int* int * operand * operand
 
 type expr=
-    Enone
-  | Eint of int
+    Eint of int
   | Estr of string
   | Elab of label
 
@@ -204,10 +203,10 @@ module PP= struct
 
   let expr fmt e=
       match e with
-        Enone -> ()
       | Eint i -> fprintf fmt "%d" i
       | Estr s -> fprintf fmt "%s" (preproc_str s)
       | Elab l -> fprintf fmt "%a" label l
+
 
   let jump fmt j=
       match j with
