@@ -1,4 +1,5 @@
 {
+  open Why3
   open Lexing
   open Asm_x86_parser
   open Asm_x86_error
@@ -10,22 +11,22 @@
 
 
   let letter_to_size l loc =
-    match l with 
+    match l with
         None      -> 0
       | Some (s)  ->
-        match s with 
+        match s with
           'b'     -> 8
         | 'w'     -> 16
         | 'l'     -> 32
         | 'q'     -> 64
         | 's'     -> 32
         | 'd'     -> 64
-        | _ as c  -> unknown_size loc (Printf.sprintf "%c" c) 
+        | _ as c  -> unknown_size loc (Printf.sprintf "%c" c)
 
   let string_to_size l loc =
-    match l with 
+    match l with
         None       -> (0,0)
-      | Some (s)   -> 
+      | Some (s)   ->
         match s with
           "bw"     -> ( 8,16)
         | "bl"     -> ( 8,32)
@@ -34,7 +35,7 @@
         | "wq"     -> (16,64)
         | "lq"     -> (32,64)
         | _        -> assert false
-}     
+}
 
 
 (* Alphanumeric *)
@@ -102,130 +103,130 @@ let assrt = "assert"
 (* Assembly *)
 
 rule token = parse
-  | '\n'    { new_line lexbuf; EOL }
+  | '\n'    { new_line lexbuf; X86_EOL }
   | space*  { token lexbuf }
 
   | ',' { COMMA }
-  | '(' { LPAR }
-  | ')' { RPAR }
+  | '(' { LEFTPAR }
+  | ')' { RIGHTPAR }
   | ':' { COLON }
 
-  | '#' [^'\n']* '\n' { new_line lexbuf;EOL }
+  | '#' [^'\n']* '\n' { new_line lexbuf;X86_EOL }
   | "/*"              { comment lexbuf; token lexbuf }
-  
 
-  | ".text"              { TEXT }
-  | ".data"              { DATA }
-  | ".ascii"             { ASCII }
-  | ".asciz"             { ASCIZ }
-  | ".zero"              { ZERO }
-  | ".bss"               { BSS }
-  | ".string"            { STRING }
-  | ".long"              { LONG }
-  | ".space"             { SPACE }
-  | ".global" | ".globl" { GLOBL }
+
+  | ".text"              { X86_TEXT }
+  | ".data"              { X86_DATA }
+  | ".ascii"             { X86_ASCII }
+  | ".asciz"             { X86_ASCIZ }
+  | ".zero"              { X86_ZERO }
+  | ".bss"               { X86_BSS }
+  | ".string"            { X86_STRING }
+  | ".long"              { X86_LONG }
+  | ".space"             { X86_SPACE }
+  | ".global" | ".globl" { X86_GLOBL }
 
   (* Branch and Jump*)
-  | "jmp"                { BRANCH }
-  | "j"(cc as cond)      { JMP(cond) }
+  | "jmp"                { X86_BRANCH }
+  | "j"(cc as cond)      { X86_JMP(cond) }
 
   (* Comparisons *)
   |"cmp" (length as l)?
-    { CMP (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
+    { X86_CMP (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
   |"test" (length as l)?
-    { TEST (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
+    { X86_TEST (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
 
   (* Logic ops *)
   |"not" (length as l)?
-    { NOT ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_NOT ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"and" (length as l)?
-    { AND ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_AND ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"or"  (length as l)?
-    { OR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_OR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"xor" (length as l)?
-    { XOR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_XOR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
 
   (* Shift ops *)
   |"sal" (length as l)?
-    { SAL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_SAL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"sar" (length as l)?
-    { SAR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_SAR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"shr" (length as l)?
-    { SHR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  
+    { X86_SHR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+
   (* Arithmetic ops *)
   |"add" (length as l)?
-    { ADD ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"sub" (length as l)?                 
-    { SUB ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_ADD ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+  |"sub" (length as l)?
+    { X86_SUB ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"inc" (length as l)?
-    { INC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_INC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"dec" (length as l)?
-    { DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"neg" (length as l)?
-    { NEG ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"imul" (("w" | "l" | "q") as l)?     
-    { IMUL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_NEG ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+  |"imul" (("w" | "l" | "q") as l)?
+    { X86_IMUL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"lea" (length as l)?
-    { LEA ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_LEA ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"dec" (length as l)?
-    { DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"idivl"
-    { IDIVL }
+    { X86_IDIVL }
   |"divl"
-    { DIVL }
+    { X86_DIVL }
   |"cltd"
-    { CLTD }
+    { X86_CLTD }
   |"idivq"
-    { IDIVQ }
+    { X86_IDIVQ }
   |"divq"
-    { DIVQ }
+    { X86_DIVQ }
   |"cqto"
-    { CQTO }
+    { X86_CQTO }
 
   (* Data movement *)
   |"mov"  (length as l)?
-    { MOV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"movs" ( (special_length | "lq") as l)? 
-    { MOVS ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_MOV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+  |"movs" ( (special_length | "lq") as l)?
+    { X86_MOVS ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"movz" ( special_length as l)?
-    { MOVZ ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_MOVZ ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"movabsq"
-    { MOVABSQ } 
+    { X86_MOVABSQ }
   |"pushq"
-    { PUSH }
-  |"popq" 
-    { POP }
+    { X86_PUSH }
+  |"popq"
+    { X86_POP }
 
   (* Special instructions   *)
-  |"call"      { CALL }
-  |"ret"       { RET }
-  |"leave"     { LEAVE }
-  |"enter"     { ENTER }
-  
-  |"$"         { DOL }
+  |"call"      { X86_CALL }
+  |"ret"       { X86_RET }
+  (* |"leave"     { X86_LEAVE } *)
+  (* |"enter"     { X86_ENTER } *)
 
-  |'%'(register64name as r) 
-    { REG({register_name = r; register_size = 64})} 
-  |'%'(register32name as r) 
-    { REG({register_name = r; register_size = 32})} 
-  |'%'(register16name as r) 
-    { REG({register_name = r; register_size = 16})} 
-  |'%'(register8name as r) 
-    { REG({register_name = r; register_size = 8})} 
-    
-  | integer as i         { INT (int_of_string i) }
-  | label as l           { LAB l }
-  | '\"'                      { STR(str lexbuf) }
+  |"$"         { X86_DOL }
+
+  |'%'(register64name as r)
+    { X86_REG({register_name = r; register_size = 64})}
+  |'%'(register32name as r)
+    { X86_REG({register_name = r; register_size = 32})}
+  |'%'(register16name as r)
+    { X86_REG({register_name = r; register_size = 16})}
+  |'%'(register8name as r)
+    { X86_REG({register_name = r; register_size = 8})}
+
+  | integer as i         { X86_INT (int_of_string i) }
+  | label as l           { X86_LAB l }
+  | '\"'                      { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
   |"#@"space assrt space ([^'\n']* as ass) space '\n'
-    {new_line lexbuf; ASSERTION ass}
+    { new_line lexbuf; X86_ASSERTION ass }
   |"#@"space assrt space ([^'\n']* as ass) space eof
-    {ASSERTION ass}
+    { X86_ASSERTION ass }
   |"/*@"
-    {let s = multiple_assertion lexbuf in ASSERTION s}
-  | eof     { EOF }  
+    { let s = multiple_assertion lexbuf in X86_ASSERTION s }
+  | eof     { EOF }
   |  _ as c { unknown_char (lexeme_start_p lexbuf).pos_lnum c }
 
 and comment = parse
@@ -253,13 +254,34 @@ and str = parse
   | eof             { unclosed_string (lexeme_start_p lexbuf).pos_lnum }
 
 and multiple_assertion = parse
-  | "@/"  
-    {let s = Buffer.contents assertion_buffer in
-     Buffer.reset assertion_buffer; s}
-  | '\n'  
-    {Buffer.add_char assertion_buffer '\n'; new_line lexbuf; 
-     multiple_assertion lexbuf}
-  | eof   
+  | "@/"
+    { let s = Buffer.contents assertion_buffer in
+      Buffer.reset assertion_buffer; s }
+  | '\n'
+    { Buffer.add_char assertion_buffer '\n'; new_line lexbuf;
+      multiple_assertion lexbuf }
+  | eof
     { unclosed_assertions (lexeme_start_p lexbuf).pos_lnum }
   | _ as c
-    {Buffer.add_char assertion_buffer c; multiple_assertion lexbuf }
+    { Buffer.add_char assertion_buffer c; multiple_assertion lexbuf }
+
+
+{
+
+  let () = Exn_printer.register (fun fmt exn -> match exn with
+  | Asm_x86_parser.Error -> Format.pp_print_string fmt "syntax error"
+  | _ -> raise exn)
+
+  let parse_channel file c =
+    let lb = Lexing.from_channel c in
+    Loc.set_file file lb;
+    try
+      Asm_x86_parser.file token lb
+    with
+      Asm_x86_parser.Error as e ->
+      raise (Loc.Located
+               (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
+
+}
+
+

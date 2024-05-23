@@ -1,6 +1,6 @@
-type  register = { register_name: string ;
-                   register_size: int }
 
+type register = { register_name: string ;
+                  register_size: int }
 
 type label = string
 
@@ -84,7 +84,7 @@ type section =
     Stext of text_instr list
   | Sdata of data_instr list
 
-type file = section list
+type file = Coma_syntax.pdecl list * section list
 
 (* 
 module PP = struct

@@ -115,7 +115,7 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
   ~desc:"While ~> Coma"
 
 let read_channel_asm env path file c =
-  let uses, ast = assert false in (* call parser *)
+  let uses, ast = Asm_x86_lexer.parse_channel file c in (* call parser *)
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let muc = Pmodule.create_module env ~path (Ident.id_fresh "ASM") in
   let add_top = add_top env Mstr.empty Mstr.empty in
