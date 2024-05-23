@@ -14,19 +14,19 @@ let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) ()=
 
 let string_to_cc s=
     match s with
-    | "e"  -> E
-    | "ne" -> NE
-    | "s"  -> S
-    | "ns" -> NS
-    | "g"  -> G
-    | "ge" -> GE
-    | "l"  -> L
-    | "le" -> LE
-    | "a"  -> A
-    | "ae" -> AE
-    | "b"  -> B
-    | "be" -> BE
-    | _    -> assert false
+        "e" -> E
+    |   "ne" -> Ne
+    |    "s" -> S
+    |   "ns" -> Ns
+    |    "g" -> G
+    |   "ge" -> Ge
+    |    "l" -> L
+    |   "le" -> Le
+    |    "a" -> A
+    |   "ae" -> Ae
+    |    "b" -> B
+    |   "be" -> Be
+    | _      -> assert false
 %}
 
 %token X86_DOL X86_EOL

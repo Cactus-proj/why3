@@ -19,6 +19,8 @@ open Ptree
 
 let debug = Debug.register_flag "coma" ~desc:"[coma] plugin debug flag"
 let debug_w = Debug.register_flag "while" ~desc:"[while] plugin debug flag"
+let debug_s = Debug.register_flag "x86-64" ~desc:"[x86-64] plugin debug flag"
+
 
 let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
 
@@ -116,6 +118,7 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in (* call parser *)
+  Debug.dprintf debug_s "\n@[%a@]@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let muc = Pmodule.create_module env ~path (Ident.id_fresh "ASM") in
   let add_top = add_top env Mstr.empty Mstr.empty in
@@ -124,9 +127,9 @@ let read_channel_asm env path file c =
   let instrs = asm1_to_asm2 ast in
   let cfg = Asm_cfg.build_cfg instrs in
   let e = Asm_cfg2coma.transl cfg in
-  Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block e;
+  Debug.dprintf debug_s "\n@[%a@]@." Coma_syntax.PPp.pp_def_block e;
   Mstr.singleton "ASM" (Pmodule.close_module (snd (add_top state (Blo e))))
 
 let () =
-  Env.register_format Pmodule.mlw_language "x86-64" ["x86";"s";"x86-64"]
+  Env.register_format Pmodule.mlw_language "x86-64" ["x86";"s"; "x86-64"]
     read_channel_asm ~desc:"x86 ~> Coma"
