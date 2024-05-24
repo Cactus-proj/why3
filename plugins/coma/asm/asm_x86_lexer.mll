@@ -203,16 +203,20 @@ rule token = parse
     { X86_LEA ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"dec" (length as l)?
     { X86_DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"idivl"
+  |"div" (length as l)?
+    { X86_DIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+  |"idiv" (length as l)?
+    { X86_IDIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+(*   |"idivl"
     { X86_IDIVL }
   |"divl"
-    { X86_DIVL }
+    { X86_DIVL } *)
   |"cltd"
     { X86_CLTD }
-  |"idivq"
+(*   |"idivq"
     { X86_IDIVQ }
   |"divq"
-    { X86_DIVQ }
+    { X86_DIVQ } *)
   |"cqto"
     { X86_CQTO }
 
@@ -223,12 +227,12 @@ rule token = parse
     { X86_MOVS (string_to_size l ) }
   |"movz" ( special_length as l)?
     { X86_MOVZ (string_to_size l ) }
-  |"movabsq"
-    { X86_MOVABSQ }
-  |"pushq"
-    { X86_PUSH }
-  |"popq"
-    { X86_POP }
+  |"movabs" ('q' as l)?
+    { X86_MOVABS ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum))}
+  |"push" (['q' 'w'] as s)?
+    { X86_PUSH (letter_to_size s (lexeme_start_p lexbuf).pos_lnum) }
+  |"pop" (['q' 'w'] as s)?
+    { X86_POP (letter_to_size s(lexeme_start_p lexbuf).pos_lnum) }
 
   (* Special instructions   *)
   |"call"      { X86_CALL }

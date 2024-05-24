@@ -1,8 +1,9 @@
+open Why3
 
-type register = { register_name: string ;
+type register = { register_name: string;
                   register_size: int }
 
-type label = string
+type label = string (* * Loc.position *)
 
 type immediate =
   | Ilab of label
@@ -35,9 +36,9 @@ type instr =
   | Cmp of int * operand * operand
   | Test of int * operand * operand
   | Call of label
-  | Ret (* | Leave | Enter *)
-  | Push of operand
-  | Pop of operand
+  | Ret
+  | Push of int * operand
+  | Pop of int * operand
   | Movabs of int * operand * operand
   | Mov of int * operand * operand
   | Movs of int * int * operand * operand
@@ -68,8 +69,12 @@ type dir=
 
 type dir_instruction = dir * expr list
 
+(*
+type text_instr = {text_instr_desc: text_instr_desc;
+                   text_instr_loc: Loc.position}   
+*)
 
-type text_instr =
+type text_instr(*_desc*) =
   | Tbranch of label
   | Tjump of jump * label
   | Tlabel of label
@@ -78,8 +83,12 @@ type text_instr =
   | Tassert of string
   | Tmassert of string
 
+(*
+type data_instr = {data_instr_desc: text_instr_desc;
+                   data_instr_loc: Loc.position}   
+*)
 
-type data_instr=
+type data_instr(* _desc *)=
   | Ddecl of label * dir_instruction list
 
 type section =
@@ -185,10 +194,10 @@ module PP= struct
           fprintf fmt "call %a" label l
     | Ret ->
           fprintf fmt "ret"
-    | Push o ->
-          fprintf fmt "pushq %a" operand o
-    | Pop o->
-          fprintf fmt "popq %a" operand o
+    | Push (i,o) ->
+          fprintf fmt "push%a %a" int_to_size i operand o
+    | Pop (i, o)->
+          fprintf fmt "pop%a %a" int_to_size i operand o
     | Movabs(i, o1, o2) ->
           fprintf fmt "movabsq%a %a, %a" int_to_size i operand o1 operand o2
     | Mov(i, o1, o2) ->
