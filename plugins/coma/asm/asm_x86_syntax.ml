@@ -230,7 +230,7 @@ module PP= struct
       | Space     -> fprintf fmt ".space"
       | Bss       -> fprintf fmt ".bss"
       | Globl     -> fprintf fmt ".globl"
-      | Unknown u -> fprintf fmt ".%s" u
+      | Unknown u -> fprintf fmt "%s" u
 
   let dir_instruction fmt (d, el)=
       let pp_sep fmt ()= fprintf fmt ", " in

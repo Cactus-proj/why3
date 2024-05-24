@@ -42,8 +42,7 @@
 let space = [' ' '\t']*
 let digit = ['0'-'9']*
 let letter = ['a'-'z' 'A'-'Z']
-let ident = letter (digit|letter)*
-let label = ('.'|''') ? (ident | '_')+
+let label = ('.'|'_'|letter) (letter| digit | '_')+ (* A revoir *)
 
 
 (* Numbers *)
@@ -100,6 +99,25 @@ let floatregister =  "xmm0"  | "xmm1"  | "xmm2"  | "xmm3"
 
 let assrt = "assert"
 
+let unsuported_directives=
+  ".abort"   | ".ABORT"  | ".align"  | ".app-file" |
+  ".balign"  | ".byte"   | ".comm"   | ".def"      |
+  ".desc"    | ".dim"    | ".double" | ".eject"    |
+  ".else"    | ".endef"  | ".endif"  | ".equ"      |
+  ".equiv"   | ".err"    | ".extern" | ".file"     |
+  ".fill"    | ".float"  | ".hword"  | ".ident"    |
+  ".if"      | ".include"| ".int"    | ".irp"      |
+  ".irpc"    | ".lcomm"  | ".lflags" | ".line"     |
+  ".linkonce"| ".ln"     | ".list"   | ".macro"    | 
+  ".mri"     | ".nolist" | ".octa"   | ".org"      |
+  ".p2align" | ".psize"  | ".quad"   | ".rept"     |
+  ".sbttl"   | ".scl"    | ".section"| ".set"      | 
+  ".short"   | ".single" | ".size"   | ".sleb128"  |
+  ".skip"    | ".stabd"  | ".stabn"  | ".stabs"    |
+  ".symver"  | ".tag"    | ".title"  | ".type"     | 
+  ".uleb128" | ".val"    | ".word"
+
+
 (* Assembly *)
 
 rule token = parse
@@ -110,6 +128,7 @@ rule token = parse
   | '(' { LEFTPAR }
   | ')' { RIGHTPAR }
   | ':' { COLON }
+  | '$' { X86_DOL }
 
   | '#' [^'\n']* '\n' { new_line lexbuf;X86_EOL }
   | "/*"              { comment lexbuf; token lexbuf }
@@ -125,7 +144,8 @@ rule token = parse
   | ".long"              { X86_LONG }
   | ".space"             { X86_SPACE }
   | ".global" | ".globl" { X86_GLOBL }
-  | '.' (ident as id)      { X86_UNKNWN id }
+  | unsuported_directives as ud
+                         { X86_UNKNWN ud } 
   (* Branch and Jump*)
   | "jmp"                { X86_BRANCH }
   | "j"(cc as cond)      { X86_JMP(cond) }
@@ -202,7 +222,7 @@ rule token = parse
   |"call"      { X86_CALL }
   |"ret"       { X86_RET }
 
-  |"$"         { X86_DOL }
+
 
   |'%'(register64name as r)
     { X86_REG({register_name = r; register_size = 64})}

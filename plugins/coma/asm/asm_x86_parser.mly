@@ -51,7 +51,6 @@ let string_to_cc s=
 %token <string> X86_UNKNWN
 
 %token <Asm_x86_syntax.register> X86_REG
-/* %token <string> TINS */
 %token <Asm_x86_syntax.label> X86_LAB
 %token <int> X86_INT
 %token <string> X86_STR
@@ -90,9 +89,9 @@ directives:
 |X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
 |X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
 |X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
-| X86_GLOBL l=X86_LAB X86_EOL+ { (Globl,  [Elab(l)]) }
-|d=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
-                               { (Unknown d, el)}
+|X86_GLOBL l=X86_LAB X86_EOL+ { (Globl,  [Elab(l)]) }
+|l=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
+                               { (Unknown l, el)}
 
 dir_expr:
 |s=X86_STR  { Estr s }
@@ -139,7 +138,7 @@ text_instruction:
 
 
 (* Instructions *)
-%inline retcall_instr:
+ retcall_instr:
 |X86_RET
     { Ret }
 |X86_CALL l=X86_LAB
@@ -147,7 +146,7 @@ text_instruction:
 
 
 (* Arithmetic ops *)
-%inline add_instr :
+add_instr :
 | i=X86_ADD r1=X86_REG COMMA r2 = X86_REG
     { Add( i , Oreg r1, Oreg r2)}
 | i=X86_ADD mem=memory COMMA r=X86_REG
@@ -159,7 +158,7 @@ text_instruction:
 | i=X86_ADD con=immediate COMMA mem=memory
     { Add(i, con, mem)}
 
-%inline sub_instr :
+ sub_instr :
 | i=X86_SUB r1=X86_REG COMMA r2 = X86_REG
     { Sub( i , Oreg r1, Oreg r2)}
 | i=X86_SUB mem=memory COMMA r=X86_REG
@@ -171,13 +170,13 @@ text_instruction:
 | i=X86_SUB con=immediate COMMA mem=memory
     { Sub(i, con, mem)}
 
-%inline neg_instr:
+neg_instr:
 |i=X86_NEG mem=memory
     { Neg(i, mem) }
 |i=X86_NEG r=X86_REG
     { Neg(i, Oreg r) }
 
-%inline log_ops:
+ log_ops:
 | i=X86_OR r1=X86_REG COMMA r2 = X86_REG
     { Or( i , Oreg r1, Oreg r2) }
 | i=X86_OR mem=memory COMMA r=X86_REG
@@ -217,19 +216,19 @@ text_instruction:
     { Not(i, mem) }
 
 
-%inline inc_instr:
+ inc_instr:
 |i=X86_INC r=X86_REG
     { Inc(i, Oreg r) }
 |i=X86_INC mem=memory
     { Inc(i, mem) }
 
-%inline dec_instr:
+ dec_instr:
 |i=X86_DEC r=X86_REG
     { Dec(i, Oreg r) }
 |i=X86_DEC mem=memory
     { Dec(i, mem) }
 
-%inline mul_instr:
+ mul_instr:
 |i=X86_IMUL mem=memory
     { Imul (i, mem, None, None) }
 |i=X86_IMUL r=X86_REG
@@ -244,7 +243,7 @@ text_instruction:
     { Imul(i, con, Some mem, Some (Oreg r)) }
 
 
-%inline div_instr:
+ div_instr:
 |X86_IDIVL r=X86_REG
     { Idiv(32, Oreg r) }
 |X86_IDIVL mem=memory
@@ -272,7 +271,7 @@ text_instruction:
 
 (* Shift ops *)
 
-%inline shift_instr:
+ shift_instr:
 | X86_CQTO
     { Cqto }
 | X86_CLTD
@@ -293,7 +292,7 @@ text_instruction:
 
 (* X86_Data movement ops *)
 
-%inline stack_instr:
+ stack_instr:
 |X86_POP m=memory
     {Pop m}
 |X86_POP r=X86_REG
@@ -305,7 +304,7 @@ text_instruction:
 |X86_PUSH i=immediate
     {    Push i}
 
-%inline mov_instr:
+ mov_instr:
 |i=X86_LEA m=memory COMMA r=X86_REG
     {    Lea(i, m, Oreg r)}
 
@@ -347,7 +346,7 @@ text_instruction:
 
 (* Comparators *)
 
-%inline comp_instr:
+ comp_instr:
 | i=X86_CMP r1=X86_REG COMMA r2 = X86_REG
     {     Cmp( i , Oreg r1, Oreg r2)}
 | i=X86_CMP mem=memory COMMA r=X86_REG
@@ -381,7 +380,7 @@ imm_val:
 | l = X86_LAB {Ilab l}
 | i = X86_INT {Iint i}
 
-%inline memory:
+ memory:
 | LEFTPAR r1=X86_REG RIGHTPAR
     { create_index ~r1 () }
 | imm=imm_val LEFTPAR r1 = X86_REG RIGHTPAR
