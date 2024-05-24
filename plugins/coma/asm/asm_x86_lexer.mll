@@ -3,7 +3,6 @@
   open Lexing
   open Asm_x86_parser
   open Asm_x86_error
-  open Asm_x86_parser
 
   let string_buffer = Buffer.create 1024
 
@@ -23,7 +22,7 @@
         | 'd'     -> 64
         | _ as c  -> unknown_size loc (Printf.sprintf "%c" c)
 
-  let string_to_size l loc =
+  let string_to_size l =
     match l with
         None       -> (0,0)
       | Some (s)   ->
@@ -47,16 +46,14 @@ let label = ('.'|'_'|letter) (letter| digit | '_')+ (* A revoir *)
 
 (* Numbers *)
 let bin = ['0' '1']
-(* let oct = ['2'-'7'] *)
-let dec = ['2'-'9']
 let hex = ['a'-'f' 'A'-'F']
 
-let binnum = '0'['b' 'B'] (bin)*
-(* let octnum = '0'['o' 'O'] (bin | oct)* *)
-let decnum = (bin | dec)*
-let hexnum = '0' ['x' 'X'](bin | dec | hex)*
+let binnum = '0'['b' 'B'](bin)*
+let octnum = '0'['0'-'7']*
+let decnum = ['1'-'9']digit*
+let hexnum = '0' ['x' 'X'](digit | hex)*
 
-let integer = ('-')?(binnum | decnum | hexnum )
+let integer = ('-')?(binnum | octnum | decnum | hexnum )
 
 (* Data length *)
 let length = "b" | "w" | "l" | "q"
@@ -123,7 +120,22 @@ let unsuported_directives=
 rule token = parse
   | '\n'    { new_line lexbuf; X86_EOL }
   | space*  { token lexbuf }
-
+(* 
+  | '*'  { X86_EMUL }
+  | '/'  { X86_EDIV }
+  | '%'  { X86_EREM }
+  | '<'  
+  | "<<" { X86_ESL }
+  | '>'
+  | ">>" { X86_ESR }
+  | '|'  { X86_EOR }
+  | '&'  { X86_EAND }
+  | '^'  { X86_EXOR }
+  | '!'  { X86_ENOR }
+  | '+'  { X86_EADD }
+  | '-'  { X86_ESUB }
+  | '~'  { X86_ENOT } 
+*)
   | ',' { COMMA }
   | '(' { LEFTPAR }
   | ')' { RIGHTPAR }
@@ -208,9 +220,9 @@ rule token = parse
   |"mov"  (length as l)?
     { X86_MOV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"movs" ( (special_length | "lq") as l)?
-    { X86_MOVS ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_MOVS (string_to_size l ) }
   |"movz" ( special_length as l)?
-    { X86_MOVZ ((string_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+    { X86_MOVZ (string_to_size l ) }
   |"movabsq"
     { X86_MOVABSQ }
   |"pushq"
@@ -225,13 +237,13 @@ rule token = parse
 
 
   |'%'(register64name as r)
-    { X86_REG({register_name = r; register_size = 64})}
+    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 64})}
   |'%'(register32name as r)
-    { X86_REG({register_name = r; register_size = 32})}
+    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 32})}
   |'%'(register16name as r)
-    { X86_REG({register_name = r; register_size = 16})}
+    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 16})}
   |'%'(register8name as r)
-    { X86_REG({register_name = r; register_size = 8})}
+    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})}
 
   | integer as i         { X86_INT (int_of_string i) }
   | label as l           { X86_LAB l }

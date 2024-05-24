@@ -1,8 +1,8 @@
 %{
 open Why3
-open Lexing
+(* open Lexing *)
 open Asm_x86_syntax
-open Asm_x86_error
+(* open Asm_x86_error *)
 
 let reg0 = { register_name = "0";
              register_size = 0}

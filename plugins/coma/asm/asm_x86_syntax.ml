@@ -5,17 +5,17 @@ type register = { register_name: string ;
 type label = string
 
 type immediate =
-    Ilab of label
+  | Ilab of label
   | Iint of int
 
 type  operand =
-    Oimm of  immediate
+  | Oimm of  immediate
   | Oreg of  register
   | Oabs of  label
   | Oind of  immediate * register * register * int
 
 type instr =
-    Add of int * operand * operand
+  | Add of int * operand * operand
   | Sub of int * operand * operand
   | Lea of int * operand * operand
   | Inc of int * operand
@@ -44,19 +44,19 @@ type instr =
   | Movz of int* int * operand * operand
 
 type expr=
-    Eint of int
+  | Eint of int
   | Estr of string
   | Elab of label
 
 
 type jump=
-    E | Ne | S | Ns |
-    G | Ge | L | Le |
-    A | Ae | B | Be
+  | E | Ne | S | Ns 
+  | G | Ge | L | Le 
+  | A | Ae | B | Be
 
 
 type dir=
-    Ascii
+  | Ascii
   | Asciz
   | Long
   | String
@@ -70,7 +70,7 @@ type dir_instruction = dir * expr list
 
 
 type text_instr =
-    Tbranch of label
+  | Tbranch of label
   | Tjump of jump * label
   | Tlabel of label
   | Tinstr of instr
@@ -80,10 +80,10 @@ type text_instr =
 
 
 type data_instr=
-    Ddecl of label * dir_instruction list
+  | Ddecl of label * dir_instruction list
 
 type section =
-    Stext of text_instr list
+  | Stext of text_instr list
   | Sdata of data_instr list
 
 type file = Coma_syntax.pdecl list * section list
