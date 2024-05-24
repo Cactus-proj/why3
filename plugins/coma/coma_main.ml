@@ -117,15 +117,32 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
   ~desc:"While ~> Coma"
 
 let read_channel_asm env path file c =
-  let uses, ast = Asm_x86_lexer.parse_channel file c in (* call parser *)
+  let uses, ast = Asm_x86_lexer.parse_channel file c in
   Debug.dprintf debug_s "\n@[%a@]@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let muc = Pmodule.create_module env ~path (Ident.id_fresh "ASM") in
   let add_top = add_top env Mstr.empty Mstr.empty in
   let state = List.fold_left add_top (c_empty, muc) uses in
-  let asm1_to_asm2 _ = assert false in
-  let instrs = asm1_to_asm2 ast in
-  let cfg = Asm_cfg.build_cfg instrs in
+  let asmt =
+    let open Asm_syntax in [
+      Alabel ("main", Loc.dummy_position) ;
+      Ainstr 1 ;
+      Abranch ("L3", Loc.dummy_position) ;
+      Alabel ("L", Loc.dummy_position) ;
+      Ainstr 2 ;
+      Ainstr 3 ;
+      Ajump ("main", Loc.dummy_position) ;
+      Alabel ("L3", Loc.dummy_position) ;
+      Ainstr 4 ;
+      Ainstr 5 ;
+      Ainstr 6 ;
+      Ahalt
+  ] in
+  (* let asm1_to_asm2 _ = assert false in *)
+  (* let instrs = asm1_to_asm2 ast in *)
+  let cfg = Asm_cfg.build_cfg asmt in
+  (* Debug.dprintf debug_s "\n@[%a@]@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg; *)
+  Format.printf "\n@[%a@]@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg;
   let e = Asm_cfg2coma.transl cfg in
   Debug.dprintf debug_s "\n@[%a@]@." Coma_syntax.PPp.pp_def_block e;
   Mstr.singleton "ASM" (Pmodule.close_module (snd (add_top state (Blo e))))
