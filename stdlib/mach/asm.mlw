@@ -11,13 +11,13 @@ module X86
   val function to_int reg64 : int
 
   predicate uint_bounds (n: int) =
-    0 <= n <= 0x1_0000_0000_0000_0000
+    0 <= n <= 0xFFFF_FFFF_FFFF_FFFF
 
   axiom to_uint_bounds:
     forall r: reg64. uint_bounds (to_uint r)
 
   predicate int_bounds (n: int) =
-    -0x8000_0000_0000_0000 <= n <= 0x7fff_ffff_ffff_ffff
+    -0x8000_0000_0000_0000 <= n <= 0x7FFF_FFFF_FFFF_FFFF
 
   axiom to_int_bounds:
     forall r: reg64. int_bounds (to_int r)
@@ -33,7 +33,7 @@ module X86
   val predicate condition_a flags
   val predicate condition_g flags
 
-  predicate flags (r: reg64) (f: flags) =
+  (* predicate flags (r: reg64) (f: flags) =
   ( condition_l f <-> to_int r < 0)
     /\ (condition_a f <-> to_uint r > 0)
     /\ (condition_g f <-> to_int r > 0)
@@ -135,7 +135,7 @@ int isqrt(int n) {
                   c <= 10 &&
                   c*c <= to_uint rdi && s = (c+1) * (c+1) }
       variant   { to_uint rdi - to_uint rcx }
-      let z, f = sub rcx rdi in
+      let _, f = sub rcx rdi in
       flags <- f;
       if condition_a flags then return;
       rax <- inc rax;
