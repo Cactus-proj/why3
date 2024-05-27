@@ -144,7 +144,8 @@ and check_params ~loc l r =
       (List.length l) (List.length r) *)
 
 let has_attr t = match t.term_desc with
-  | Tattr ((ATstr _), _) -> true
+  | Tattr ((ATstr a), _)
+    when String.starts_with ~prefix:"expl:" a.attr_string -> true
   | _ -> false
 
 let rec sink_spec attr o bb dd al = function
@@ -152,9 +153,8 @@ let rec sink_spec attr o bb dd al = function
   | PPo :: pl -> sink_spec attr o bb true al pl
   | PPc _ as p :: pl -> p :: sink_spec attr o bb dd al pl
   | PPa (t, true) :: pl when not (has_attr t) ->
-      assert false
-      (* let a = PPa ({ t with term_desc = Tattr (attr, t)}, true) in
-      sink_spec attr o true dd (a::al) pl *)
+      let a = PPa ({ t with term_desc = Tattr (attr, t)}, true) in
+      sink_spec attr o true dd (a::al) pl
   | PPa _ as a :: pl -> sink_spec attr o true dd (a::al) pl
   | p::pl -> List.rev_append al (p :: sink_spec attr o bb dd [] pl)
   | [] -> if bb && not dd then
