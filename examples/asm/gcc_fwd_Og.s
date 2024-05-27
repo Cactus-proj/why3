@@ -11,6 +11,7 @@ f:      movl    $0, %eax
         ret
 
 main:   pushq   %rbx
+        call f
         xorq    %rax, %rax
         popq    %rbx
         ret

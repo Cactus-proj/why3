@@ -31,10 +31,12 @@ module X86
 
   val predicate condition_l flags
   val predicate condition_a flags
+  val predicate condition_g flags
 
   predicate flags (r: reg64) (f: flags) =
   ( condition_l f <-> to_int r < 0)
     /\ (condition_a f <-> to_uint r > 0)
+    /\ (condition_g f <-> to_int r > 0)
 
   val constant zero : reg64
     ensures { to_bv64 result = BV64.zeros }
@@ -65,6 +67,9 @@ module X86
               uint_bounds n -> to_uint z = n }
     (* ensures { flags z f } *)
     ensures { condition_a f <-> to_uint x > to_uint y }
+
+  val function and (x y: reg64) : (z: reg64, f: flags)
+    ensures {to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
 
   (* function lea (n: int) (x y: reg64) (m: int) : int = *)
   (*   n + to_int x + to_int y * m *)

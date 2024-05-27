@@ -21,5 +21,5 @@ let unclosed_assertions line =
 let unknown_size line s =
   raise (Lexing_error (Printf.sprintf "Error in line %d: unknown size \"%s\".\n" line s))
 
-let undefined_back_ref l =
-  raise (Parsing_error (Printf.sprintf "Error in line : unknown backward reference to label \"%c:\".\n"  l)) 
+let undefined_back_ref line l =
+  raise (Parsing_error (Printf.sprintf "Error in line %d : unknown backward reference to label \"%c:\".\n" line  l)) 

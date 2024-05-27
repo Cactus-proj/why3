@@ -1,7 +1,6 @@
 %{
 open Why3
 open Asm_x86_syntax
-open Asm_x86_error
 
 let reg0 = { register_name = "0";
              register_size = 0}
@@ -11,23 +10,9 @@ let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) ()=
     then Oind (imm, r1, r2, s)
     else assert false
 
-let char_to_int c = 
-    match c with
-          '0' -> 0
-        | '1' -> 1
-        | '2' -> 2
-        | '3' -> 3
-        | '4' -> 4
-        | '5' -> 5
-        | '6' -> 6
-        | '7' -> 7
-        | '8' -> 8
-        | '9' -> 9
-        | _ -> assert false
-
 let string_to_cc s=
     match s with
-        "e" -> E
+    |    "e" -> E
     |   "ne" -> Ne
     |    "s" -> S
     |   "ns" -> Ns
@@ -41,28 +26,15 @@ let string_to_cc s=
     |   "be" -> Be
     | _      -> assert false
 
-let local_symbol_counter=
-    [|0; 0; 0; 0; 0;
-      0; 0; 0; 0; 0|]
 
-let inc_cell sn = 
-    let n = char_to_int sn in
-    local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
 
-let get_cell sn =
-    let n = char_to_int sn in
-    local_symbol_counter.(n)
+let mk_text_instr i loc = 
+    { text_instr_desc = i;
+      text_instr_loc =  Loc.extract loc}
 
-let transform_local_name (n, forward)=
-    if forward then
-        Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
-    else 
-        let num = get_cell n in
-        if num <> 0 then
-            Printf.sprintf "%c%c%d" n '\001' num
-        else 
-            undefined_back_ref n
-
+let mk_data_instr d loc = 
+    { data_instr_desc = d;
+      data_instr_loc = Loc.extract loc}
 %}
 
 %token X86_DOL X86_EOL
@@ -87,10 +59,9 @@ let transform_local_name (n, forward)=
 %token <string> X86_UNKNWN
 
 %token <Asm_x86_syntax.register> X86_REG
-%token <Asm_x86_syntax.label> X86_LAB
+%token <string> X86_LAB
 %token <int> X86_INT
 %token <string> X86_STR
-%token <char * bool> X86_LOCSYM 
 
 %start file
 %type <Asm_x86_syntax.file> file
@@ -116,7 +87,10 @@ section:
 | X86_DATA X86_EOL+ dl = list(data_instruction) { Sdata dl}
 
 data_instruction:
-|l=X86_LAB COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
+|d=data_instruction_desc       { mk_data_instr d $loc}
+
+data_instruction_desc:
+|l=label COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
 
 directives:
 |X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
@@ -126,25 +100,26 @@ directives:
 |X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
 |X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
 |X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
-|X86_GLOBL l=X86_LAB X86_EOL+ { (Globl,  [Elab(l)]) }
+|X86_GLOBL l=label X86_EOL+ { (Globl,  [Elab(l)]) }
 |l=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
                                { (Unknown l, el)}
 
 dir_expr:
 |s=X86_STR  { Estr s }
 |i=X86_INT  { Eint i }
-|l=X86_LAB  { Elab l}
+|l=label    { Elab l}
 
 text_instruction:
+|t=text_instruction_desc           { mk_text_instr t $loc}
+
+text_instruction_desc:
 | o=text_ops X86_EOL+              { Tinstr o }
-| X86_BRANCH l=X86_LAB X86_EOL+    { Tbranch l }
-| X86_BRANCH n=X86_LOCSYM X86_EOL+ { Tbranch (transform_local_name n) }
-| s=X86_JMP l=X86_LAB X86_EOL+     { Tjump (string_to_cc s, l)}
-| s=X86_JMP n=X86_LOCSYM X86_EOL+  { Tjump (string_to_cc s, transform_local_name n )}   
-| l=X86_LAB COLON X86_EOL*         { Tlabel l }
-| n=X86_LOCSYM X86_EOL*            { inc_cell (fst n); Tlabel (transform_local_name n ) }
+| X86_BRANCH l=label X86_EOL+      { Tbranch l }
+| s=X86_JMP l=label X86_EOL+       { Tjump (string_to_cc s, l)}
+| l=label COLON X86_EOL*           { Tlabel l }
 | a=X86_ASSERTION X86_EOL+         { Tassert a }
 | d=directives                     { Tdir d }
+
 
 text_ops:
 (* no operands *)
@@ -153,7 +128,7 @@ text_ops:
 | X86_RET                     { Ret }
 
 (* 1 operand *)
-|   X86_CALL o=l              { Call o }
+|   X86_CALL o=label          { Call o }
 | i=X86_NEG  o=d              { Neg (i, o) }
 | i=X86_INC  o=d              { Inc (i, o) }
 | i=X86_DEC  o=d              { Dec (i, o) }
@@ -186,7 +161,8 @@ text_ops:
 | i=X86_IMUL o1=imm COMMA o2=d COMMA o3=r
                                 { Imul(i, o1, Some o2, Some o3) }
 
-
+label:
+|l=X86_LAB {l, Loc.extract $loc}
 (* Valeur memoire *)
 
 s:
@@ -198,9 +174,6 @@ d:
 | mem=m       { mem }
 | r=X86_REG   { Oreg r }
 
-l:
-| l=X86_LAB   { l }
-
 r:
 | r=X86_REG   { Oreg r }
 
@@ -208,7 +181,7 @@ imm:
 | X86_DOL i=imm_val { Oimm i }
 
 imm_val:
-| l = X86_LAB {Ilab l}
+| l = X86_LAB {Ilab (l, Loc.extract $loc)}
 | i = X86_INT {Iint i}
 
  m:

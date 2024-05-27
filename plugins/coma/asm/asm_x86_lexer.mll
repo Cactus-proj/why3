@@ -8,6 +8,20 @@
 
   let assertion_buffer = Buffer.create 1024
 
+  let char_to_int c = 
+      match c with
+            '0' -> 0
+          | '1' -> 1
+          | '2' -> 2
+          | '3' -> 3
+          | '4' -> 4
+          | '5' -> 5
+          | '6' -> 6
+          | '7' -> 7
+          | '8' -> 8
+          | '9' -> 9
+          | _ -> assert false
+
 
   let letter_to_size l loc =
     match l with
@@ -34,6 +48,27 @@
         | "wq"     -> (16,64)
         | "lq"     -> (32,64)
         | _        -> assert false
+
+  let local_symbol_counter=
+    Array.make 10 0
+
+  let inc_cell sn = 
+      let n = char_to_int sn in
+      local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
+
+  let get_cell sn =
+      let n = char_to_int sn in
+      local_symbol_counter.(n)
+
+  let transform_local_name n forward line=
+      if forward then
+          Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
+      else 
+          let num = get_cell n in
+          if num <> 0 then
+              Printf.sprintf "%c%c%d" n '\001' num
+          else 
+              undefined_back_ref line n
 }
 
 
@@ -241,11 +276,11 @@ rule token = parse
   |'%'(register8name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})}
 
-  | integer as i                  { X86_INT (int_of_string i) }
-  | label as l                    { X86_LAB l }
-  | (digit as l) ':'                { X86_LOCSYM (l, false) }
-  | (digit as n) (['f' 'b'] as fwd) { X86_LOCSYM (n, fwd = 'f') }
-  | '\"'                          { X86_STR(str lexbuf) }
+  | integer as i                    { X86_INT (int_of_string i) }
+  | label as l                      { X86_LAB l }
+  | (digit as l) ':'                { X86_LAB (transform_local_name l false (lexeme_start_p lexbuf).pos_lnum) }
+  | (digit as n) (['f' 'b'] as fwd) { X86_LAB (transform_local_name n (fwd = 'f') (lexeme_start_p lexbuf).pos_lnum) }
+  | '\"'                            { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
   |"#@"space assrt space ([^'\n']* as ass) space '\n'
