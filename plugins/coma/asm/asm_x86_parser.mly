@@ -1,6 +1,7 @@
 %{
 open Why3
 open Asm_x86_syntax
+open Asm_x86_error
 
 let reg0 = { register_name = "0";
              register_size = 0}
@@ -9,6 +10,20 @@ let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) ()=
     if s = 1 || s = 2 || s=4 || s=8
     then Oind (imm, r1, r2, s)
     else assert false
+
+let char_to_int c = 
+    match c with
+          '0' -> 0
+        | '1' -> 1
+        | '2' -> 2
+        | '3' -> 3
+        | '4' -> 4
+        | '5' -> 5
+        | '6' -> 6
+        | '7' -> 7
+        | '8' -> 8
+        | '9' -> 9
+        | _ -> assert false
 
 let string_to_cc s=
     match s with
@@ -25,6 +40,29 @@ let string_to_cc s=
     |    "b" -> B
     |   "be" -> Be
     | _      -> assert false
+
+let local_symbol_counter=
+    [|0; 0; 0; 0; 0;
+      0; 0; 0; 0; 0|]
+
+let inc_cell sn = 
+    let n = char_to_int sn in
+    local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
+
+let get_cell sn =
+    let n = char_to_int sn in
+    local_symbol_counter.(n)
+
+let transform_local_name (n, forward)=
+    if forward then
+        Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
+    else 
+        let num = get_cell n in
+        if num <> 0 then
+            Printf.sprintf "%c%c%d" n '\001' num
+        else 
+            undefined_back_ref n
+
 %}
 
 %token X86_DOL X86_EOL
@@ -52,6 +90,7 @@ let string_to_cc s=
 %token <Asm_x86_syntax.label> X86_LAB
 %token <int> X86_INT
 %token <string> X86_STR
+%token <char * bool> X86_LOCSYM 
 
 %start file
 %type <Asm_x86_syntax.file> file
@@ -97,12 +136,15 @@ dir_expr:
 |l=X86_LAB  { Elab l}
 
 text_instruction:
-| o=text_ops X86_EOL+           { Tinstr o }
-| X86_BRANCH l=X86_LAB X86_EOL+ { Tbranch l}
-| s=X86_JMP l=X86_LAB X86_EOL+  { Tjump (string_to_cc s, l)}
-| l=X86_LAB COLON X86_EOL*      { Tlabel l }
-| a= X86_ASSERTION X86_EOL+     { Tassert a }
-| d = directives                { Tdir d }
+| o=text_ops X86_EOL+              { Tinstr o }
+| X86_BRANCH l=X86_LAB X86_EOL+    { Tbranch l }
+| X86_BRANCH n=X86_LOCSYM X86_EOL+ { Tbranch (transform_local_name n) }
+| s=X86_JMP l=X86_LAB X86_EOL+     { Tjump (string_to_cc s, l)}
+| s=X86_JMP n=X86_LOCSYM X86_EOL+  { Tjump (string_to_cc s, transform_local_name n )}   
+| l=X86_LAB COLON X86_EOL*         { Tlabel l }
+| n=X86_LOCSYM X86_EOL*            { inc_cell (fst n); Tlabel (transform_local_name n ) }
+| a=X86_ASSERTION X86_EOL+         { Tassert a }
+| d=directives                     { Tdir d }
 
 text_ops:
 (* no operands *)

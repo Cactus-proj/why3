@@ -39,9 +39,9 @@
 
 (* Alphanumeric *)
 let space = [' ' '\t']*
-let digit = ['0'-'9']*
+let digit = ['0'-'9']
 let letter = ['a'-'z' 'A'-'Z']
-let label = ('.'|'_'|letter) (letter| digit | '_')+ (* A revoir *)
+let label = ('.'|'_'|letter) ('$'|letter| digit | '_')* 
 
 
 (* Numbers *)
@@ -207,16 +207,8 @@ rule token = parse
     { X86_DIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   |"idiv" (length as l)?
     { X86_IDIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-(*   |"idivl"
-    { X86_IDIVL }
-  |"divl"
-    { X86_DIVL } *)
   |"cltd"
     { X86_CLTD }
-(*   |"idivq"
-    { X86_IDIVQ }
-  |"divq"
-    { X86_DIVQ } *)
   |"cqto"
     { X86_CQTO }
 
@@ -249,9 +241,11 @@ rule token = parse
   |'%'(register8name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})}
 
-  | integer as i         { X86_INT (int_of_string i) }
-  | label as l           { X86_LAB l }
-  | '\"'                 { X86_STR(str lexbuf) }
+  | integer as i                  { X86_INT (int_of_string i) }
+  | label as l                    { X86_LAB l }
+  | (digit as l) ':'                { X86_LOCSYM (l, false) }
+  | (digit as n) (['f' 'b'] as fwd) { X86_LOCSYM (n, fwd = 'f') }
+  | '\"'                          { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
   |"#@"space assrt space ([^'\n']* as ass) space '\n'

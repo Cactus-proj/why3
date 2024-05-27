@@ -29,8 +29,9 @@ T1:     cmpq    %rdi, %rcx      # s <= n ?
 
 main:
         pushq   %rbx            # sauvegarde %rbx et aligne la pile
-        movq    $0, %rbx        # n dans %rbx (callee-save)
-.L2:     movq    %rbx, %rdi
+        movq    $0, %rbx   
+        jmp     1f              # n dans %rbx (callee-save)
+1:      movq    %rbx, %rdi
         call    isqrt
         movq	$format, %rdi   # premier argument (format)
         movq    %rbx, %rsi      # deuxième argument (n)
@@ -39,8 +40,8 @@ main:
 	call	printf
         incq    %rbx            # n++
         cmpq    $20, %rbx       # n <= 20 ?
-        jle     .L2
-        xorq    %rax, %rax      # sortie avec code 0
+        jle     1b
+1:      xorq    %rax, %rax      # sortie avec code 0
         popq    %rbx
 	ret
 
