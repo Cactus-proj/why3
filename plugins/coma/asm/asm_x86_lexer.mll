@@ -278,7 +278,7 @@ rule token = parse
 
   | integer as i                    { X86_INT (int_of_string i) }
   | label as l                      { X86_LAB l }
-  | (digit as l) ':'                { X86_LAB (transform_local_name l false (lexeme_start_p lexbuf).pos_lnum) }
+  | (digit as l) ':'                {inc_cell l; X86_LLAB (transform_local_name l false (lexeme_start_p lexbuf).pos_lnum) }
   | (digit as n) (['f' 'b'] as fwd) { X86_LAB (transform_local_name n (fwd = 'f') (lexeme_start_p lexbuf).pos_lnum) }
   | '\"'                            { X86_STR(str lexbuf) }
 

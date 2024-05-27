@@ -22,4 +22,4 @@ let unknown_size line s =
   raise (Lexing_error (Printf.sprintf "Error in line %d: unknown size \"%s\".\n" line s))
 
 let undefined_back_ref line l =
-  raise (Parsing_error (Printf.sprintf "Error in line %d : unknown backward reference to label \"%c:\".\n" line  l)) 
+  raise (Parsing_error (Printf.sprintf "Error in line %d : undefined backward reference to label \"%c:\".\n" line  l)) 

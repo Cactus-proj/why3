@@ -59,7 +59,7 @@ let mk_data_instr d loc =
 %token <string> X86_UNKNWN
 
 %token <Asm_x86_syntax.register> X86_REG
-%token <string> X86_LAB
+%token <string> X86_LAB X86_LLAB
 %token <int> X86_INT
 %token <string> X86_STR
 
@@ -100,7 +100,7 @@ directives:
 |X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
 |X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
 |X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
-|X86_GLOBL l=label X86_EOL+ { (Globl,  [Elab(l)]) }
+|X86_GLOBL l=label X86_EOL+    { (Globl,  [Elab(l)]) }
 |l=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
                                { (Unknown l, el)}
 
@@ -117,6 +117,7 @@ text_instruction_desc:
 | X86_BRANCH l=label X86_EOL+      { Tbranch l }
 | s=X86_JMP l=label X86_EOL+       { Tjump (string_to_cc s, l)}
 | l=label COLON X86_EOL*           { Tlabel l }
+| l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
 | a=X86_ASSERTION X86_EOL+         { Tassert a }
 | d=directives                     { Tdir d }
 
