@@ -19,6 +19,14 @@ let mk_coma_expr ?(loc=Loc.dummy_position) e =
 
 let mk_id      = Ptree_helpers.ident
 let id2term id = Ptree_helpers.term (Tident (Qident id))
+let use_id     =
+  let h = Hashtbl.create 12 in
+  fun s ->
+    try Hashtbl.find h s
+    with Not_found ->
+      let id = mk_id s in
+      Hashtbl.add h s id;
+      id
 
 let idgen str =
   let r = ref 0 in
@@ -101,31 +109,65 @@ let mk_ident s = {
 
 let pl_main =
   [
-    Coma_syntax.PPr(mk_ident "rax", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rbx", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rcx", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rdx", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rsi", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rdi", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rbp", pty_reg64);
-    Coma_syntax.PPr(mk_ident "rsp", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r8",  pty_reg64);
-    Coma_syntax.PPr(mk_ident "r9",  pty_reg64);
-    Coma_syntax.PPr(mk_ident "r10", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r11", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r12", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r13", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r14", pty_reg64);
-    Coma_syntax.PPr(mk_ident "r15", pty_reg64);
-    Coma_syntax.PPr(mk_ident "flags", pty_flags);
-    Coma_syntax.PPc(mk_ident "out", [], []);
+    Coma_syntax.PPr(use_id "rax", pty_reg64);
+    Coma_syntax.PPr(use_id "rbx", pty_reg64);
+    Coma_syntax.PPr(use_id "rcx", pty_reg64);
+    Coma_syntax.PPr(use_id "rdx", pty_reg64);
+    Coma_syntax.PPr(use_id "rsi", pty_reg64);
+    Coma_syntax.PPr(use_id "rdi", pty_reg64);
+    Coma_syntax.PPr(use_id "rbp", pty_reg64);
+    Coma_syntax.PPr(use_id "rsp", pty_reg64);
+    Coma_syntax.PPr(use_id "r8",  pty_reg64);
+    Coma_syntax.PPr(use_id "r9",  pty_reg64);
+    Coma_syntax.PPr(use_id "r10", pty_reg64);
+    Coma_syntax.PPr(use_id "r11", pty_reg64);
+    Coma_syntax.PPr(use_id "r12", pty_reg64);
+    Coma_syntax.PPr(use_id "r13", pty_reg64);
+    Coma_syntax.PPr(use_id "r14", pty_reg64);
+    Coma_syntax.PPr(use_id "r15", pty_reg64);
+    Coma_syntax.PPr(use_id "flags", pty_flags);
+    Coma_syntax.PPc(use_id "out", [], []);
   ]
 
-let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr -> string)
+type ioj =
+  | Mins of string *                             (* instr name *)
+            (string option * bool * string list) (* modified reg * flags? * args register *)
+  | Mjmp of int (* TODO *)
+
+type 'instr model =
+  'instr -> ioj
+
+let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
   : Coma_syntax.pdefn list =
   let bb2def _ { bb_name; bb_code; bb_exit } acc =
-    let n = mk_ident bb_name.id_string in
-    def n [] [] (esym n) :: acc
+    let name = mk_ident bb_name.id_string in
+    let rec mmap (f: 'instr -> Coma_syntax.pexpr -> Coma_syntax.pexpr) last = function
+      | [e] -> last e
+      | h::t -> f h (mmap f last t)
+      | [] -> assert false in
+    let mk_comaset i e =
+      let iname, (targ,b,srcs) = match model i with
+        | Mins (n,s) -> n,s
+        | _ -> assert false in
+      match targ with
+      | Some t ->
+          (* « t, fags ← iname ps ») *)
+          let ps = List.map (fun p -> Ptree_helpers.tvar (Qident (use_id p))) srcs in
+          let iname = Qident (use_id iname)  in
+          let term = Ptree_helpers.tapp iname ps in
+          if b then
+            ! (Coma_syntax.PEset (e, [use_id t, term; use_id "flags", term]))
+          else
+            ! (Coma_syntax.PEset (e, [use_id t, term]))
+      | None -> assert false
+      in
+    let last_expr = function
+      | Mins _ -> assert false
+      | Mjmp _ -> failwith "TODO" (* transl JMP + write model for coma main *)
+    in
+    let code = mmap mk_comaset last_expr bb_code in
+    let d = def name [] [] code in
+    d :: acc
   in
   let defs = Mid.fold bb2def cfg.cfg_code [] in
   let s = mk_ident cfg.cfg_entry.id_string in

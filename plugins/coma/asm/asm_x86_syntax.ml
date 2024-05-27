@@ -3,60 +3,60 @@ open Why3
 type register = { register_name: string;
                   register_size: int }
 
-type label = string * Loc.position 
+type label = string * Loc.position
 
 type immediate =
   | Ilab of label
   | Iint of int
 
-type  operand =
-  | Oimm of  immediate
-  | Oreg of  register
-  | Oabs of  label
-  | Oind of  immediate * register * register * int
+type operand =
+  | Oimm of immediate
+  | Oreg of register
+  | Oabs of label
+  | Oind of immediate * register * register * int
 
 type instr =
-  | Add of int * operand * operand
-  | Sub of int * operand * operand
-  | Lea of int * operand * operand
-  | Inc of int * operand
-  | Dec of int * operand
-  | Not of int * operand
-  | And of int * operand * operand
-  | Or  of int * operand * operand
-  | Xor of int * operand * operand
-  | Neg of int * operand
-  | Sal of int * operand * operand
-  | Sar of int * operand * operand
-  | Shr of int * operand * operand
+  | Add  of int * operand * operand
+  | Sub  of int * operand * operand
+  | Lea  of int * operand * operand
+  | Inc  of int * operand
+  | Dec  of int * operand
+  | Not  of int * operand
+  | And  of int * operand * operand
+  | Or   of int * operand * operand
+  | Xor  of int * operand * operand
+  | Neg  of int * operand
+  | Sal  of int * operand * operand
+  | Sar  of int * operand * operand
+  | Shr  of int * operand * operand
   | Imul of int * operand * operand option * operand option
   | Idiv of int * operand
-  | Div of int * operand
+  | Div  of int * operand
   | Cqto | Cltd
-  | Cmp of int * operand * operand
+  | Cmp  of int * operand * operand
   | Test of int * operand * operand
   | Call of label
   | Ret
-  | Push of int * operand
-  | Pop of int * operand
+  | Push   of int * operand
+  | Pop    of int * operand
   | Movabs of int * operand * operand
-  | Mov of int * operand * operand
-  | Movs of int * int * operand * operand
-  | Movz of int* int * operand * operand
+  | Mov    of int * operand * operand
+  | Movs   of int * int * operand * operand
+  | Movz   of int * int * operand * operand
 
-type expr=
+type expr =
   | Eint of int
   | Estr of string
   | Elab of label
 
 
-type jump=
-  | E | Ne | S | Ns 
-  | G | Ge | L | Le 
+type jump =
+  | E | Ne | S | Ns
+  | G | Ge | L | Le
   | A | Ae | B | Be
 
 
-type dir=
+type dir =
   | Ascii
   | Asciz
   | Long
@@ -69,39 +69,39 @@ type dir=
 
 type dir_instruction = dir * expr list
 
-
-
-
 type text_instr_desc =
-  | Tbranch of label
-  | Tjump of jump * label
-  | Tlabel of label
-  | Tinstr of instr
-  | Tdir of dir_instruction
-  | Tassert of string
+  | Tbranch  of label
+  | Tjump    of jump * label
+  | Tlabel   of label
+  | Tinstr   of instr
+  | Tdir     of dir_instruction
+  | Tassert  of string
   | Tmassert of string
 
 type text_instr = {text_instr_desc: text_instr_desc;
-                   text_instr_loc: Loc.position}   
+                   text_instr_loc: Loc.position}
 
 type data_instr_desc =
   | Ddecl of label * dir_instruction list
 
 type data_instr = {data_instr_desc: data_instr_desc;
-                   data_instr_loc: Loc.position}   
+                   data_instr_loc: Loc.position}
 
 type section =
   | Stext of text_instr list
   | Sdata of data_instr list
 
 type file = Coma_syntax.pdecl list * section list
-module PP= struct
+
+module PP = struct
   open Format
 
   let string_buffer  = Buffer.create 1024
 
+  let pp_nl   fmt () = fprintf fmt "@\n"
+  let pp_nlnl fmt () = fprintf fmt "@\n@\n"
 
-  let preproc_str s=
+  let preproc_str s =
     Buffer.add_char string_buffer '\"';
     String.iter (fun c ->
         match c with
@@ -115,16 +115,15 @@ module PP= struct
     Buffer.reset string_buffer;
     tmp
 
-  let int_to_size fmt i=
-    match i with
-      0  -> ()
+  let int_to_size fmt = function
+    | 0  -> ()
     | 8  -> fprintf fmt "%s" "b"
     | 16 -> fprintf fmt "%s" "w"
     | 32 -> fprintf fmt "%s" "l"
     | 64 -> fprintf fmt "%s" "q"
     | _  -> assert false
 
-  let register fmt r=
+  let register fmt r =
     fprintf fmt "%%%s" r.register_name
 
   let label fmt (l, _)=
@@ -183,13 +182,13 @@ module PP= struct
         fprintf fmt "div%a %a" int_to_size i operand o
     | Cqto ->
         fprintf fmt "cqto"
-    | Cltd->
+    | Cltd ->
         fprintf fmt "cltd"
     | Cmp(i, o1, o2) ->
         fprintf fmt "cmp%a %a, %a" int_to_size i operand o1 operand o2
     | Test(i, o1, o2) ->
         fprintf fmt "test%a %a, %a" int_to_size i operand o1 operand o2
-    | Call l->
+    | Call l ->
         fprintf fmt "call %a" label l
     | Ret ->
         fprintf fmt "ret"
@@ -206,15 +205,13 @@ module PP= struct
     | Movz(i1, i2, o1, o2) ->
         fprintf fmt "movz%a%a %a, %a" int_to_size i1 int_to_size i2 operand o1 operand o2
 
-  let expr fmt e=
-    match e with
+  let expr fmt = function
     | Eint i -> fprintf fmt "%d" i
     | Estr s -> fprintf fmt "%s" (preproc_str s)
     | Elab l -> fprintf fmt "%a" label l
 
 
-  let jump fmt j=
-    match j with
+  let jump fmt = function
     | E  -> fprintf fmt "e"
     | Ne -> fprintf fmt "ne"
     | S -> fprintf fmt "s"
@@ -228,8 +225,7 @@ module PP= struct
     | B -> fprintf fmt "b"
     | Be -> fprintf fmt "be"
 
-  let dir fmt d=
-    match d with
+  let dir fmt = function
     | Ascii     -> fprintf fmt ".ascii"
     | Asciz     -> fprintf fmt ".asciz"
     | Long      -> fprintf fmt ".long"
@@ -240,45 +236,38 @@ module PP= struct
     | Globl     -> fprintf fmt ".globl"
     | Unknown u -> fprintf fmt "%s" u
 
-  let dir_instruction fmt (d, el)=
-    let pp_sep fmt ()= fprintf fmt ", " in
+  let dir_instruction fmt (d, el) =
+    let pp_sep fmt () = fprintf fmt ", " in
     fprintf fmt "%a @[%a@]" dir d (pp_print_list ~pp_sep expr) el
 
   let text_instr fmt ti =
     match ti.text_instr_desc with
-      Tbranch l ->
-        fprintf fmt "\tjmp %a"  label l
-    | Tjump(j, l) ->
-        fprintf fmt "\tj%a %a" jump j label l
-    | Tinstr i ->
-        fprintf fmt "\t%a" instr i
-    | Tlabel l ->
-        fprintf fmt "%a:" label l
-    | Tdir d ->
-        fprintf fmt "\t%a" dir_instruction d
-    | Tassert e->
-        fprintf fmt "#@@ assert %s" e
-    | Tmassert me ->
-        fprintf fmt "/*@@ assert %s@@*/" me
+    | Tbranch l   -> fprintf fmt "\tjmp %a"  label l
+    | Tjump(j, l) -> fprintf fmt "\tj%a %a" jump j label l
+    | Tinstr i    -> fprintf fmt "\t%a" instr i
+    | Tlabel l    -> fprintf fmt "%a:" label l
+    | Tdir d      -> fprintf fmt "\t%a" dir_instruction d
+    | Tassert e   -> fprintf fmt "#@@ assert %s" e
+    | Tmassert me -> fprintf fmt "/*@@ assert %s@@*/" me
 
-  let data_instr fmt d=
-    match d.data_instr_desc with 
-      Ddecl(l, dil)-> 
-        let pp_sep fmt () = fprintf fmt "@\n" in
-        fprintf fmt "%a:@\n\t@[%a@]" label l (pp_print_list ~pp_sep dir_instruction) dil
-
+  let data_instr fmt d =
+    match d.data_instr_desc with
+      Ddecl(l, dil) ->
+        fprintf fmt "%a:@\n\t@[%a@]"
+          label l
+          (pp_print_list ~pp_sep:pp_nl dir_instruction) dil
 
   let section fmt s =
-      let pp_sep fmt () = fprintf fmt "@\n" in
       match s with
-        Stext til ->
-          fprintf fmt "\t.text@\n%a@\n" (pp_print_list ~pp_sep text_instr) til
+      | Stext til ->
+          fprintf fmt "\t.text@\n%a@\n"
+            (pp_print_list ~pp_sep:pp_nl text_instr) til
       | Sdata dil ->
-          fprintf fmt "\t.data@\n%a@\n" (pp_print_list ~pp_sep data_instr) dil
+          fprintf fmt "\t.data@\n%a@\n"
+            (pp_print_list ~pp_sep:pp_nl data_instr) dil
 
   let afile fmt f =
-    let pp_sep fmt () = fprintf fmt "@\n@\n" in
-    fprintf fmt "@[%a@]" (pp_print_list ~pp_sep section) f
+    fprintf fmt "@[%a@]" (pp_print_list ~pp_sep:pp_nlnl section) f
 
   let print_file file =
     printf "@[%a@]" afile file

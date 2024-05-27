@@ -198,82 +198,82 @@ rule token = parse
   | "j"(cc as cond)      { X86_JMP(cond) }
 
   (* Comparisons *)
-  |"cmp" (length as l)?
+  | "cmp" (length as l)?
     { X86_CMP (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
-  |"test" (length as l)?
+  | "test" (length as l)?
     { X86_TEST (letter_to_size l (lexeme_start_p lexbuf).pos_lnum) }
 
   (* Logic ops *)
-  |"not" (length as l)?
+  | "not" (length as l)?
     { X86_NOT ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"and" (length as l)?
+  | "and" (length as l)?
     { X86_AND ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"or"  (length as l)?
+  | "or"  (length as l)?
     { X86_OR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"xor" (length as l)?
+  | "xor" (length as l)?
     { X86_XOR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
 
   (* Shift ops *)
-  |"sal" (length as l)?
+  | "sal" (length as l)?
     { X86_SAL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"sar" (length as l)?
+  | "sar" (length as l)?
     { X86_SAR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"shr" (length as l)?
+  | "shr" (length as l)?
     { X86_SHR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
 
   (* Arithmetic ops *)
-  |"add" (length as l)?
+  | "add" (length as l)?
     { X86_ADD ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"sub" (length as l)?
+  | "sub" (length as l)?
     { X86_SUB ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"inc" (length as l)?
+  | "inc" (length as l)?
     { X86_INC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"dec" (length as l)?
+  | "dec" (length as l)?
     { X86_DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"neg" (length as l)?
+  | "neg" (length as l)?
     { X86_NEG ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"imul" (("w" | "l" | "q") as l)?
+  | "imul" (("w" | "l" | "q") as l)?
     { X86_IMUL ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"lea" (length as l)?
+  | "lea" (length as l)?
     { X86_LEA ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"dec" (length as l)?
+  | "dec" (length as l)?
     { X86_DEC ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"div" (length as l)?
+  | "div" (length as l)?
     { X86_DIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"idiv" (length as l)?
+  | "idiv" (length as l)?
     { X86_IDIV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"cltd"
+  | "cltd"
     { X86_CLTD }
-  |"cqto"
+  | "cqto"
     { X86_CQTO }
 
   (* Data movement *)
-  |"mov"  (length as l)?
+  | "mov"  (length as l)?
     { X86_MOV ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
-  |"movs" ( (special_length | "lq") as l)?
+  | "movs" ( (special_length | "lq") as l)?
     { X86_MOVS (string_to_size l ) }
-  |"movz" ( special_length as l)?
+  | "movz" ( special_length as l)?
     { X86_MOVZ (string_to_size l ) }
-  |"movabs" ('q' as l)?
+  | "movabs" ('q' as l)?
     { X86_MOVABS ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum))}
-  |"push" (['q' 'w'] as s)?
+  | "push" (['q' 'w'] as s)?
     { X86_PUSH (letter_to_size s (lexeme_start_p lexbuf).pos_lnum) }
-  |"pop" (['q' 'w'] as s)?
+  | "pop" (['q' 'w'] as s)?
     { X86_POP (letter_to_size s(lexeme_start_p lexbuf).pos_lnum) }
 
   (* Special instructions   *)
-  |"call"      { X86_CALL }
-  |"ret"       { X86_RET }
+  | "call"      { X86_CALL }
+  | "ret"       { X86_RET }
 
 
 
-  |'%'(register64name as r)
+  | '%'(register64name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 64})}
-  |'%'(register32name as r)
+  | '%'(register32name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 32})}
-  |'%'(register16name as r)
+  | '%'(register16name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 16})}
-  |'%'(register8name as r)
+  | '%'(register8name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})}
 
   | integer as i                    { X86_INT (int_of_string i) }
@@ -283,11 +283,12 @@ rule token = parse
   | '\"'                            { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
-  |"#@"space assrt space ([^'\n']* as ass) space '\n'
+  | "#@ use " ([^'\n']* as u) space '\n' { X86_USE u }
+  | "#@"space assrt space ([^'\n']* as ass) space '\n'
     { new_line lexbuf; X86_ASSERTION ass }
-  |"#@"space assrt space ([^'\n']* as ass) space eof
+  | "#@"space assrt space ([^'\n']* as ass) space eof
     { X86_ASSERTION ass }
-  |"/*@"
+  | "/*@"
     { let s = multiple_assertion lexbuf in X86_ASSERTION s }
   | eof     { EOF }
   |  _ as c { unknown_char (lexeme_start_p lexbuf).pos_lnum c }

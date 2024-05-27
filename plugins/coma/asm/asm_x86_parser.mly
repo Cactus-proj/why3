@@ -28,11 +28,11 @@ let string_to_cc s=
 
 
 
-let mk_text_instr i loc = 
+let mk_text_instr i loc =
     { text_instr_desc = i;
       text_instr_loc =  Loc.extract loc}
 
-let mk_data_instr d loc = 
+let mk_data_instr d loc =
     { data_instr_desc = d;
       data_instr_loc = Loc.extract loc}
 %}
@@ -50,13 +50,13 @@ let mk_data_instr d loc =
 %token <int> X86_MOV X86_PUSH  X86_POP X86_MOVABS
 %token <int * int> X86_MOVS X86_MOVZ
 
-%token X86_CALL X86_RET 
+%token X86_CALL X86_RET
 // X86_LEAVE X86_ENTER
 
 %token <string> X86_ASSERTION
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
-%token <string> X86_UNKNWN
+%token <string> X86_UNKNWN X86_USE
 
 %token <Asm_x86_syntax.register> X86_REG
 %token <string> X86_LAB X86_LLAB
@@ -73,13 +73,19 @@ file:
   { $1, $2 }
 
 uses:
-| USE EXPORT tqualid
-  { Coma_syntax.Use (Coma_syntax.Puseexport $3) }
-| USE boption(IMPORT) n = tqualid q = option(preceded(AS, uident))
-  { let loc = floc $startpos $endpos in
-    if $2 && q = None then Loc.warning ~loc warn_redundant_import
-      "the keyword `import' is redundant here X86_and can be omitted";
-    Coma_syntax.Use (Coma_syntax.Puseimport ($2, n, q)) }
+| X86_USE
+  {
+    let open Ptree in
+    let rec f : string list -> qualid = function
+      | [t]  -> Qident (mk_id t $startpos $endpos)
+      | h::t -> Qdot (f t, mk_id h $startpos $endpos)
+      | [] -> assert false in
+    let tq : qualid =
+      String.split_on_char '.' $1
+      |> List.rev
+      |> f in
+    Coma_syntax.Use (Coma_syntax.Puseimport (false, tq, None))
+  }
 
 
 section:
@@ -125,7 +131,7 @@ text_instruction_desc:
 text_ops:
 (* no operands *)
 | X86_CLTD                    { Cltd }
-| X86_CQTO                    { Cqto }  
+| X86_CQTO                    { Cqto }
 | X86_RET                     { Ret }
 
 (* 1 operand *)

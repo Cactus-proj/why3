@@ -118,7 +118,9 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
+  (* let mu = Marshal.to_string uses [] in *)
   Debug.dprintf debug_s "\n%a@." Asm_x86_syntax.PP.afile ast;
+  (* Debug.dprintf debug_s "\nMARSHALL\n%s@." mu; *)
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let asmt =
     let open Asm_syntax in [
@@ -139,11 +141,12 @@ let read_channel_asm env path file c =
   (* let instrs = asm1_to_asm2 ast in *)
   let cfg = Asm_cfg.build_cfg asmt in
   Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg;
-  let dl = Asm_cfg2coma.transl cfg (fun _ -> assert false) in
+  let dl = Asm_cfg2coma.transl (failwith "TODO") (fun _ -> assert false) in
+  (* let dl = Asm_cfg2coma.transl cfg (fun _ -> assert false) in *)
   Debug.dprintf debug_s "\n%a@." Coma_syntax.PPp.pp_def_block dl;
   let f =
     {id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position},
-    List.map (fun d -> Blo [d]) dl in
+    uses @ List.map (fun d -> Blo [d]) dl in
   fst (read_module env path (Mstr.empty,Mstr.empty) f)
 
 let () =
