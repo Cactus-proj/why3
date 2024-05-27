@@ -21,8 +21,8 @@ let debug = Debug.register_flag "coma" ~desc:"[coma] plugin debug flag"
 let debug_w = Debug.register_flag "while" ~desc:"[while] plugin debug flag"
 let debug_s = Debug.register_flag "x86-64" ~desc:"[x86-64] plugin debug flag"
 
-
 let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
+let asm_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
 
 let read_module env path s =
   let path = if path = [] then ["why3"; s] else path in
@@ -118,11 +118,8 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
-  Debug.dprintf debug_s "\n@[%a@]@." Asm_x86_syntax.PP.afile ast;
+  Debug.dprintf debug_s "\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
-  let muc = Pmodule.create_module env ~path (Ident.id_fresh "ASM") in
-  let add_top = add_top env Mstr.empty Mstr.empty in
-  let state = List.fold_left add_top (c_empty, muc) uses in
   let asmt =
     let open Asm_syntax in [
       Alabel ("main", Loc.dummy_position) ;
@@ -141,12 +138,14 @@ let read_channel_asm env path file c =
   (* let asm1_to_asm2 _ = assert false in *)
   (* let instrs = asm1_to_asm2 ast in *)
   let cfg = Asm_cfg.build_cfg asmt in
-  (* Debug.dprintf debug_s "\n@[%a@]@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg; *)
-  Format.printf "\n@[%a@]@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg;
-  let e = Asm_cfg2coma.transl cfg in
-  Debug.dprintf debug_s "\n@[%a@]@." Coma_syntax.PPp.pp_def_block e;
-  Mstr.singleton "ASM" (Pmodule.close_module (snd (add_top state (Blo e))))
+  Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg;
+  let dl = Asm_cfg2coma.transl cfg (fun _ -> assert false) in
+  Debug.dprintf debug_s "\n%a@." Coma_syntax.PPp.pp_def_block dl;
+  let f =
+    {id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position},
+    List.map (fun d -> Blo [d]) dl in
+  fst (read_module env path (Mstr.empty,Mstr.empty) f)
 
 let () =
-  Env.register_format Pmodule.mlw_language "x86-64" ["x86";"s"; "x86-64"]
+  Env.register_format asm_language "x86-64" ["x86";"s"; "x86-64"]
     read_channel_asm ~desc:"x86 ~> Coma"

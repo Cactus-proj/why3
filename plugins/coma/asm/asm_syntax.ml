@@ -52,7 +52,7 @@ module PP = struct
         (pp_print_list ~pp_sep pp_instr) bb.bb_code
         pp_exit bb.bb_exit in
     let pp_block _ bb =
-      fprintf fmt "%-7a:@[%a@]@\n" pp_id bb.bb_name pp_code bb in
+      fprintf fmt "%-7a:@[%a@]@." pp_id bb.bb_name pp_code bb in
     Mid.iter pp_block cfg.cfg_code;
-    fprintf fmt "entry: %s@\n" cfg.cfg_entry.id_string
+    fprintf fmt "entry: %s\n" cfg.cfg_entry.id_string
 end

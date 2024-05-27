@@ -269,12 +269,12 @@ module PP= struct
 
 
   let section fmt s =
-    let pp_sep fmt () = fprintf fmt "@\n" in
-    match s with
-      Stext til ->
-        fprintf fmt "\t.text\n%a\n" (pp_print_list ~pp_sep text_instr) til
-    | Sdata dil ->
-        fprintf fmt "\t.data\n%a\n" (pp_print_list ~pp_sep data_instr) dil
+      let pp_sep fmt () = fprintf fmt "@\n" in
+      match s with
+        Stext til ->
+          fprintf fmt "\t.text@\n%a@\n" (pp_print_list ~pp_sep text_instr) til
+      | Sdata dil ->
+          fprintf fmt "\t.data@\n%a@\n" (pp_print_list ~pp_sep data_instr) dil
 
   let afile fmt f =
     let pp_sep fmt () = fprintf fmt "@\n@\n" in

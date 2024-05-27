@@ -8,7 +8,7 @@
 
   let assertion_buffer = Buffer.create 1024
 
-  let char_to_int c = 
+  let char_to_int c =
       match c with
             '0' -> 0
           | '1' -> 1
@@ -52,7 +52,7 @@
   let local_symbol_counter=
     Array.make 10 0
 
-  let inc_cell sn = 
+  let inc_cell sn =
       let n = char_to_int sn in
       local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
 
@@ -63,11 +63,11 @@
   let transform_local_name n forward line=
       if forward then
           Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
-      else 
+      else
           let num = get_cell n in
           if num <> 0 then
               Printf.sprintf "%c%c%d" n '\001' num
-          else 
+          else
               undefined_back_ref line n
 }
 
@@ -76,7 +76,7 @@
 let space = [' ' '\t']*
 let digit = ['0'-'9']
 let letter = ['a'-'z' 'A'-'Z']
-let label = ('.'|'_'|letter) ('$'|letter| digit | '_')* 
+let label = ('.'|'_'|letter) ('$'|letter| digit | '_')*
 
 
 (* Numbers *)
@@ -140,13 +140,13 @@ let unsuported_directives=
   ".fill"    | ".float"  | ".hword"  | ".ident"    |
   ".if"      | ".include"| ".int"    | ".irp"      |
   ".irpc"    | ".lcomm"  | ".lflags" | ".line"     |
-  ".linkonce"| ".ln"     | ".list"   | ".macro"    | 
+  ".linkonce"| ".ln"     | ".list"   | ".macro"    |
   ".mri"     | ".nolist" | ".octa"   | ".org"      |
   ".p2align" | ".psize"  | ".quad"   | ".rept"     |
-  ".sbttl"   | ".scl"    | ".section"| ".set"      | 
+  ".sbttl"   | ".scl"    | ".section"| ".set"      |
   ".short"   | ".single" | ".size"   | ".sleb128"  |
   ".skip"    | ".stabd"  | ".stabn"  | ".stabs"    |
-  ".symver"  | ".tag"    | ".title"  | ".type"     | 
+  ".symver"  | ".tag"    | ".title"  | ".type"     |
   ".uleb128" | ".val"    | ".word"
 
 
@@ -155,11 +155,11 @@ let unsuported_directives=
 rule token = parse
   | '\n'    { new_line lexbuf; X86_EOL }
   | space*  { token lexbuf }
-(* 
+(*
   | '*'  { X86_EMUL }
   | '/'  { X86_EDIV }
   | '%'  { X86_EREM }
-  | '<'  
+  | '<'
   | "<<" { X86_ESL }
   | '>'
   | ">>" { X86_ESR }
@@ -169,7 +169,7 @@ rule token = parse
   | '!'  { X86_ENOR }
   | '+'  { X86_EADD }
   | '-'  { X86_ESUB }
-  | '~'  { X86_ENOT } 
+  | '~'  { X86_ENOT }
 *)
   | ',' { COMMA }
   | '(' { LEFTPAR }
@@ -192,7 +192,7 @@ rule token = parse
   | ".space"             { X86_SPACE }
   | ".global" | ".globl" { X86_GLOBL }
   | unsuported_directives as ud
-                         { X86_UNKNWN ud } 
+                         { X86_UNKNWN ud }
   (* Branch and Jump*)
   | "jmp"                { X86_BRANCH }
   | "j"(cc as cond)      { X86_JMP(cond) }
