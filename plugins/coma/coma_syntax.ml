@@ -84,7 +84,7 @@ module PP = struct
   let pp_ty   fmt t = fprintf fmt "<%a>"        Pretty.print_ty t
   let pp_hs   fmt h = fprintf fmt "%s"          (Ident.id_unique pr h.hs_name)
   let pp_term fmt t = fprintf fmt "{%a}"        Pretty.print_term t
-  let pp_ofty fmt t = fprintf fmt ": @[%a@]" Pretty.print_ty t
+  let pp_ofty fmt t = fprintf fmt ": @[%a@]"    Pretty.print_ty t
   let pp_pval fmt v = fprintf fmt "{%a%a}"      Pretty.print_vs v pp_ofty v.Term.vs_ty
   let pp_var mut fmt v = fprintf fmt "%s%a"     (if mut then "&" else "") Pretty.print_vs v
 
@@ -181,6 +181,7 @@ module PPp = struct
 
   let pr = Ident.create_ident_printer []
 
+  let pp_sp fmt () = fprintf fmt "@ "
   let pp_osp    fmt c      = if c then fprintf fmt " "
   let pp_sp_nl2 fmt ()     = pp_print_break fmt 1 2
   let pp_var mut fmt i = fprintf fmt "%s%s"     (if mut then "&" else "") i.id_str
@@ -193,7 +194,11 @@ module PPp = struct
     | PPt i
     | PPr (i,_)
     | PPv (i,_) -> fprintf fmt "%s" i.id_str
-    | PPc (i, idl, pl) -> fprintf fmt "(%s [%a] %a)" i.id_str pp_prew idl (pp_print_list pp_param) pl
+    | PPc (i, idl, pl) ->
+        fprintf fmt "(%s [%a] %a)"
+          i.id_str
+          pp_prew idl
+          (pp_print_list ~pp_sep:pp_sp pp_param) pl
     | PPl _ -> pp_print_string fmt "[??]"
     | PPa (_,true) -> pp_print_string fmt "{??}"
     | PPa (_,false) -> pp_print_string fmt "-{??}-"
@@ -223,7 +228,10 @@ module PPp = struct
     | PEapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | PEcut (_, e)    -> fprintf fmt "assert/@ %a"    pp_expr e
     | PEdef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
-    | PElam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  (pp_print_list pp_param) p pp_osp (p <> []) pp_expr e
+    | PElam (p, e)    ->
+        fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"
+          (pp_print_list ~pp_sep:pp_sp pp_param) p
+          pp_osp (p <> []) pp_expr e
 
   and pp_arg fmt = function
     | PAt _        -> fprintf fmt "<pty>"
@@ -236,7 +244,7 @@ module PPp = struct
     fprintf fmt "%s [%a] %a%a%s%a@[%a@]"
       pdefn_name.id_str
       pp_prew pdefn_writes
-      (pp_print_list pp_param) pdefn_params
+      (pp_print_list ~pp_sep:pp_sp pp_param) pdefn_params
       pp_osp (pdefn_params <> [])
       (if direct then "→" else "=")
       pp_sp_nl2 ()
