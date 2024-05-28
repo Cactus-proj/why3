@@ -214,15 +214,15 @@ module PP = struct
   let jump fmt = function
     | E  -> fprintf fmt "e"
     | Ne -> fprintf fmt "ne"
-    | S -> fprintf fmt "s"
+    | S  -> fprintf fmt "s"
     | Ns -> fprintf fmt "ns"
-    | G -> fprintf fmt "g"
+    | G  -> fprintf fmt "g"
     | Ge -> fprintf fmt "ge"
-    | L -> fprintf fmt "l"
+    | L  -> fprintf fmt "l"
     | Le -> fprintf fmt "le"
-    | A -> fprintf fmt "a"
+    | A  -> fprintf fmt "a"
     | Ae -> fprintf fmt "ae"
-    | B -> fprintf fmt "b"
+    | B  -> fprintf fmt "b"
     | Be -> fprintf fmt "be"
 
   let dir fmt = function
@@ -276,7 +276,7 @@ end
 
 module Model = struct
   open Asm_model
-  let f = function
+  let mi = function
     | Ret ->
         Mins("ret", None, false, [])
     | Cltd ->
@@ -398,65 +398,32 @@ module Model = struct
         let l = [MOimm n; MOreg r2.register_name] in
         Mins("movz", Some r2.register_name, false, l)
 
-
     | _ -> assert false
 
-    (* | Sub(i, o1, o2) ->
-        "sub",
-        fprintf fmt "sub%a %a, %a" int_to_size i operand o1 operand o2
-    | Lea(i,o1, o2) ->
-        "lea",
-        fprintf fmt "lea%a %a, %a" int_to_size i operand o1 operand o2
-    | Inc(i, o) ->
-        "",
-        fprintf fmt "inc%a %a" int_to_size i operand o
-    | Dec(i, o) ->
-        fprintf fmt "dec%a %a" int_to_size i operand o
-    | Not(i,o) ->
-        fprintf fmt "not%a %a" int_to_size i operand o
-    | And(i, o1, o2) ->
-        fprintf fmt "and%a %a, %a" int_to_size i operand o1 operand o2
-    | Or(i, o1, o2)  ->
-        fprintf fmt "or%a %a, %a" int_to_size i operand o1 operand o2
-    | Xor(i, o1, o2) ->
-        fprintf fmt "xor%a %a, %a" int_to_size i operand o1 operand o2
-    | Neg(i, o) ->
-        fprintf fmt "add%a %a" int_to_size i operand o
-    | Sal(i, o1, o2) ->
-        fprintf fmt "sal%a %a, %a" int_to_size i operand o1 operand o2
-    | Sar(i, o1, o2) ->
-        fprintf fmt "sar%a %a, %a" int_to_size i operand o1 operand o2
-    | Shr(i, o1, o2) ->
-        fprintf fmt "shr%a %a, %a" int_to_size i operand o1 operand o2
-    | Imul(i, o1, o2, o3) ->
-        fprintf fmt "imul%a %a%a%a" int_to_size i operand o1
-          operand_opt o2 operand_opt o3
-    | Idiv(i, o) ->
-        fprintf fmt "idiv%a %a" int_to_size i operand o
-    | Div(i, o) ->
-        fprintf fmt "div%a %a" int_to_size i operand o
-    | Cqto ->
-        fprintf fmt "cqto"
-    | Cltd ->
-        fprintf fmt "cltd"
-    | Cmp(i, o1, o2) ->
-        fprintf fmt "cmp%a %a, %a" int_to_size i operand o1 operand o2
-    | Test(i, o1, o2) ->
-        fprintf fmt "test%a %a, %a" int_to_size i operand o1 operand o2
-    | Call l ->
-        fprintf fmt "call %a" label l
-    | Ret ->
-        fprintf fmt "ret"
-    | Push (i,o) ->
-        fprintf fmt "push%a %a" int_to_size i operand o
-    | Pop (i, o)->
-        fprintf fmt "pop%a %a" int_to_size i operand o
-    | Movabs(i, o1, o2) ->
-        fprintf fmt "movabsq%a %a, %a" int_to_size i operand o1 operand o2
-    | Mov(i, o1, o2) ->
-        fprintf fmt "mov%a %a, %a" int_to_size i operand o1 operand o2
-    | Movs(i1, i2, o1, o2) ->
-        fprintf fmt "movs%a%a %a, %a" int_to_size i1 int_to_size i2 operand o1 operand o2
-    | Movz(i1, i2, o1, o2) ->
-        fprintf fmt "movz%a%a %a, %a" int_to_size i1 int_to_size i2 operand o1 operand o2 *)
+
+
+    let text_instr t = match t.text_instr_desc with
+      | Tbranch (l,_)   -> Mjmp (J l)
+      | Tjump (j,(l,_)) ->
+          let jump2str = function
+            | E  -> "e"
+            | Ne -> "ne"
+            | S  -> "s"
+            | Ns -> "ns"
+            | G  -> "g"
+            | Ge -> "ge"
+            | L  -> "l"
+            | Le -> "le"
+            | A  -> "a"
+            | Ae -> "ae"
+            | B  -> "b"
+            | Be -> "be" in
+          (* let s = Format.ksprintf "%a" PP.jump j in *)
+          Mjmp (Jif (jump2str j, l))
+
+      | Tlabel   l      -> assert false
+      | Tinstr   i      -> mi i
+      | Tassert  _
+      | Tmassert _
+      | Tdir     _      -> assert false
 end

@@ -2,11 +2,15 @@ type op =
   | MOreg of string
   | MOimm of int
 
+type j =
+  | Jif of string * string
+  | J   of string
+
 type model_codom =
   | Mins of string *            (* instr name    *)
             string option *     (* modified reg  *)
             bool *              (* flags?        *)
             op list             (* args register *)
-  | Mjmp of int                 (* TODO *)
+  | Mjmp of j                   (* TODO *)
 
 type 'instr model = 'instr -> model_codom
