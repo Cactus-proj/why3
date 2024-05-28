@@ -205,9 +205,9 @@ imm_val:
 | imm=imm_val LEFTPAR COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
     { create_index ~imm ~r2 ~s () }
 | LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    {create_index ~r1 ~r2 ~s () }
+    { create_index ~r1 ~r2 ~s () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    {create_index ~imm ~r1 ~r2 ~s ()}
+    { create_index ~imm ~r1 ~r2 ~s ()}
 
 /* silent Menhir's errors about unreachable non terminal symbols */
 

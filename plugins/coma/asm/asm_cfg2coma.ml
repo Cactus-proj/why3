@@ -13,6 +13,7 @@ open Why3
 open Ptree
 open Ident
 open Asm_syntax
+open Asm_model
 
 let mk_coma_expr ?(loc=Loc.dummy_position) e =
   Coma_syntax.{ pexpr_desc = e; pexpr_loc  = loc; }
@@ -129,13 +130,6 @@ let pl_main =
     Coma_syntax.PPc(use_id "out", [], []);
   ]
 
-type ioj =
-  | Mins of string *                             (* instr name *)
-            (string option * bool * string list) (* modified reg * flags? * args register *)
-  | Mjmp of int (* TODO *)
-
-type 'instr model =
-  'instr -> ioj
 
 let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
   : Coma_syntax.pdefn list =
@@ -146,13 +140,14 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
       | h::t -> f h (mmap f last t)
       | [] -> assert false in
     let mk_comaset i e =
-      let iname, (targ,b,srcs) = match model i with
-        | Mins (n,s) -> n,s
+      let iname, targ, b, srcs = match model i with
+        | Mins (n,t,b,s) -> n,t,b,s
         | _ -> assert false in
       match targ with
       | Some t ->
           (* « t, fags ← iname ps ») *)
-          let ps = List.map (fun p -> Ptree_helpers.tvar (Qident (use_id p))) srcs in
+          let ps = assert false in
+            (* List.map (fun p -> Ptree_helpers.tvar (Qident (use_id p))) srcs in *)
           let iname = Qident (use_id iname)  in
           let term = Ptree_helpers.tapp iname ps in
           if b then

@@ -272,3 +272,191 @@ module PP = struct
   let print_file file =
     printf "@[%a@]" afile file
 end
+
+
+module Model = struct
+  open Asm_model
+  let f = function
+    | Ret ->
+        Mins("ret", None, false, [])
+    | Cltd ->
+        Mins("cltd", None, false, [])
+    | Cqto ->
+        Mins("cqto", None, false, [])
+    | Neg(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("neg", Some r.register_name, true, l)
+    | Inc(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("inc", Some r.register_name, true, l)
+    | Dec(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("dec", Some r.register_name, true, l)
+    | Not(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("not", Some r.register_name, true, l)
+    | Idiv(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("idiv", Some r.register_name, true, l)
+    | Div(_, Oreg r) ->
+        let l = [MOreg r.register_name] in
+        Mins("div", Some r.register_name, true, l)
+    | Imul(_, Oreg r, None, None) ->
+        let l = [MOreg r.register_name] in
+        Mins("imul1", Some r.register_name, true, l)
+    | Imul(_, Oreg r, Some (Oreg r1), None) ->
+        let l = [MOreg r.register_name; MOreg r1.register_name] in
+        Mins("imul2", Some r1.register_name, true, l)
+    | Imul(_, Oimm (Iint i), Some (Oreg r1), Some (Oreg r2)) ->
+        let l = [MOimm i; MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("imul3", Some r2.register_name, true, l)
+    | Push _ -> assert false
+    | Pop  _ -> assert false
+
+    | Add(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("add", Some r2.register_name, true, l)
+    | Add(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("add", Some r2.register_name, true, l)
+    | Sub(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("sub", Some r2.register_name, true, l)
+    | Sub(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("sub", Some r2.register_name, true, l)
+    | Xor(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("xor", Some r2.register_name, true, l)
+    | Xor(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("xor", Some r2.register_name, true, l)
+    | And(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("and", Some r2.register_name, true, l)
+    | And(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("and", Some r2.register_name, true, l)
+    | Or(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("or", Some r2.register_name, true, l)
+    | Or(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("or", Some r2.register_name, true, l)
+
+    | Cmp(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("cmp", None, true, l)
+    | Cmp(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("cmp", None, true, l)
+    | Test(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("test", None, true, l)
+    | Test(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("test", None, true, l)
+
+    | Sal(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("sal", Some r2.register_name, true, l)
+    | Sar(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("sar", Some r2.register_name, true, l)
+    | Shr(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("shr", Some r2.register_name, true, l)
+
+    | Movabs(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("movabs", Some r2.register_name, false, l)
+    | Lea(_, Oind(Iint i1, r0, r1, i2), Oreg r2) ->
+        let l = [
+          MOimm i1;
+          MOreg r0.register_name;
+          MOreg r1.register_name;
+          MOimm i2;
+          MOreg r1.register_name;
+          MOreg r2.register_name ] in
+        Mins("lea", Some r2.register_name, false, l)
+    | Mov(_, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("mov", Some r2.register_name, false, l)
+    | Mov(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("mov", Some r2.register_name, false, l)
+    | Movs(_, _, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("movs", Some r2.register_name, false, l)
+    | Movs(_, _, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("movs", Some r2.register_name, false, l)
+    | Movz(_, _, Oreg r1, Oreg r2) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("movz", Some r2.register_name, false, l)
+    | Movz(_, _, Oimm (Iint n), Oreg r2) ->
+        let l = [MOimm n; MOreg r2.register_name] in
+        Mins("movz", Some r2.register_name, false, l)
+
+
+    | _ -> assert false
+
+    (* | Sub(i, o1, o2) ->
+        "sub",
+        fprintf fmt "sub%a %a, %a" int_to_size i operand o1 operand o2
+    | Lea(i,o1, o2) ->
+        "lea",
+        fprintf fmt "lea%a %a, %a" int_to_size i operand o1 operand o2
+    | Inc(i, o) ->
+        "",
+        fprintf fmt "inc%a %a" int_to_size i operand o
+    | Dec(i, o) ->
+        fprintf fmt "dec%a %a" int_to_size i operand o
+    | Not(i,o) ->
+        fprintf fmt "not%a %a" int_to_size i operand o
+    | And(i, o1, o2) ->
+        fprintf fmt "and%a %a, %a" int_to_size i operand o1 operand o2
+    | Or(i, o1, o2)  ->
+        fprintf fmt "or%a %a, %a" int_to_size i operand o1 operand o2
+    | Xor(i, o1, o2) ->
+        fprintf fmt "xor%a %a, %a" int_to_size i operand o1 operand o2
+    | Neg(i, o) ->
+        fprintf fmt "add%a %a" int_to_size i operand o
+    | Sal(i, o1, o2) ->
+        fprintf fmt "sal%a %a, %a" int_to_size i operand o1 operand o2
+    | Sar(i, o1, o2) ->
+        fprintf fmt "sar%a %a, %a" int_to_size i operand o1 operand o2
+    | Shr(i, o1, o2) ->
+        fprintf fmt "shr%a %a, %a" int_to_size i operand o1 operand o2
+    | Imul(i, o1, o2, o3) ->
+        fprintf fmt "imul%a %a%a%a" int_to_size i operand o1
+          operand_opt o2 operand_opt o3
+    | Idiv(i, o) ->
+        fprintf fmt "idiv%a %a" int_to_size i operand o
+    | Div(i, o) ->
+        fprintf fmt "div%a %a" int_to_size i operand o
+    | Cqto ->
+        fprintf fmt "cqto"
+    | Cltd ->
+        fprintf fmt "cltd"
+    | Cmp(i, o1, o2) ->
+        fprintf fmt "cmp%a %a, %a" int_to_size i operand o1 operand o2
+    | Test(i, o1, o2) ->
+        fprintf fmt "test%a %a, %a" int_to_size i operand o1 operand o2
+    | Call l ->
+        fprintf fmt "call %a" label l
+    | Ret ->
+        fprintf fmt "ret"
+    | Push (i,o) ->
+        fprintf fmt "push%a %a" int_to_size i operand o
+    | Pop (i, o)->
+        fprintf fmt "pop%a %a" int_to_size i operand o
+    | Movabs(i, o1, o2) ->
+        fprintf fmt "movabsq%a %a, %a" int_to_size i operand o1 operand o2
+    | Mov(i, o1, o2) ->
+        fprintf fmt "mov%a %a, %a" int_to_size i operand o1 operand o2
+    | Movs(i1, i2, o1, o2) ->
+        fprintf fmt "movs%a%a %a, %a" int_to_size i1 int_to_size i2 operand o1 operand o2
+    | Movz(i1, i2, o1, o2) ->
+        fprintf fmt "movz%a%a %a, %a" int_to_size i1 int_to_size i2 operand o1 operand o2 *)
+end
