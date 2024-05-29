@@ -1,5 +1,8 @@
-	.text
-	.globl	main
+#@ use mach.asm.X86
+
+    .text
+    .globl  main
+
 
 ## int isqrt(int n) {
 ##   int c = 0, s = 1;
@@ -32,19 +35,19 @@ main:
         movq    $0, %rbx                # n dans %rbx (callee-save)
 1:      movq    %rbx, %rdi
         call    isqrt
-        movq	$format, %rdi   # premier argument (format)
+        movq $format, %rdi   # premier argument (format)
         movq    %rbx, %rsi      # deuxième argument (n)
         movq    %rax, %rdx      # troisième argument (isqrt(n))
         xorq    %rax, %rax      # %rax = 0 = pas de registres vecteurs
-	call	printf
+ call    printf
         incq    %rbx            # n++
         cmpq    $20, %rbx       # n <= 20 ?
         jle     1b
         xorq    %rax, %rax      # sortie avec code 0
         popq    %rbx
-	ret
+ ret
 
-        .data 
+        .data
 format:
-	.string	"sqrt(%2d) = %2d\n"
-        
+        .string "sqrt(%2d) = %2d\n"
+

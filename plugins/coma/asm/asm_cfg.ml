@@ -13,7 +13,7 @@ open Why3
 open Ident
 open Asm_syntax
 
-let build_cfg ?(entry="main") (il: 'instr asm list) =
+let transl ?(entry="main") (il: 'instr asm list) =
   (* first pass: register labels as idents *)
   let labels = Hashtbl.create 16 in (* string -> ident *)
   let register_label = function

@@ -73,8 +73,8 @@ file:
   { $1, $2 }
 
 uses:
-| X86_USE
-  {
+| X86_USE X86_EOL+
+{
     let open Ptree in
     let rec f : string list -> qualid = function
       | [t]  -> Qident (mk_id t $startpos $endpos)

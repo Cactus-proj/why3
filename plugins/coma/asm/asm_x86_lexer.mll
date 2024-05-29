@@ -177,10 +177,6 @@ rule token = parse
   | ':' { COLON }
   | '$' { X86_DOL }
 
-  | '#' [^'\n']* '\n' { new_line lexbuf;X86_EOL }
-  | "/*"              { comment lexbuf; token lexbuf }
-
-
   | ".text"              { X86_TEXT }
   | ".data"              { X86_DATA }
   | ".ascii"             { X86_ASCII }
@@ -265,8 +261,6 @@ rule token = parse
   | "call"      { X86_CALL }
   | "ret"       { X86_RET }
 
-
-
   | '%'(register64name as r)
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 64})}
   | '%'(register32name as r)
@@ -283,13 +277,17 @@ rule token = parse
   | '\"'                            { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
-  | "#@ use " ([^'\n']* as u) space '\n' { X86_USE u }
+  | "#@ use " ([^'\n']* as u) space '\n' { new_line lexbuf; X86_USE u }
   | "#@"space assrt space ([^'\n']* as ass) space '\n'
     { new_line lexbuf; X86_ASSERTION ass }
   | "#@"space assrt space ([^'\n']* as ass) space eof
     { X86_ASSERTION ass }
   | "/*@"
     { let s = multiple_assertion lexbuf in X86_ASSERTION s }
+
+  | '#' [^'\n']* '\n' { new_line lexbuf; X86_EOL }
+  | "/*"              { comment lexbuf; token lexbuf }
+
   | eof     { EOF }
   |  _ as c { unknown_char (lexeme_start_p lexbuf).pos_lnum c }
 

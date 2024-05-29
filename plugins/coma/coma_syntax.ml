@@ -106,12 +106,12 @@ module PP = struct
     | Pc (h,l,p) -> fprintf fmt "%a"  pp_hdl (h,l,p)
 
   let pp_set fmt sl =
-    let pp_sep fmt () = fprintf fmt "@ |" in
-    let pp_v fmt (s, t) = fprintf fmt "@ %a <-@ %a" (pp_var true) s pp_term t in
+    let pp_sep fmt () = fprintf fmt "@\n|" in
+    let pp_v fmt (s, t) = fprintf fmt "@ %5a <-@ %a" (pp_var true) s pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_let fmt sl =
-    let pp_sep fmt () = fprintf fmt "@ |" in
+    let pp_sep fmt () = fprintf fmt "@\n|" in
     let pp_v fmt (s, t, mut) = fprintf fmt "@ %a =@ %a" (pp_var mut) s pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
@@ -135,10 +135,10 @@ module PP = struct
   let rec pp_expr fmt = function
     | Eany           -> fprintf fmt "any"
     | Esym i         -> fprintf fmt "%a"             pp_hs i
-    | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
-    | Ewox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
-    | Eset (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_set l
-    | Elet (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_let l
+    | Ebox e         -> fprintf fmt "(!@ @[%a@])"    pp_expr e
+    | Ewox e         -> fprintf fmt "(?@ @[%a@])"    pp_expr e
+    | Eset (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_set  l pp_expr e
+    | Elet (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_let  l pp_expr e
     | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | Ecut (t, b, e) -> fprintf fmt "%a@ %a"         (pp_annot b) t pp_expr e
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
@@ -223,8 +223,8 @@ module PPp = struct
     | PEsym q         -> fprintf fmt "%a"             Typing.print_qualid q
     | PEbox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
     | PEwox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
-    | PEset (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_set l
-    | PElet (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_let l
+    | PEset (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_set  l pp_expr e
+    | PElet (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_let  l pp_expr e
     | PEapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | PEcut (_, e)    -> fprintf fmt "assert/@ %a"    pp_expr e
     | PEdef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l

@@ -55,7 +55,6 @@ type condition =
   | G | Ge | L | Le
   | A | Ae | B | Be
 
-
 type dir =
   | Ascii
   | Asciz
@@ -98,8 +97,10 @@ module PP = struct
 
   let string_buffer  = Buffer.create 1024
 
-  let pp_nl   fmt () = fprintf fmt "@\n"
-  let pp_nlnl fmt () = fprintf fmt "@\n@\n"
+  let pp_nl    fmt () = fprintf fmt "@\n"
+  let pp_nlnl  fmt () = fprintf fmt "@\n@\n"
+  let pp_comma fmt () = fprintf fmt ",@ "
+  let sp8 = "        "
 
   let preproc_str s =
     Buffer.add_char string_buffer '\"';
@@ -117,10 +118,10 @@ module PP = struct
 
   let int_to_size fmt = function
     | 0  -> ()
-    | 8  -> fprintf fmt "%s" "b"
-    | 16 -> fprintf fmt "%s" "w"
-    | 32 -> fprintf fmt "%s" "l"
-    | 64 -> fprintf fmt "%s" "q"
+    | 8  -> fprintf fmt "b"
+    | 16 -> fprintf fmt "w"
+    | 32 -> fprintf fmt "l"
+    | 64 -> fprintf fmt "q"
     | _  -> assert false
 
   let register fmt r =
@@ -136,8 +137,8 @@ module PP = struct
 
   let operand fmt = function
     | Oimm i -> fprintf fmt "$%a" immediate i
-    | Oreg r -> fprintf fmt "%a" register r
-    | Oabs l -> fprintf fmt "%a" label l
+    | Oreg r -> fprintf fmt "%a"  register r
+    | Oabs l -> fprintf fmt "%a"  label l
     | Oind (i0, r0, r1, i1) ->
         fprintf fmt "%a(%a, %a, %d)" immediate i0 register r0 register r1 i1
 
@@ -237,33 +238,35 @@ module PP = struct
     | Unknown u -> fprintf fmt "%s" u
 
   let dir_instruction fmt (d, el) =
-    let pp_sep fmt () = fprintf fmt ", " in
-    fprintf fmt "%a @[%a@]" dir d (pp_print_list ~pp_sep expr) el
+    fprintf fmt "%a_@[%a@]" dir d (pp_print_list ~pp_sep:pp_comma expr) el
 
-  let text_instr fmt ti =
+  let text_instr indent fmt ti =
+    let indent = if indent then sp8 else "" in
     match ti.text_instr_desc with
-    | Tjump l       -> fprintf fmt "\tjmp %a"  label l
-    | Tbranch(j, l) -> fprintf fmt "\tj%a %a" condition j label l
-    | Tinstr i    -> fprintf fmt "\t%a" instr i
-    | Tlabel l    -> fprintf fmt "%a:" label l
-    | Tdir d      -> fprintf fmt "\t%a" dir_instruction d
-    | Tassert e   -> fprintf fmt "#@@ assert %s" e
-    | Tmassert me -> fprintf fmt "/*@@ assert %s@@*/" me
+    | Tjump l      -> fprintf fmt "%sjmp %a" indent label l
+    | Tbranch(j,l) -> fprintf fmt "%sj%a %a" indent condition j label l
+    | Tinstr i     -> fprintf fmt "%s%a" indent instr i
+    | Tlabel l     -> fprintf fmt "%a:" label l
+    | Tdir d       -> fprintf fmt "%a" dir_instruction d
+    | Tassert e    -> fprintf fmt "#@@ assert %s" e
+    | Tmassert me  -> fprintf fmt "/*@@ assert %s@@*/" me
 
   let data_instr fmt d =
     match d.data_instr_desc with
       Ddecl(l, dil) ->
-        fprintf fmt "%a:@\n\t@[%a@]"
+        fprintf fmt "%a:@\n@[%a@]"
           label l
           (pp_print_list ~pp_sep:pp_nl dir_instruction) dil
 
   let section fmt s =
       match s with
       | Stext til ->
-          fprintf fmt "\t.text@\n%a@\n"
-            (pp_print_list ~pp_sep:pp_nl text_instr) til
+          fprintf fmt "@[%s.text@\n%a@\n@]"
+            sp8
+            (pp_print_list ~pp_sep:pp_nl (text_instr true)) til
       | Sdata dil ->
-          fprintf fmt "\t.data@\n%a@\n"
+          fprintf fmt "@[%s.data@\n%a@\n@]"
+            sp8
             (pp_print_list ~pp_sep:pp_nl data_instr) dil
 
   let afile fmt f =
@@ -375,16 +378,14 @@ module Model = struct
           MOimm i1;
           MOreg r0.register_name;
           MOreg r1.register_name;
-          MOimm i2;
-          MOreg r1.register_name;
-          MOreg r2.register_name ] in
+          MOimm i2; ] in
         Mins("lea", Some r2.register_name, false, l)
     | Mov(_, Oreg r1, Oreg r2) ->
-        let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("mov", Some r2.register_name, false, l)
+        let l = [MOreg r1.register_name] in
+        Mins("mov_s", Some r2.register_name, false, l)
     | Mov(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("mov", Some r2.register_name, false, l)
+        let l = [MOimm n] in
+        Mins("mov_s", Some r2.register_name, false, l)
     | Movs(_, _, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
         Mins("movs", Some r2.register_name, false, l)
@@ -400,41 +401,14 @@ module Model = struct
 
     | _ -> assert false
 
-
-
     let text_instr t = match t.text_instr_desc with
       | Tjump   (l,_) -> Mjmp (J l)
       | Tbranch (j,(l,_)) ->
           let s = Format.asprintf "%a" PP.condition j in
           Mjmp (Jif (s, l))
-      | Tlabel   l      -> assert false
+      | Tlabel   _      -> assert false
       | Tinstr   i      -> mi i
       | Tassert  _
       | Tmassert _
       | Tdir     _      -> assert false
-end
-
-module X862asm = 
-    open Asm_syntax
-
-    let convert_to_asm ((_, sl):file) : instr asm list=
-        let convert_instr_list acc = function
-            | Tjump    l      :: sl -> 
-                convert_instr_list (Ajump   l :: acc) sl
-            | Tbranch  (c, l) :: sl ->
-                convert_instr_list (Abranch l :: acc) sl
-            | Tlabel   l      :: sl ->
-                convert_instr_list (Alabel  l :: acc) sl
-            | Tinstr   i      :: sl ->
-                convert_instr_list (Ainstr  i :: acc) sl
-            | Tdir     d      :: sl 
-            | Tassert  _      :: sl 
-            | Tmassert _      :: sl -> assert false
-        in
-        let convert_section_list acc = function
-            | []             -> acc 
-            | Sdata dl :: sl -> convert_section_list acc sl
-            | Stext il :: sl -> convert_section_list (convert_instr_list acc il) sl
-        in
-        List.rev (convert_section_list [] sl)
 end

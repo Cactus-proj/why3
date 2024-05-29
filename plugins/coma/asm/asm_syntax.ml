@@ -40,15 +40,26 @@ type 'instr cfg = {
 module PP = struct
   open Format
 
+  let pp_sep fmt () = fprintf fmt "@\n"
+
+  let asm pp_instr fmt = function
+    | Alabel (l,_)  -> fprintf fmt "Alabel  %s" l
+    | Ajump  (l,_)  -> fprintf fmt "Ajump   %s" l
+    | Abranch (l,_) -> fprintf fmt "Abranch %s" l
+    | Ainstr  i     -> fprintf fmt "Ainstr  %a" pp_instr i
+    | Ahalt         -> fprintf fmt "Ahalt"
+
+  let asm_list pp_instr fmt =
+    fprintf fmt "%a" (pp_print_list ~pp_sep (asm pp_instr))
+
   let cfg pp_instr fmt cfg =
-    let pp_sep fmt () = fprintf fmt "@\n" in
     let pp_id fmt id = fprintf fmt "%s" id.id_string in
     let pp_exit fmt = function
       | Ehalt -> fprintf fmt "halt"
       | Ejump id -> fprintf fmt "jump %a" pp_id id
       | Ebranch (id1, id2) -> fprintf fmt "branch %a,%a" pp_id id1 pp_id id2 in
     let pp_code fmt bb =
-      fprintf fmt "%a@\n%a"
+      fprintf fmt "%a@\n<%a>"
         (pp_print_list ~pp_sep pp_instr) bb.bb_code
         pp_exit bb.bb_exit in
     let pp_block _ bb =

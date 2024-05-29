@@ -126,6 +126,7 @@ let pl_main =
     Coma_syntax.PPr(use_id "r13", pty_reg64);
     Coma_syntax.PPr(use_id "r14", pty_reg64);
     Coma_syntax.PPr(use_id "r15", pty_reg64);
+    Coma_syntax.PPr(use_id "void", pty_reg64);
     Coma_syntax.PPr(use_id "flags", pty_flags);
     Coma_syntax.PPc(use_id "out", [], []);
   ]
@@ -138,38 +139,42 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
     let rec mmap f last = function
       | [e] -> last e
       | h::t -> f h (mmap f last t)
-      | [] -> assert false in
+      | [] -> esym (use_id "out") in
     let mk_comaset i e =
       let iname, targ, b, srcs = match model i with
         | Mins (n,t,b,s) -> n,t,b,s
         | _ -> assert false in
-      match targ with
-      | Some t ->
-          (* « t, fags ← iname ps ») *)
-          (*  [ t     ← let r,_ = iname ps in r
-              | flags ← let _,f = iname ps in f ] *)
-          let ps =
-            List.map (function
-              | MOreg r -> Ptree_helpers.tvar (Qident (use_id r))
-              | MOimm i -> Ptree_helpers.tconst i)
-            srcs in
-          let iname = Qident (use_id iname) in
-          let _fst l = Ptree_helpers.tapp (Ptree_helpers.qualid ["fst"]) l in
-          let _snd l = Ptree_helpers.tapp (Ptree_helpers.qualid ["snd"]) l in
-          let term = Ptree_helpers.tapp iname ps in
-          if b then
-            ! (Coma_syntax.PEset
-                (e,
-                 [use_id t, _fst [term];
-                  use_id "flags", _snd [term]])
-              )
-          else
-            ! (Coma_syntax.PEset (e, [use_id t, term]))
-      | None -> assert false
+      let t = match targ with Some t -> t | None -> "void" in
+      (* « t, fags ← iname ps ») *)
+      (*  [ t     ← let r,_ = iname ps in r
+          | flags ← let _,f = iname ps in f ] *)
+      let ps =
+        List.map (function
+          | MOreg r -> Ptree_helpers.tvar (Qident (use_id r))
+          | MOimm i -> Ptree_helpers.tconst i)
+        srcs in
+      let iname = Qident (use_id iname) in
+      let _fst l = Ptree_helpers.tapp (Ptree_helpers.qualid ["fst"]) l in
+      let _snd l = Ptree_helpers.tapp (Ptree_helpers.qualid ["snd"]) l in
+      let term = Ptree_helpers.tapp iname ps in
+      if b then
+        ! (Coma_syntax.PEset
+            (e,
+             [use_id t, _fst [term];
+              use_id "flags", _snd [term]])
+          )
+      else
+        ! (Coma_syntax.PEset (e, [use_id t, term]))
       in
     let last_expr (i: 'instr): Coma_syntax.pexpr =
+      let open Format in
+    let pp_id fmt id = fprintf fmt "%s" id.id_string in
+    let pp_exit fmt = function
+      | Ehalt -> fprintf fmt "halt"
+      | Ejump id -> fprintf fmt "jump %a" pp_id id
+      | Ebranch (id1, id2) -> fprintf fmt "branch %a,%a" pp_id id1 pp_id id2 in
       match model i, bb_exit with
-      | Mjmp (Jif (cond, lab)), Ebranch (l1,l2) ->
+      | Mjmp (Jif (cond, _)), Ebranch (l1,l2) ->
           let qualid_cond = Ptree_helpers.qualid ["condition_" ^ cond] in
           let t_flags = [id2term (use_id "flags")] in
           let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
@@ -177,10 +182,13 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
           let _else = esym (use_id l2.id_string) in
           esym idif --! c --! Coma_syntax.PAc _then --! Coma_syntax.PAc _else
           (* if { condtion_cond } l1 l2 *)
-      | Mjmp (J l1),            Ejump    l2   ->
+      (* | Mjmp (J l1),            Ejump    l2   ->
           assert (l1 = l2.id_string);
-          esym (use_id l2.id_string)
-      | _ -> assert false
+          esym (use_id l2.id_string) *)
+      | Mins _, Ejump l2 ->
+          mk_comaset i (esym (use_id l2.id_string))
+      | _ ->
+          assert false
     in
     let code = mmap mk_comaset last_expr bb_code in
     let d = def name [] [] code in
