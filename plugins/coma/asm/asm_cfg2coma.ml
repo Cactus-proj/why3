@@ -135,7 +135,7 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
   : Coma_syntax.pdefn list =
   let bb2def _ { bb_name; bb_code; bb_exit } acc =
     let name = mk_ident bb_name.id_string in
-    let rec mmap (f: 'instr -> Coma_syntax.pexpr -> Coma_syntax.pexpr) last = function
+    let rec mmap f last = function
       | [e] -> last e
       | h::t -> f h (mmap f last t)
       | [] -> assert false in
@@ -146,19 +146,41 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
       match targ with
       | Some t ->
           (* « t, fags ← iname ps ») *)
-          let ps = assert false in
-            (* List.map (fun p -> Ptree_helpers.tvar (Qident (use_id p))) srcs in *)
-          let iname = Qident (use_id iname)  in
+          (*  [ t     ← let r,_ = iname ps in r
+              | flags ← let _,f = iname ps in f ] *)
+          let ps =
+            List.map (function
+              | MOreg r -> Ptree_helpers.tvar (Qident (use_id r))
+              | MOimm i -> Ptree_helpers.tconst i)
+            srcs in
+          let iname = Qident (use_id iname) in
+          let _fst l = Ptree_helpers.tapp (Ptree_helpers.qualid ["fst"]) l in
+          let _snd l = Ptree_helpers.tapp (Ptree_helpers.qualid ["snd"]) l in
           let term = Ptree_helpers.tapp iname ps in
           if b then
-            ! (Coma_syntax.PEset (e, [use_id t, term; use_id "flags", term]))
+            ! (Coma_syntax.PEset
+                (e,
+                 [use_id t, _fst [term];
+                  use_id "flags", _snd [term]])
+              )
           else
             ! (Coma_syntax.PEset (e, [use_id t, term]))
       | None -> assert false
       in
-    let last_expr = function
-      | Mins _ -> assert false
-      | Mjmp _ -> failwith "TODO" (* transl JMP + write model for coma main *)
+    let last_expr (i: 'instr): Coma_syntax.pexpr =
+      match model i, bb_exit with
+      | Mjmp (Jif (cond, lab)), Ebranch (l1,l2) ->
+          let qualid_cond = Ptree_helpers.qualid ["condition_" ^ cond] in
+          let t_flags = [id2term (use_id "flags")] in
+          let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
+          let _then = esym (use_id l1.id_string) in
+          let _else = esym (use_id l2.id_string) in
+          esym idif --! c --! Coma_syntax.PAc _then --! Coma_syntax.PAc _else
+          (* if { condtion_cond } l1 l2 *)
+      | Mjmp (J l1),            Ejump    l2   ->
+          assert (l1 = l2.id_string);
+          esym (use_id l2.id_string)
+      | _ -> assert false
     in
     let code = mmap mk_comaset last_expr bb_code in
     let d = def name [] [] code in

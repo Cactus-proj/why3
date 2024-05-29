@@ -5,12 +5,12 @@ open Asm_x86_syntax
 let reg0 = { register_name = "0";
              register_size = 0}
 
-let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) ()=
+let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) () =
     if s = 1 || s = 2 || s=4 || s=8
     then Oind (imm, r1, r2, s)
     else assert false
 
-let string_to_cc s=
+let string_to_cc s =
     match s with
     |    "e" -> E
     |   "ne" -> Ne
@@ -38,8 +38,8 @@ let mk_data_instr d loc =
 %}
 
 %token X86_DOL X86_EOL
-%token X86_BRANCH
-%token <string> X86_JMP
+%token X86_JMP
+%token <string> X86_BRANCH
 %token <int> X86_CMP X86_TEST
 %token <int> X86_NOT X86_AND X86_XOR X86_OR
 %token <int> X86_SAL X86_SAR X86_SHR
@@ -120,8 +120,8 @@ text_instruction:
 
 text_instruction_desc:
 | o=text_ops X86_EOL+              { Tinstr o }
-| X86_BRANCH l=label X86_EOL+      { Tbranch l }
-| s=X86_JMP l=label X86_EOL+       { Tjump (string_to_cc s, l)}
+| X86_JMP l=label X86_EOL+      { Tjump l }
+| s=X86_BRANCH l=label X86_EOL+       { Tbranch (string_to_cc s, l)}
 | l=label COLON X86_EOL*           { Tlabel l }
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
 | a=X86_ASSERTION X86_EOL+         { Tassert a }

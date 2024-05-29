@@ -194,8 +194,8 @@ rule token = parse
   | unsuported_directives as ud
                          { X86_UNKNWN ud }
   (* Branch and Jump*)
-  | "jmp"                { X86_BRANCH }
-  | "j"(cc as cond)      { X86_JMP(cond) }
+  | "jmp"                { X86_JMP }
+  | "j"(cc as cond)      { X86_BRANCH(cond) }
 
   (* Comparisons *)
   | "cmp" (length as l)?

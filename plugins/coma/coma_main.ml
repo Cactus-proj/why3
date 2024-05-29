@@ -140,9 +140,9 @@ let read_channel_asm env path file c =
   (* let asm1_to_asm2 _ = assert false in *)
   (* let instrs = asm1_to_asm2 ast in *)
   let cfg = Asm_cfg.build_cfg asmt in
-  Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg;
-  let dl = Asm_cfg2coma.transl (failwith "TODO") (fun _ -> assert false) in
-  (* let dl = Asm_cfg2coma.transl cfg (fun _ -> assert false) in *)
+  (* Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.cfg Format.pp_print_int) cfg; *)
+  (* let dl = Asm_cfg2coma.transl (failwith "TODO") (fun _ -> assert false) in *)
+  let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr in
   Debug.dprintf debug_s "\n%a@." Coma_syntax.PPp.pp_def_block dl;
   let f =
     {id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position},

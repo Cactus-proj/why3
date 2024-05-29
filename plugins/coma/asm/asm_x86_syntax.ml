@@ -50,7 +50,7 @@ type expr =
   | Elab of label
 
 
-type jump =
+type condition =
   | E | Ne | S | Ns
   | G | Ge | L | Le
   | A | Ae | B | Be
@@ -70,8 +70,8 @@ type dir =
 type dir_instruction = dir * expr list
 
 type text_instr_desc =
-  | Tbranch  of label
-  | Tjump    of jump * label
+  | Tjump    of label
+  | Tbranch  of condition * label
   | Tlabel   of label
   | Tinstr   of instr
   | Tdir     of dir_instruction
@@ -211,7 +211,7 @@ module PP = struct
     | Elab l -> fprintf fmt "%a" label l
 
 
-  let jump fmt = function
+  let condition fmt = function
     | E  -> fprintf fmt "e"
     | Ne -> fprintf fmt "ne"
     | S  -> fprintf fmt "s"
@@ -242,8 +242,8 @@ module PP = struct
 
   let text_instr fmt ti =
     match ti.text_instr_desc with
-    | Tbranch l   -> fprintf fmt "\tjmp %a"  label l
-    | Tjump(j, l) -> fprintf fmt "\tj%a %a" jump j label l
+    | Tjump l       -> fprintf fmt "\tjmp %a"  label l
+    | Tbranch(j, l) -> fprintf fmt "\tj%a %a" condition j label l
     | Tinstr i    -> fprintf fmt "\t%a" instr i
     | Tlabel l    -> fprintf fmt "%a:" label l
     | Tdir d      -> fprintf fmt "\t%a" dir_instruction d
@@ -403,24 +403,10 @@ module Model = struct
 
 
     let text_instr t = match t.text_instr_desc with
-      | Tbranch (l,_)   -> Mjmp (J l)
-      | Tjump (j,(l,_)) ->
-          let jump2str = function
-            | E  -> "e"
-            | Ne -> "ne"
-            | S  -> "s"
-            | Ns -> "ns"
-            | G  -> "g"
-            | Ge -> "ge"
-            | L  -> "l"
-            | Le -> "le"
-            | A  -> "a"
-            | Ae -> "ae"
-            | B  -> "b"
-            | Be -> "be" in
-          (* let s = Format.ksprintf "%a" PP.jump j in *)
-          Mjmp (Jif (jump2str j, l))
-
+      | Tjump   (l,_) -> Mjmp (J l)
+      | Tbranch (j,(l,_)) ->
+          let s = Format.asprintf "%a" PP.condition j in
+          Mjmp (Jif (s, l))
       | Tlabel   l      -> assert false
       | Tinstr   i      -> mi i
       | Tassert  _
