@@ -413,3 +413,28 @@ module Model = struct
       | Tmassert _
       | Tdir     _      -> assert false
 end
+
+module X862asm = 
+    open Asm_syntax
+
+    let convert_to_asm ((_, sl):file) : instr asm list=
+        let convert_instr_list acc = function
+            | Tjump    l      :: sl -> 
+                convert_instr_list (Ajump   l :: acc) sl
+            | Tbranch  (c, l) :: sl ->
+                convert_instr_list (Abranch l :: acc) sl
+            | Tlabel   l      :: sl ->
+                convert_instr_list (Alabel  l :: acc) sl
+            | Tinstr   i      :: sl ->
+                convert_instr_list (Ainstr  i :: acc) sl
+            | Tdir     d      :: sl 
+            | Tassert  _      :: sl 
+            | Tmassert _      :: sl -> assert false
+        in
+        let convert_section_list acc = function
+            | []             -> acc 
+            | Sdata dl :: sl -> convert_section_list acc sl
+            | Stext il :: sl -> convert_section_list (convert_instr_list acc il) sl
+        in
+        List.rev (convert_section_list [] sl)
+end

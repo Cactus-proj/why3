@@ -36,7 +36,7 @@ module X86
   val predicate condition_e flags
   val predicate condition_ne flags
 
-  (* predicate flags (r: reg64) (f: flags) =
+  predicate flags (r: reg64) (f: flags) =
   ( condition_l f <-> to_int r < 0)
     /\ (condition_a f <-> to_uint r > 0)
     /\ (condition_g f <-> to_int r > 0)
@@ -86,11 +86,20 @@ module X86
 
   val function x86_and (x y: reg64) : (z: reg64, f: flags)
     ensures {to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
-    ensures { (condition_l f <-> to_int x < to_int y) 
-              /\ (condition_le f<-> to_int x <= to_int y) } 
+    ensures { (condition_l f <-> to_int z < 0) 
+              /\ (condition_le f<-> to_int z <= 0) 
+              /\ (condition_e f <-> to_int z =0)
+              /\ (condition_ne f <-> to_int z <> 0)} 
   (* function lea (n: int) (x y: reg64) (m: int) : int = *)
   (*   n + to_int x + to_int y * m *)
 
+  val function x86_and_im (i: int) ( x: reg64): (z:reg64, f: flags)
+    ensures {to_bv64 z = BV64.bw_and (to_bv64 x) (BV64.of_int i) }
+    ensures { (condition_l f <-> to_int z < 0) 
+              /\ (condition_le f<-> to_int z <= 0) 
+              /\ (condition_e f <-> to_int z =0)
+              /\ (condition_ne f <-> to_int z <> 0)} 
+  
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
     requires { int_bounds n }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
@@ -104,6 +113,10 @@ module X86
   val function mov_u (n: int) : reg64
     requires { uint_bounds n }
     ensures  { to_uint result = n }
+
+  val function mov_r (src:reg64) : (dst : reg64)
+    ensures  { to_int src = to_int dst 
+                /\ to_uint src = to_uint dst }
 
 end
 
@@ -158,23 +171,44 @@ int isqrt(int n) {
       rax <- inc rax;
       rcx <- lea 1 rcx rax 2
     done
-    
 
-    let sum_to_n_wd_og (ref rdi rax: reg64) (ref flags: flags) : unit
+    let sum_to_n_dw_o2 (ref rdi rax rdx:reg64) (ref flags: flags) : unit
+      writes {flags, rax, rdi, rdx }
+    = rax <- xor rax rax;
+      rdx <- lea (-1) rdi zero 1;
+      let _, f = x86_and_im 1 rdi in
+      flags <- f;
+      if (condition_ne flags) then (
+        rax <- mov_r rdi;
+        rdi <- mov_r rdx;
+        let _, f = x86_and rdx rdx in
+        flags <- f;
+        if (condition_e flags) then return;
+      );
+      while true do 
+        rax <- lea (-1) rax rdi 2;
+        let tmp, f = sub_im rdi 2 in
+        rdi <- tmp;
+        flags <- f;
+        if (condition_ne flags) then return;
+      done
+
+
+    let sum_to_n_dw_og (ref rdi rax: reg64) (ref flags: flags) : unit
       requires {to_uint rdi <= 100}
       writes {flags, rax, rdi}
       (* ensures {  } *)
-    = rax <- xor rax rax;
+    = rax <- mov_s 0;
       while true do
       (*
         invariant {}
         variant {}
         *)
-        let _, f = x86_and rdi rdi in
-        flags <- f;
-        if condition_l flags then return; 
         rax <- add rax rdi;
-        rdi <- dec rdi
+        let tmp, f  = sub_im rdi 1 in
+        rdi <- tmp;
+        flags <- f;
+        if condition_e flags then return;
       done
 
     let sum_to_n_wd_o2 (ref rdi rax: reg64) (ref flags : flags) : unit
@@ -192,15 +226,15 @@ int isqrt(int n) {
         if condition_e flags then return; 
       done
 
-    let sum_to_n_dw_og (ref rdi rax: reg64) (ref flags: flags) : unit
+    let sum_to_n_wd_og (ref rdi rax: reg64) (ref flags: flags) : unit
       writes { flags, rax, rdi }
-    = rax <- xor rax rax;
+    = rax <- mov_s 0;
       while true do
         let _, f = x86_and rdi rdi in
         flags <- f;
         if condition_l flags then return;
         rax <- add rax rdi;
-        rdi <- lea -1 rdi zeros 1
+        rdi <- lea (-1) rdi zero 1
       done
     
 end
