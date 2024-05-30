@@ -53,7 +53,7 @@ module X86
     ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
     ensures { x=y -> z=zero }
 
-  val function add (x y: reg64) : (z: reg64)
+  val function add (x y: reg64) : (z: reg64, f:flags)
     ensures { let n = to_int x + to_int y in
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x + to_uint y in

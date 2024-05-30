@@ -1,7 +1,7 @@
 #@ use mach.asm.X86
 
     .text
-    .globl  main
+    .globl  isqrt
 
 
 ## int isqrt(int n) {
@@ -30,24 +30,24 @@ T1:     cmpq    %rdi, %rcx      # s <= n ?
 ##   return 0;
 ## }
 
-main:
-        pushq   %rbx            # sauvegarde %rbx et aligne la pile
-        movq    $0, %rbx                # n dans %rbx (callee-save)
-1:      movq    %rbx, %rdi
-        call    isqrt
-        movq $format, %rdi   # premier argument (format)
-        movq    %rbx, %rsi      # deuxième argument (n)
-        movq    %rax, %rdx      # troisième argument (isqrt(n))
-        xorq    %rax, %rax      # %rax = 0 = pas de registres vecteurs
- call    printf
-        incq    %rbx            # n++
-        cmpq    $20, %rbx       # n <= 20 ?
-        jle     1b
-        xorq    %rax, %rax      # sortie avec code 0
-        popq    %rbx
- ret
-
-        .data
-format:
-        .string "sqrt(%2d) = %2d\n"
+## main:
+##         pushq   %rbx            # sauvegarde %rbx et aligne la pile
+##         movq    $0, %rbx                # n dans %rbx (callee-save)
+## 1:      movq    %rbx, %rdi
+##         call    isqrt
+##         movq $format, %rdi   # premier argument (format)
+##         movq    %rbx, %rsi      # deuxième argument (n)
+##         movq    %rax, %rdx      # troisième argument (isqrt(n))
+##         xorq    %rax, %rax      # %rax = 0 = pas de registres vecteurs
+##  call    printf
+##         incq    %rbx            # n++
+##         cmpq    $20, %rbx       # n <= 20 ?
+##         jle     1b
+##         xorq    %rax, %rax      # sortie avec code 0
+##         popq    %rbx
+##  ret
+##
+##         .data
+## format:
+##         .string "sqrt(%2d) = %2d\n"
 

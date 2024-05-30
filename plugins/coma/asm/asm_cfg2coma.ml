@@ -53,12 +53,12 @@ let (>>)  e d  = Coma_syntax.PEdef (e, true, [d])
 let (>>>) e dl = Coma_syntax.PEdef (e, false, dl)
 let (--)  e t  = Coma_syntax.PEapp (e, t)
 
-let (>>!)  e d  = mk_coma_expr (e >> d)
-let (>>>!) e dl = mk_coma_expr (e >>> dl)
-let (--!)  e t  = mk_coma_expr (e -- t)
-let esym   h    = mk_coma_expr (sym (Ptree.Qident h))
-let elam   p e  = mk_coma_expr (lam p e)
-let (!)    e    = mk_coma_expr (e)
+let (>>!)  e d     = mk_coma_expr (e >> d)
+let (>>>!) e dl    = mk_coma_expr (e >>> dl)
+let (--!)  e (t,loc) = mk_coma_expr (e -- t) ~loc
+let esym   h       = mk_coma_expr (sym (Ptree.Qident h))
+let elam   p e     = mk_coma_expr (lam p e)
+let (!)    (e,loc) = mk_coma_expr (e) ~loc
 
 let hif     = esym idif
 let hid id  = esym id
@@ -81,8 +81,14 @@ let annot_str str t =
 let annot_inv    t = annot_str "expl:invariant" t
 let annot_assert t = annot_str "expl:assertion" t
 
-let haltdef = def idhalt [] [] !(Coma_syntax.PEany)
-let faildef = def idfail [] [] !(cut (Ptree_helpers.term Tfalse) !(Coma_syntax.PEbox hhalt))
+let haltdef =
+  def idhalt [] []
+      !(Coma_syntax.PEany, Loc.dummy_position)
+let faildef =
+  def idfail [] []
+      !(cut (Ptree_helpers.term Tfalse)
+           !(Coma_syntax.PEbox hhalt, Loc.dummy_position),
+        Loc.dummy_position)
 
 let ifdef =
   let idthen = mk_id "then" in
@@ -92,9 +98,11 @@ let ifdef =
   let hthen  = esym idthen in
   let helse  = esym idelse in
   let d =
-     !Coma_syntax.PEany
-     >>! def idthen [] [] !(cut bool_q !(Coma_syntax.PEbox hthen))
-     >>! def idelse [] [] !(cut (Ptree_helpers.term (Tnot bool_q)) !(Coma_syntax.PEbox helse))
+     ! (Coma_syntax.PEany, Loc.dummy_position)
+     >>! def idthen [] [] !((cut bool_q
+                               !(Coma_syntax.PEbox hthen, Loc.dummy_position)), Loc.dummy_position)
+     >>! def idelse [] [] !((cut (Ptree_helpers.term (Tnot bool_q))
+                               !(Coma_syntax.PEbox helse, Loc.dummy_position)), Loc.dummy_position)
   in
   def idif [] [Coma_syntax.PPv (idq,pty_bool); Coma_syntax.PPc (idthen,[],[]); Coma_syntax.PPc (idelse,[],[])] d
 
@@ -102,10 +110,10 @@ let str2term str =
   let lb = Lexing.from_string str in
   Why3.Lexer.parse_term lb
 
-let mk_ident s = {
+let mk_ident s l = {
   id_str = s ;
   id_ats = [] ;
-  id_loc = Loc.dummy_position;
+  id_loc = Option.value l ~default:Loc.dummy_position;
 }
 
 let pl_main =
@@ -132,15 +140,18 @@ let pl_main =
   ]
 
 
-let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
+let transl (cfg: 'instr Asm_syntax.cfg)
+  (model: 'instr model)
+  (get_loc: 'instr -> Loc.position)
   : Coma_syntax.pdefn list =
   let bb2def _ { bb_name; bb_code; bb_exit } acc =
-    let name = mk_ident bb_name.id_string in
+    let name = mk_ident bb_name.id_string bb_name.id_loc in
     let rec mmap f last = function
       | [e] -> last e
       | h::t -> f h (mmap f last t)
       | [] -> esym (use_id "out") in
     let mk_comaset i e =
+      let loc = get_loc i in
       let iname, targ, b, srcs = match model i with
         | Mins (n,t,b,s) -> n,t,b,s
         | _ -> assert false in
@@ -150,53 +161,61 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
           | flags ← let _,f = iname ps in f ] *)
       let ps =
         List.map (function
-          | MOreg r -> Ptree_helpers.tvar (Qident (use_id r))
-          | MOimm i -> Ptree_helpers.tconst i)
+          | MOreg r -> Ptree_helpers.tvar ~loc (Qident (use_id r))
+          | MOimm i -> Ptree_helpers.tconst ~loc i)
         srcs in
       let iname = Qident (use_id iname) in
-      let _fst l = Ptree_helpers.tapp (Ptree_helpers.qualid ["fst"]) l in
-      let _snd l = Ptree_helpers.tapp (Ptree_helpers.qualid ["snd"]) l in
-      let term = Ptree_helpers.tapp iname ps in
+      let _fst l = Ptree_helpers.tapp ~loc (Ptree_helpers.qualid ["fst"]) l in
+      let _snd l = Ptree_helpers.tapp ~loc (Ptree_helpers.qualid ["snd"]) l in
+      let term = Ptree_helpers.tapp ~loc iname ps in
       if b then
         ! (Coma_syntax.PEset
             (e,
              [use_id t, _fst [term];
-              use_id "flags", _snd [term]])
+              use_id "flags", _snd [term]]),
+            loc
           )
       else
-        ! (Coma_syntax.PEset (e, [use_id t, term]))
+        ! (Coma_syntax.PEset (e, [use_id t, term]), loc)
       in
     let last_expr (i: 'instr): Coma_syntax.pexpr =
       let open Format in
-    let pp_id fmt id = fprintf fmt "%s" id.id_string in
-    let pp_exit fmt = function
-      | Ehalt -> fprintf fmt "halt"
-      | Ejump id -> fprintf fmt "jump %a" pp_id id
-      | Ebranch (id1, id2) -> fprintf fmt "branch %a,%a" pp_id id1 pp_id id2 in
       match model i, bb_exit with
-      | Mjmp (Jif (cond, _)), Ebranch (l1,l2) ->
-          let qualid_cond = Ptree_helpers.qualid ["condition_" ^ cond] in
-          let t_flags = [id2term (use_id "flags")] in
-          let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
-          let _then = esym (use_id l1.id_string) in
-          let _else = esym (use_id l2.id_string) in
-          esym idif --! c --! Coma_syntax.PAc _then --! Coma_syntax.PAc _else
-          (* if { condtion_cond } l1 l2 *)
-      (* | Mjmp (J l1),            Ejump    l2   ->
-          assert (l1 = l2.id_string);
-          esym (use_id l2.id_string) *)
-      | Mins _, Ejump l2 ->
-          mk_comaset i (esym (use_id l2.id_string))
-      | _ ->
-          assert false
+        | Mjmp (Jif (cond, _)), Ebranch (l1,l2) ->
+            let qualid_cond = Ptree_helpers.qualid ["condition_" ^ cond] in
+            let t_flags = [id2term (use_id "flags")] in
+            let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
+            let _then = esym (use_id l1.id_string) in
+            let _else = esym (use_id l2.id_string) in
+            esym idif --! (c,                     get_loc i)
+                      --! (Coma_syntax.PAc _then, get_loc i)
+                      --! (Coma_syntax.PAc _else, get_loc i)
+            (* if { condtion_cond } l1 l2 *)
+        (* | Mjmp (J l1),            Ejump    l2   ->
+            assert (l1 = l2.id_string);
+            esym (use_id l2.id_string) *)
+        | Mins _, Ejump l2 ->
+            mk_comaset i (esym (use_id l2.id_string))
+        | Mass a, Ejump l2 ->
+            let cont = esym (use_id l2.id_string) in
+            let false_ = Ptree_helpers.term Tfalse in
+            !((cut false_ !(Coma_syntax.PEbox cont, Option.value l2.id_loc ~default:Loc.dummy_position)), Loc.dummy_position)
+        | _ ->
+            assert false
     in
     let code = mmap mk_comaset last_expr bb_code in
     let d = def name [] [] code in
     d :: acc
   in
   let defs = Mid.fold bb2def cfg.cfg_code [] in
-  let s = mk_ident cfg.cfg_entry.id_string in
-  let main = def (mk_ident "the'main") [] pl_main (esym s >>>! defs) in
+  let s = mk_ident cfg.cfg_entry.id_string cfg.cfg_entry.id_loc in
+
+  let false_ = Ptree_helpers.term Tfalse in
+  let d = !((cut false_ !(Coma_syntax.PEbox (esym s >>>! defs)
+                , Loc.dummy_position)), Loc.dummy_position)
+          in
+
+  let main = def (mk_ident "the'main" None) [] pl_main d in
   [haltdef; ifdef; main]
 
 

@@ -74,7 +74,7 @@ file:
 
 uses:
 | X86_USE X86_EOL+
-{
+  {
     let open Ptree in
     let rec f : string list -> qualid = function
       | [t]  -> Qident (mk_id t $startpos $endpos)
@@ -90,41 +90,41 @@ uses:
 
 section:
 | X86_TEXT X86_EOL+ is = list(text_instruction) { Stext is }
-| X86_DATA X86_EOL+ dl = list(data_instruction) { Sdata dl}
+| X86_DATA X86_EOL+ dl = list(data_instruction) { Sdata dl }
 
 data_instruction:
-|d=data_instruction_desc       { mk_data_instr d $loc}
+| d=data_instruction_desc       { mk_data_instr d $loc }
 
 data_instruction_desc:
-|l=label COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
+| l=label COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
 
 directives:
-|X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
-|X86_BSS X86_EOL+              { (Bss,    []) }
-|X86_ASCIZ s=X86_STR X86_EOL+  { (Asciz,  [Estr(s)]) }
-|X86_STRING s=X86_STR X86_EOL+ { (String, [Estr(s)]) }
-|X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
-|X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
-|X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
-|X86_GLOBL l=label X86_EOL+    { (Globl,  [Elab(l)]) }
-|l=X86_UNKNWN el = separated_list(COMMA, dir_expr)  X86_EOL+
-                               { (Unknown l, el)}
+| X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
+| X86_BSS X86_EOL+              { (Bss,    []) }
+| X86_ASCIZ s=X86_STR X86_EOL+  { (Asciz,  [Estr(s)]) }
+| X86_STRING s=X86_STR X86_EOL+ { (String, [Estr(s)]) }
+| X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
+| X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
+| X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
+| X86_GLOBL l=label X86_EOL+    { (Globl,  [Elab(l)]) }
+| l=X86_UNKNWN el = separated_list(COMMA, dir_expr) X86_EOL+
+                                { (Unknown l, el) }
 
 dir_expr:
-|s=X86_STR  { Estr s }
-|i=X86_INT  { Eint i }
-|l=label    { Elab l}
+| s=X86_STR  { Estr s }
+| i=X86_INT  { Eint i }
+| l=label    { Elab l }
 
 text_instruction:
-|t=text_instruction_desc           { mk_text_instr t $loc}
+| t=text_instruction_desc           { mk_text_instr t $loc}
 
 text_instruction_desc:
 | o=text_ops X86_EOL+              { Tinstr o }
-| X86_JMP l=label X86_EOL+      { Tjump l }
-| s=X86_BRANCH l=label X86_EOL+       { Tbranch (string_to_cc s, l)}
+| X86_JMP l=label X86_EOL+         { Tjump l }
+| s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l) }
 | l=label COLON X86_EOL*           { Tlabel l }
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
-| a=X86_ASSERTION X86_EOL+         { Tassert a }
+| a=X86_ASSERTION X86_EOL*         { Tassert a }
 | d=directives                     { Tdir d }
 
 
@@ -191,13 +191,13 @@ imm_val:
 | l = X86_LAB {Ilab (l, Loc.extract $loc)}
 | i = X86_INT {Iint i}
 
- m:
+m:
 | LEFTPAR r1=X86_REG RIGHTPAR
     { create_index ~r1 () }
 | imm=imm_val LEFTPAR r1 = X86_REG RIGHTPAR
-    { create_index ~imm ~r1  ()}
+    { create_index ~imm ~r1 () }
 | LEFTPAR r1=X86_REG COMMA r2=X86_REG RIGHTPAR
-    { create_index ~r1 ~r2  ()}
+    { create_index ~r1 ~r2 () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG RIGHTPAR
     { create_index ~imm ~r1 ~r2 () }
 | LEFTPAR COMMA r2=X86_REG s=X86_INT RIGHTPAR
@@ -207,7 +207,7 @@ imm_val:
 | LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
     { create_index ~r1 ~r2 ~s () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    { create_index ~imm ~r1 ~r2 ~s ()}
+    { create_index ~imm ~r1 ~r2 ~s () }
 
 /* silent Menhir's errors about unreachable non terminal symbols */
 

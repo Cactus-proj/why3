@@ -119,14 +119,16 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
   (* Debug.dprintf debug_s "\n%d@." (List.length uses); *)
-  Debug.dprintf debug_s "\n%a@." Asm_x86_syntax.PP.afile ast;
+  Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
+  let () = assert (Asm_x86_typing.check ast) in
+  if Debug.test_flag Typing.debug_type_only  then Mstr.empty else
   let asmc, entry = Asm_x862asm.transl ast in
-  Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
+  Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
   let cfg = Asm_cfg.transl ~entry asmc in
-  Debug.dprintf debug_s "\n%a@." (Asm_syntax.PP.cfg (Asm_x86_syntax.PP.text_instr false)) cfg;
-  let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr in
-  Debug.dprintf debug_s "\n%a@." Coma_syntax.PPp.pp_def_block dl;
+  Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.cfg (Asm_x86_syntax.PP.text_instr false)) cfg;
+  let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.get_loc in
+  Debug.dprintf debug_s "@\n%a@." Coma_syntax.PPp.pp_def_block dl;
   let f =
     {id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position},
     uses @ List.map (fun d -> Blo [d]) dl in

@@ -12,5 +12,6 @@ type model_codom =
             bool *              (* flags?        *)
             op list             (* args register *)
   | Mjmp of j                   (* TODO *)
+  | Mass of string
 
 type 'instr model = 'instr -> model_codom

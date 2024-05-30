@@ -208,7 +208,8 @@ module PP = struct
 
   let expr fmt = function
     | Eint i -> fprintf fmt "%d" i
-    | Estr s -> fprintf fmt "%s" (preproc_str s)
+    | Estr s -> fprintf fmt "%S" s
+    (* (preproc_str s) *)
     | Elab l -> fprintf fmt "%a" label l
 
 
@@ -238,7 +239,7 @@ module PP = struct
     | Unknown u -> fprintf fmt "%s" u
 
   let dir_instruction fmt (d, el) =
-    fprintf fmt "%a_@[%a@]" dir d (pp_print_list ~pp_sep:pp_comma expr) el
+    fprintf fmt "%a @[%a@]" dir d (pp_print_list ~pp_sep:pp_comma expr) el
 
   let text_instr indent fmt ti =
     let indent = if indent then sp8 else "" in
@@ -247,38 +248,41 @@ module PP = struct
     | Tbranch(j,l) -> fprintf fmt "%sj%a %a" indent condition j label l
     | Tinstr i     -> fprintf fmt "%s%a" indent instr i
     | Tlabel l     -> fprintf fmt "%a:" label l
-    | Tdir d       -> fprintf fmt "%a" dir_instruction d
+    | Tdir d       -> fprintf fmt "%s@[%a@]" indent dir_instruction d
     | Tassert e    -> fprintf fmt "#@@ assert %s" e
     | Tmassert me  -> fprintf fmt "/*@@ assert %s@@*/" me
 
   let data_instr fmt d =
     match d.data_instr_desc with
       Ddecl(l, dil) ->
-        fprintf fmt "%a:@\n@[%a@]"
-          label l
+        fprintf fmt "%a:@\n%s@[%a@]"
+          label l sp8
           (pp_print_list ~pp_sep:pp_nl dir_instruction) dil
 
   let section fmt s =
       match s with
       | Stext til ->
-          fprintf fmt "@[%s.text@\n%a@\n@]"
+          fprintf fmt "%s.text@\n%a@\n"
             sp8
             (pp_print_list ~pp_sep:pp_nl (text_instr true)) til
       | Sdata dil ->
-          fprintf fmt "@[%s.data@\n%a@\n@]"
+          fprintf fmt "%s.data@\n%a@\n"
             sp8
             (pp_print_list ~pp_sep:pp_nl data_instr) dil
 
   let afile fmt f =
-    fprintf fmt "@[%a@]" (pp_print_list ~pp_sep:pp_nlnl section) f
+    fprintf fmt "@[%a@]" (pp_print_list ~pp_sep:pp_nl section) f
 
   let print_file file =
-    printf "@[%a@]" afile file
+    printf "%a" afile file
 end
 
 
 module Model = struct
   open Asm_model
+
+  let get_loc {text_instr_loc; _} = text_instr_loc
+
   let mi = function
     | Ret ->
         Mins("ret", None, false, [])
@@ -326,8 +330,8 @@ module Model = struct
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
         Mins("sub", Some r2.register_name, true, l)
     | Sub(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("sub", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("sub_im", Some r2.register_name, true, l)
     | Xor(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
         Mins("xor", Some r2.register_name, true, l)
@@ -382,7 +386,7 @@ module Model = struct
         Mins("lea", Some r2.register_name, false, l)
     | Mov(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name] in
-        Mins("mov_s", Some r2.register_name, false, l)
+        Mins("mov_r", Some r2.register_name, false, l)
     | Mov(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOimm n] in
         Mins("mov_s", Some r2.register_name, false, l)
@@ -408,7 +412,8 @@ module Model = struct
           Mjmp (Jif (s, l))
       | Tlabel   _      -> assert false
       | Tinstr   i      -> mi i
-      | Tassert  _
-      | Tmassert _
+      | Tassert  s
+      | Tmassert s      ->
+          Mass s
       | Tdir     _      -> assert false
 end

@@ -563,7 +563,7 @@ PLUG_COMA = coma_logic coma_syntax coma_parser coma_lexer coma_typing \
 	while/while_syntax while/while_parser while/while_lexer \
 	asm/asm_model \
 	asm/asm_x86_syntax asm/asm_x86_error asm/asm_x86_parser \
-	asm/asm_x86_lexer asm/asm_syntax asm/asm_x862asm \
+	asm/asm_x86_lexer asm/asm_x86_typing asm/asm_syntax asm/asm_x862asm \
 	asm/asm_cfg asm/asm_cfg2coma \
 	coma_main
 PLUG_MOME = mome_syntax mome_parser mome_lexer mome_main

@@ -36,8 +36,8 @@ let transl ?(entry="main") (il: 'instr asm list) =
   let rec build id code = function
     | [] ->
         Loc.errorm ""
-    | Ahalt :: il ->
-        emit_bloc id code Ehalt;
+    | Ahalt loc :: il ->
+        emit_bloc id code (Ehalt loc);
         (match il with
          | [] -> ()
          | Alabel lab :: il -> build (find_label lab) [] il
@@ -80,7 +80,7 @@ let purge_cfg cfg =
     if not (Hid.mem visited id) then (
       Hid.add visited id ();
       match (Mid.find id cfg.cfg_code).bb_exit with
-      | Ehalt -> ()
+      | Ehalt _   -> ()
       | Ejump id1 -> add_pred id1; dfs id1
       | Ebranch (id1, id2) ->
           add_pred id1; dfs id1; add_pred id2; dfs id2
@@ -95,7 +95,7 @@ let purge_cfg cfg =
       Hid.add visited id ();
       let bb = Mid.find id code in
       match bb.bb_exit with
-      | Ehalt -> code
+      | Ehalt _ -> code
       | Ejump id1 when Hid.find pred id1 = 1 ->
           let bb1 = Mid.find id1 code in
           let code = Mid.remove id1 code in

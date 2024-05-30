@@ -316,7 +316,7 @@ and str = parse
   | eof             { unclosed_string (lexeme_start_p lexbuf).pos_lnum }
 
 and multiple_assertion = parse
-  | "@/"
+  | "@*/"
     { let s = Buffer.contents assertion_buffer in
       Buffer.reset assertion_buffer; s }
   | '\n'
