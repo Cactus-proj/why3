@@ -1,7 +1,7 @@
 
 module X86
 
-  use int.Int
+  use export int.Int
   use bv.BV64 as BV64
 
   type reg64
@@ -44,14 +44,14 @@ module X86
     /\ (condition_a f <-> to_uint r > 0)
     /\ (condition_g f <-> to_int r > 0)
 
-  val constant zero : reg64
+  val constant zero64 : reg64
     ensures { to_bv64 result = BV64.zeros }
     ensures { to_int  result = 0 }
     ensures { to_uint result = 0 }
 
   val function xor (x y: reg64) : (z: reg64, f:flags)
     ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
-    ensures { x=y -> z=zero }
+    ensures { x=y -> z=zero64 }
 
   val function add (x y: reg64) : (z: reg64, f:flags)
     ensures { let n = to_int x + to_int y in

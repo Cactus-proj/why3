@@ -17,8 +17,8 @@ open Coma_syntax
 open Coma_typing
 open Ptree
 
-let debug = Debug.register_flag "coma" ~desc:"[coma] plugin debug flag"
-let debug_w = Debug.register_flag "while" ~desc:"[while] plugin debug flag"
+let debug   = Debug.register_flag "coma"   ~desc:"[coma] plugin debug flag"
+let debug_w = Debug.register_flag "while"  ~desc:"[while] plugin debug flag"
 let debug_s = Debug.register_flag "x86-64" ~desc:"[x86-64] plugin debug flag"
 
 let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
@@ -108,19 +108,19 @@ let read_channel_while env path file c =
         pdefn_writes = [];
         pdefn_params = List.map (fun (i,t) -> Coma_syntax.PPv (i,t)) params;
         pdefn_body = coma
-      } }
-  in
+      } } in
   Debug.dprintf debug_w "\n@[%a@]@." Coma_syntax.PPp.pp_def_block [e];
   Mstr.singleton "While" (Pmodule.close_module (snd (add_top state (Blo [e]))))
 
-let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
-  ~desc:"While ~> Coma"
+let () =
+  Env.register_format
+    Pmodule.mlw_language "wh" ["wh"] read_channel_while ~desc:"While ~> Coma"
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
   Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
-  let () = assert (Asm_x86_typing.check ast) in
+  let () = Asm_x86_typing.check ast in
   if Debug.test_flag Typing.debug_type_only  then Mstr.empty else
   let asmc, entry = Asm_x862asm.transl ast in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
@@ -129,10 +129,10 @@ let read_channel_asm env path file c =
   let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.get_loc in
   Debug.dprintf debug_s "@\n%a@." Coma_syntax.PPp.pp_def_block dl;
   let f =
-    {id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position},
+    { id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position },
     uses @ List.map (fun d -> Blo [d]) dl in
   fst (read_module env path (Mstr.empty,Mstr.empty) f)
 
 let () =
-  Env.register_format asm_language "x86-64" ["x86"; "s"; "x86-64"]
-    read_channel_asm ~desc:"x86 ~> Coma"
+  Env.register_format
+    asm_language "x86-64" ["s"] read_channel_asm ~desc:"x86 ~> Coma"

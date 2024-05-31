@@ -7,8 +7,7 @@ let transl (asm: section list) =
     let r = ref 0 in
     fun () ->
       incr r;
-      Format.sprintf "assert'%db" !r,
-      Format.sprintf "assert'%de" !r
+      !r
     in
    let instr t = match t.text_instr_desc with
     | Tjump l        -> [Ajump l]
@@ -18,12 +17,18 @@ let transl (asm: section list) =
     | Tinstr _       -> [Ainstr t]
     | Tdir (Globl, [Elab b]) ->
          main := fst b; []
-    | Tassert  _
-    | Tmassert _     ->
-        let b, e = lab () in
-        let lb = b, t.text_instr_loc in
+    | Tlogic l ->
+        let n = lab () in
+        let s = match l with
+          | Asm_model.Lassert _ -> "assert"
+          | Asm_model.Lassume _ -> "assume"
+          | Asm_model.Linvariant _ -> "invariant" in
+        (* let b = Format.sprintf "%s'%d" s n in *)
+        let e = Format.sprintf "%s'%d_" s n in
+        (* let lb = b, t.text_instr_loc in *)
         let le = e, t.text_instr_loc in
-        [Alabel lb; Ainstr t; Alabel le]
+        (* [Alabel lb; *)
+        [Ainstr t ; Alabel le]
     | _ -> [] in
   let section = function
     | Sdata _ -> None

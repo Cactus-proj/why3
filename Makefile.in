@@ -2142,7 +2142,7 @@ pl%gins/coma/coma_parser.ml pl%gins/coma/coma_parser.mli: src/parser/parser_comm
 	$(HIDE)$(MENHIR) --table --explain --strict --base plugins/coma/coma_parser $^
 	$(HIDE)for f in plugins/coma/coma_parser.mli plugins/coma/coma_parser.ml; do (echo "open Why3"; cat $$f) > $$f.new && mv $$f.new $$f; done
 
-pl%gins/coma/asm/asm_x86_parser.ml pl%gins/coma/asm/asm_x86_parser.mli: src/parser/parser_common.mly plugins/coma/asm/asm_x86_parser.mly
+pl%gins/coma/asm/asm_x86_parser.ml pl%gins/coma/asm/asm_x86_parser.mli: plugins/coma/asm/asm_x86_parser.mly
 	$(SHOW) 'Menhir $^'
 	$(HIDE)$(MENHIR) --table --explain --strict --base plugins/coma/asm/asm_x86_parser $^
 	$(HIDE)for f in plugins/coma/asm/asm_x86_parser.mli plugins/coma/asm/asm_x86_parser.ml; do (echo "open Why3"; cat $$f) > $$f.new && mv $$f.new $$f; done

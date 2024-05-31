@@ -1,14 +1,18 @@
+#@ use int.Int
+
 #@ use mach.asm.X86
 
 .text
 
 .global f
 
-f:      movq    $0, %rax
+f:
+#@ assume to_int rdi > 0
+        movq    $0, %rax
 .L2:
-#@ assert rdi > 0
+#@ invariant to_int rdi > 0
         addq    %rdi, %rax
-#@ assert rax >= rdi
+#@ assert to_int rax >= to_int rdi
         subq    $1, %rdi
         jne     .L2
         ret

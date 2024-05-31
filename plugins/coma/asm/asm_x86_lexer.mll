@@ -339,7 +339,8 @@ and multiple_assertion = parse
 {
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
-  | Asm_x86_parser.Error -> Format.pp_print_string fmt "syntax error"
+  | Asm_x86_parser.Error ->
+      Loc.errorm "Syntax error in x86 file: TODO add loc"
   | _ -> raise exn)
 
   let parse_channel file c =
@@ -351,7 +352,4 @@ and multiple_assertion = parse
       Asm_x86_parser.Error as e ->
       raise (Loc.Located
                (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
-
 }
-
-

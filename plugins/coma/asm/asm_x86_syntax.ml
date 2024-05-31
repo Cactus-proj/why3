@@ -66,10 +66,6 @@ type dir =
   | Globl
   | Unknown of string
 
-type logic =
-    | Lassert of string
-    | Lassumes of string
-    | Linvariant of string
 
 type dir_instruction = dir * expr list
 
@@ -79,7 +75,7 @@ type text_instr_desc =
   | Tlabel   of label
   | Tinstr   of instr
   | Tdir     of dir_instruction
-  | Tlogic   of logic 
+  | Tlogic   of Asm_model.logic
 (*   | Tassert  of string
   | Tmassert of string *)
 
@@ -89,8 +85,9 @@ type text_instr = {text_instr_desc: text_instr_desc;
 type data_instr_desc =
   | Ddecl of label * dir_instruction list
 
-type data_instr = {data_instr_desc: data_instr_desc;
-                   data_instr_loc: Loc.position}
+type data_instr =
+  { data_instr_desc: data_instr_desc;
+    data_instr_loc: Loc.position }
 
 type section =
   | Stext of text_instr list
@@ -247,6 +244,11 @@ module PP = struct
   let dir_instruction fmt (d, el) =
     fprintf fmt "%a @[%a@]" dir d (pp_print_list ~pp_sep:pp_comma expr) el
 
+  let logic fmt = function
+    | Asm_model.Lassert    s -> fprintf fmt "assert %s" s
+    | Asm_model.Lassume    s -> fprintf fmt "assume %s" s
+    | Asm_model.Linvariant s -> fprintf fmt "invariant %s" s
+
   let text_instr indent fmt ti =
     let indent = if indent then sp8 else "" in
     match ti.text_instr_desc with
@@ -255,7 +257,8 @@ module PP = struct
     | Tinstr i     -> fprintf fmt "%s%a" indent instr i
     | Tlabel l     -> fprintf fmt "%a:" label l
     | Tdir d       -> fprintf fmt "%s@[%a@]" indent dir_instruction d
-    | Tlogic l     -> fprintf fmt "##@ %s %s"
+    | Tlogic l     -> fprintf fmt "#@@ %a" logic l
+
 (*     | Tassert e    -> fprintf fmt "#@@ assert %s" e
     | Tmassert me  -> fprintf fmt "/*@@ assert %s@@*/" me
  *)
@@ -417,10 +420,8 @@ module Model = struct
       | Tbranch (j,(l,_)) ->
           let s = Format.asprintf "%a" PP.condition j in
           Mjmp (Jif (s, l))
-      | Tlabel   _      -> assert false
-      | Tinstr   i      -> mi i
-      | Tassert  s
-      | Tmassert s      ->
-          Mass s
-      | Tdir     _      -> assert false
+      | Tinstr i -> mi i
+      | Tlogic l -> Mlog l
+      | Tdir   _ -> assert false
+      | Tlabel _ -> assert false
 end

@@ -2,41 +2,38 @@
 open Why3
 open Asm_x86_syntax
 
-let reg0 = { register_name = "0";
-             register_size = 0}
+let reg0 = { register_name = "0"; register_size = 0 }
 
-let create_index ?(imm = Iint(0)) ?(r1 = reg0) ?(r2 = reg0) ?(s=1) () =
-    if s = 1 || s = 2 || s=4 || s=8
-    then Oind (imm, r1, r2, s)
-    else assert false
+let create_index ?(imm=Iint 0) ?(r1=reg0) ?(r2=reg0) ?(s=1) () =
+  match s with
+  | 1 | 2 | 4 | 8 -> Oind (imm, r1, r2, s)
+  | _ -> failwith "TODO <error message>"
 
-let string_to_cc s =
-    match s with
-    |    "e" -> E
-    |   "ne" -> Ne
-    |    "s" -> S
-    |   "ns" -> Ns
-    |    "g" -> G
-    |   "ge" -> Ge
-    |    "l" -> L
-    |   "le" -> Le
-    |    "a" -> A
-    |   "ae" -> Ae
-    |    "b" -> B
-    |   "be" -> Be
-    | _      -> assert false
-
-
+let string_to_cc = function
+    | "e"  -> E
+    | "ne" -> Ne
+    | "s"  -> S
+    | "ns" -> Ns
+    | "g"  -> G
+    | "ge" -> Ge
+    | "l"  -> L
+    | "le" -> Le
+    | "a"  -> A
+    | "ae" -> Ae
+    | "b"  -> B
+    | "be" -> Be
+    | _    -> failwith "TODO <error message>"
 
 let mk_text_instr i loc =
     { text_instr_desc = i;
-      text_instr_loc =  Loc.extract loc}
+      text_instr_loc  = Loc.extract loc}
 
 let mk_data_instr d loc =
     { data_instr_desc = d;
-      data_instr_loc = Loc.extract loc}
+      data_instr_loc  = Loc.extract loc}
 %}
 
+%token COMMA LEFTPAR RIGHTPAR COLON EOF
 %token X86_DOL X86_EOL
 %token X86_JMP
 %token <string> X86_BRANCH
@@ -65,7 +62,6 @@ let mk_data_instr d loc =
 
 %start file
 %type <Asm_x86_syntax.file> file
-%start <unit> dummy
 
 %%
 file:
@@ -75,15 +71,7 @@ file:
 uses:
 | X86_USE X86_EOL+
   {
-    let open Ptree in
-    let rec f : string list -> qualid = function
-      | [t]  -> Qident (mk_id t $startpos $endpos)
-      | h::t -> Qdot (f t, mk_id h $startpos $endpos)
-      | [] -> assert false in
-    let tq : qualid =
-      String.split_on_char '.' $1
-      |> List.rev
-      |> f in
+    let tq = String.split_on_char '.' $1 |> Ptree_helpers.qualid in
     Coma_syntax.Use (Coma_syntax.Puseimport (false, tq, None))
   }
 
@@ -116,7 +104,7 @@ dir_expr:
 | l=label    { Elab l }
 
 text_instruction:
-| t=text_instruction_desc           { mk_text_instr t $loc}
+| t=text_instruction_desc          { mk_text_instr t $loc}
 
 text_instruction_desc:
 | o=text_ops X86_EOL+              { Tinstr o }
@@ -124,9 +112,9 @@ text_instruction_desc:
 | s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l) }
 | l=label COLON X86_EOL*           { Tlabel l }
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
-| a=X86_ASSERT X86_EOL*            { Tlogic (Lassert a) }
-| a=X86_INVARIANT X86_EOL*         { Tlogic (Linvariant a) }
-| a=X86_ASSUMES X86_EOL*           { Tlogic (Lassumes a) }
+| a=X86_ASSERT X86_EOL*            { Tlogic (Asm_model.Lassert a) }
+| a=X86_INVARIANT X86_EOL*         { Tlogic (Asm_model.Linvariant a) }
+| a=X86_ASSUMES X86_EOL*           { Tlogic (Asm_model.Lassume a) }
 | d=directives                     { Tdir d }
 
 
@@ -168,10 +156,12 @@ text_ops:
 
 (* 3 operands*)
 | i=X86_IMUL o1=imm COMMA o2=d COMMA o3=r
-                                { Imul(i, o1, Some o2, Some o3) }
+  { Imul(i, o1, Some o2, Some o3) }
 
 label:
-|l=X86_LAB {l, Loc.extract $loc}
+| l=X86_LAB
+  { l, Loc.extract $loc }
+
 (* Valeur memoire *)
 
 s:
@@ -195,30 +185,18 @@ imm_val:
 
 m:
 | LEFTPAR r1=X86_REG RIGHTPAR
-    { create_index ~r1 () }
+  { create_index ~r1 () }
 | imm=imm_val LEFTPAR r1 = X86_REG RIGHTPAR
-    { create_index ~imm ~r1 () }
+  { create_index ~imm ~r1 () }
 | LEFTPAR r1=X86_REG COMMA r2=X86_REG RIGHTPAR
-    { create_index ~r1 ~r2 () }
+  { create_index ~r1 ~r2 () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG RIGHTPAR
-    { create_index ~imm ~r1 ~r2 () }
+  { create_index ~imm ~r1 ~r2 () }
 | LEFTPAR COMMA r2=X86_REG s=X86_INT RIGHTPAR
-    { create_index ~r2 ~s () }
+  { create_index ~r2 ~s () }
 | imm=imm_val LEFTPAR COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    { create_index ~imm ~r2 ~s () }
+  { create_index ~imm ~r2 ~s () }
 | LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    { create_index ~r1 ~r2 ~s () }
+  { create_index ~r1 ~r2 ~s () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
-    { create_index ~imm ~r1 ~r2 ~s () }
-
-/* silent Menhir's errors about unreachable non terminal symbols */
-
-dummy:
-| module_head_parsing_only scope_head_parsing_only dummy_decl* EOF
-    { }
-
-dummy_decl:
-| meta_decl {}
-| use_clone_parsing_only {}
-| prog_decl {}
-| pure_decl {}
+  { create_index ~imm ~r1 ~r2 ~s () }
