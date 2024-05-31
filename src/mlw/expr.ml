@@ -1312,8 +1312,127 @@ let ls_decr_of_rec_defn = function
   | { rec_rsym = {rs_cty = {cty_pre = {t_node = Tapp (ls,_)}::_}} } -> Some ls
   | _ -> None
 
-let process_match_inductive ld =
-  ld
+let collect_inductive kn am cty = 
+  let collect_pre am p =
+    let collect_attr at am =
+      let collect_ind at = match p.t_node with
+        | Tapp (ls, tl) ->
+            (match Mid.find ls.ls_name kn with
+            | Decl.({d_node = Dind (Ind, cl)}) -> Mattr.add at (ls, tl, cl) am
+            | _ | exception Not_found          -> Mattr.remove at am)
+        | _ -> Mattr.remove at am in
+      match Strings.remove_prefix "hyp_name:" at.attr_string with
+      | name -> collect_ind (create_attribute ("match_inductive:"^name))
+      | exception Not_found -> am in
+    Sattr.fold collect_attr p.t_attrs am in
+  List.fold_left collect_pre am cty.cty_pre, (cty.cty_post, cty.cty_xpost)
+
+let rec e_match_inductive kn am post d =
+  let ats = Mattr.set_inter am d.e_attrs in
+  if not (Mattr.is_empty ats) then begin
+    let a, (ls, tl, cl) = Mattr.choose ats in
+    if not (Mattr.is_empty (Mattr.remove a ats)) then
+      Loc.errorm ?loc:d.e_loc "Multiple match-inductive attributes";
+
+    let complete_ldef loc ce (pr, inv) = 
+      let s = pr.Decl.pr_name.id_string in
+      let post, xpost = post in
+      let rec collect_pre acc sbs args pre inv = match inv.t_node, pre with
+        | Tquant (Tforall, q), _ ->
+            let vl, _, inv = t_open_quant q in
+            let rec consume sbs vl al = match vl, al with
+              | [], _ -> collect_pre acc sbs al pre inv
+              | _, [] -> Loc.errorm ~loc "aaaaa missing arguments for case %s" s
+              | v::vl, a::al -> consume (Mvs.add v (t_var a.pv_vs) sbs) vl al in
+            consume sbs vl args
+        | Tbinop (Timplies, h, inv), p::pre ->
+            collect_pre ((t_attr_copy p (t_subst sbs h))::acc) sbs args pre inv
+        | Tapp (_, rl), [] ->
+            let un = t_and_l (List.map2 t_equ tl (List.map (t_subst sbs) rl)) in
+            un :: acc
+        | _, _ :: _ -> Loc.errorm ~loc "too many arguments for case %s" s
+        | _         -> Loc.errorm ~loc "unexpected inductive clause" in
+      let collect_pre acc s a p i = List.rev (collect_pre acc s a p i) in
+      let cty = ce.c_cty in
+      let pre = collect_pre [] Mvs.empty cty.cty_args cty.cty_pre inv in
+      let cty = cty_add_pre pre cty in
+      let cty = cty_add_post cty post in
+      { ce with c_cty = cty } in
+
+    let rec unfold_lets d cl = match d.e_node, cl with
+      (* assume false; ... *)
+      | Elet (LDvar (_,{e_node=Eassert (Assume, {t_node=Tfalse})}), _), [] -> d
+      | Elet (LDvar (_,{e_node=Eassert (Assume, {t_node=Tfalse})}), _), _  ->
+          Loc.errorm ?loc:d.e_loc "too many cases in inductive definition"
+
+      | Elet (LDsym (rs, ce), e), c::cl ->
+          (* FIXME: Loc.dummy_position *)
+          let ld = LDsym (rs, complete_ldef Loc.dummy_position ce c) in
+          mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect
+      | Elet (LDvar _, _), _ 
+      | Elet (LDrec _, _), _ ->
+          Loc.errorm ?loc:d.e_loc "unexpected var/rec ldef"
+      | Elet _, [] ->
+          Loc.errorm ?loc:d.e_loc "too few cases in inductive definition"
+      | _ -> assert false in
+    unfold_lets d (List.assq ls cl)
+  end else match d.e_node with
+  | Evar _ | Econst _ | Eassign _ | Eassert _ | Epure _ | Eabsurd -> d
+  | Eexn (xs,e) ->
+      let e' = e_match_inductive kn am post e in
+      if e' == e then d else e_exn xs e'
+  | Eghost e ->
+      let e' = e_match_inductive kn am post e in
+      if e' == e then d else e_ghostify true e'
+  | Eexec (c,_) -> let c' = c_match_inductive kn am c in
+      if c' == c then d else e_exec c'
+  | Elet (ld, e) ->
+      let ld' = ld_match_inductive kn am post ld in
+      let e' = e_match_inductive kn am post e in
+      if ld' == ld && e' == e then d else e_let ld' e'
+  | Eif (c,y,n) ->
+      let c' = e_match_inductive kn am post c in
+      let y' = e_match_inductive kn am post y in
+      let n' = e_match_inductive kn am post n in
+      if c' == c && y' == y && n' == n then d else e_if c' y' n'
+  | Efor (v,b,i,inv,e) ->
+      let e' = e_match_inductive kn am post e in
+      if e' == e then d else e_for_raw v b i inv e'
+  | Ewhile (c,inv,vl,e) ->
+      let c' = e_match_inductive kn am post c in
+      let e' = e_match_inductive kn am post e in
+      if c' == c && e' == e then d else e_while c' inv vl e'
+  | Eraise (xs,e) ->
+      let e' = e_match_inductive kn am post e in
+      if e' == e then d else e_raise xs e' e.e_ity
+  | Ematch (e,bl,xl) ->
+      let b = ref false in
+      let e_m_i e =
+        let e' = e_match_inductive kn am post e in
+        if e' == e then e else (b := true; e') in
+      let e = e_m_i e in
+      let bl = List.map (fun (pp,e) -> pp, e_m_i e) bl in
+      let xl = Mxs.map (fun (vl,e) -> vl, e_m_i e) xl in
+      if !b then e_match e bl xl else d
+
+and c_match_inductive kn am ({c_node = n; c_cty = c} as d) = match n with
+  | Cany | Cpur _ | Capp _ -> d
+  | Cfun e ->
+      let am, post = collect_inductive kn am c in
+      let e' = e_match_inductive kn am post e in
+      if e' == e then d else c_fun ~mask:c.cty_mask c.cty_args c.cty_pre
+        c.cty_post c.cty_xpost c.cty_oldies e'
+
+and ld_match_inductive kn am post ld = match ld with
+  | LDvar (v,d) -> LDvar (v, e_match_inductive kn am post d)
+  | LDsym (s,d) -> LDsym (s, c_match_inductive kn am d)
+  | LDrec fdl -> 
+      let conv fd =
+        { fd with rec_fun = c_match_inductive kn am fd.rec_fun } in
+      LDrec (List.map conv fdl)
+
+let process_match_inductive kn =
+  ld_match_inductive kn Mattr.empty ([], Mxs.empty)
 
 (* pretty-printing *)
 

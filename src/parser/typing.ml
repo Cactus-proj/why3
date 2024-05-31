@@ -1141,6 +1141,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
         Loc.errorm ~loc "match inductive should be in tail position";
       let _, pl = try Mstr.find i.id_str pind with Not_found ->
         Loc.errorm ~loc "unknown inductive predicate instance: %s" i.id_str in
+      let attr = Sattr.singleton (create_attribute ("match_inductive:" ^ i.id_str)) in
       let abs = Dexpr.dexpr ~loc DEabsurd in
       let mpr = List.fold_left (fun m (pr,t) -> Mpr.add pr t m) Mpr.empty pl in
       let ind_branch acc br = ind_branch muc denv pind abs loc acc br in
@@ -1154,9 +1155,9 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       let a =
         Dexpr.dexpr ~loc (DEassert
           (Expr.Assume, dassert muc (Ptree_helpers.term ~loc Tfalse))) in
-      let d =
-        DElet ((id_user "_" loc, true, RKnone, a), abs) in
-      DEghost (Dexpr.dexpr ~loc (List.fold_right add_let pl d))
+      let d = DElet ((id_user "_" loc, true, RKnone, a), abs) in
+      let d = Dexpr.dexpr ~loc (List.fold_right add_let pl d) in
+      DEghost (Dexpr.dexpr ~loc (DEattr (d, attr)))
   | Ptree.Eif (e1, e2, e3) ->
       let e1 = dexpr muc denv false pind e1 in
       let e2 = dexpr muc denv tail pind e2 in
@@ -1297,8 +1298,7 @@ and ind_branch muc denv pind abs loc (mpr, acc) (qu, bl, e) =
     | Tapp _, [] ->
         ghost_fun muc denv pind abs loc vars hyps e
     | _ ->
-        Loc.errorm ~loc "unexpected inductive clause (please report)"
-  in
+        Loc.errorm ~loc "unexpected inductive clause (please report)" in
   mpr, (pr.pr_name, associate [] [] pind t bl) :: acc
 
 and absurd_branch muc denv pind abs loc bl (pr, t) =
@@ -1325,15 +1325,20 @@ and ghost_fun muc denv pind abs loc vars hyps e =
   let bl = List.rev vars in
   let pre = List.rev_map
     (fun h -> Ptree_helpers.term (match h with
-      | Some h -> Tattr (ATstr (create_attribute h), Ptree_helpers.term Ttrue)
+      | Some h ->
+          let at = ATstr (create_attribute ("hyp_name"^h)) in
+          Tattr (at, Ptree_helpers.term Ttrue)
       | None -> Ttrue)) hyps in
   let pat = Ptree_helpers.pat ~loc Pwild in
   let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
   let f = Ptree_helpers.expr ~loc (Efun (bl, None, pat, MaskGhost, sp, e)) in
-  let e = Ptree_helpers.expr ~loc (Eghost f) in
-  let e = dexpr muc denv true pind e in
+  let f = Ptree_helpers.expr ~loc (Eghost f) in
+  let f = dexpr muc denv true pind f in
+  let e = match f.de_node with
+    | DEghost ({de_node = DEfun (_, _, _, _, e)}) -> e
+    | _ -> assert false in
   dexpr_expected_type e (snd abs.de_dvty);
-  e
+  f
 
 let type_expr_in_muc muc ?(denv=Dexpr.denv_empty) expr =
   let e = dexpr muc denv false Mstr.empty expr in
@@ -1820,10 +1825,14 @@ let rec add_decl muc env file d =
   | Ptree.Dlet (id, gh, kind, e) ->
       let e = dexpr muc denv_empty true Mstr.empty (update_any kind e) in
       let ld = create_user_prog_id id, gh, kind, e in
-      add_pdecl ~vc muc (create_let_decl (let_defn ~keep_loc:true ld))
+      let kn = muc.muc_theory.uc_known in
+      let defn = let_defn ~keep_loc:true ld in
+      add_pdecl ~vc muc (create_let_decl (process_match_inductive kn defn))
   | Ptree.Drec fdl ->
       let _, rd = drec_defn muc denv_empty Mstr.empty fdl in
-      add_pdecl ~vc muc (create_let_decl (rec_defn ~keep_loc:true rd))
+      let kn = muc.muc_theory.uc_known in
+      let defn = rec_defn ~keep_loc:true rd in
+      add_pdecl ~vc muc (create_let_decl (process_match_inductive kn defn))
   | Ptree.Dexn (id, pty, mask) ->
       let ity = ity_of_pty muc pty in
       let xs = create_xsymbol (create_user_id id) ~mask ity in
