@@ -53,7 +53,7 @@ let mk_data_instr d loc =
 %token X86_CALL X86_RET
 // X86_LEAVE X86_ENTER
 
-%token <string> X86_ASSERTION
+%token <string> X86_ASSERT X86_INVARIANT X86_ASSUMES  
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
 %token <string> X86_UNKNWN X86_USE
@@ -124,7 +124,9 @@ text_instruction_desc:
 | s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l) }
 | l=label COLON X86_EOL*           { Tlabel l }
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
-| a=X86_ASSERTION X86_EOL*         { Tassert a }
+| a=X86_ASSERT X86_EOL*            { Tlogic (Lassert a) }
+| a=X86_INVARIANT X86_EOL*         { Tlogic (Linvariant a) }
+| a=X86_ASSUMES X86_EOL*           { Tlogic (Lassumes a) }
 | d=directives                     { Tdir d }
 
 

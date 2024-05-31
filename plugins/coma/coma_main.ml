@@ -118,7 +118,6 @@ let () = Env.register_format Pmodule.mlw_language "wh" ["wh"] read_channel_while
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
-  (* Debug.dprintf debug_s "\n%d@." (List.length uses); *)
   Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let () = assert (Asm_x86_typing.check ast) in
@@ -135,5 +134,5 @@ let read_channel_asm env path file c =
   fst (read_module env path (Mstr.empty,Mstr.empty) f)
 
 let () =
-  Env.register_format asm_language "x86-64" ["x86";"s"; "x86-64"]
+  Env.register_format asm_language "x86-64" ["x86"; "s"; "x86-64"]
     read_channel_asm ~desc:"x86 ~> Coma"

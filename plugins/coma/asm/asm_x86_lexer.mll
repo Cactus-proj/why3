@@ -69,6 +69,14 @@
               Printf.sprintf "%c%c%d" n '\001' num
           else
               undefined_back_ref line n
+
+  let assertion_to_token asst log =
+    match asst with
+    | "assumes"   -> X86_ASSUMES   log
+    | "invariant" -> X86_INVARIANT log
+    | "assert"    -> X86_ASSERT    log
+    | _           -> assert false
+
 }
 
 
@@ -129,7 +137,7 @@ let floatregister =  "xmm0"  | "xmm1"  | "xmm2"  | "xmm3"
                    | "xmm8"  | "xmm9"  | "xmm10" | "xmm11"
                    | "xmm12" | "xmm13" | "xmm14" | "xmm15"
 
-let assrt = "assert"
+let assrt = "assert" | "assumes" | "invariant"
 
 let unsuported_directives=
   ".abort"   | ".ABORT"  | ".align"  | ".app-file" |
@@ -278,12 +286,12 @@ rule token = parse
 
   (* ASSERTION FOR WHY3 *)
   | "#@ use " ([^'\n']* as u) space '\n' { new_line lexbuf; X86_USE u }
-  | "#@"space assrt space ([^'\n']* as ass) space '\n'
-    { new_line lexbuf; X86_ASSERTION ass }
-  | "#@"space assrt space ([^'\n']* as ass) space eof
-    { X86_ASSERTION ass }
-  | "/*@"
-    { let s = multiple_assertion lexbuf in X86_ASSERTION s }
+  | "#@"space (assrt as as_type)  space ([^'\n']* as s) space '\n'
+    { new_line lexbuf; assertion_to_token as_type s }
+  | "#@"space (assrt as as_type)  space ([^'\n']* as s) space eof
+    { assertion_to_token as_type s }
+  | "/*@" space (assrt as as_type) space
+    { let s = multiple_assertion lexbuf in assertion_to_token as_type s }
 
   | '#' [^'\n']* '\n' { new_line lexbuf; X86_EOL }
   | "/*"              { comment lexbuf; token lexbuf }

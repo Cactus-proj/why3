@@ -66,6 +66,11 @@ type dir =
   | Globl
   | Unknown of string
 
+type logic =
+    | Lassert of string
+    | Lassumes of string
+    | Linvariant of string
+
 type dir_instruction = dir * expr list
 
 type text_instr_desc =
@@ -74,8 +79,9 @@ type text_instr_desc =
   | Tlabel   of label
   | Tinstr   of instr
   | Tdir     of dir_instruction
-  | Tassert  of string
-  | Tmassert of string
+  | Tlogic   of logic 
+(*   | Tassert  of string
+  | Tmassert of string *)
 
 type text_instr = {text_instr_desc: text_instr_desc;
                    text_instr_loc: Loc.position}
@@ -249,9 +255,10 @@ module PP = struct
     | Tinstr i     -> fprintf fmt "%s%a" indent instr i
     | Tlabel l     -> fprintf fmt "%a:" label l
     | Tdir d       -> fprintf fmt "%s@[%a@]" indent dir_instruction d
-    | Tassert e    -> fprintf fmt "#@@ assert %s" e
+    | Tlogic l     -> fprintf fmt "##@ %s %s"
+(*     | Tassert e    -> fprintf fmt "#@@ assert %s" e
     | Tmassert me  -> fprintf fmt "/*@@ assert %s@@*/" me
-
+ *)
   let data_instr fmt d =
     match d.data_instr_desc with
       Ddecl(l, dil) ->
