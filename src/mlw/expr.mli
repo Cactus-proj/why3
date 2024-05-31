@@ -200,7 +200,7 @@ val ls_decr_of_rec_defn : rec_defn -> lsymbol option
 (* returns the dummy predicate symbol used in the precondition of
    the rec_rsym rsymbol to store the instantiated variant list *)
 
-val process_match_inductive : let_defn -> let_defn
+val process_match_inductive : Decl.known_map -> let_defn -> let_defn
 
 (** {2 Callable expressions} *)
 
