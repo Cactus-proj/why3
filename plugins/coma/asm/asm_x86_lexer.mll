@@ -72,7 +72,7 @@
 
   let assertion_to_token asst log =
     match asst with
-    | "assumes"   -> X86_ASSUMES   log
+    | "assume"   -> X86_ASSUME     log
     | "invariant" -> X86_INVARIANT log
     | "assert"    -> X86_ASSERT    log
     | _           -> assert false
@@ -137,7 +137,7 @@ let floatregister =  "xmm0"  | "xmm1"  | "xmm2"  | "xmm3"
                    | "xmm8"  | "xmm9"  | "xmm10" | "xmm11"
                    | "xmm12" | "xmm13" | "xmm14" | "xmm15"
 
-let assrt = "assert" | "assumes" | "invariant"
+let assrt = "assert" | "assume" | "invariant"
 
 let unsuported_directives=
   ".abort"   | ".ABORT"  | ".align"  | ".app-file" |
@@ -294,7 +294,7 @@ rule token = parse
     { let s = multiple_assertion lexbuf in assertion_to_token as_type s }
 
   | '#' [^'\n']* '\n' { new_line lexbuf; X86_EOL }
-  | "/*"              { comment lexbuf; token lexbuf }
+  | "/*"              { comment lexbuf; token lexbuf } 
 
   | eof     { EOF }
   |  _ as c { unknown_char (lexeme_start_p lexbuf).pos_lnum c }
@@ -324,7 +324,7 @@ and str = parse
   | eof             { unclosed_string (lexeme_start_p lexbuf).pos_lnum }
 
 and multiple_assertion = parse
-  | "@*/"
+  | "*/"
     { let s = Buffer.contents assertion_buffer in
       Buffer.reset assertion_buffer; s }
   | '\n'

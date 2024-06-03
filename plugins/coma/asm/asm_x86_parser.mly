@@ -50,7 +50,7 @@ let mk_data_instr d loc =
 %token X86_CALL X86_RET
 // X86_LEAVE X86_ENTER
 
-%token <string> X86_ASSERT X86_INVARIANT X86_ASSUMES  
+%token <string> X86_ASSERT X86_INVARIANT X86_ASSUME 
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
 %token <string> X86_UNKNWN X86_USE
@@ -69,7 +69,7 @@ file:
   { $1, $2 }
 
 uses:
-| X86_USE X86_EOL+
+| X86_USE X86_EOL*
   {
     let tq = String.split_on_char '.' $1 |> Ptree_helpers.qualid in
     Coma_syntax.Use (Coma_syntax.Puseimport (false, tq, None))
@@ -114,7 +114,7 @@ text_instruction_desc:
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
 | a=X86_ASSERT X86_EOL*            { Tlogic (Asm_model.Lassert a) }
 | a=X86_INVARIANT X86_EOL*         { Tlogic (Asm_model.Linvariant a) }
-| a=X86_ASSUMES X86_EOL*           { Tlogic (Asm_model.Lassume a) }
+| a=X86_ASSUME  X86_EOL*           { Tlogic (Asm_model.Lassume a) }
 | d=directives                     { Tdir d }
 
 

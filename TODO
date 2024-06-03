@@ -3,8 +3,9 @@ Stage Ewen
 
   - fix every TODO in `./plugins/coma/asm/`
   - lexer/parser:
-    + problem: on doit sauter une ligne entre les uses
-  - finir la fontion `model`
+    + problem: on doit sauter une ligne entre les uses [X]
+    + problem: correction syntaxe assume [X]
+  - finir la fonction `model`
   - compléter la modélisation logique (en WhyML) des instructions `x86` dans le
     fichier `./stdlib/mach/asm.mlw`
   - définir une syntaxe pour la spécification en `x86`

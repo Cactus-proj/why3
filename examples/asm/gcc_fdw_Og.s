@@ -1,5 +1,4 @@
 #@ use int.Int
-
 #@ use mach.asm.X86
 
 .text
@@ -7,7 +6,9 @@
 .global f
 
 f:
-#@ assume to_int rdi > 0
+/*@ assume 
+to_int rdi > 0 
+*/
         movq    $0, %rax
 .L2:
 #@ invariant to_int rdi > 0
