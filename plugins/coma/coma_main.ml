@@ -124,7 +124,7 @@ let read_channel_asm env path file c =
   if Debug.test_flag Typing.debug_type_only  then Mstr.empty else
   let asmc, entry = Asm_x862asm.transl ast in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
-  let cfg = Asm_cfg.transl ~entry asmc in
+  let cfg = Asm_cfg.purge_cfg (Asm_cfg.transl ~entry asmc) in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.cfg (Asm_x86_syntax.PP.text_instr false)) cfg;
   let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.get_loc in
   Debug.dprintf debug_s "@\n%a@." Coma_syntax.PPp.pp_def_block dl;

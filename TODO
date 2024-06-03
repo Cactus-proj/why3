@@ -11,6 +11,7 @@ Stage Ewen
     fichier `./stdlib/mach/asm.mlw`
   - définir une syntaxe pour la spécification en `x86`
     + syntaxe pour les overflows
+  - (Paul) factoriser `f` et `last` dans `Asm_cfg2coma`
   - remplir cette liste
 
 

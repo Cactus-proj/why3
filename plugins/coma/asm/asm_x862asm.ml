@@ -24,7 +24,7 @@ let transl (asm: section list) =
           | Asm_model.Lassume _ -> "assume"
           | Asm_model.Linvariant _ -> "invariant" in
         (* let b = Format.sprintf "%s'%d" s n in *)
-        let e = Format.sprintf "%s'%d_" s n in
+        let e = Format.sprintf "'after_%s%d" s n in
         (* let lb = b, t.text_instr_loc in *)
         let le = e, t.text_instr_loc in
         (* [Alabel lb; *)
