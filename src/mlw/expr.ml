@@ -1333,7 +1333,6 @@ let rec e_match_inductive kn am post d =
     let a, (ls, tl, cl) = Mattr.choose ats in
     if not (Mattr.is_empty (Mattr.remove a ats)) then
       Loc.errorm ?loc:d.e_loc "Multiple match-inductive attributes";
-
     let complete_ldef loc ce (pr, inv) = 
       let s = pr.Decl.pr_name.id_string in
       let post, xpost = post in
@@ -1342,7 +1341,7 @@ let rec e_match_inductive kn am post d =
             let vl, _, inv = t_open_quant q in
             let rec consume sbs vl al = match vl, al with
               | [], _ -> collect_pre acc sbs al pre inv
-              | _, [] -> Loc.errorm ~loc "aaaaa missing arguments for case %s" s
+              | _, [] -> Loc.errorm ~loc "missing arguments for case %s" s
               | v::vl, a::al -> consume (Mvs.add v (t_var a.pv_vs) sbs) vl al in
             consume sbs vl args
         | Tbinop (Timplies, h, inv), p::pre ->
@@ -1355,10 +1354,8 @@ let rec e_match_inductive kn am post d =
       let collect_pre acc s a p i = List.rev (collect_pre acc s a p i) in
       let cty = ce.c_cty in
       let pre = collect_pre [] Mvs.empty cty.cty_args cty.cty_pre inv in
-      let cty = cty_add_pre pre cty in
-      let cty = cty_add_post cty post in
-      { ce with c_cty = cty } in
-
+      { ce with c_cty = create_cty cty.cty_args pre post xpost cty.cty_oldies
+                        cty.cty_effect cty.cty_result } in
     let rec unfold_lets d cl = match d.e_node, cl with
       (* assume false; ... *)
       | Elet (LDvar (_,{e_node=Eassert (Assume, {t_node=Tfalse})}), _), [] -> d
@@ -1366,11 +1363,12 @@ let rec e_match_inductive kn am post d =
           Loc.errorm ?loc:d.e_loc "too many cases in inductive definition"
 
       | Elet (LDsym (rs, ce), e), c::cl ->
-          (* FIXME: Loc.dummy_position *)
-          let ld = LDsym (rs, complete_ldef Loc.dummy_position ce c) in
+          let l = match d.e_loc with Some l -> l | None -> Loc.dummy_position in
+          let ce = complete_ldef l ce c in
+          let ld = LDsym (rs, c_match_inductive kn am ce) in
           mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect
-      | Elet (LDvar _, _), _ 
-      | Elet (LDrec _, _), _ ->
+
+      | Elet (LDvar _, _), _ | Elet (LDrec _, _), _ ->
           Loc.errorm ?loc:d.e_loc "unexpected var/rec ldef"
       | Elet _, [] ->
           Loc.errorm ?loc:d.e_loc "too few cases in inductive definition"
