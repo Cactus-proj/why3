@@ -6,9 +6,11 @@ Stage Ewen
     + problem: on doit sauter une ligne entre les uses [X]
     + problem: correction syntaxe assume [X]
   - finir la fonction `model`
+  - finir type_checker x86
   - compléter la modélisation logique (en WhyML) des instructions `x86` dans le
     fichier `./stdlib/mach/asm.mlw`
   - définir une syntaxe pour la spécification en `x86`
+    + syntaxe pour les overflows
   - remplir cette liste
 
 

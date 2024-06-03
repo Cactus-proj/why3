@@ -81,10 +81,13 @@
 
 
 (* Alphanumeric *)
-let space = [' ' '\t']*
-let digit = ['0'-'9']
-let letter = ['a'-'z' 'A'-'Z']
-let label = ('.'|'_'|letter) ('$'|letter| digit | '_')*
+let space  = [' ' '\t']*
+let digit  = ['0'-'9']
+let lower  = ['a'-'z']
+let upper  = ['A'-'Z']
+let letter = lower  | upper
+let lud    = letter | digit
+let label  = ('.'|'_'|letter) ('$'|letter| digit | '_')*
 
 
 (* Numbers *)
@@ -157,7 +160,7 @@ let unsuported_directives=
   ".symver"  | ".tag"    | ".title"  | ".type"     |
   ".uleb128" | ".val"    | ".word"
 
-
+let use_regex = lower+ ('.' lower lud*)* ('.' upper lud*)
 (* Assembly *)
 
 rule token = parse
@@ -285,11 +288,9 @@ rule token = parse
   | '\"'                            { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
-  | "#@ use " ([^'\n']* as u) space '\n' { new_line lexbuf; X86_USE u }
+  | "#@ use " (use_regex as u) space '\n' { new_line lexbuf; X86_USE u }
   | "#@"space (assrt as as_type)  space ([^'\n']* as s) space '\n'
     { new_line lexbuf; assertion_to_token as_type s }
-  | "#@"space (assrt as as_type)  space ([^'\n']* as s) space eof
-    { assertion_to_token as_type s }
   | "/*@" space (assrt as as_type) space
     { let s = multiple_assertion lexbuf in assertion_to_token as_type s }
 

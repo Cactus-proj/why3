@@ -296,28 +296,37 @@ module Model = struct
   let mi = function
     | Ret ->
         Mins("ret", None, false, [])
+
     | Cltd ->
         Mins("cltd", None, false, [])
+
     | Cqto ->
         Mins("cqto", None, false, [])
+
     | Neg(_, Oreg r) ->
         let l = [MOreg r.register_name] in
-        Mins("neg", Some r.register_name, true, l)
+        Mins("neg_r", Some r.register_name, true, l)
+
     | Inc(_, Oreg r) ->
         let l = [MOreg r.register_name] in
-        Mins("inc", Some r.register_name, true, l)
+        Mins("inc_r", Some r.register_name, true, l)
+
     | Dec(_, Oreg r) ->
         let l = [MOreg r.register_name] in
-        Mins("dec", Some r.register_name, true, l)
+        Mins("dec_r", Some r.register_name, true, l)
+
     | Not(_, Oreg r) ->
         let l = [MOreg r.register_name] in
-        Mins("not", Some r.register_name, true, l)
+        Mins("not_r", Some r.register_name, true, l)
+
     | Idiv(_, Oreg r) ->
         let l = [MOreg r.register_name] in
         Mins("idiv", Some r.register_name, true, l)
+
     | Div(_, Oreg r) ->
         let l = [MOreg r.register_name] in
         Mins("div", Some r.register_name, true, l)
+
     | Imul(_, Oreg r, None, None) ->
         let l = [MOreg r.register_name] in
         Mins("imul1", Some r.register_name, true, l)
@@ -327,52 +336,58 @@ module Model = struct
     | Imul(_, Oimm (Iint i), Some (Oreg r1), Some (Oreg r2)) ->
         let l = [MOimm i; MOreg r1.register_name; MOreg r2.register_name] in
         Mins("imul3", Some r2.register_name, true, l)
+
     | Push _ -> assert false
     | Pop  _ -> assert false
 
     | Add(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("add", Some r2.register_name, true, l)
+        Mins("add_r_r", Some r2.register_name, true, l)
     | Add(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("add", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("add_r_i", Some r2.register_name, true, l)
+
     | Sub(_, Oreg r1, Oreg r2) ->
-        let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("sub", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOreg r1.register_name] in
+        Mins("sub_r_r", Some r2.register_name, true, l)
     | Sub(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOreg r2.register_name; MOimm n] in
-        Mins("sub_im", Some r2.register_name, true, l)
+        Mins("sub_r_i", Some r2.register_name, true, l)
+
     | Xor(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("xor", Some r2.register_name, true, l)
+        Mins("xor_r_r", Some r2.register_name, true, l)
     | Xor(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("xor", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("xor_r_i", Some r2.register_name, true, l)
+
     | And(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("and", Some r2.register_name, true, l)
+        Mins("and_r_r", Some r2.register_name, true, l)
     | And(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("and", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("and_r_i", Some r2.register_name, true, l)
+
     | Or(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("or", Some r2.register_name, true, l)
+        Mins("or_r_r", Some r2.register_name, true, l)
     | Or(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("or", Some r2.register_name, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("or_r_i", Some r2.register_name, true, l)
 
     | Cmp(_, Oreg r1, Oreg r2) ->
-        let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("cmp", None, true, l)
+        let l = [MOreg r2.register_name; MOreg r1.register_name] in
+        Mins("cmp_r_r", None, true, l)
     | Cmp(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("cmp", None, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("cmp_r_i", None, true, l)
+
     | Test(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
-        Mins("test", None, true, l)
+        Mins("test_r_r", None, true, l)
     | Test(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("test", None, true, l)
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("test_r_i", None, true, l)
 
     | Sal(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOimm n; MOreg r2.register_name] in
