@@ -2,18 +2,23 @@
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
-<prover id="2" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <file format="x86-64" proved="true">
 <path name=".."/><path name="gcc_fdw_Og.s"/>
 <theory name="Asm x86-64" proved="true">
  <goal name="vc_halt" proved="true">
- <proof prover="2"><result status="valid" time="0.042737" steps="20706"/></proof>
+ <proof prover="3"><result status="valid" time="0.033559" steps="14"/></proof>
  </goal>
  <goal name="vc_if" proved="true">
- <proof prover="2"><result status="valid" time="0.043994" steps="20706"/></proof>
+ <proof prover="3"><result status="valid" time="0.018304" steps="14"/></proof>
  </goal>
  <goal name="vc_the&#39;main" proved="true">
- <proof prover="2"><result status="valid" time="0.070663" steps="26693"/></proof>
+ <transf name="eliminate_algebraic" proved="true" >
+  <goal name="vc_the&#39;main.0" proved="true">
+  <proof prover="1"><result status="valid" time="1.362073" steps="4211359"/></proof>
+  </goal>
+ </transf>
  </goal>
 </theory>
 </file>

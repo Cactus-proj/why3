@@ -45,11 +45,11 @@ module X86
 
   predicate pflags (r: reg64) (f: flags) =
        (condition_l f <-> to_int r < 0)
-    /\ (condition_le f <-> to_int r <= 0)   
+    /\ (condition_le f <-> to_int r <= 0)
     /\ (condition_g f <-> to_int r > 0)
     /\ (condition_ge f <-> to_int r >= 0)
     /\ (condition_b f <-> to_uint r < 0)
-    /\ (condition_be f <-> to_uint r <= 0)        
+    /\ (condition_be f <-> to_uint r <= 0)
     /\ (condition_a f <-> to_uint r > 0)
     /\ (condition_ae f <-> to_uint r >= 0)
     /\ (condition_e f <-> to_int r = 0)
@@ -64,7 +64,9 @@ module X86
     variant { hi - lo }
   = if lo > hi then 0
     else lo + sum (lo+1) hi
-    
+
+  lemma suml: forall i j k. 0 < k < i < j -> sum i j < sum k j
+
   (* LEA *)
 
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
@@ -105,24 +107,24 @@ module X86
     ensures { to_bv64 y = (BV64.bw_not (to_bv64 x)) }
      ensures { pflags y f }
 
- 
-  (* ADD *)  
+
+  (* ADD *)
 
   val function add_r_r (x y: reg64) : (z: reg64, f:flags)
     ensures { let n = to_int x + to_int y in
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x + to_uint y in
               uint_bounds n -> to_uint z = n }
-    ensures { condition_a  f <-> to_uint x >  to_uint y }
-    ensures { condition_ae f <-> to_uint x >= to_uint y }
-    ensures { condition_b  f <-> to_uint x <  to_uint y }
-    ensures { condition_be f <-> to_uint x <= to_uint y }
-    ensures { condition_g  f <-> to_int  x >  to_int  y }
-    ensures { condition_ge f <-> to_int  x >= to_int  y }
-    ensures { condition_l  f <-> to_int  x <  to_int  y }
-    ensures { condition_le f <-> to_int  x <= to_int  y }
-    ensures { condition_e  f <-> to_int  x =  to_int  y }
-    ensures { condition_ne f <-> to_int  x <> to_int  y }
+    (* ensures { condition_a  f <-> to_uint x + to_uint y >  0 }
+    ensures { condition_ae f <-> to_uint x + to_uint y >= 0 }
+    ensures { condition_b  f <-> to_uint x + to_uint y <  0 }
+    ensures { condition_be f <-> to_uint x + to_uint y <= 0 }
+    ensures { condition_g  f <-> to_int  x + to_int  y >  0 }
+    ensures { condition_ge f <-> to_int  x + to_int  y >= 0 }
+    ensures { condition_l  f <-> to_int  x + to_int  y <  0 }
+    ensures { condition_le f <-> to_int  x + to_int  y <= 0 }
+    ensures { condition_e  f <-> to_int  x + to_int  y =  0 }
+    ensures { condition_ne f <-> to_int  x + to_int  y <> 0 } *)
 
 
   val function add_r_i (x :reg64) (i:int) : (z: reg64, f:flags)
@@ -130,8 +132,8 @@ module X86
               int_bounds res -> to_int z = res }
     ensures { let res = to_uint x + i in
               uint_bounds res -> to_uint z = res }
-    ensures { condition_a  f <-> to_uint x >  i }
-    ensures { condition_ae f <-> to_uint x >= i }
+    (* ensures { condition_a  f <-> to_uint x + i >  0 }
+    ensures { condition_ae f <-> to_uint x + i >= 0 }
     ensures { condition_b  f <-> to_uint x <  i }
     ensures { condition_be f <-> to_uint x <= i }
     ensures { condition_g  f <-> to_int  x >  i }
@@ -139,7 +141,7 @@ module X86
     ensures { condition_l  f <-> to_int  x <  i }
     ensures { condition_le f <-> to_int  x <= i }
     ensures { condition_e  f <-> to_int  x =  i }
-    ensures { condition_ne f <-> to_int  x <> i }
+    ensures { condition_ne f <-> to_int  x <> i } *)
 
 
 
@@ -151,39 +153,39 @@ module X86
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x - to_uint y in
               uint_bounds n -> to_uint z = n }
-    ensures { condition_a  f <-> to_uint x >  to_uint y }
-    ensures { condition_ae f <-> to_uint x >= to_uint y }
-    ensures { condition_b  f <-> to_uint x <  to_uint y }
-    ensures { condition_be f <-> to_uint x <= to_uint y }
-    ensures { condition_g  f <-> to_int  x >  to_int  y }
-    ensures { condition_ge f <-> to_int  x >= to_int  y }
-    ensures { condition_l  f <-> to_int  x <  to_int  y }
-    ensures { condition_le f <-> to_int  x <= to_int  y }
-    ensures { condition_e  f <-> to_int  x =  to_int  y }
-    ensures { condition_ne f <-> to_int  x <> to_int  y }
+    ensures { condition_a  f <-> to_uint x - to_uint y >  0 }
+    ensures { condition_ae f <-> to_uint x - to_uint y >= 0 }
+    ensures { condition_b  f <-> to_uint x - to_uint y <  0 }
+    ensures { condition_be f <-> to_uint x - to_uint y <= 0 }
+    ensures { condition_g  f <-> to_int  x - to_int  y >  0 }
+    ensures { condition_ge f <-> to_int  x - to_int  y >= 0 }
+    ensures { condition_l  f <-> to_int  x - to_int  y <  0 }
+    ensures { condition_le f <-> to_int  x - to_int  y <= 0 }
+    ensures { condition_e  f <-> to_int  x - to_int  y =  0 }
+    ensures { condition_ne f <-> to_int  x - to_int  y <> 0 }
 
   val function sub_r_i (x:reg64) (i:int) : (z:reg64, f:flags)
     ensures { let n = to_int x - i in
-              int_bounds n -> to_int z = n}
+              int_bounds n -> to_int z = n }
     ensures { let n = to_uint x - i in
               uint_bounds n -> to_uint z = n }
-    ensures { condition_a  f <-> to_uint x >  i }
-    ensures { condition_ae f <-> to_uint x >= i }
-    ensures { condition_b  f <-> to_uint x <  i }
-    ensures { condition_be f <-> to_uint x <= i }
-    ensures { condition_g  f <-> to_int  x >  i }
-    ensures { condition_ge f <-> to_int  x >= i }
-    ensures { condition_l  f <-> to_int  x <  i }
-    ensures { condition_le f <-> to_int  x <= i }
-    ensures { condition_e  f <-> to_int  x =  i }
-    ensures { condition_ne f <-> to_int  x <> i }
+    (* ensures { condition_a  f <-> to_uint x - i >  0 }
+    ensures { condition_ae f <-> to_uint x - i >= 0 }
+    ensures { condition_b  f <-> to_uint x - i <  0 }
+    ensures { condition_be f <-> to_uint x - i <= 0 } *)
+    ensures { condition_g  f <-> to_int  x - i >  0 }
+    ensures { condition_ge f <-> to_int  x - i >= 0 }
+    ensures { condition_l  f <-> to_int  x - i <  0 }
+    ensures { condition_le f <-> to_int  x - i <= 0 }
+    ensures { condition_e  f <-> to_int  x - i =  0 }
+    ensures { condition_ne f <-> to_int  x - i <> 0 }
 
-  (* IMUL *) 
+  (* IMUL *)
 (*
   val function xor (x y: reg64) : (z: reg64, f:flags)
     ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
     ensures { x=y -> z=zero64 }
-*)  
+*)
 
   (* XOR *)
   val function xor_r_r (x y :reg64): (z:reg64, f:flags)
@@ -200,7 +202,7 @@ module X86
     ensures { condition_ne f <-> to_int  z <> 0 }
 
 
-  (* OR *) 
+  (* OR *)
   val function or_r_r (x y :reg64): (z:reg64, f:flags)
     ensures { to_bv64 z = BV64.bw_or (to_bv64 x) (to_bv64 y) }
     ensures { condition_a  f <-> to_uint z >  0 }
@@ -217,7 +219,7 @@ module X86
   (* AND *)
 
   val function and_r_r (x y: reg64) : (z: reg64, f: flags)
-    ensures {to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
+    ensures { to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
     ensures { condition_a  f <-> to_uint z >  0 }
     ensures { condition_ae f <-> to_uint z >= 0 }
     ensures { condition_b  f <-> to_uint z <  0 }
@@ -230,7 +232,7 @@ module X86
     ensures { condition_ne f <-> to_int  z <> 0 }
 
   val function and_r_i (x : reg64) (i: int): (z:reg64, f: flags)
-    ensures {to_bv64 z = BV64.bw_and (to_bv64 x) (BV64.of_int i) }
+    ensures { to_bv64 z = BV64.bw_and (to_bv64 x) (BV64.of_int i) }
     ensures { condition_a  f <-> to_uint z >  0 }
     ensures { condition_ae f <-> to_uint z >= 0 }
     ensures { condition_b  f <-> to_uint z <  0 }
@@ -256,9 +258,9 @@ module X86
     ensures { condition_le f <-> to_int  x <= to_int  y }
     ensures { condition_e  f <-> to_int  x =  to_int  y }
     ensures { condition_ne f <-> to_int  x <> to_int  y }
-    
+
   val function cmp_r_i (x: reg64) (y: int) : (f: flags)
-    ensures {  let z, _ = sub_r_i x y in 
+    ensures {  let z, _ = sub_r_i x y in
                (condition_a  f <-> to_uint z >  0 )
             /\ (condition_ae f <-> to_uint z >= 0 )
             /\ (condition_b  f <-> to_uint z <  0 )
@@ -274,7 +276,7 @@ module X86
 
 
   val function test_r_r (x y: reg64) : (f: flags)
-    ensures {  let z, _ = and_r_r x y in 
+    ensures {  let z, _ = and_r_r x y in
                (condition_a  f <-> to_uint z >  0 )
             /\ (condition_ae f <-> to_uint z >= 0 )
             /\ (condition_b  f <-> to_uint z <  0 )
@@ -285,9 +287,9 @@ module X86
             /\ (condition_le f <-> to_int  z <= 0 )
             /\ (condition_e  f <-> to_int  z =  0 )
             /\ (condition_ne f <-> to_int  z <> 0 ) }
-    
+
   val function test_r_i (x: reg64) (y: int) : (f: flags)
-    ensures {  let z, _ = and_r_i x y in 
+    ensures {  let z, _ = and_r_i x y in
                (condition_a  f <-> to_uint z >  0 )
             /\ (condition_ae f <-> to_uint z >= 0 )
             /\ (condition_b  f <-> to_uint z <  0 )
@@ -352,7 +354,7 @@ int isqrt(int n) {
     ensures  { let s = to_uint rax in
                s*s <= to_uint rdi < (s+1)*(s+1) }
   = let tmp, _ = xor_r_r rax rax in
-    rax <- tmp; 
+    rax <- tmp;
     rcx <- mov_u 1;
     while true do
       invariant { let s = to_uint rcx in

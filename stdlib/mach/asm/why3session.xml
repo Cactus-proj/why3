@@ -3,19 +3,59 @@
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
 <prover id="0" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
 <file format="whyml" proved="true">
 <path name=".."/><path name="asm.mlw"/>
 <theory name="X86" proved="true">
- <goal name="zero&#39;vc" expl="VC for zero" proved="true">
- <proof prover="0"><result status="valid" time="0.017809" steps="7"/></proof>
+ <goal name="zero64&#39;vc" expl="VC for zero64" proved="true">
+ <proof prover="0" timelimit="5"><result status="valid" time="0.017809" steps="7"/></proof>
+ </goal>
+ <goal name="sum&#39;vc" expl="VC for sum" proved="true">
+ <proof prover="0" timelimit="5"><result status="valid" time="0.009645" steps="17"/></proof>
+ </goal>
+ <goal name="suml" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="suml.0" proved="true">
+  <transf name="induction" proved="true" arg1="i">
+   <goal name="suml.0.0" expl="base case" proved="true">
+   <proof prover="0"><result status="valid" time="0.007538" steps="18"/></proof>
+   </goal>
+   <goal name="suml.0.1" expl="recursive case" proved="true">
+   <proof prover="0"><result status="valid" time="0.023777" steps="320"/></proof>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
  </goal>
 </theory>
 <theory name="Test" proved="true">
  <goal name="test1&#39;vc" expl="VC for test1" proved="true">
- <proof prover="0"><result status="valid" time="0.013801" steps="54"/></proof>
+ <proof prover="1"><result status="valid" time="0.045959" steps="86660"/></proof>
  </goal>
  <goal name="isqrt&#39;vc" expl="VC for isqrt" proved="true">
- <proof prover="0"><result status="valid" time="0.111841" steps="2863"/></proof>
+ <transf name="split_vc" proved="true" >
+  <goal name="isqrt&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.040841" steps="51"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.1" expl="loop invariant init" proved="true">
+  <proof prover="1" timelimit="1"><result status="valid" time="0.024426" steps="101251"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.2" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.020307" steps="164"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.046248" steps="730"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.019417" steps="106"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.5" expl="loop variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.246248" steps="6797"/></proof>
+  </goal>
+  <goal name="isqrt&#39;vc.6" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.955234" steps="26232"/></proof>
+  </goal>
+ </transf>
  </goal>
 </theory>
 </file>

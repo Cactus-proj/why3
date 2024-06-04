@@ -83,7 +83,7 @@ module PP = struct
   let pp_tv   fmt t = fprintf fmt "<%a>"        Pretty.print_tv t
   let pp_ty   fmt t = fprintf fmt "<%a>"        Pretty.print_ty t
   let pp_hs   fmt h = fprintf fmt "%s"          (Ident.id_unique pr h.hs_name)
-  let pp_term fmt t = fprintf fmt "{%a}"        Pretty.print_term t
+  let pp_term fmt t = fprintf fmt "%a"          Pretty.print_term t
   let pp_ofty fmt t = fprintf fmt ": @[%a@]"    Pretty.print_ty t
   let pp_pval fmt v = fprintf fmt "{%a%a}"      Pretty.print_vs v pp_ofty v.Term.vs_ty
   let pp_var mut fmt v = fprintf fmt "%s%a"     (if mut then "&" else "") Pretty.print_vs v
@@ -116,21 +116,7 @@ module PP = struct
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_annot b fmt f =
-    if b then pp_term fmt f else fprintf fmt "-%a-" pp_term f
-
-(*
-  let rec pp_fmla fmt = function
-    | Fsym i         -> fprintf fmt "%a"             pp_hs i
-    | Fneu (e, _)    -> fprintf fmt "(↑@ @[%a@])"    pp_fmla e
-    | Fagt (e, _)    -> fprintf fmt "@[%a%a@[<_>@]@]" pp_fmla e pp_sp_nl2 ()
-    | Fagv (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_fmla e pp_sp_nl2 () pp_term arg
-    | Fagr (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_fmla e pp_sp_nl2 () (pp_var true) arg
-    | Fagc (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_fmla e pp_sp_nl2 () pp_fmla arg
-    | Fand (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_fmla e pp_sp_nl2 () pp_fmla arg
-    | Fcut (t, b, e) -> fprintf fmt "%a@ %a"         (pp_annot b) t pp_fmla e
-    | Flam (p, _, e) -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])" pp_prms p pp_osp (p <> []) pp_fmla e
-    | Fall (p, e)    -> fprintf fmt "(al@[l %a%a→@ @[%a@]@])" pp_prms p pp_osp (p <> []) pp_fmla e
-*)
+    if b then fprintf fmt "{%a}" pp_term f else fprintf fmt "-{%a}-" pp_term f
 
   let rec pp_expr fmt = function
     | Eany           -> fprintf fmt "any"
@@ -142,7 +128,7 @@ module PP = struct
     | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | Ecut (t, b, e) -> fprintf fmt "%a@ %a"         (pp_annot b) t pp_expr e
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
-    | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
+    | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a->@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
   and pp_arg fmt = function
     | At t        -> fprintf fmt "%a"   pp_ty  t
@@ -157,7 +143,7 @@ module PP = struct
       pp_prew w
       pp_prms pl
       pp_osp (pl <> [])
-      (if direct then "→" else "=")
+      (if direct then "=" else "=")
       pp_sp_nl2 ()
       pp_expr e
 

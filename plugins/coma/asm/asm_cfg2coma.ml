@@ -29,18 +29,9 @@ let use_id     =
       Hashtbl.add h s id;
       id
 
-let idgen str =
-  let r = ref 0 in
-  fun () ->
-    incr r;
-    mk_id (str ^ (string_of_int !r))
-
 let idif   = mk_id "if"
 let idhalt = mk_id "halt"
 let idfail = mk_id "fail"
-let idthen = mk_id "then"
-let idelse = mk_id "else"
-let idq    = mk_id "q"
 
 let pty_bool    = PTtyapp (Qident (mk_id "bool"),[])
 let pty_reg64   = PTtyapp (Qident (mk_id "reg64"),[])
@@ -87,12 +78,17 @@ let faildef =
 
 let ifdef =
   let loc = Loc.dummy_position in
-  let bool_q = id2term idq in
+  let idthen = mk_id "then" in
+  let idelse = mk_id "else" in
+  let idtt   = mk_id "tt" in
+  let idff   = mk_id "ff" in
+  let idq    = mk_id "q"    in
+  let bool_q = id2term idq  in
   let hthen  = esym idthen ~loc in
   let helse  = esym idelse ~loc in
-  let tt = def idthen [] [] @@
+  let tt = def idtt [] [] @@
     expr (cut bool_q (expr (Coma_syntax.PEbox hthen) ~loc)) ~loc in
-  let ff = def idelse [] [] @@
+  let ff = def idff [] [] @@
     expr (cut (Ptree_helpers.term (Tnot bool_q))
               (expr (Coma_syntax.PEbox helse) ~loc))
          ~loc in
@@ -143,8 +139,12 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
   let bb2def _ { bb_name; bb_code; bb_exit } acc =
     let name = mk_ident bb_name.id_string bb_name.id_loc in
     let rec mmap f last = function
-      | [e] -> last e
-      | h::t -> f h (mmap f last t)
+      | [e] ->
+          Format.printf "++++ « %a » @." (Asm_x86_syntax.PP.text_instr false) e;
+          last e
+      | h::t ->
+          Format.printf "« %a » @\n" (Asm_x86_syntax.PP.text_instr false) h;
+          f h (mmap f last t)
       | [] -> esym ~loc:Loc.dummy_position (use_id "out") in
     let mk_comaset i e =
       let loc = get_loc i in
@@ -189,7 +189,6 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
           let _else = esym (use_id l2.id_string) ~loc in
           eapps (esym ~loc idif) ~loc
             [ c; Coma_syntax.PAc _then; Coma_syntax.PAc _else ]
-          (* if { condtion_cond } l1 l2 *)
       | Mins _, Ejump l2 ->
           mk_comaset i (esym ~loc (use_id l2.id_string))
       | Mlog (Lassert i), Ejump l2 ->
@@ -204,8 +203,8 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
           let t = str2term i in
           let cont = esym (use_id l2.id_string) ~loc in
           expr (cut t (ebox cont ~loc)) ~loc
-      | Mlog (Lassert i), Ehalt loc ->
-          let t = str2term i in
+      | Mlog (Lassert s), Ehalt loc ->
+          let t = str2term s in
           let cont = esym (use_id "out") ~loc in
           expr (cut t cont) ~loc
       | _ ->
