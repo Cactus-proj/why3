@@ -8,67 +8,59 @@
 
   let assertion_buffer = Buffer.create 1024
 
-  let char_to_int c =
-      match c with
-            '0' -> 0
-          | '1' -> 1
-          | '2' -> 2
-          | '3' -> 3
-          | '4' -> 4
-          | '5' -> 5
-          | '6' -> 6
-          | '7' -> 7
-          | '8' -> 8
-          | '9' -> 9
-          | _ -> assert false
+  let char_to_int = function
+    | '0' -> 0
+    | '1' -> 1
+    | '2' -> 2
+    | '3' -> 3
+    | '4' -> 4
+    | '5' -> 5
+    | '6' -> 6
+    | '7' -> 7
+    | '8' -> 8
+    | '9' -> 9
+    |  _  -> assert false
 
 
   let letter_to_size l loc =
     match l with
-        None      -> 0
-      | Some (s)  ->
-        match s with
-          'b'     -> 8
-        | 'w'     -> 16
-        | 'l'     -> 32
-        | 'q'     -> 64
-        | 's'     -> 32
-        | 'd'     -> 64
-        | _ as c  -> unknown_size loc (Printf.sprintf "%c" c)
+    | None     -> 0
+    | Some 'b' -> 8
+    | Some 'w' -> 16
+    | Some 'l' -> 32
+    | Some 'q' -> 64
+    | Some 's' -> 32
+    | Some 'd' -> 64
+    | Some  c  -> unknown_size loc (Printf.sprintf "%c" c)
 
   let string_to_size l =
     match l with
-        None       -> (0,0)
-      | Some (s)   ->
-        match s with
-          "bw"     -> ( 8,16)
-        | "bl"     -> ( 8,32)
-        | "bq"     -> ( 8,64)
-        | "wl"     -> (16,32)
-        | "wq"     -> (16,64)
-        | "lq"     -> (32,64)
-        | _        -> assert false
+    | None      -> (0,0)
+    | Some "bw" -> (8,16)
+    | Some "bl" -> (8,32)
+    | Some "bq" -> (8,64)
+    | Some "wl" -> (16,32)
+    | Some "wq" -> (16,64)
+    | Some "lq" -> (32,64)
+    | _         -> assert false
 
-  let local_symbol_counter=
-    Array.make 10 0
+  let local_symbol_counter = Array.make 10 0
 
   let inc_cell sn =
-      let n = char_to_int sn in
-      local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
+    let n = char_to_int sn in
+    local_symbol_counter.(n) <- local_symbol_counter.(n) + 1
 
   let get_cell sn =
-      let n = char_to_int sn in
-      local_symbol_counter.(n)
+    let n = char_to_int sn in
+    local_symbol_counter.(n)
 
   let transform_local_name n forward line=
-      if forward then
-          Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
-      else
-          let num = get_cell n in
-          if num <> 0 then
-              Printf.sprintf "%c%c%d" n '\001' num
-          else
-              undefined_back_ref line n
+    if forward then
+      Printf.sprintf "%c%c%d" n '\001' ((get_cell n) + 1)
+    else
+      let num = get_cell n in
+      if num <> 0 then Printf.sprintf "%c%c%d" n '\001' num
+      else undefined_back_ref line n
 
   let assertion_to_token asst log =
     match asst with
@@ -295,7 +287,7 @@ rule token = parse
     { let s = multiple_assertion lexbuf in assertion_to_token as_type s }
 
   | '#' [^'\n']* '\n' { new_line lexbuf; X86_EOL }
-  | "/*"              { comment lexbuf; token lexbuf } 
+  | "/*"              { comment lexbuf; token lexbuf }
 
   | eof     { EOF }
   |  _ as c { unknown_char (lexeme_start_p lexbuf).pos_lnum c }
