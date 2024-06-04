@@ -950,20 +950,6 @@ let extract_inductive muc pind sp =
   let collect pind p = try collect "" pind p with _ -> pind in
   List.fold_left collect pind sp.sp_pre
 
-let handle_alias muc denv alias pat dity =
-  let pp = dpattern muc pat in
-  let denv = denv_add_pat denv pp dity in
-  let res = Some (id_fresh "result"), false, dity in
-  let denv = denv_add_args denv [res] in
-  let add_alias (t1, t2) =
-    let bty = dity_fresh () in
-    let dt1 = eff_dterm muc denv t1 in
-    let dt2 = eff_dterm muc denv t2 in
-    ignore (Dexpr.dexpr ~loc:t1.term_loc (DEcast (dt1, bty)));
-    ignore (Dexpr.dexpr ~loc:t2.term_loc (DEcast (dt2, bty)));
-  in
-  List.iter add_alias alias
-
 let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
   let expr_app loc e el =
     List.fold_left (fun e1 e2 ->
@@ -1003,6 +989,20 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
         (try denv_get_exn denv n with _
         -> DEgexn (find_xsymbol muc q))
     | _ -> DEgexn (find_xsymbol muc q)
+  in
+  let handle_alias denv alias pat dity =
+    let pp = dpattern muc pat in
+    let denv = denv_add_pat denv pp dity in
+    let res = Some (id_fresh "result"), false, dity in
+    let denv = denv_add_args denv [res] in
+    let add_alias (t1, t2) =
+      let bty = dity_fresh () in
+      let dt1 = eff_dterm muc denv t1 in
+      let dt2 = eff_dterm muc denv t2 in
+      ignore (Dexpr.dexpr ~loc:t1.term_loc (DEcast (dt1, bty)));
+      ignore (Dexpr.dexpr ~loc:t2.term_loc (DEcast (dt2, bty)));
+    in
+    List.iter add_alias alias
   in
   Dexpr.dexpr ~loc begin match desc with
   | Ptree.Eident q ->
@@ -1091,7 +1091,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       let ds = dspec_no_variant muc bl sp in
       let dity = dity_of_opt muc pty in
       let denv = denv_add_args denv bl in
-      handle_alias muc denv sp.sp_alias pat dity;
+      handle_alias denv sp.sp_alias pat dity;
       DEfun (bl, dity, msk, ds, dexpr muc denv true pind e)
   | Ptree.Eany (pl, kind, pty, pat, msk, sp) ->
       let pl = List.map (dparam muc) pl in
@@ -1103,7 +1103,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
         | _ -> Loc.errorm ~loc "cannot determine the type of the result" in
       let dity = dity_of_ity ity in
       let denv = denv_add_args denv pl in
-      handle_alias muc denv sp.sp_alias pat dity;
+      handle_alias denv sp.sp_alias pat dity;
       DEany (pl, dity, msk, ds)
   | Ptree.Ematch (e1, bl, xl) ->
       let e1 = dexpr muc denv false pind e1 in
@@ -1322,12 +1322,9 @@ and ghost_fun muc denv pind abs loc vars hyps e =
   let bl = List.map (dbinder muc) bl in
   let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
   let ds = dspec_no_variant muc bl sp in
-  let dity = dity_of_opt muc None in
   let denv = denv_add_args denv bl in
-  let pat = Ptree_helpers.pat ~loc Pwild in
-  handle_alias muc denv sp.sp_alias pat dity;
   let e = dexpr muc denv true pind e in
-  let f = Dexpr.dexpr ~loc (DEfun (bl, dity, MaskGhost, ds, e)) in
+  let f = Dexpr.dexpr ~loc (DEfun (bl, Dexpr.dity_fresh(), MaskGhost, ds, e)) in
 
   (* Ptree.Eghost *)
   let f = Dexpr.dexpr ~loc (DEghost f) in
