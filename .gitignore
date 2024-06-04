@@ -219,6 +219,10 @@ pvsbin/
 /plugins/coma/asm/asm_x86_parser.ml
 /plugins/coma/asm/asm_x86_parser.mli
 /plugins/coma/asm/asm_x86_parser.conflicts
+/plugins/coma/asm/asm_x86_logic_lexer.ml
+/plugins/coma/asm/asm_x86_logic_parser.ml
+/plugins/coma/asm/asm_x86_logic_parser.mli
+/plugins/coma/asm/asm_x86_logic_parser.conflicts
 
 # /plugins/mome/
 /plugins/mome/mome_lexer.ml

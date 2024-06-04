@@ -12,6 +12,7 @@ Stage Ewen
   - définir une syntaxe pour la spécification en `x86`
     + syntaxe pour les overflows
   - (Paul) factoriser `f` et `last` dans `Asm_cfg2coma`
+  - write and call (x86-logic to Ptree)
   - remplir cette liste
 
 
