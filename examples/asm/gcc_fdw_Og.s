@@ -6,19 +6,20 @@
 .global f
 
 f:
-#@ assume to_int rdi > 0
-#@ assume 0x7FFF_FFFF_FFFF_FFFF >= sum 1 (to_int rdi + 1)
+#@ assume rdi   >  0
+#@ assume max_i >= sum 1 (rdi + 1)
         movq    $0, %rax
         mov   %rdi, %rcx
 .L2:
-/*@ invariant 0 < to_int rdi <= to_int rcx
-           /\ to_int rax = sum (to_int rdi + 1) (to_int rcx + 1)
-           /\ 0x7FFF_FFFF_FFFF_FFFF >= sum (to_int rdi) (to_int rcx + 1)
-           /\ 0x7FFF_FFFF_FFFF_FFFF >= sum 1 (to_int rcx + 1)
+/*@ invariant 0 < rdi
+           /\     rdi <= rcx
+           /\ rax    = sum (rdi + 1) (rcx + 1)
+           /\ max_i >= sum  rdi      (rcx + 1)
+           /\ max_i >= sum  1        (rcx + 1)
   */
         addq    %rdi, %rax
-        subq    $1, %rdi
+        subq    $1,   %rdi
         jne     .L2
-#@ assert to_int rax = sum 1 (to_int rcx + 1)
+#@ assert rax = sum 1 (rcx + 1)
         ret
 

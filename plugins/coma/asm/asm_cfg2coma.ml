@@ -101,7 +101,8 @@ let ifdef =
 
 let str2term str =
   let lb = Lexing.from_string str in
-  Why3.Lexer.parse_term lb
+  let p = Asm_x86_logic_lexer.parse_channel "" lb in
+  Asm_x86_logic_syntax.term p
 
 let mk_ident s l = {
   id_str = s ;

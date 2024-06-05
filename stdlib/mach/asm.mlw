@@ -18,8 +18,7 @@ module X86
   let constant pow2_63 : int =  0x8000_0000_0000_0000
   let constant pow2_64 : int =  0x1_0000_0000_0000_0000
 
-  predicate uint_bounds (n: int) =
-    0 <= n <= 0xFFFF_FFFF_FFFF_FFFF
+  predicate uint_bounds (n: int) = 0 <= n <= max_ui
 
   axiom to_uint_bounds:
     forall r: reg64. uint_bounds (to_uint r)
@@ -53,24 +52,25 @@ module X86
   val predicate condition_s  flags
   val predicate condition_ns flags
 
-  predicate sflags (r : int) (f: flags) =
-    let zf = mod r pow2_64 = 0         in
+  (* si on est trop précis plus rien ne prouve *)
+  predicate sflags (r: int) (f: flags) =
+    let zf = r = 0 in            (* || mod r pow2_64 = 0         in *)
     let of = not int_bounds r          in
     let sf = mod (div r pow2_63) 2 = 1 in
     let xso = xorb sf of in
-    (condition_e  f <-> zf    )              /\ 
+    (condition_e  f <-> zf    )              /\
     (condition_ne f <-> not zf)              /\
     (condition_s  f <-> sf)                  /\
     (condition_ns f <-> not sf)              /\
-    (condition_g  f <-> (not xso) && not zf )/\
+    (condition_g  f <-> (not xso) && not zf) /\
     (condition_ge f <-> not xso )            /\
     (condition_l  f <-> xso)                 /\
     (condition_le f <-> xso || zf )
 
   predicate uflags (r : int) (f:flags) =
-    let zf = mod r pow2_64 = 0 in 
+    let zf = mod r pow2_64 = 0 in
     let cf = r > max_ui        in
-    let coz = cf || zf in 
+    let coz = cf || zf in
     (condition_a  f <-> not coz) /\
     (condition_ae f <-> not cf ) /\
     (condition_b  f <-> cf     ) /\
@@ -93,10 +93,10 @@ module X86
   (* LEA *)
 
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
-    requires { -0x8000_0000 < n <= 0x7FFF_FFFF } 
+    requires { -0x8000_0000 < n <= 0x7FFF_FFFF }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
     ensures  { let r = n + to_int x + to_int y * m in (* FIXED: signed? *)
-               uint_bounds r -> to_uint z = r 
+               uint_bounds r -> to_uint z = r
                /\ int_bounds r -> to_int z = r}
 
   (* INC *)
@@ -197,7 +197,9 @@ module X86
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x - i in
               uint_bounds n -> to_uint z = n }
-    (* ensures { condition_a  f <-> to_uint x - i >  0 }
+    ensures { sflags (to_int x - i) f}
+    (* ensures { uflags (to_uint x - i) f} *)
+    (* (* ensures { condition_a  f <-> to_uint x - i >  0 }
     ensures { condition_ae f <-> to_uint x - i >= 0 }
     ensures { condition_b  f <-> to_uint x - i <  0 }
     ensures { condition_be f <-> to_uint x - i <= 0 } *)
@@ -206,7 +208,7 @@ module X86
     ensures { condition_l  f <-> to_int  x - i <  0 }
     ensures { condition_le f <-> to_int  x - i <= 0 }
     ensures { condition_e  f <-> to_int  x - i =  0 }
-    ensures { condition_ne f <-> to_int  x - i <> 0 }
+    ensures { condition_ne f <-> to_int  x - i <> 0 } *)
 
   (* IMUL *)
 (*

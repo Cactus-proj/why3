@@ -12,7 +12,9 @@ type reg = { reg_name: string;
 
 type arith =
   | Acst of int
+  | Avar of string
   | Areg of reg
+  | Aapp of string * arith list
   | Aneg of arith
   | Aadd of arith * arith
   | Asub of arith * arith
@@ -30,3 +32,62 @@ type prop =
   | Ple  of arith * arith
   | Pgt  of arith * arith
   | Pge  of arith * arith
+
+
+open Why3.Ptree_helpers
+
+let infix s = Ptree.Qident (ident (Ident.op_infix s))
+
+let qnot = infix "not"
+let qand = infix "/\\"
+let qor  = infix "\\/"
+let qeq  = infix "="
+let qne  = infix "<>"
+let qlt  = infix "<"
+let qgt  = infix ">"
+let qle  = infix "<="
+let qge  = infix ">="
+let qadd = infix "+"
+let qsub = infix "-"
+let qmul = infix "*"
+let qdiv = infix "/"
+let qmod = infix "mod"
+
+let qsi = qualid ["to_int"]
+let qui = qualid ["to_uint"]
+
+let reg r =
+  let p = match r.reg_type with
+    | Rint          -> qsi
+    | Ruint         -> qui
+    | Rbitv All     -> qui
+    | Rbitv Half    -> qui
+    | Rbitv Quarter -> qui
+    | Rbitv Lo      -> qui
+    | Rbitv Hi      -> qui in
+  tapp p [tvar (qualid [r.reg_name])]
+
+let rec arith = function
+  | Acst i        -> tconst i
+  | Areg r        -> reg r
+  | Aapp (f,  al) -> tapp (qualid [f]) (List.map arith al)
+  | Avar v        -> tvar (qualid [v])
+  | Aneg a        -> tapp qadd [arith a]
+  | Aadd (a1, a2) -> tapp qadd [arith a1; arith a2]
+  | Asub (a1, a2) -> tapp qsub [arith a1; arith a2]
+  | Amul (a1, a2) -> tapp qmul [arith a1; arith a2]
+  | Adiv (a1, a2) -> tapp qdiv [arith a1; arith a2]
+  | Amod (a1, a2) -> tapp qmod [arith a1; arith a2]
+
+let rec term = function
+  | Pnot  p       -> tapp qnot [term  p]
+  | Peq  (a1, a2) -> tapp qeq  [arith a1; arith a2]
+  | Pne  (a1, a2) -> tapp qne  [arith a1; arith a2]
+  | Plt  (a1, a2) -> tapp qlt  [arith a1; arith a2]
+  | Ple  (a1, a2) -> tapp qle  [arith a1; arith a2]
+  | Pgt  (a1, a2) -> tapp qgt  [arith a1; arith a2]
+  | Pge  (a1, a2) -> tapp qge  [arith a1; arith a2]
+  | Pand (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTand, term p2))
+  | Por  (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor,  term p2))

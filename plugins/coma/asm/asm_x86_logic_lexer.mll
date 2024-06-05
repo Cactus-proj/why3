@@ -2,7 +2,6 @@
   open Why3
   open Lexing
   open Asm_x86_logic_parser
-
 }
 
 (* Alphanumeric *)
@@ -12,6 +11,7 @@ let lower  = ['a'-'z']
 let upper  = ['A'-'Z']
 let letter = lower  | upper
 let lud    = letter | digit
+let ident  = ('_' | lower) ('_' | lud)*
 let label  = ('.'|'_'|letter) ('$'|letter| digit | '_')*
 
 let bin = ['0' '1']
@@ -39,27 +39,50 @@ let register16name =  "ax"   | "bx"   | "cx"   | "dx"
                     | "r8w"  | "r9w"  | "r10w" | "r11w"
                     | "r12w" | "r13w" | "r14w" | "r15w"
 
-let register8name =  "ah"   | "al"   | "bh"   | "bl"
-                   | "ch"   | "cl"   | "dh"   | "dl"
+let register8name_l =  "al" | "bl" | "cl" | "dl"
                    | "sil"  | "dil"  | "bpl"  | "spl"
                    | "r8b"  | "r9b"  | "r10b" | "r11b"
                    | "r12b" | "r13b" | "r14b" | "r15b"
 
+let register8name_h = "ah" | "bh" | "ch" | "dh"
+
 rule token = parse
   | '\n'    { new_line lexbuf; token lexbuf }
   | space*  { token lexbuf }
-  | '(' { LEFTPAR }
-  | ')' { RIGHTPAR }
-  (* | '$' { X86_DOL } *)
+  | '('  { LEFTPAR }
+  | ')'  { RIGHTPAR }
 
-  (* | '%'(register64name as r)
-    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 64})}
-  | '%'(register32name as r)
-    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 32})}
-  | '%'(register16name as r)
-    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 16})}
-  | '%'(register8name as r)
-    { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})} *)
+  | "="  { EQ }
+  | "<>" { NE }
+  | "<"  { LT }
+  | ">"  { GT }
+  | "<=" { LE }
+  | ">=" { GE }
+  | "not"  { NOT }
+
+  | "\\/" { OR }
+  | "/\\" { AND }
+
+  | "+" { ADD }
+  | "-" { SUB }
+  | "*" { MUL }
+  | "/" { DIV }
+  | "%" { MOD }
+  | "~" { NEG }
+
+  | register64name as r
+    { REG { reg_name = r; reg_type = Rint } }
+  | register32name as r
+    { REG { reg_name = r; reg_type = Rint } }
+  | register16name as r
+    { REG { reg_name = r; reg_type = Rint } }
+  | register8name_l as r
+    { REG { reg_name = r; reg_type = Rint } }
+  | register8name_h as r
+    { REG { reg_name = r; reg_type = Rint } }
+
+  | ident as i
+    { IDENT i }
 
   | integer as i
     { INT (int_of_string i) }
@@ -74,8 +97,7 @@ rule token = parse
       Loc.errorm "Syntax error in x86 logic proposition: TODO add loc"
   | _ -> raise exn)
 
-  let parse_channel file c =
-    let lb = Lexing.from_channel c in
+  let parse_channel file lb =
     Loc.set_file file lb;
     try
       Asm_x86_logic_parser.main token lb
@@ -83,4 +105,5 @@ rule token = parse
       Asm_x86_logic_parser.Error as e ->
       raise (Loc.Located
                (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
+
 }
