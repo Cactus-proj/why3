@@ -76,8 +76,7 @@ type text_instr_desc =
   | Tinstr   of instr
   | Tdir     of dir_instruction
   | Tlogic   of Asm_model.logic
-(*   | Tassert  of string
-  | Tmassert of string *)
+
 
 type text_instr = {text_instr_desc: text_instr_desc;
                    text_instr_loc: Loc.position}
