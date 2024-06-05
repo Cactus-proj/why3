@@ -107,7 +107,7 @@ module PP = struct
 
   let pp_set fmt sl =
     let pp_sep fmt () = fprintf fmt "@\n|" in
-    let pp_v fmt (s, t) = fprintf fmt "@ %5a <-@ %a" (pp_var true) s pp_term t in
+    let pp_v fmt (s, t) = fprintf fmt "@ %a <-@ %a" (pp_var true) s pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_let fmt sl =

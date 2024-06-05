@@ -62,17 +62,19 @@ module X86
 
   let rec function sum (lo hi : int) : int
     variant { hi - lo }
-  = if lo > hi then 0
-    else lo + sum (lo+1) hi
+  = if lo >= hi then 0 else lo + sum (lo+1) hi
 
-  lemma suml: forall i j k. 0 < k < i < j -> sum i j < sum k j
+  lemma suml: forall i j k. 0 < k < i <= j -> sum i j < sum k j
+
+  lemma sum_nonneg: forall i j. 0 <= i <= j -> 0 <= sum i j
+  lemma sum_split:  forall i j k. i <= j <= k -> sum i k = sum i j + sum j k
 
   (* LEA *)
 
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
-    requires { int_bounds n }
+    requires { int_bounds n } (* FIXME: 32 bits *)
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
-    ensures  { let r = n + to_uint x + to_uint y * m in
+    ensures  { let r = n + to_uint x + to_uint y * m in (* FIXED: signed? *)
                uint_bounds r -> to_uint z = r }
 
   (* INC *)
@@ -276,6 +278,7 @@ module X86
 
 
   val function test_r_r (x y: reg64) : (f: flags)
+    ensures { let _,f' = and_r_r x y in f = f' } (* ALT *)
     ensures {  let z, _ = and_r_r x y in
                (condition_a  f <-> to_uint z >  0 )
             /\ (condition_ae f <-> to_uint z >= 0 )
@@ -310,9 +313,8 @@ module X86
     requires { uint_bounds n }
     ensures  { to_uint result = n }
 
-  val function mov_r (src:reg64) : (dst : reg64)
-    ensures  { to_int src = to_int dst
-                /\ to_uint src = to_uint dst }
+  val function mov_r (src: reg64) : (dst : reg64)
+    ensures  { dst = src }
 
 end
 
