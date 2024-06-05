@@ -2,13 +2,21 @@
 
 module X86
   use export int.Int
+  use export int.EuclideanDivision
   use bv.BV64 as BV64
+  use export bool.Bool
 
   type reg64
 
   val function to_bv64 reg64 : BV64.t
   val function to_uint reg64 : int
   val function to_int reg64 : int
+
+  let constant max_i   : int =  0x7FFF_FFFF_FFFF_FFFF
+  let constant min_i   : int = -0x8000_0000_0000_0000
+  let constant max_ui  : int =  0xFFFF_FFFF_FFFF_FFFF
+  let constant pow2_63 : int =  0x8000_0000_0000_0000
+  let constant pow2_64 : int =  0x1_0000_0000_0000_0000
 
   predicate uint_bounds (n: int) =
     0 <= n <= 0xFFFF_FFFF_FFFF_FFFF
@@ -17,7 +25,7 @@ module X86
     forall r: reg64. uint_bounds (to_uint r)
 
   predicate int_bounds (n: int) =
-    -0x8000_0000_0000_0000 <= n <= 0x7FFF_FFFF_FFFF_FFFF
+    min_i <= n <= max_i
 
   axiom to_int_bounds:
     forall r: reg64. int_bounds (to_int r)
@@ -32,28 +40,41 @@ module X86
   let function fst p = match p with a,_ -> a end
   let function snd p = match p with _,b -> b end
 
-  val predicate condition_l flags
+  val predicate condition_l  flags
   val predicate condition_le flags
-  val predicate condition_a flags
+  val predicate condition_a  flags
   val predicate condition_ae flags
-  val predicate condition_b flags
+  val predicate condition_b  flags
   val predicate condition_be flags
-  val predicate condition_g flags
+  val predicate condition_g  flags
   val predicate condition_ge flags
-  val predicate condition_e flags
+  val predicate condition_e  flags
   val predicate condition_ne flags
+  val predicate condition_s  flags
+  val predicate condition_ns flags
 
-  predicate pflags (r: reg64) (f: flags) =
-       (condition_l f <-> to_int r < 0)
-    /\ (condition_le f <-> to_int r <= 0)
-    /\ (condition_g f <-> to_int r > 0)
-    /\ (condition_ge f <-> to_int r >= 0)
-    /\ (condition_b f <-> to_uint r < 0)
-    /\ (condition_be f <-> to_uint r <= 0)
-    /\ (condition_a f <-> to_uint r > 0)
-    /\ (condition_ae f <-> to_uint r >= 0)
-    /\ (condition_e f <-> to_int r = 0)
-    /\ (condition_ne f <-> to_int r <> 0)
+  predicate sflags (r : int) (f: flags) =
+    let zf = mod r pow2_64 = 0         in
+    let of = not int_bounds r          in
+    let sf = mod (div r pow2_63) 2 = 1 in
+    let xso = xorb sf of in
+    (condition_e  f <-> zf    )              /\ 
+    (condition_ne f <-> not zf)              /\
+    (condition_s  f <-> sf)                  /\
+    (condition_ns f <-> not sf)              /\
+    (condition_g  f <-> (not xso) && not zf )/\
+    (condition_ge f <-> not xso )            /\
+    (condition_l  f <-> xso)                 /\
+    (condition_le f <-> xso || zf )
+
+  predicate uflags (r : int) (f:flags) =
+    let zf = mod r pow2_64 = 0 in 
+    let cf = r > max_ui        in
+    let coz = cf || zf in 
+    (condition_a  f <-> not coz) /\
+    (condition_ae f <-> not cf ) /\
+    (condition_b  f <-> cf     ) /\
+    (condition_be f <-> coz    )
 
   val constant zero64 : reg64
     ensures { to_bv64 result = BV64.zeros }
@@ -72,10 +93,11 @@ module X86
   (* LEA *)
 
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
-    requires { int_bounds n } (* FIXME: 32 bits *)
+    requires { -0x8000_0000 < n <= 0x7FFF_FFFF } 
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
-    ensures  { let r = n + to_uint x + to_uint y * m in (* FIXED: signed? *)
-               uint_bounds r -> to_uint z = r }
+    ensures  { let r = n + to_int x + to_int y * m in (* FIXED: signed? *)
+               uint_bounds r -> to_uint z = r 
+               /\ int_bounds r -> to_int z = r}
 
   (* INC *)
 
@@ -84,7 +106,6 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x + 1 in
               uint_bounds n -> to_uint y = n }
-    ensures { pflags y f }
 
 
   (* DEC *)
@@ -94,20 +115,21 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x - 1 in
               uint_bounds n -> to_uint y = n }
-      ensures { pflags y f }
+
 
   (* NEG *)
 
   val function neg_r (x: reg64) : (y: reg64, f:flags)
     ensures { let n = - (to_int x)  in
               int_bounds n -> to_int y = n }
-    ensures { pflags y f }
+
+
+
 
   (* NOT *)
 
   val function not_r (x: reg64) : (y: reg64, f:flags)
     ensures { to_bv64 y = (BV64.bw_not (to_bv64 x)) }
-     ensures { pflags y f }
 
 
   (* ADD *)
@@ -155,7 +177,11 @@ module X86
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x - to_uint y in
               uint_bounds n -> to_uint z = n }
-    ensures { condition_a  f <-> to_uint x - to_uint y >  0 }
+    ensures { let n = to_int x - to_int y in
+              sflags n f}
+    ensures { let n = to_uint x - to_uint y in
+              uflags n f}
+    (*ensures { condition_a  f <-> to_uint x - to_uint y >  0 }
     ensures { condition_ae f <-> to_uint x - to_uint y >= 0 }
     ensures { condition_b  f <-> to_uint x - to_uint y <  0 }
     ensures { condition_be f <-> to_uint x - to_uint y <= 0 }
@@ -164,7 +190,7 @@ module X86
     ensures { condition_l  f <-> to_int  x - to_int  y <  0 }
     ensures { condition_le f <-> to_int  x - to_int  y <= 0 }
     ensures { condition_e  f <-> to_int  x - to_int  y =  0 }
-    ensures { condition_ne f <-> to_int  x - to_int  y <> 0 }
+    ensures { condition_ne f <-> to_int  x - to_int  y <> 0 } *)
 
   val function sub_r_i (x:reg64) (i:int) : (z:reg64, f:flags)
     ensures { let n = to_int x - i in
