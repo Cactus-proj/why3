@@ -132,7 +132,7 @@ module PP = struct
 
   and pp_arg fmt = function
     | At t        -> fprintf fmt "%a"   pp_ty  t
-    | Av v        -> fprintf fmt "%a"   pp_term v
+    | Av v        -> fprintf fmt "{%a}" pp_term v
     | Ar r        -> fprintf fmt "%a"   (pp_var true) r
     | Ac (Esym i) -> fprintf fmt "%a"   pp_hs i
     | Ac e        -> fprintf fmt "(%a)" pp_expr e
