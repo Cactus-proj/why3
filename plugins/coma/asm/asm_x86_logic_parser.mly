@@ -6,6 +6,7 @@ open Asm_x86_logic_syntax
 %token LEFTPAR RIGHTPAR
 %token EQ NE LT GT LE GE
 %token NOT OR AND AOR AAND 
+%token IF THEN ELSE
 %token TRUE FALSE
 %token ADD SUB MUL DIV MOD NEG
 %token EOF
@@ -18,6 +19,8 @@ open Asm_x86_logic_syntax
 %start main
 %type <Asm_x86_logic_syntax.prop> main
 
+%nonassoc prec_no_else
+%nonassoc ELSE
 %right OR AOR
 %right AND AAND
 %nonassoc NOT
@@ -32,13 +35,17 @@ main:
 
 prop:
 | TRUE  { Ptrue  }
-| FALSE { Pfalse }
+| FALSE { Pfalse } 
 | LEFTPAR prop RIGHTPAR { $2 }
 | NOT prop        { Pnot $2 }
 | prop OR   prop  { Por  ($1, $3) }
 | prop AND  prop  { Pand ($1, $3) }
 | prop AOR  prop  { Pao  ($1, $3) }
 | prop AAND prop  { Paa  ($1, $3) }
+| IF prop THEN prop  %prec prec_no_else     
+    { Pcon($2, $4, None) }
+| IF prop THEN prop ELSE prop 
+    { Pcon($2, $4, Some $6) }
 
 | expr EQ expr { Peq ($1, $3) }
 | expr NE expr { Pne ($1, $3) }

@@ -32,6 +32,7 @@ type prop =
   | Pao  of prop  * prop
   | Pimp of prop  * prop
   | Pequ of prop  * prop
+  | Pcon of prop  * prop * prop option
   | Peq  of arith * arith
   | Pne  of arith * arith
   | Plt  of arith * arith
@@ -111,5 +112,12 @@ let rec term = function
       Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTimplies, term p2))
   | Pequ (p1, p2) ->
       Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTiff, term p2))
+  | Pcon (p1, p2, p3) ->
+      let m = match p3 with
+        |None -> Ptree_helpers.term Ptree.Ttrue
+        |Some thing -> term thing
+      in
+      Ptree_helpers.term (Ptree.Tif (term p1, term p2, m))
+
 
   

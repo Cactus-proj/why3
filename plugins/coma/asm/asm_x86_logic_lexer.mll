@@ -74,7 +74,10 @@ rule token = parse
 
   | "true"  { TRUE  }
   | "false" { FALSE }
-
+  | "if"    { IF    }
+  | "then"  { THEN  }
+  | "else"  { ELSE  }
+  
   | register64name as r
     { REG { reg_name = r; reg_type = Rint } }
   | register32name as r
