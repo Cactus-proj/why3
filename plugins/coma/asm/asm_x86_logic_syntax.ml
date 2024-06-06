@@ -23,9 +23,15 @@ type arith =
   | Amod of arith * arith
 
 type prop =
+  | Ptrue
+  | Pfalse
   | Pnot of prop
   | Pand of prop  * prop
   | Por  of prop  * prop
+  | Paa  of prop  * prop
+  | Pao  of prop  * prop
+  | Pimp of prop  * prop
+  | Pequ of prop  * prop
   | Peq  of arith * arith
   | Pne  of arith * arith
   | Plt  of arith * arith
@@ -41,6 +47,10 @@ let infix s = Ptree.Qident (ident (Ident.op_infix s))
 let qnot = infix "not"
 let qand = infix "/\\"
 let qor  = infix "\\/"
+let qimp = infix "->"
+let qequ = infix "<->"
+let qaa  = infix "&&"
+let qao  = infix "||"
 let qeq  = infix "="
 let qne  = infix "<>"
 let qlt  = infix "<"
@@ -80,6 +90,8 @@ let rec arith = function
   | Amod (a1, a2) -> tapp qmod [arith a1; arith a2]
 
 let rec term = function
+  | Ptrue  -> Ptree_helpers.term Ptree.Ttrue
+  | Pfalse -> Ptree_helpers.term Ptree.Tfalse
   | Pnot  p       -> tapp qnot [term  p]
   | Peq  (a1, a2) -> tapp qeq  [arith a1; arith a2]
   | Pne  (a1, a2) -> tapp qne  [arith a1; arith a2]
@@ -90,4 +102,14 @@ let rec term = function
   | Pand (p1, p2) ->
       Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTand, term p2))
   | Por  (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor,  term p2))
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor, term p2))
+  | Paa  (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTand_asym, term p2))
+  | Pao  (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor_asym, term p2))
+  | Pimp (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTimplies, term p2))
+  | Pequ (p1, p2) ->
+      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTiff, term p2))
+
+  

@@ -58,10 +58,12 @@ rule token = parse
   | ">"  { GT }
   | "<=" { LE }
   | ">=" { GE }
-  | "not"  { NOT }
+  | "not" { NOT }
 
   | "\\/" { OR }
   | "/\\" { AND }
+  | "&&"  { AAND }
+  | "||"  { AOR }
 
   | "+" { ADD }
   | "-" { SUB }
@@ -69,6 +71,9 @@ rule token = parse
   | "/" { DIV }
   | "%" { MOD }
   | "~" { NEG }
+
+  | "true"  { TRUE  }
+  | "false" { FALSE }
 
   | register64name as r
     { REG { reg_name = r; reg_type = Rint } }

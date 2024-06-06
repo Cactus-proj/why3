@@ -68,9 +68,9 @@ module X86
     (condition_le f <-> xso || zf )
 
   predicate uflags (r : int) (f:flags) =
-    let zf = mod r pow2_64 = 0 in
-    let cf = r > max_ui        in
-    let coz = cf || zf in
+    let zf = 0          in  (*mod r pow2_64 = 0 in*)
+    let cf = r > max_ui in
+    let coz = cf || zf  in
     (condition_a  f <-> not coz) /\
     (condition_ae f <-> not cf ) /\
     (condition_b  f <-> cf     ) /\
@@ -139,6 +139,8 @@ module X86
               int_bounds n -> to_int z = n }
     ensures { let n = to_uint x + to_uint y in
               uint_bounds n -> to_uint z = n }
+    ensures { sflags (to_int x + to_int y) f }
+    ensures { uflags (to_uint x + to_uint y) f }
     (* ensures { condition_a  f <-> to_uint x + to_uint y >  0 }
     ensures { condition_ae f <-> to_uint x + to_uint y >= 0 }
     ensures { condition_b  f <-> to_uint x + to_uint y <  0 }
@@ -250,7 +252,8 @@ module X86
 
   val function and_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
-    ensures { condition_a  f <-> to_uint z >  0 }
+    
+    (*ensures { condition_a  f <-> to_uint z >  0 }
     ensures { condition_ae f <-> to_uint z >= 0 }
     ensures { condition_b  f <-> to_uint z <  0 }
     ensures { condition_be f <-> to_uint z <= 0 }
@@ -259,7 +262,7 @@ module X86
     ensures { condition_l  f <-> to_int  z <  0 }
     ensures { condition_le f <-> to_int  z <= 0 }
     ensures { condition_e  f <-> to_int  z =  0 }
-    ensures { condition_ne f <-> to_int  z <> 0 }
+    ensures { condition_ne f <-> to_int  z <> 0 }*)
 
   val function and_r_i (x : reg64) (i: int): (z:reg64, f: flags)
     ensures { to_bv64 z = BV64.bw_and (to_bv64 x) (BV64.of_int i) }
