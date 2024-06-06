@@ -68,9 +68,9 @@ module X86
     (condition_le f <-> xso || zf )
 
   predicate uflags (r : int) (f:flags) =
-    let zf = 0          in  (*mod r pow2_64 = 0 in*)
+    let zf = r = 0          in  (*mod r pow2_64 = 0 in*)
     let cf = r > max_ui in
-    let coz = cf || zf  in
+    let coz = (cf || zf)  in
     (condition_a  f <-> not coz) /\
     (condition_ae f <-> not cf ) /\
     (condition_b  f <-> cf     ) /\

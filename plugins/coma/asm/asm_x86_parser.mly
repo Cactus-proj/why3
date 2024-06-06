@@ -112,13 +112,11 @@ text_instruction_desc:
 | s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l) }
 | l=label COLON X86_EOL*           { Tlabel l }
 | l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
-| d=directives                     { Tdir d }
-| l=logic                          { l }
-
-logic:
 | a=X86_ASSERT X86_EOL*            { Tlogic (Asm_model.Lassert a) }
 | a=X86_INVARIANT X86_EOL*         { Tlogic (Asm_model.Linvariant a) }
 | a=X86_ASSUME  X86_EOL*           { Tlogic (Asm_model.Lassume a) }
+| d=directives                     { Tdir d }
+
 
 text_ops:
 (* no operands *)
