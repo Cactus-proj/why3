@@ -24,6 +24,7 @@ main:
         xorq    %rax, %rax
         inc     %rbx
 #@ assert rax[16:8] = rcx[8:]
-# @ assert rbx[16:8] = rcx[16:8]
+#@ assert rbx = 1 /\ rcx = 0
+#@ assert rbx[16:8] = rcx[16:8]
 # demande une interprétation `bv` de `inc_r`
         ret

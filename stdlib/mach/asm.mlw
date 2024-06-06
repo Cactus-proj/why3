@@ -106,7 +106,7 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x + 1 in
               uint_bounds n -> to_uint y = n }
-
+    ensures { to_bv64 y = BV64.add (to_bv64 x) BV64.one } 
 
   (* DEC *)
 
@@ -115,6 +115,7 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x - 1 in
               uint_bounds n -> to_uint y = n }
+    ensures { to_bv64 y = BV64.sub (to_bv64 x) BV64.one } 
 
 
   (* NEG *)
@@ -122,7 +123,7 @@ module X86
   val function neg_r (x: reg64) : (y: reg64, f:flags)
     ensures { let n = - (to_int x)  in
               int_bounds n -> to_int y = n }
-
+    ensures { to_bv64 y = BV64.neg (to_bv64 x) } 
 
 
 
