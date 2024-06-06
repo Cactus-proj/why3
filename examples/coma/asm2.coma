@@ -1,28 +1,28 @@
 
-use int.Int
-use mach.asm.X86
+-- use int.Int
+-- use mach.asm.X86
 
-let if (b: bool) (then {b}) (else {not b}) = any
+-- let if (b: bool) (then {b}) (else {not b}) = any
 
-let main (&rdi &rcx &rax: reg64) (&flags: flags) { to_uint rdi <= 100 }
-  (exit { let s = to_uint rax in s*s <= to_uint rdi < (s+1)*(s+1) })
-= isqrt
-  [ isqrt =
-      [ &rax <- xor rax rax                     -- c = 0
-      | &rcx <- mov_u 1 ]                       -- s = 1
-      t1
-  | l1 =
-      [ &rax <- inc rax ]                       -- c++
-      [ &rcx <- lea 1 rcx rax 2 ]               -- s = 1 + s + 2c
-      t1
-  | t1 { let s = to_uint rcx in
-         let c = to_uint rax in
-         c <= 10 &&
-         c*c <= to_uint rdi &&                  -- c² < n
-         s = (c+1) * (c+1) }                    -- s = (c+1)²
-    =
-      [ &flags <- let _, f = sub rcx rdi in f]  -- (rcx - rdi)
-      if {condition_a flags} exit l1            -- (rcx > rdi) ? exit : l1
-                                                -- (s   >  n ) ? exit : l1
-  ]
+-- let main (&rdi &rcx &rax: reg64) (&flags: flags) { to_uint rdi <= 100 }
+--   (exit { let s = to_uint rax in s*s <= to_uint rdi < (s+1)*(s+1) })
+-- = isqrt
+--   [ isqrt =
+--       [ &rax <- xor_r_r rax rax                 -- c = 0
+--       | &rcx <- mov_u 1 ]                       -- s = 1
+--       t1
+--   | l1 =
+--       [ &rax <- inc rax ]                       -- c++
+--       [ &rcx <- lea 1 rcx rax 2 ]               -- s = 1 + s + 2c
+--       t1
+--   | t1 { let s = to_uint rcx in
+--          let c = to_uint rax in
+--          c <= 10 &&
+--          c*c <= to_uint rdi &&                  -- c² < n
+--          s = (c+1) * (c+1) }                    -- s = (c+1)²
+--     =
+--       [ &flags <- let _, f = sub_r_r rcx rdi in f]  -- (rcx - rdi)
+--       if {condition_a flags} exit l1            -- (rcx > rdi) ? exit : l1
+--                                                 -- (s   >  n ) ? exit : l1
+--   ]
 

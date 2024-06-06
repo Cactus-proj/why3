@@ -10,6 +10,7 @@ open Asm_x86_logic_syntax
 %token TRUE FALSE
 %token IFF IMP
 %token ADD SUB MUL DIV MOD NEG
+%token U
 %token EOF
 
 %token <int>    INT
@@ -80,3 +81,4 @@ arith:
 reg:
 | REG    { $1 }
 | REG BV { { $1 with reg_type = Rbitv $2 } }
+| REG U  { { $1 with reg_type = Ruint    } }

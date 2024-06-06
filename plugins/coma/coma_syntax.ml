@@ -86,7 +86,10 @@ module PP = struct
   let pp_term fmt t = fprintf fmt "%a"          Pretty.print_term t
   let pp_ofty fmt t = fprintf fmt ": @[%a@]"    Pretty.print_ty t
   let pp_pval fmt v = fprintf fmt "{%a%a}"      Pretty.print_vs v pp_ofty v.Term.vs_ty
-  let pp_var mut fmt v = fprintf fmt "%s%a"     (if mut then "&" else "") Pretty.print_vs v
+  let pp_var six mut fmt v =
+    let s = asprintf "%s%a" (if mut then "&" else "") Pretty.print_vs v in
+    if six then fprintf fmt "%-6s" s
+    else        fprintf fmt "%s" s
 
   let rec pp_hdl fmt (i, w, pl) = fprintf fmt "(%a @[<h>[%a]@]%a%a)" pp_hs i pp_prew w pp_osp (pl <> []) pp_prms pl
 
@@ -102,17 +105,17 @@ module PP = struct
   and pp_param fmt = function
     | Pt t -> fprintf fmt "%a"  pp_tv        t
     | Pv v -> fprintf fmt "%a"  pp_pval      v
-    | Pr r -> fprintf fmt "%a" (pp_var true) r
+    | Pr r -> fprintf fmt "%a" (pp_var false true) r
     | Pc (h,l,p) -> fprintf fmt "%a"  pp_hdl (h,l,p)
 
   let pp_set fmt sl =
-    let pp_sep fmt () = fprintf fmt "@\n|" in
-    let pp_v fmt (s, t) = fprintf fmt "@ %a <-@ %a" (pp_var true) s pp_term t in
+    let pp_sep fmt () = fprintf fmt "@\n| " in
+    let pp_v fmt (s, t) = fprintf fmt "%a <- %a" (pp_var true true) s pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_let fmt sl =
     let pp_sep fmt () = fprintf fmt "@\n|" in
-    let pp_v fmt (s, t, mut) = fprintf fmt "@ %a =@ %a" (pp_var mut) s pp_term t in
+    let pp_v fmt (s, t, mut) = fprintf fmt "@ %a =@ %a" (pp_var false mut) s pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_annot b fmt f =
@@ -123,7 +126,7 @@ module PP = struct
     | Esym i         -> fprintf fmt "%a"             pp_hs i
     | Ebox e         -> fprintf fmt "(!@ @[%a@])"    pp_expr e
     | Ewox e         -> fprintf fmt "(?@ @[%a@])"    pp_expr e
-    | Eset (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_set  l pp_expr e
+    | Eset (e, l)    -> fprintf fmt "[ %a ]@\n%a"      pp_set  l pp_expr e
     | Elet (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_let  l pp_expr e
     | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | Ecut (t, b, e) -> fprintf fmt "%a@\n%a"         (pp_annot b) t pp_expr e
@@ -133,7 +136,7 @@ module PP = struct
   and pp_arg fmt = function
     | At t        -> fprintf fmt "%a"   pp_ty  t
     | Av v        -> fprintf fmt "{%a}" pp_term v
-    | Ar r        -> fprintf fmt "%a"   (pp_var true) r
+    | Ar r        -> fprintf fmt "%a"   (pp_var false true) r
     | Ac (Esym i) -> fprintf fmt "%a"   pp_hs i
     | Ac e        -> fprintf fmt "(%a)" pp_expr e
 

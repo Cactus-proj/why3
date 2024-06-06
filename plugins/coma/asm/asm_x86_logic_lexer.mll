@@ -80,6 +80,9 @@ rule token = parse
   | "then"  { THEN  }
   | "else"  { ELSE  }
 
+  | "[u]"
+    { U }
+
   | "[32:]"
     { BV Half }
   | "[16:]"
