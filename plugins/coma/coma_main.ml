@@ -118,6 +118,18 @@ let () =
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
+
+  let mk_ident s = { id_str = s; id_ats = []; id_loc = Loc.dummy_position } in
+
+  let bv16 = Ptree_helpers.qualid ["bv";"BVConverter_16_64"] in
+  let bv8' = Ptree_helpers.qualid ["bv";"BVConverter_8_16_64"] in
+  let bv8  = Ptree_helpers.qualid ["bv";"BVConverter_8_64"] in
+  let bv32 = Ptree_helpers.qualid ["bv";"BVConverter_32_64"] in
+  let u8   = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8,  Some (mk_ident "C8"))) in
+  let u8'  = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8,  Some (mk_ident "C816"))) in
+  let u16  = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv16, Some (mk_ident "C16"))) in
+  let u32  = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv32, Some (mk_ident "C32"))) in
+  let uses = uses @ [u8; u8'; u16; u32] in
   Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let () = Asm_x86_typing.check ast in

@@ -1,11 +1,11 @@
 open Why3
 
-type bv = All | Half | Quarter | Lo | Hi
+type size = All | Half | Quarter | Lo | Hi
 
 type reg_interp =
-  | Rint
+  | Rint  of size
   | Ruint
-  | Rbitv of bv
+  | Rbitv of size
 
 type reg = { reg_name: string;
              reg_type: reg_interp; }
@@ -31,7 +31,7 @@ type prop =
   | Paa  of prop  * prop
   | Pao  of prop  * prop
   | Pimp of prop  * prop
-  | Pequ of prop  * prop
+  | Piff of prop  * prop
   | Pcon of prop  * prop * prop option
   | Peq  of arith * arith
   | Pne  of arith * arith
@@ -41,10 +41,14 @@ type prop =
   | Pge  of arith * arith
 
 
-open Why3.Ptree_helpers
+
+open Ptree_helpers
+
+let pterm  = Ptree_helpers.term
+let ttrue  = pterm Ptree.Ttrue
+let tfalse = pterm Ptree.Tfalse
 
 let infix s = Ptree.Qident (ident (Ident.op_infix s))
-
 let qnot = infix "not"
 let qand = infix "/\\"
 let qor  = infix "\\/"
@@ -67,16 +71,19 @@ let qmod = infix "mod"
 let qsi = qualid ["to_int"]
 let qui = qualid ["to_uint"]
 
+
 let reg r =
-  let p = match r.reg_type with
-    | Rint          -> qsi
-    | Ruint         -> qui
-    | Rbitv All     -> qui
-    | Rbitv Half    -> qui
-    | Rbitv Quarter -> qui
-    | Rbitv Lo      -> qui
-    | Rbitv Hi      -> qui in
-  tapp p [tvar (qualid [r.reg_name])]
+  let v = [tvar (qualid [r.reg_name])] in
+  let bv = tapp (qualid ["to_bv64"])   in
+  match r.reg_type with
+  | Rint  _       -> tapp qsi v
+  | Ruint         -> tapp qui v
+  | Rbitv All     -> bv v
+  | Rbitv Half    -> tapp (qualid ["C32";  "toSmall"]) [bv v]
+  | Rbitv Quarter -> tapp (qualid ["C16";  "toSmall"]) [bv v]
+  | Rbitv Lo      -> tapp (qualid ["C8";   "toSmall"]) [bv v]
+  | Rbitv Hi      -> tapp (qualid ["C816"; "toSmall"]) [bv v]
+
 
 let rec arith = function
   | Acst i        -> tconst i
@@ -91,33 +98,29 @@ let rec arith = function
   | Amod (a1, a2) -> tapp qmod [arith a1; arith a2]
 
 let rec term = function
-  | Ptrue  -> Ptree_helpers.term Ptree.Ttrue
-  | Pfalse -> Ptree_helpers.term Ptree.Tfalse
+  | Ptrue  -> ttrue
+  | Pfalse -> tfalse
   | Pnot  p       -> tapp qnot [term  p]
   | Peq  (a1, a2) -> tapp qeq  [arith a1; arith a2]
-  | Pne  (a1, a2) -> tapp qne  [arith a1; arith a2]
   | Plt  (a1, a2) -> tapp qlt  [arith a1; arith a2]
   | Ple  (a1, a2) -> tapp qle  [arith a1; arith a2]
   | Pgt  (a1, a2) -> tapp qgt  [arith a1; arith a2]
   | Pge  (a1, a2) -> tapp qge  [arith a1; arith a2]
   | Pand (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTand, term p2))
+      pterm (Tbinop (term p1, Dterm.DTand, term p2))
   | Por  (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor, term p2))
+      pterm (Tbinop (term p1, Dterm.DTor, term p2))
   | Paa  (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTand_asym, term p2))
+      pterm (Tbinop (term p1, Dterm.DTand_asym, term p2))
   | Pao  (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTor_asym, term p2))
+      pterm (Tbinop (term p1, Dterm.DTor_asym, term p2))
   | Pimp (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTimplies, term p2))
-  | Pequ (p1, p2) ->
-      Ptree_helpers.term (Ptree.Tbinop (term p1, Dterm.DTiff, term p2))
-  | Pcon (p1, p2, p3) ->
-      let m = match p3 with
-        |None -> Ptree_helpers.term Ptree.Ttrue
-        |Some thing -> term thing
-      in
-      Ptree_helpers.term (Ptree.Tif (term p1, term p2, m))
-
-
-  
+      pterm (Tbinop (term p1, Dterm.DTimplies, term p2))
+  | Pcon (p1, p2, None) ->
+      pterm (Tif (term p1, term p2, ttrue))
+  | Pcon (p1, p2, Some p3) ->
+      pterm (Tif (term p1, term p2, term p3))
+  | Pne  (a1, a2) ->
+      pterm (Tnot (tapp qeq [arith a1; arith a2]))
+  | Piff (p1, p2) ->
+      pterm (Tbinop (term p1, Dterm.DTiff, term p2))

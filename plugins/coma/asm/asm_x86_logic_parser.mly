@@ -8,6 +8,7 @@ open Asm_x86_logic_syntax
 %token NOT OR AND AOR AAND 
 %token IF THEN ELSE
 %token TRUE FALSE
+%token IFF IMP
 %token ADD SUB MUL DIV MOD NEG
 %token EOF
 
@@ -15,12 +16,14 @@ open Asm_x86_logic_syntax
 %token <string> IDENT
 
 %token <Asm_x86_logic_syntax.reg> REG
+%token <Asm_x86_logic_syntax.size> BV
 
 %start main
 %type <Asm_x86_logic_syntax.prop> main
 
 %nonassoc prec_no_else
 %nonassoc ELSE
+%right IFF IMP
 %right OR AOR
 %right AND AAND
 %nonassoc NOT
@@ -42,6 +45,9 @@ prop:
 | prop AND  prop  { Pand ($1, $3) }
 | prop AOR  prop  { Pao  ($1, $3) }
 | prop AAND prop  { Paa  ($1, $3) }
+| prop IMP  prop  { Pimp ($1, $3) }
+| prop IFF  prop  { Piff ($1, $3) }
+
 | IF prop THEN prop  %prec prec_no_else     
     { Pcon($2, $4, None) }
 | IF prop THEN prop ELSE prop 
@@ -63,9 +69,14 @@ arith:
 | NEG arith %prec unary_minus { Aneg $2 }
 | INT                         { Acst $1 }
 | IDENT                       { Avar $1 }
-| REG                         { Areg $1 }
+| reg                         { Areg $1 }
 | arith ADD arith             { Aadd ($1, $3) }
 | arith MUL arith             { Asub ($1, $3) }
 | arith SUB arith             { Amul ($1, $3) }
 | arith DIV arith             { Adiv ($1, $3) }
 | arith MOD arith             { Amod ($1, $3) }
+
+
+reg:
+| REG    { $1 }
+| REG BV { { $1 with reg_type = Rbitv $2 } }

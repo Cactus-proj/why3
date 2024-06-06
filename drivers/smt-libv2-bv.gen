@@ -283,6 +283,12 @@ theory bv.BVConverter_8_64
   syntax function toSmall "((_ extract 7 0) %1)"
 end
 
+theory bv.BVConverter_8_16_64
+  syntax function toBig "((_ zero_extend 56) %1)"
+  syntax function stoBig "((_ sign_extend 56) %1)"
+  syntax function toSmall "((_ extract 15 8) %1)"
+end
+
 theory bv.BVConverter_16_32
   syntax function toBig "((_ zero_extend 16) %1)"
   syntax function stoBig "((_ sign_extend 16) %1)"

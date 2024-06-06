@@ -126,7 +126,7 @@ module PP = struct
     | Eset (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_set  l pp_expr e
     | Elet (e, l)    -> fprintf fmt "[%a]@\n%a"      pp_let  l pp_expr e
     | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
-    | Ecut (t, b, e) -> fprintf fmt "%a@ %a"         (pp_annot b) t pp_expr e
+    | Ecut (t, b, e) -> fprintf fmt "%a@\n%a"         (pp_annot b) t pp_expr e
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a->@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 

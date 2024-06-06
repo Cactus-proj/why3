@@ -39,10 +39,10 @@ let register16name =  "ax"   | "bx"   | "cx"   | "dx"
                     | "r8w"  | "r9w"  | "r10w" | "r11w"
                     | "r12w" | "r13w" | "r14w" | "r15w"
 
-let register8name_l =  "al" | "bl" | "cl" | "dl"
-                   | "sil"  | "dil"  | "bpl"  | "spl"
-                   | "r8b"  | "r9b"  | "r10b" | "r11b"
-                   | "r12b" | "r13b" | "r14b" | "r15b"
+let register8name_l = "al"   | "bl"   | "cl"   | "dl"
+                    | "sil"  | "dil"  | "bpl"  | "spl"
+                    | "r8b"  | "r9b"  | "r10b" | "r11b"
+                    | "r12b" | "r13b" | "r14b" | "r15b"
 
 let register8name_h = "ah" | "bh" | "ch" | "dh"
 
@@ -64,6 +64,8 @@ rule token = parse
   | "/\\" { AND }
   | "&&"  { AAND }
   | "||"  { AOR }
+  | "->"  { IMP }
+  | "<->" { IFF }
 
   | "+" { ADD }
   | "-" { SUB }
@@ -77,17 +79,26 @@ rule token = parse
   | "if"    { IF    }
   | "then"  { THEN  }
   | "else"  { ELSE  }
-  
+
+  | "[32:]"
+    { BV Half }
+  | "[16:]"
+    { BV Quarter }
+  | "[8:]"
+    { BV Lo }
+  | "[16:8]"
+    { BV Hi }
+
   | register64name as r
-    { REG { reg_name = r; reg_type = Rint } }
+    { REG { reg_name = r; reg_type = Rint All } }
   | register32name as r
-    { REG { reg_name = r; reg_type = Rint } }
+    { REG { reg_name = r; reg_type = Rint Half } }
   | register16name as r
-    { REG { reg_name = r; reg_type = Rint } }
+    { REG { reg_name = r; reg_type = Rint Quarter } }
   | register8name_l as r
-    { REG { reg_name = r; reg_type = Rint } }
+    { REG { reg_name = r; reg_type = Rint Lo } }
   | register8name_h as r
-    { REG { reg_name = r; reg_type = Rint } }
+    { REG { reg_name = r; reg_type = Rint Hi } }
 
   | ident as i
     { IDENT i }

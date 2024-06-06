@@ -1,15 +1,16 @@
-#@ use mach.asm.x86
+#@ use mach.asm.X86
 
     .text
     .globl main
 
-main:
-    xor %rax, %rax
-#@ assert true -> false 
-#@ assert true <-> true
-#@ assert if false then false else true
-#@ assert if true then true
-#@ assert (1 = 1) && (1 + 1 = 2) 
-#@ assert false || true
+main: 
+    xorq %rax, %rax
+#@ assert  true
+#@ assert true -> true
+#@ assert false -> false -> true
+#@ assert false -> false -> false
+#@ assert (1 = 1) -> true
+#@ assert not (1 = 1) <-> false
+#@ assert (1 = 1) <-> true
+#@ assert (1 = 1)
     ret
-    

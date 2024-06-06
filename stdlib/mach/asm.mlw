@@ -213,15 +213,11 @@ module X86
     ensures { condition_ne f <-> to_int  x - i <> 0 } *)
 
   (* IMUL *)
-(*
-  val function xor (x y: reg64) : (z: reg64, f:flags)
-    ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
-    ensures { x=y -> z=zero64 }
-*)
 
   (* XOR *)
-  val function xor_r_r (x y :reg64): (z:reg64, f:flags)
+  val function xor_r_r (x y: reg64): (z:reg64, f:flags)
     ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
+    ensures { x=y -> z=zero64 }
     ensures { condition_a  f <-> to_uint z >  0 }
     ensures { condition_ae f <-> to_uint z >= 0 }
     ensures { condition_b  f <-> to_uint z <  0 }
