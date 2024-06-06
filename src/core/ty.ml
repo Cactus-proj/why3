@@ -237,15 +237,15 @@ let rec ty_inst s ty = match ty.ty_node with
   | _ -> ty_map (ty_inst s) ty
 
 let rec ty_match s ty1 ty2 =
-  let set = function
-    | None -> Some ty2
-    | Some ty1 as r when ty_equal ty1 ty2 -> r
-    | _ -> raise Exit
+  let set var ty s = match Mtv.find_opt var s with
+    | None -> Mtv.add var ty s
+    | Some ty1 when ty_equal ty1 ty -> s
+    | Some ty1 -> ty_match s ty1 ty
   in
   match ty1.ty_node, ty2.ty_node with
     | Tyapp (f1,l1), Tyapp (f2,l2) when ts_equal f1 f2 ->
         List.fold_left2 ty_match s l1 l2
-    | Tyvar n1, _ -> Mtv.change set n1 s
+    | Tyvar n1, _ -> set n1 ty2 s
     | _ -> raise Exit
 
 exception TypeMismatch of ty * ty
