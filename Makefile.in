@@ -479,6 +479,7 @@ install-data::
 	$(INSTALL_DATA) share/lang/why3.lang $(DATADIR)/why3/lang/why3.lang
 	$(INSTALL_DATA) share/lang/why3c.lang $(DATADIR)/why3/lang/why3c.lang
 	$(INSTALL_DATA) share/lang/why3py.lang $(DATADIR)/why3/lang/why3py.lang
+	$(INSTALL_DATA) share/lang/coma.lang $(DATADIR)/why3/lang/coma.lang
 
 ifeq (@enable_local@,yes)
 else
@@ -539,8 +540,8 @@ PLUGGENERATED = \
 	plugins/tptp/tptp_parser.ml plugins/tptp/tptp_parser.mli \
 	plugins/coma/coma_lexer.ml \
 	plugins/coma/coma_parser.ml plugins/coma/coma_parser.mli \
-	plugins/coma/while_lexer.ml \
-	plugins/coma/while_parser.ml plugins/coma/while_parser.mli \
+	plugins/coma/while/while_lexer.ml \
+	plugins/coma/while/while_parser.ml plugins/coma/while/while_parser.mli \
 	plugins/mome/mome_lexer.ml \
 	plugins/mome/mome_parser.ml plugins/mome/mome_parser.mli \
 	plugins/python/py_lexer.ml \
@@ -557,8 +558,8 @@ PLUG_TRANSFORM =
 PLUG_STRATEGIES = forward_propagation
 PLUG_TPTP = tptp_parser tptp_typing tptp_lexer tptp_printer
 PLUG_COMA = coma_logic coma_syntax coma_parser coma_lexer \
-	coma_typing while_syntax while_parser while_lexer \
-	coma_main asm_syntax asm_cfg
+	coma_typing while/while_syntax while/while_parser while/while_lexer \
+	coma_main asm/asm_syntax asm/asm_cfg
 PLUG_MOME = mome_syntax mome_parser mome_lexer mome_main
 PLUG_PYTHON = py_parser py_lexer py_main
 PLUG_MICROC = mc_parser mc_lexer mc_printer mc_main
@@ -619,7 +620,7 @@ PLUGCMO = $(addsuffix .cmo, $(PLUGMODULES))
 PLUGCMX = $(addsuffix .cmx, $(PLUGMODULES))
 PLUGCMI = $(addsuffix .cmi, $(PLUGMODULES)) $(PLUG_CMIONLY:%=plugins/%.cmi)
 
-PLUGDIRS = parser printer transform strategies tptp coma mome python microc cfg
+PLUGDIRS = parser printer transform strategies tptp coma coma/while mome python microc cfg
 PLUGINCLUDES = $(addprefix -I plugins/, $(PLUGDIRS))
 
 ifeq (@enable_stackify@,yes)
@@ -2134,10 +2135,10 @@ pl%gins/coma/coma_parser.ml pl%gins/coma/coma_parser.mli: src/parser/parser_comm
 	$(HIDE)$(MENHIR) --table --explain --strict --base plugins/coma/coma_parser $^
 	$(HIDE)for f in plugins/coma/coma_parser.mli plugins/coma/coma_parser.ml; do (echo "open Why3"; cat $$f) > $$f.new && mv $$f.new $$f; done
 
-pl%gins/coma/while_parser.ml pl%gins/coma/while_parser.mli: src/parser/parser_common.mly plugins/coma/while_parser.mly
+pl%gins/coma/while/while_parser.ml pl%gins/coma/while/while_parser.mli: src/parser/parser_common.mly plugins/coma/while/while_parser.mly
 	$(SHOW) 'Menhir $^'
-	$(HIDE)$(MENHIR) --table --explain --strict --base plugins/coma/while_parser $^
-	$(HIDE)for f in plugins/coma/while_parser.mli plugins/coma/while_parser.ml; do (echo "open Why3"; cat $$f) > $$f.new && mv $$f.new $$f; done
+	$(HIDE)$(MENHIR) --table --explain --strict --base plugins/coma/while/while_parser $^
+	$(HIDE)for f in plugins/coma/while/while_parser.mli plugins/coma/while/while_parser.ml; do (echo "open Why3"; cat $$f) > $$f.new && mv $$f.new $$f; done
 
 %.ml %.mli: %.mly
 	$(SHOW) 'Menhir $<'
