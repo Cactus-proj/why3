@@ -97,6 +97,11 @@ let type_term tuc ctx t =
   Typing.type_term_in_denv
     (get_namespace tuc) tuc.uc_known tuc.uc_crcmap ctx.denv t
 
+let check_term tuc ctx t ty =
+  let open Theory in
+  Typing.check_term_in_denv
+    (get_namespace tuc) tuc.uc_known tuc.uc_crcmap ctx.denv t ty
+
 let type_fmla tuc ctx t =
   let open Theory in
   Typing.type_fmla_in_denv
@@ -310,12 +315,8 @@ let rec type_expr ({Pmodule.muc_theory = tuc} as muc) ctx { pexpr_desc=d; pexpr_
   | PElet (e, l) ->
       let ctx0 = ctx in
       let typ_let ctx ({ id_str=str; id_loc=loc } as id, t, pty, mut) =
-        let tt = type_term tuc ctx0 t in
         let ty = Typing.ty_of_pty tuc pty in
-        let () = match tt.t_ty with
-          | Some tty when ty_equal tty ty -> ()
-          | _ -> Loc.errorm ~loc "[coma typing] \
-                   type error with `&%s' assignation" str in
+        let tt = check_term tuc ctx0 t ty in
         let vs = create_vsymbol (create_user_id id) ty in
         let ctx = if mut then add_ref vs ctx else add_var vs ctx in
         ctx, (vs,tt,mut)
@@ -325,19 +326,17 @@ let rec type_expr ({Pmodule.muc_theory = tuc} as muc) ctx { pexpr_desc=d; pexpr_
       Elet (e, ll), []
   | PEset (e, l) ->
       let typ_set ({ id_str=id; id_loc=loc }, t) =
-        let tt = type_term tuc ctx t in
-        match Mstr.find id ctx.vars, tt.t_ty with
-        | Ref v, Some tty when ty_equal tty v.vs_ty -> v, tt
-        | Var _, _
-        | Typ _, _ ->
+        match Mstr.find id ctx.vars with
+        | Ref v ->
+          let tt = check_term tuc ctx t v.vs_ty in
+          (v, tt)
+        | Var _
+        | Typ _ ->
             Loc.errorm ~loc "[coma typing] \
               the symbol `%s' is not a reference" id
         | exception Not_found ->
             Loc.errorm ~loc "[coma typing] \
-              unbound variable `%s'" id
-        | _ ->
-            Loc.errorm ~loc "[coma typing] \
-              type error with `&%s' assignation" id in
+              unbound variable `%s'" id in
       let ll = List.map typ_set l in
       let e = type_prog ~loc muc ctx e in
       Eset (e, ll), []

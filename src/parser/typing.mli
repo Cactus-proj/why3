@@ -48,6 +48,10 @@ val print_qualid : Format.formatter -> Ptree.qualid -> unit
 val type_term_in_namespace :
   Theory.namespace -> Decl.known_map -> Coercion.t -> Ptree.term -> Term.term
 
+val type_term_in_namespace :
+  Theory.namespace -> Decl.known_map -> Coercion.t -> Ptree.term -> Term.term
+
+
 val type_fmla_in_namespace :
   Theory.namespace -> Decl.known_map -> Coercion.t -> Ptree.term -> Term.term
 
@@ -70,6 +74,9 @@ val ty_of_pty : Theory.theory_uc -> Ptree.pty -> Ty.ty
 
 val type_term_in_denv :
   Theory.namespace -> Decl.known_map -> Coercion.t -> Dterm.denv -> Ptree.term -> Term.term
+
+val check_term_in_denv :
+  Theory.namespace -> Decl.known_map -> Coercion.t -> Dterm.denv -> Ptree.term -> Ty.ty -> Term.term
 
 val type_fmla_in_denv :
   Theory.namespace -> Decl.known_map -> Coercion.t -> Dterm.denv -> Ptree.term -> Term.term
