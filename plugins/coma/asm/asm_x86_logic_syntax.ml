@@ -32,6 +32,7 @@ and term_desc =
   | Tmod of term * term
 
   | Tlet of ident * term * term
+  | Tqua of Dterm.dquant * ident list * term
 
   | Ttrue
   | Tfalse
@@ -126,4 +127,5 @@ let rec term t =
   | Tne  (t1, t2) -> pterm ~loc (Tnot   (tapp (Qident qeq) [term t1; term t2]))
   | Tif  (t1, t2, None)    -> pterm ~loc (Tif (term t1, term t2, ttrue))
   | Tif  (t1, t2, Some p3) -> pterm ~loc (Tif (term t1, term t2, term p3))
-  | Tlet (i, t1, t2)      -> assert false (* TODO *)
+  | Tlet (i, t1, t2) -> assert false
+  | Tqua (q, il, t)  -> assert false (* TODO *)

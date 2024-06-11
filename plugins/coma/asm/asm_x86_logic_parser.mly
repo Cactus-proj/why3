@@ -7,9 +7,10 @@ let mk_term_lo d s e = { term_desc = d; term_loc = floc s e }
 %token LEFTPAR RIGHTPAR
 %token EQ NE LT GT LE GE
 %token NOT AND AAND OR AOR
+%token DOT
 %token IFF IMP
 %token LET IN
-%token IF THEN ELSE
+%token IF THEN ELSE EXISTS FORALL
 %token TRUE FALSE
 %token ADD SUB MUL DIV MOD NEG
 %token U
@@ -26,7 +27,7 @@ let mk_term_lo d s e = { term_desc = d; term_loc = floc s e }
 
 %right IN
 %nonassoc prec_no_else
-%nonassoc ELSE
+%nonassoc DOT ELSE
 %right    IFF IMP
 %right    OR AOR
 %right    AND AAND
@@ -71,11 +72,10 @@ term_desc:
 | NEG term %prec unary_minus           { Tneg $2 }
 | IF term THEN term %prec prec_no_else { Tif($2, $4, None) }
 | IF term THEN term ELSE term          { Tif($2, $4, Some $6) }
-| LET IDENT EQ term IN term
-    {
-      let loc = Loc.extract ($startpos($2), $endpos($2)) in
-      Tlet (($2, loc), $4, $6)
-    }
+| LET ident EQ term IN term            { Tlet ($2, $4, $6) }
+
+| quant nonempty_list (ident) DOT term
+    { Tqua ($1, $2, $4) }
 ;
 
 expr:
@@ -94,4 +94,14 @@ reg:
 | REG    {   $1                            }
 | REG BV { { $1 with reg_type = Rbitv $2 } }
 | REG U  { { $1 with reg_type = Ruint    } }
+;
+
+
+quant:
+| EXISTS { Dterm.DTexists }
+| FORALL { Dterm.DTforall}
+;
+
+ident:
+| IDENT { let loc = Loc.extract ($startpos($1), $endpos($1)) in ($1, loc)} 
 ;

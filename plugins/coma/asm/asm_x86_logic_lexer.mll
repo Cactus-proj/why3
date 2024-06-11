@@ -51,6 +51,7 @@ rule token = parse
   | space*  { token lexbuf }
   | '('  { LEFTPAR }
   | ')'  { RIGHTPAR }
+  | '.'  { DOT }
 
   | "="  { EQ }
   | "<>" { NE }
@@ -81,6 +82,9 @@ rule token = parse
   | "else"  { ELSE  }
   | "let"   { LET   }
   | "in"    { IN    } 
+  
+  | "forall" { FORALL }
+  | "exists" { EXISTS }
 
   | "[u]"
     { U }

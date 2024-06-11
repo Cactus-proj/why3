@@ -4,7 +4,7 @@
 .text
 
 .global f
-£
+
 f:
 #@ assume rdi   >  0
 #@ assume max_i >= sum 1 (rdi + 1)
