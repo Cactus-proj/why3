@@ -1,14 +1,16 @@
 %{
-(* open Why3 *)
 open Asm_x86_logic_syntax
+let floc s e = Loc.extract (s,e)
+let mk_term_lo d s e = { term_desc = d; term_loc = floc s e }
 %}
 
 %token LEFTPAR RIGHTPAR
 %token EQ NE LT GT LE GE
-%token NOT OR AND AOR AAND 
-%token IF THEN ELSE IN LET
-%token TRUE FALSE
+%token NOT AND AAND OR AOR
 %token IFF IMP
+%token LET IN
+%token IF THEN ELSE
+%token TRUE FALSE
 %token ADD SUB MUL DIV MOD NEG
 %token U
 %token EOF
@@ -16,72 +18,80 @@ open Asm_x86_logic_syntax
 %token <int>    INT
 %token <string> IDENT
 
-%token <Asm_x86_logic_syntax.reg> REG
+%token <Asm_x86_logic_syntax.reg>  REG
 %token <Asm_x86_logic_syntax.size> BV
 
 %start main
-%type <Asm_x86_logic_syntax.prop> main
+%type <Asm_x86_logic_syntax.term> main
 
 %right IN
 %nonassoc prec_no_else
 %nonassoc ELSE
-%right IFF IMP
-%right OR AOR
-%right AND AAND
+%right    IFF IMP
+%right    OR AOR
+%right    AND AAND
 %nonassoc NOT
-%left ADD SUB
-%left MUL DIV MOD
+%right    EQ NE LE LT GE GT
+%left     ADD SUB
+%left     MUL DIV MOD
 %nonassoc unary_minus
 
 %%
 
 main:
-| prop EOF { $1 }
+| term EOF        { $1 }
+;
 
-prop:
-| TRUE  { Ptrue  }
-| FALSE { Pfalse } 
-| LEFTPAR prop RIGHTPAR { $2 }
-| NOT prop        { Pnot $2 }
-| prop OR   prop  { Por  ($1, $3) }
-| prop AND  prop  { Pand ($1, $3) }
-| prop AOR  prop  { Pao  ($1, $3) }
-| prop AAND prop  { Paa  ($1, $3) }
-| prop IMP  prop  { Pimp ($1, $3) }
-| prop IFF  prop  { Piff ($1, $3) }
+term:
+| term_desc       { mk_term_lo $1 $startpos $endpos }
+;
 
-| IF prop THEN prop  %prec prec_no_else     
-    { Pcon($2, $4, None) }
-| IF prop THEN prop ELSE prop 
-    { Pcon($2, $4, Some $6) }
-
-| expr EQ expr { Peq ($1, $3) }
-| expr NE expr { Pne ($1, $3) }
-| expr LT expr { Plt ($1, $3) }
-| expr LE expr { Ple ($1, $3) }
-| expr GT expr { Pgt ($1, $3) }
-| expr GE expr { Pge ($1, $3) }
+term_desc:
+| TRUE            { Ttrue         }
+| FALSE           { Tfalse        }
+| expr            { $1            }
+| NOT term        { Tnot  $2      }
+| term AAND term  { Taa  ($1, $3) }
+| term AND  term  { Tand ($1, $3) }
+| term AOR  term  { Tao  ($1, $3) }
+| term IFF  term  { Tiff ($1, $3) }
+| term IMP  term  { Timp ($1, $3) }
+| term OR   term  { Tor  ($1, $3) }
+| term EQ   term  { Teq  ($1, $3) }
+| term GE   term  { Tge  ($1, $3) }
+| term GT   term  { Tgt  ($1, $3) }
+| term LE   term  { Tle  ($1, $3) }
+| term LT   term  { Tlt  ($1, $3) }
+| term NE   term  { Tne  ($1, $3) }
+| term ADD  term  { Tadd ($1, $3) }
+| term SUB  term  { Tsub ($1, $3) }
+| term MUL  term  { Tmul ($1, $3) }
+| term DIV  term  { Tdiv ($1, $3) }
+| term MOD  term  { Tmod ($1, $3) }
+| NEG term %prec unary_minus           { Tneg $2 }
+| IF term THEN term %prec prec_no_else { Tif($2, $4, None) }
+| IF term THEN term ELSE term          { Tif($2, $4, Some $6) }
+| LET IDENT EQ term IN term
+    {
+      let loc = Loc.extract ($startpos($2), $endpos($2)) in
+      Tlet (($2, loc), $4, $6)
+    }
+;
 
 expr:
-| arith         { $1 }
-| IDENT arith+  { Aapp ($1, $2) }
+| arith                       { $1 }
+| IDENT arith+                { Tapp ($1, List.map (fun e -> mk_term_lo e $startpos $endpos) $2) }
+;
 
 arith:
-| LEFTPAR expr RIGHTPAR        { $2 }
-| NEG arith %prec unary_minus  { Aneg $2 }
-| INT                          { Acst $1 }
-| IDENT                        { Avar $1 }
-| reg                          { Areg $1 }
-| arith ADD arith              { Aadd ($1, $3) }
-| arith MUL arith              { Asub ($1, $3) }
-| arith SUB arith              { Amul ($1, $3) }
-| arith DIV arith              { Adiv ($1, $3) }
-| arith MOD arith              { Amod ($1, $3) }
-| LET IDENT EQ arith IN arith  { let loc = Loc.extract ($startpos($2), $endpos($2))
- in Alet (($2, loc), $4, $6) }
-
+| LEFTPAR term_desc RIGHTPAR  { $2      }
+| INT                         { Tcst $1 }
+| IDENT                       { Tvar $1 }
+| reg                         { Treg $1 }
+;
 
 reg:
-| REG    { $1 }
+| REG    {   $1                            }
 | REG BV { { $1 with reg_type = Rbitv $2 } }
 | REG U  { { $1 with reg_type = Ruint    } }
+;

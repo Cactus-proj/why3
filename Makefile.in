@@ -480,6 +480,7 @@ install-data::
 	$(INSTALL_DATA) share/lang/why3c.lang $(DATADIR)/why3/lang/why3c.lang
 	$(INSTALL_DATA) share/lang/why3py.lang $(DATADIR)/why3/lang/why3py.lang
 	$(INSTALL_DATA) share/lang/coma.lang $(DATADIR)/why3/lang/coma.lang
+	$(INSTALL_DATA) share/lang/x86-64.lang $(DATADIR)/why3/lang/x86-64.lang
 
 ifeq (@enable_local@,yes)
 else

@@ -3,27 +3,23 @@
     .text
     .globl  isqrt
 
-
-## int isqrt(int n) {
-##   int c = 0, s = 1;
-##   while (s <= n) {
-##     c++;
-##     s += 2*c + 1;
-##   }
-##   return c;
-## }
-
 isqrt:
         xorq    %rax, %rax      # c dans %rax (car return c à la fin)
-        movq    $1, %rcx        # s dans %rcx (caller-save)
+        movq    $1,  %rcx       # s dans %rcx (caller-save)
+#@ assert rax[u] = 0
+#@ assert rax    = 0
         jmp     T1
 L1:     incq    %rax
         leaq    1(%rcx, %rax, 2), %rcx
-T1:     cmpq    %rdi, %rcx      # s <= n ?
+T1:
+#@ assert    0 <= rax[u]*rax[u] <= rdi[u]
+#@ invariant rcx[u] = (rax[u]+1) * (rax[u]+1)
+        cmpq    %rdi, %rcx      # s <= n ?
         jle     L1
+#@ assert rax[u] * rax[u] <= rdi[u] < (rax[u]+1)*(rax[u]+1)
         ret
 
-## int main() {
+
 ##   int n;
 ##   for (n = 0; n <= 20; n++)
 ##     printf("sqrt(%2d) = %2d\n", n, isqrt(n));
@@ -47,6 +43,7 @@ T1:     cmpq    %rdi, %rcx      # s <= n ?
 ##         popq    %rbx
 ##  ret
 ##
+
 ##         .data
 ## format:
 ##         .string "sqrt(%2d) = %2d\n"

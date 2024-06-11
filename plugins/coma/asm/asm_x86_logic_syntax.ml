@@ -9,40 +9,49 @@ type reg_interp =
   | Ruint
   | Rbitv of size
 
-type reg = { reg_name: string;
-             reg_type: reg_interp; }
+type reg = {
+  reg_name: string;
+  reg_type: reg_interp;
+}
 
-type arith =
-  | Acst of int
-  | Avar of string
-  | Areg of reg
-  | Aapp of string * arith list
-  | Aneg of arith
-  | Aadd of arith * arith
-  | Asub of arith * arith
-  | Amul of arith * arith
-  | Adiv of arith * arith
-  | Amod of arith * arith
-  | Alet of ident * arith * arith
+type term = {
+  term_desc: term_desc;
+  term_loc: Loc.position;
+}
 
-type prop =
-  | Ptrue
-  | Pfalse
-  | Pnot of prop
-  | Pand of prop  * prop
-  | Por  of prop  * prop
-  | Paa  of prop  * prop
-  | Pao  of prop  * prop
-  | Pimp of prop  * prop
-  | Piff of prop  * prop
-  | Pcon of prop  * prop * prop option
-  | Peq  of arith * arith
-  | Pne  of arith * arith
-  | Plt  of arith * arith
-  | Ple  of arith * arith
-  | Pgt  of arith * arith
-  | Pge  of arith * arith
+and term_desc =
+  | Tcst of int
+  | Treg of reg
+  | Tvar of string
+  | Tapp of string * term list
+  | Tneg of term
+  | Tadd of term * term
+  | Tsub of term * term
+  | Tmul of term * term
+  | Tdiv of term * term
+  | Tmod of term * term
 
+  | Tlet of ident * term * term
+
+  | Ttrue
+  | Tfalse
+  | Tnot of term
+  | Tand of term * term
+  | Tor  of term * term
+  | Taa  of term * term
+  | Tao  of term * term
+  | Timp of term * term
+  | Tiff of term * term
+  | Tif  of term * term * term option
+
+  | Teq  of term * term
+  | Tne  of term * term
+  | Tlt  of term * term
+  | Tle  of term * term
+  | Tgt  of term * term
+  | Tge  of term * term
+
+  (* | Tlet of ident * term * term *)
 
 
 open Ptree_helpers
@@ -59,72 +68,62 @@ let qimp = infix "->"
 let qequ = infix "<->"
 let qaa  = infix "&&"
 let qao  = infix "||"
-let qeq  = infix "="
-let qne  = infix "<>"
-let qlt  = infix "<"
-let qgt  = infix ">"
-let qle  = infix "<="
-let qge  = infix ">="
 let qadd = infix "+"
 let qsub = infix "-"
 let qmul = infix "*"
 let qdiv = infix "/"
 let qmod = infix "mod"
 
+let qeq  = ident (Ident.op_infix "=")
+let qne  = ident (Ident.op_infix "<>")
+let qlt  = ident (Ident.op_infix "<")
+let qgt  = ident (Ident.op_infix ">")
+let qle  = ident (Ident.op_infix "<=")
+let qge  = ident (Ident.op_infix ">=")
+
 let qsi = qualid ["to_int"]
 let qui = qualid ["to_uint"]
 
-
-let reg r =
-  let v = [tvar (qualid [r.reg_name])] in
-  let bv = tapp (qualid ["to_bv64"])   in
+let reg ?(loc=Loc.dummy_position) r =
+  let v = [tvar ~loc (qualid [r.reg_name])] in
+  let bv = tapp ~loc (qualid ["to_bv64"])   in
   match r.reg_type with
-  | Rint  _       -> tapp qsi v
-  | Ruint         -> tapp qui v
+  | Rint  _       -> tapp ~loc qsi v
+  | Ruint         -> tapp ~loc qui v
   | Rbitv All     -> bv v
-  | Rbitv Half    -> tapp (qualid ["C32";  "toSmall"]) [bv v]
-  | Rbitv Quarter -> tapp (qualid ["C16";  "toSmall"]) [bv v]
-  | Rbitv Lo      -> tapp (qualid ["C8";   "toSmall"]) [bv v]
-  | Rbitv Hi      -> tapp (qualid ["C816"; "toSmall"]) [bv v]
+  | Rbitv Half    -> tapp ~loc (qualid ["C32";  "toSmall"]) [bv v]
+  | Rbitv Quarter -> tapp ~loc (qualid ["C16";  "toSmall"]) [bv v]
+  | Rbitv Lo      -> tapp ~loc (qualid ["C8";   "toSmall"]) [bv v]
+  | Rbitv Hi      -> tapp ~loc (qualid ["C816"; "toSmall"]) [bv v]
 
-
-let rec arith = function
-  | Acst i        -> tconst i
-  | Areg r        -> reg r
-  | Aapp (f,  al) -> tapp (qualid [f]) (List.map arith al)
-  | Avar v        -> tvar (qualid [v])
-  | Aneg a        -> tapp qadd [arith a]
-  | Aadd (a1, a2) -> tapp qadd [arith a1; arith a2]
-  | Asub (a1, a2) -> tapp qsub [arith a1; arith a2]
-  | Amul (a1, a2) -> tapp qmul [arith a1; arith a2]
-  | Adiv (a1, a2) -> tapp qdiv [arith a1; arith a2]
-  | Amod (a1, a2) -> tapp qmod [arith a1; arith a2]
-  | Alet (i, a1, a2)-> assert false (* TODO *)
-
-let rec term = function
-  | Ptrue  -> ttrue
-  | Pfalse -> tfalse
-  | Pnot  p       -> tapp qnot [term  p]
-  | Peq  (a1, a2) -> tapp qeq  [arith a1; arith a2]
-  | Plt  (a1, a2) -> tapp qlt  [arith a1; arith a2]
-  | Ple  (a1, a2) -> tapp qle  [arith a1; arith a2]
-  | Pgt  (a1, a2) -> tapp qgt  [arith a1; arith a2]
-  | Pge  (a1, a2) -> tapp qge  [arith a1; arith a2]
-  | Pand (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTand, term p2))
-  | Por  (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTor, term p2))
-  | Paa  (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTand_asym, term p2))
-  | Pao  (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTor_asym, term p2))
-  | Pimp (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTimplies, term p2))
-  | Pcon (p1, p2, None) ->
-      pterm (Tif (term p1, term p2, ttrue))
-  | Pcon (p1, p2, Some p3) ->
-      pterm (Tif (term p1, term p2, term p3))
-  | Pne  (a1, a2) ->
-      pterm (Tnot (tapp qeq [arith a1; arith a2]))
-  | Piff (p1, p2) ->
-      pterm (Tbinop (term p1, Dterm.DTiff, term p2))
+let rec term t =
+  let loc = t.term_loc in
+  match t.term_desc with
+  | Ttrue         -> pterm ~loc Ptree.Ttrue
+  | Tfalse        -> pterm ~loc Ptree.Tfalse
+  | Treg  r       -> reg ~loc r
+  | Tcst  i       -> tconst ~loc i
+  | Tapp (f,  al) -> tapp  ~loc (qualid [f]) (List.map term al)
+  | Tvar  v       -> tvar  ~loc (qualid [v])
+  | Tneg  a       -> tapp  ~loc  qadd   [term a]
+  | Tadd (t1, t2) -> tapp  ~loc  qadd   [term t1; term t2]
+  | Tsub (t1, t2) -> tapp  ~loc  qsub   [term t1; term t2]
+  | Tmul (t1, t2) -> tapp  ~loc  qmul   [term t1; term t2]
+  | Tdiv (t1, t2) -> tapp  ~loc  qdiv   [term t1; term t2]
+  | Tmod (t1, t2) -> tapp  ~loc  qmod   [term t1; term t2]
+  | Tnot  t       -> tapp  ~loc  qnot   [term  t]
+  | Teq  (t1, t2) -> pterm ~loc (Tinfix (term t1, qeq, term t2))
+  | Tlt  (t1, t2) -> pterm ~loc (Tinfix (term t1, qlt, term t2))
+  | Tle  (t1, t2) -> pterm ~loc (Tinfix (term t1, qle, term t2))
+  | Tgt  (t1, t2) -> pterm ~loc (Tinfix (term t1, qgt, term t2))
+  | Tge  (t1, t2) -> pterm ~loc (Tinfix (term t1, qge, term t2))
+  | Tand (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTand,      term t2))
+  | Tor  (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTor,       term t2))
+  | Taa  (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTand_asym, term t2))
+  | Tao  (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTor_asym,  term t2))
+  | Timp (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTimplies,  term t2))
+  | Tiff (t1, t2) -> pterm ~loc (Tbinop (term t1, Dterm.DTiff,      term t2))
+  | Tne  (t1, t2) -> pterm ~loc (Tnot   (tapp (Qident qeq) [term t1; term t2]))
+  | Tif  (t1, t2, None)    -> pterm ~loc (Tif (term t1, term t2, ttrue))
+  | Tif  (t1, t2, Some p3) -> pterm ~loc (Tif (term t1, term t2, term p3))
+  | Tlet (i, t1, t2)      -> assert false (* TODO *)

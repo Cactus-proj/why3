@@ -1,0 +1,27 @@
+let the'main [] &rax &rbx &rcx &rdx &rsi &rdi &rbp &rsp &r8 &r9 &r10 &r11 &r12 &r13 &r14 &r15 &flags (out 
+       []) =
+         (! isqrt
+         [ isqrt [] =
+           [ &rax   <- fst (xor_r_r rax rax)
+           | &flags <- snd (xor_r_r rax rax) ]
+           [ &rcx   <- mov_s 1 ]
+           {to_uint rax = 0}
+           {to_int rax = 0}
+           T1]
+         [ T1 [] =
+           {0 <= (to_uint rax - to_uint rax) /\
+            (to_uint rax - to_uint rax) <= to_uint rdi}
+           {to_uint rcx = ((to_uint rax + 1) - (to_uint rax + 1))}
+           (!
+           [ &flags <- cmp_r_r rcx rdi ]
+           if {if condition_le flags then True else False} L1 dummy)
+         | L1 [] =
+           [ &rax   <- fst (inc_r rax)
+           | &flags <- snd (inc_r rax) ]
+           [ &rcx   <- lea 1 rcx rax 2 ]
+           T1]
+         [ dummy [] =
+           {(to_uint rax - to_uint rax) <= to_uint rdi /\
+            to_uint rdi < ((to_uint rax + 1) - (to_uint rax + 1))}
+           out1])
+         [ out1 [] = (! out)]

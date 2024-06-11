@@ -95,9 +95,10 @@ module X86
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
     requires { -0x8000_0000 < n <= 0x7FFF_FFFF }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
+    ensures  { let r = n + to_uint x + to_uint y * m in (* FIXED: signed? *)
+               uint_bounds r -> to_uint z = r }
     ensures  { let r = n + to_int x + to_int y * m in (* FIXED: signed? *)
-               uint_bounds r -> to_uint z = r
-               /\ int_bounds r -> to_int z = r}
+               int_bounds r  -> to_int  z = r }
 
   (* INC *)
 
@@ -106,7 +107,7 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x + 1 in
               uint_bounds n -> to_uint y = n }
-    ensures { to_bv64 y = BV64.add (to_bv64 x) BV64.one } 
+    ensures { to_bv64 y = BV64.add (to_bv64 x) BV64.one }
 
   (* DEC *)
 
@@ -115,7 +116,7 @@ module X86
               int_bounds n -> to_int y = n }
     ensures { let n = to_uint x - 1 in
               uint_bounds n -> to_uint y = n }
-    ensures { to_bv64 y = BV64.sub (to_bv64 x) BV64.one } 
+    ensures { to_bv64 y = BV64.sub (to_bv64 x) BV64.one }
 
 
   (* NEG *)
@@ -123,7 +124,7 @@ module X86
   val function neg_r (x: reg64) : (y: reg64, f:flags)
     ensures { let n = - (to_int x)  in
               int_bounds n -> to_int y = n }
-    ensures { to_bv64 y = BV64.neg (to_bv64 x) } 
+    ensures { to_bv64 y = BV64.neg (to_bv64 x) }
 
 
 
@@ -214,8 +215,8 @@ module X86
     ensures { condition_ne f <-> to_int  x - i <> 0 } *)
 
   (* IMUL *)
- 
-  
+
+
   (* XOR *)
   val function xor_r_r (x y: reg64): (z:reg64, f:flags)
     ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
@@ -250,7 +251,7 @@ module X86
 
   val function and_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
-    
+
     (*ensures { condition_a  f <-> to_uint z >  0 }
     ensures { condition_ae f <-> to_uint z >= 0 }
     ensures { condition_b  f <-> to_uint z <  0 }
@@ -336,10 +337,12 @@ module X86
 
   val function mov_r_r (src: reg64) : (dst : reg64)
     ensures  { dst = src }
-  
+
   val function mov_r_i (src: int) : (dst : reg64)
-    ensures { (-0x8000_0000 <= src <= -0x7FFF_FFFF)
-              -> ( to_int dst = src ) } (* TODO : INTERP TO_UINT *)
+    ensures { (-0x8000_0000 <= src <= 0x7FFF_FFFF) ->
+              to_int dst = src  } (* 32 sitgned bit *)
+    ensures { 0 <= src <= 0xFFFF_FFFF ->
+              to_uint dst = src  } (* TODO : INTERP TO_UINT *)
 
 
 end
