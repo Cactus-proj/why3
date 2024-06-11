@@ -4,19 +4,19 @@
 .text
 
 .global f
-
+£
 f:
 #@ assume rdi   >  0
 #@ assume max_i >= sum 1 (rdi + 1)
         movq    $0, %rax
         mov   %rdi, %rcx
 .L2:
-/*@ invariant 0 < rdi
-           /\     rdi <= rcx
-           /\ rax    = sum (rdi + 1) (rcx + 1)
-           /\ max_i >= sum  rdi      (rcx + 1)
-           /\ max_i >= sum  1        (rcx + 1)
-  */
+#@ invariant 0 < rdi
+#@ invariant     rdi <= rcx
+#@ invariant rax    = sum (rdi + 1) (rcx + 1)
+#@ invariant max_i >= sum  rdi      (rcx + 1)
+#@ invariant max_i >= sum  1        (rcx + 1)
+
         addq    %rdi, %rax
         subq    $1,   %rdi
         jne     .L2

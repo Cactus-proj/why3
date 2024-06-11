@@ -6,7 +6,7 @@ open Asm_x86_logic_syntax
 %token LEFTPAR RIGHTPAR
 %token EQ NE LT GT LE GE
 %token NOT OR AND AOR AAND 
-%token IF THEN ELSE
+%token IF THEN ELSE IN LET
 %token TRUE FALSE
 %token IFF IMP
 %token ADD SUB MUL DIV MOD NEG
@@ -22,6 +22,7 @@ open Asm_x86_logic_syntax
 %start main
 %type <Asm_x86_logic_syntax.prop> main
 
+%right IN
 %nonassoc prec_no_else
 %nonassoc ELSE
 %right IFF IMP
@@ -66,16 +67,18 @@ expr:
 | IDENT arith+  { Aapp ($1, $2) }
 
 arith:
-| LEFTPAR expr RIGHTPAR       { $2 }
-| NEG arith %prec unary_minus { Aneg $2 }
-| INT                         { Acst $1 }
-| IDENT                       { Avar $1 }
-| reg                         { Areg $1 }
-| arith ADD arith             { Aadd ($1, $3) }
-| arith MUL arith             { Asub ($1, $3) }
-| arith SUB arith             { Amul ($1, $3) }
-| arith DIV arith             { Adiv ($1, $3) }
-| arith MOD arith             { Amod ($1, $3) }
+| LEFTPAR expr RIGHTPAR        { $2 }
+| NEG arith %prec unary_minus  { Aneg $2 }
+| INT                          { Acst $1 }
+| IDENT                        { Avar $1 }
+| reg                          { Areg $1 }
+| arith ADD arith              { Aadd ($1, $3) }
+| arith MUL arith              { Asub ($1, $3) }
+| arith SUB arith              { Amul ($1, $3) }
+| arith DIV arith              { Adiv ($1, $3) }
+| arith MOD arith              { Amod ($1, $3) }
+| LET IDENT EQ arith IN arith  { let loc = Loc.extract ($startpos($2), $endpos($2))
+ in Alet (($2, loc), $4, $6) }
 
 
 reg:

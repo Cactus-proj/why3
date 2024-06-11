@@ -8,18 +8,8 @@
 
   let assertion_buffer = Buffer.create 1024
 
-  let char_to_int = function
-    | '0' -> 0
-    | '1' -> 1
-    | '2' -> 2
-    | '3' -> 3
-    | '4' -> 4
-    | '5' -> 5
-    | '6' -> 6
-    | '7' -> 7
-    | '8' -> 8
-    | '9' -> 9
-    |  _  -> assert false
+  let char_to_int c = 
+    Char.code c - Char.code '0'
 
 
   let letter_to_size l loc =

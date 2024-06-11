@@ -1,5 +1,9 @@
 open Asm_x86_syntax
 open Why3
+open Asm_model
+
+
+
 
 let labels = Hashtbl.create 16
 
@@ -103,10 +107,10 @@ let check_instr i loc =
     | Dec  (s, o)
     | Not  (s, o)
     | Neg  (s, o) 
-    | Imul (s, o, None, None) -> 
+    | Imul (s, o, None, None) ->
             verify_d s o loc
-    | Lea (s, o1, o2) -> 
-            verify_lea s o1 o2 loc; 
+    | Lea (s, o1, o2) ->
+            verify_lea s o1 o2 loc;
     | Sal (s, o1, o2)
     | Sar (s, o1, o2)
     | Shr (s, o1, o2) ->
@@ -133,22 +137,43 @@ let check_text_instr ti =
   | Tdir d        -> check_dir_instr d
   | _ -> ()
 
+ let trans l = 
+   let rec aux l acc =
+     match l, acc with 
+     | [], _ -> List.rev acc
+     | e::ll, [] -> aux ll (e::[])
+     | {text_instr_desc=Tlogic Linvariant s; text_instr_loc=loc}::ll, _ -> 
+        aux ll ({text_instr_desc = Tlogic (Lassert s); text_instr_loc=loc}::acc)
+     | _-> assert false
+   in
+   aux l []
+
+let rec filter_map_foldright  til acc acc2=
+match til with 
+| {text_instr_desc = Tlogic (Linvariant i); _} as first :: sl
+   -> filter_map_foldright sl (first :: acc) acc2
+| e :: sl -> filter_map_foldright sl [] (((trans acc)@ [e]):: acc2)
+| [] -> List.flatten acc2 |> List.rev
+
+
 let check_data_instr di =
   match di.data_instr_desc with
   | Ddecl (_, dil) -> List.iter check_dir_instr dil
 
 let check_section s =
   match s with
-  | Stext til -> List.iter check_text_instr til
-  | Sdata dil -> List.iter check_data_instr dil
+  | Stext til -> Stext (filter_map_foldright til [] [])
+  | Sdata dil -> List.iter check_data_instr dil; s
 
 
 let check _ast = 
-  List.iter check_section _ast;
+  let typed = List.map check_section _ast in
   Hashtbl.iter 
   (fun a b -> 
     let loc = snd a in
 (*     let msg = Printf.sprintf "Undifned reference to label: %s" (fst a) in *)
     if not b then 
     Loc.errorm ~loc "Undefined reference."
-  ) labels 
+  ) labels ;
+  PP.print_file typed;
+  typed

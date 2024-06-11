@@ -410,10 +410,10 @@ module Model = struct
         Mins("lea", Some r2.register_name, false, l)
     | Mov(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name] in
-        Mins("mov_r", Some r2.register_name, false, l)
+        Mins("mov_r_r", Some r2.register_name, false, l)
     | Mov(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOimm n] in
-        Mins("mov_s", Some r2.register_name, false, l)
+        Mins("mov_r_i", Some r2.register_name, false, l)
     | Movs(_, _, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
         Mins("movs", Some r2.register_name, false, l)

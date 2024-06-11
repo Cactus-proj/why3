@@ -132,7 +132,7 @@ let read_channel_asm env path file c =
   let uses = uses @ [u8; u8'; u16; u32] in
   Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
-  let () = Asm_x86_typing.check ast in
+  let ast = Asm_x86_typing.check ast in
   if Debug.test_flag Typing.debug_type_only  then Mstr.empty else
   let asmc, entry = Asm_x862asm.transl ast in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;

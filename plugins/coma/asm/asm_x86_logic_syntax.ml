@@ -1,5 +1,7 @@
 open Why3
 
+type ident = string * Loc.position
+
 type size = All | Half | Quarter | Lo | Hi
 
 type reg_interp =
@@ -21,6 +23,7 @@ type arith =
   | Amul of arith * arith
   | Adiv of arith * arith
   | Amod of arith * arith
+  | Alet of ident * arith * arith
 
 type prop =
   | Ptrue
@@ -96,6 +99,7 @@ let rec arith = function
   | Amul (a1, a2) -> tapp qmul [arith a1; arith a2]
   | Adiv (a1, a2) -> tapp qdiv [arith a1; arith a2]
   | Amod (a1, a2) -> tapp qmod [arith a1; arith a2]
+  | Alet (i, a1, a2)-> assert false (* TODO *)
 
 let rec term = function
   | Ptrue  -> ttrue
