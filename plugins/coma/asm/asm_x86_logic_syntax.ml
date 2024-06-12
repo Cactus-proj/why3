@@ -54,6 +54,11 @@ and term_desc =
 
   (* | Tlet of ident * term * term *)
 
+type label = string
+
+type entry =
+  | Label of label
+  | Term  of term
 
 open Ptree_helpers
 
@@ -88,14 +93,19 @@ let qui = qualid ["to_uint"]
 let reg ?(loc=Loc.dummy_position) r =
   let v = [tvar ~loc (qualid [r.reg_name])] in
   let bv = tapp ~loc (qualid ["to_bv64"])   in
+  let bv_size size = tapp ~loc (qualid [size;  "toSmall"]) [bv v] in
   match r.reg_type with
-  | Rint  _       -> tapp ~loc qsi v
+  | Rint  All     -> tapp ~loc qsi v
+  | Rint  Half    -> tapp ~loc qsi [bv_size "C32" ]
+  | Rint  Quarter -> tapp ~loc qsi [bv_size "C16" ]
+  | Rint  Lo      -> tapp ~loc qsi [bv_size "C8"  ]
+  | Rint  Hi      -> tapp ~loc qsi [bv_size "C816"]
   | Ruint         -> tapp ~loc qui v
   | Rbitv All     -> bv v
-  | Rbitv Half    -> tapp ~loc (qualid ["C32";  "toSmall"]) [bv v]
-  | Rbitv Quarter -> tapp ~loc (qualid ["C16";  "toSmall"]) [bv v]
-  | Rbitv Lo      -> tapp ~loc (qualid ["C8";   "toSmall"]) [bv v]
-  | Rbitv Hi      -> tapp ~loc (qualid ["C816"; "toSmall"]) [bv v]
+  | Rbitv Half    -> bv_size "C32"
+  | Rbitv Quarter -> bv_size "C16"
+  | Rbitv Lo      -> bv_size "C8"
+  | Rbitv Hi      -> bv_size "C816"
 
 let rec term t =
   let loc = t.term_loc in
@@ -114,6 +124,7 @@ let rec term t =
   | Tmod (t1, t2)    -> tapp  ~loc  qmod   [term t1; term t2]
   | Tnot  t          -> tapp  ~loc  qnot   [term  t]
   | Teq  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qeq, term t2))
+  | Tat  (t, i)      -> pterm ~loc (Tat    (term t, i))
   | Tlt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qlt, term t2))
   | Tle  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qle, term t2))
   | Tgt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qgt, term t2))
@@ -125,12 +136,10 @@ let rec term t =
   | Timp (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTimplies,  term t2))
   | Tiff (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTiff,      term t2))
   | Tne  (t1, t2)    -> pterm ~loc (Tnot   (tapp (Qident qeq) [term t1; term t2]))
-  | Tlet (i, t1, t2) -> pterm ~loc (Tlet (i, term t1, term t2))
+  | Tlet (i, t1, t2) -> pterm ~loc (Tlet   (i, term t1, term t2))
+  | Tqua (q, il, t)  ->
+      let bl = List.map Ptree.(fun i -> i.id_loc, Some i, false, None) il in
+      pterm ~loc (Tquant (q, bl, [], term t))
   | Tif  (t1, t2, None)    -> pterm ~loc (Tif (term t1, term t2, ttrue))
   | Tif  (t1, t2, Some p3) -> pterm ~loc (Tif (term t1, term t2, term p3))
-  | Tqua (q, il, t)  ->
-      let open Ptree in
-      let bl = List.map (fun i -> i.id_loc, Some i, false, None) il in
-      pterm ~loc (Tquant (q, bl, [], term t))
-  | Tat  (t, i)      -> pterm ~loc (Tat (term t, i)) 
   |_ -> assert false

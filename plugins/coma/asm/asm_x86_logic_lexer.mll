@@ -9,7 +9,7 @@
     | 'l' -> 32
     | 'w' -> 16
     | 'b' -> 8
-    | _   -> assert false 
+    | _   -> assert false
 }
 
 (* Alphanumeric *)
@@ -59,85 +59,69 @@ let size = ['b' 'w' 'l' 'q']
 rule token = parse
   | '\n'    { new_line lexbuf; token lexbuf }
   | space*  { token lexbuf }
-  | '('  { LEFTPAR }
-  | ')'  { RIGHTPAR }
-  | '.'  { DOT }
-  | '['  { LBRACK }
-  | ']'  { RBRACK }
+  | '('                    { LEFTPAR  }
+  | ')'                    { RIGHTPAR }
+  | '.'                    { DOT      }
+  | '['                    { LBRACK   }
+  | ']'                    { RBRACK   }
+  | "="                    { EQ    }
+  | "<>"                   { NE    }
+  | "<"                    { LT    }
+  | ">"                    { GT    }
+  | "<="                   { LE    }
+  | ">="                   { GE    }
+  | "not"                  { NOT   }
+  | "\\/"                  { OR    }
+  | "/\\"                  { AND   }
+  | "&&"                   { AAND  }
+  | "||"                   { AOR   }
+  | "->"                   { IMP   }
+  | "<->"                  { IFF   }
+  | "+"                    { ADD   }
+  | "-"                    { SUB   }
+  | "*"                    { MUL   }
+  | "/"                    { DIV   }
+  | "%"                    { MOD   }
+  | "~"                    { NEG   }
 
-  | "="  { EQ }
-  | "<>" { NE }
-  | "<"  { LT }
-  | ">"  { GT }
-  | "<=" { LE }
-  | ">=" { GE }
-  | "not" { NOT }
+  | "true"                 { TRUE  }
+  | "false"                { FALSE }
+  | "if"                   { IF    }
+  | "then"                 { THEN  }
+  | "else"                 { ELSE  }
+  | "let"                  { LET   }
+  | "in"                   { IN    }
+  | "forall"               { FORALL }
+  | "exists"               { EXISTS }
+  | "mem"                  { MEM }
+  | size as s              { SIZE (letter_to_size s) }
 
-  | "\\/" { OR }
-  | "/\\" { AND }
-  | "&&"  { AAND }
-  | "||"  { AOR }
-  | "->"  { IMP }
-  | "<->" { IFF }
+  | "[:]"
+  | "[64:]" | "[64:0]"     { BV All }
+  | "[32:]" | "[32:0]"     { BV Half }
+  | "[16:]" | "[16:0]"     { BV Quarter }
+  | "[8:]"  | "[8:0]"      { BV Lo }
+  | "[16:8]"               { BV Hi }
+  | "[u]"                  { U }
 
-  | "+" { ADD }
-  | "-" { SUB }
-  | "*" { MUL }
-  | "/" { DIV }
-  | "%" { MOD }
-  | "~" { NEG }
 
-  | "true"  { TRUE  }
-  | "false" { FALSE }
-  | "if"    { IF    }
-  | "then"  { THEN  }
-  | "else"  { ELSE  }
-  | "let"   { LET   }
-  | "in"    { IN    } 
-  
-  | "forall" { FORALL }
-  | "exists" { EXISTS }
+  | '@' | "at"                       { AT }
+  | "label" space+ ([^ '\n']* as s)  { LABEL s }
 
-  | '@' 
-  | "at"     { AT }
 
-  | "mem"     { MEM }
-  | size as s { SIZE (letter_to_size s) }
+  | register64name  as r   { REG { reg_name = r; reg_type = Rint All } }
+  | register32name  as r   { REG { reg_name = r; reg_type = Rint Half } }
+  | register16name  as r   { REG { reg_name = r; reg_type = Rint Quarter } }
+  | register8name_l as r   { REG { reg_name = r; reg_type = Rint Lo } }
+  | register8name_h as r   { REG { reg_name = r; reg_type = Rint Hi } }
 
-  | "[u]"
-    { U }
+  | ident   as i   { IDENT i }
+  | integer as i   { INT (int_of_string i) }
 
-  | "[32:]"
-    { BV Half }
-  | "[16:]"
-    { BV Quarter }
-  | "[8:]"
-    { BV Lo }
-  | "[16:8]"
-    { BV Hi }
-
-  | register64name as r
-    { REG { reg_name = r; reg_type = Rint All } }
-  | register32name as r
-    { REG { reg_name = r; reg_type = Rint Half } }
-  | register16name as r
-    { REG { reg_name = r; reg_type = Rint Quarter } }
-  | register8name_l as r
-    { REG { reg_name = r; reg_type = Rint Lo } }
-  | register8name_h as r
-    { REG { reg_name = r; reg_type = Rint Hi } }
-
-  | ident as i
-    { IDENT i }
-
-  | integer as i
-    { INT (int_of_string i) }
-
-  | eof     { EOF }
-  |  _ as c { failwith "TODO" }
+  | eof            { EOF }
+  |  _ as c        { failwith (Format.sprintf "TODO: not reco char %c" c) }
 
 {
-
   let () = Exn_printer.register (fun fmt exn -> match exn with
   | Asm_x86_logic_parser.Error ->
       Loc.errorm "Syntax error in x86 logic proposition: TODO add loc"
@@ -151,5 +135,4 @@ rule token = parse
       Asm_x86_logic_parser.Error as e ->
       raise (Loc.Located
                (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
-
 }

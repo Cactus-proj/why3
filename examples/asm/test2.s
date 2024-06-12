@@ -16,7 +16,7 @@ T1:
 #@ invariant rcx[u] = (rax[u]+1) * (rax[u]+1)
         cmpq    %rdi, %rcx      # s <= n ?
         jle     L1
-#@ assert rax[u] * rax[u] <= rdi[u] < (rax[u]+1)*(rax[u]+1)
+#@ assert let a = rax[u] in a * a <= rdi[u] < (a+1)*(a+1)
         ret
 
 

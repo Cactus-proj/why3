@@ -6,6 +6,7 @@ Stage Ewen
     + [x] problème: on doit sauter une ligne entre les uses
     + [x] problème: correction syntaxe assume
   - [ ] type_checker `x86`
+  - [ ] enregitrement des exceptions levées par les parser `x86` et `x86 logic`
   - [ ] modélisation logique `WhyML` des instructions `x86`
        (fichier `./stdlib/mach/asm.mlw`)
     + [ ] MUL
@@ -14,13 +15,13 @@ Stage Ewen
     + [~] MOV
   - [X] fusion des invariants successifs
   - [x] définir une syntaxe pour la spécification en `x86`
-    + [ ] syntaxe pour les overflows
+    + [ ] syntaxe pour les overflows ?
   - [x] factoriser `f` et `last` dans `Asm_cfg2coma`
   - [x] x86 logic language
     + [X] ajouter la construction `let x = e1 in e2` dans `Arith`
           `Alet of ident * arith * arith`
-    + [X] ajouter for_all 
-    + [X] ajouter exist
+    + [X] ajouter `for_all`
+    + [X] ajouter `exists`
     + [ ] faire des exemples simple pour tester toutes les constructions
           de l'AST
     + [ ] fonction `model`

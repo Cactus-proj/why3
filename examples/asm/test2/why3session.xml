@@ -19,27 +19,30 @@
    <proof prover="3" obsolete="true"><result status="valid" time="0.052637" steps="726"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.1">
-   <proof prover="3" obsolete="true"><result status="valid" time="0.025109" steps="134"/></proof>
+   <proof prover="3" obsolete="true"><result status="valid" time="0.011531" steps="52"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.2">
-   <proof prover="2" obsolete="true"><result status="valid" time="0.017815" steps="59222"/></proof>
+   <proof prover="3" obsolete="true"><result status="valid" time="0.025109" steps="134"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.3">
-   <proof prover="0" obsolete="true"><result status="valid" time="0.028441" steps="18917"/></proof>
+   <proof prover="2" obsolete="true"><result status="valid" time="0.017815" steps="59222"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.4">
+   <proof prover="0" obsolete="true"><result status="valid" time="0.028441" steps="18917"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.5">
    <proof prover="0" obsolete="true"><result status="timeout" time="5.000000" steps="5141570"/></proof>
    <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="7126222"/></proof>
    <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="9846973"/></proof>
    <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="94709"/></proof>
    </goal>
-   <goal name="vc_the&#39;main.0.5">
+   <goal name="vc_the&#39;main.0.6">
    <proof prover="0" obsolete="true"><result status="timeout" time="5.000000" steps="2009811"/></proof>
    <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="6395633"/></proof>
    <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="8799048"/></proof>
    <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="87778"/></proof>
    </goal>
-   <goal name="vc_the&#39;main.0.6">
+   <goal name="vc_the&#39;main.0.7">
    <proof prover="0" obsolete="true"><result status="timeout" time="5.000000" steps="4236002"/></proof>
    <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="6727217"/></proof>
    <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="5915710"/></proof>
