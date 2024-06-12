@@ -17,10 +17,10 @@ Stage Ewen
     + [ ] syntaxe pour les overflows
   - [x] factoriser `f` et `last` dans `Asm_cfg2coma`
   - [x] x86 logic language
-    + [~] ajouter la construction `let x = e1 in e2` dans `Arith`
+    + [X] ajouter la construction `let x = e1 in e2` dans `Arith`
           `Alet of ident * arith * arith`
-    + [ ] ajouter for_all 
-    + [ ] ajouter exist
+    + [X] ajouter for_all 
+    + [X] ajouter exist
     + [ ] faire des exemples simple pour tester toutes les constructions
           de l'AST
     + [ ] fonction `model`

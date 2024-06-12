@@ -2,6 +2,14 @@
   open Why3
   open Lexing
   open Asm_x86_logic_parser
+
+  let letter_to_size l =
+    match l with
+    | 'q' -> 64
+    | 'l' -> 32
+    | 'w' -> 16
+    | 'b' -> 8
+    | _   -> assert false 
 }
 
 (* Alphanumeric *)
@@ -46,12 +54,16 @@ let register8name_l = "al"   | "bl"   | "cl"   | "dl"
 
 let register8name_h = "ah" | "bh" | "ch" | "dh"
 
+let size = ['b' 'w' 'l' 'q']
+
 rule token = parse
   | '\n'    { new_line lexbuf; token lexbuf }
   | space*  { token lexbuf }
   | '('  { LEFTPAR }
   | ')'  { RIGHTPAR }
   | '.'  { DOT }
+  | '['  { LBRACK }
+  | ']'  { RBRACK }
 
   | "="  { EQ }
   | "<>" { NE }
@@ -85,6 +97,12 @@ rule token = parse
   
   | "forall" { FORALL }
   | "exists" { EXISTS }
+
+  | '@' 
+  | "at"     { AT }
+
+  | "mem"     { MEM }
+  | size as s { SIZE (letter_to_size s) }
 
   | "[u]"
     { U }

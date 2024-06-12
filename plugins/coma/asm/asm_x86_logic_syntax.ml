@@ -21,6 +21,7 @@ and term_desc =
   | Tcst of int
   | Treg of reg
   | Tvar of string
+  | Tmea of term * int
   | Tapp of string * term list
   | Tneg of term
   | Tadd of term * term
@@ -31,6 +32,7 @@ and term_desc =
 
   | Tlet of Ptree.ident * term * term
   | Tqua of Dterm.dquant * Ptree.ident list * term
+  | Tat  of term * Ptree.ident
 
   | Ttrue
   | Tfalse
@@ -130,3 +132,5 @@ let rec term t =
       let open Ptree in
       let bl = List.map (fun i -> i.id_loc, Some i, false, None) il in
       pterm ~loc (Tquant (q, bl, [], term t))
+  | Tat  (t, i)      -> pterm ~loc (Tat (term t, i)) 
+  |_ -> assert false

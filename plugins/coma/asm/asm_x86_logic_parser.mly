@@ -8,17 +8,18 @@ let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }
 %token LEFTPAR RIGHTPAR
 %token EQ NE LT GT LE GE
 %token NOT AND AAND OR AOR
-%token DOT
+%token DOT LBRACK RBRACK
+%token MEM
 %token IFF IMP
-%token LET IN
+%token LET IN AT
 %token IF THEN ELSE EXISTS FORALL
 %token TRUE FALSE
 %token ADD SUB MUL DIV MOD NEG
 %token U
 %token EOF
 
-%token <int>    INT
-%token <string> IDENT
+%token <int>    INT SIZE
+%token <string> IDENT 
 
 %token <Asm_x86_logic_syntax.reg>  REG
 %token <Asm_x86_logic_syntax.size> BV
@@ -34,6 +35,7 @@ let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }
 %right    AND AAND
 %nonassoc NOT
 %right    EQ NE LE LT GE GT
+%nonassoc AT
 %left     ADD SUB
 %left     MUL DIV MOD
 %nonassoc unary_minus
@@ -75,6 +77,7 @@ term_desc:
 | IF term THEN term ELSE term          { Tif($2, $4, Some $6) }
 | LET ident EQ term IN term            { Tlet ($2, $4, $6) }
 | quant ident+ DOT term                { Tqua ($1, $2, $4) }
+| term AT ident                        { Tat  ($1, $3) }
 ;
 
 expr:
@@ -87,6 +90,7 @@ arith:
 | INT                         { Tcst $1 }
 | IDENT                       { Tvar $1 }
 | reg                         { Treg $1 }
+| MEM LBRACK term RBRACK SIZE { Tmea ($3, $5) }
 ;
 
 reg:
