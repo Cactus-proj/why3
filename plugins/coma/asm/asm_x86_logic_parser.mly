@@ -2,6 +2,7 @@
 open Asm_x86_logic_syntax
 let floc s e = Loc.extract (s,e)
 let mk_term_lo d s e = { term_desc = d; term_loc = floc s e }
+let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }
 %}
 
 %token LEFTPAR RIGHTPAR
@@ -73,9 +74,7 @@ term_desc:
 | IF term THEN term %prec prec_no_else { Tif($2, $4, None) }
 | IF term THEN term ELSE term          { Tif($2, $4, Some $6) }
 | LET ident EQ term IN term            { Tlet ($2, $4, $6) }
-
-| quant nonempty_list (ident) DOT term
-    { Tqua ($1, $2, $4) }
+| quant ident+ DOT term                { Tqua ($1, $2, $4) }
 ;
 
 expr:
@@ -97,11 +96,11 @@ reg:
 ;
 
 
-quant:
+%inline quant:
 | EXISTS { Dterm.DTexists }
-| FORALL { Dterm.DTforall}
+| FORALL { Dterm.DTforall }
 ;
 
 ident:
-| IDENT { let loc = Loc.extract ($startpos($1), $endpos($1)) in ($1, loc)} 
+| IDENT  { mk_id $1 $startpos $endpos }
 ;
