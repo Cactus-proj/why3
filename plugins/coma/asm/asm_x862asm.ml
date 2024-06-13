@@ -20,14 +20,12 @@ let transl (asm: section list) =
     | Tlogic l ->
         let n = lab () in
         let s = match l with
-          | Asm_model.Lassert _ -> "assert"
-          | Asm_model.Lassume _ -> "assume"
+          | Asm_model.Lhavoc     _ -> "havoc"
+          | Asm_model.Lassert    _ -> "assert"
+          | Asm_model.Lassume    _ -> "assume"
           | Asm_model.Linvariant _ -> "invariant" in
-        (* let b = Format.sprintf "%s'%d" s n in *)
         let e = Format.sprintf "'after_%s%d" s n in
-        (* let lb = b, t.text_instr_loc in *)
         let le = e, t.text_instr_loc in
-        (* [Alabel lb; *)
         [Ainstr t ; Alabel le]
     | _ -> [] in
   let section = function

@@ -4,9 +4,11 @@
 <why3session shape_version="6">
 <prover id="0" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="1" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
-<file format="whyml" proved="true">
+<prover id="2" name="CVC4" version="1.8" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="CVC5" version="1.1.1" timelimit="5" steplimit="0" memlimit="1000"/>
+<file format="whyml">
 <path name=".."/><path name="asm.mlw"/>
-<theory name="X86" proved="true">
+<theory name="X86">
  <goal name="zero64&#39;vc" expl="VC for zero64" proved="true">
  <proof prover="0" timelimit="5"><result status="valid" time="0.017809" steps="7"/></proof>
  </goal>
@@ -21,39 +23,54 @@
    <proof prover="0"><result status="valid" time="0.007538" steps="18"/></proof>
    </goal>
    <goal name="suml.0.1" expl="recursive case" proved="true">
-   <proof prover="0"><result status="valid" time="0.023777" steps="320"/></proof>
+   <proof prover="0"><result status="valid" time="0.023777" steps="327"/></proof>
    </goal>
   </transf>
   </goal>
  </transf>
  </goal>
-</theory>
-<theory name="Test" proved="true">
- <goal name="test1&#39;vc" expl="VC for test1" proved="true">
- <proof prover="1"><result status="valid" time="0.045959" steps="86660"/></proof>
+ <goal name="sum_nonneg">
+ <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="70305"/></proof>
+ <proof prover="1"><result status="timeout" time="5.000000" steps="3466030281"/></proof>
+ <proof prover="2"><result status="timeout" time="5.000000" steps="1346270"/></proof>
+ <proof prover="3"><result status="timeout" time="5.000000" steps="1157659"/></proof>
  </goal>
- <goal name="isqrt&#39;vc" expl="VC for isqrt" proved="true">
- <transf name="split_vc" proved="true" >
-  <goal name="isqrt&#39;vc.0" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.040841" steps="51"/></proof>
+ <goal name="sum_split">
+ <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="46124"/></proof>
+ <proof prover="1"><result status="timeout" time="5.000000" steps="193953654"/></proof>
+ <proof prover="2"><result status="timeout" time="5.000000" steps="706738"/></proof>
+ <proof prover="3"><result status="timeout" time="5.000000" steps="738510"/></proof>
+ </goal>
+ <goal name="xor_0" proved="true">
+ <proof prover="0"><result status="valid" time="0.024765" steps="44"/></proof>
+ </goal>
+</theory>
+<theory name="Test">
+ <goal name="test1&#39;vc" expl="VC for test1" proved="true">
+ <proof prover="1"><result status="valid" time="0.498768" steps="582360"/></proof>
+ </goal>
+ <goal name="isqrt&#39;vc" expl="VC for isqrt">
+ <transf name="split_vc" >
+  <goal name="isqrt&#39;vc.0" expl="loop invariant init" proved="true">
+  <proof prover="1" timelimit="1"><result status="valid" time="0.024426" steps="115349"/></proof>
   </goal>
-  <goal name="isqrt&#39;vc.1" expl="loop invariant init" proved="true">
-  <proof prover="1" timelimit="1"><result status="valid" time="0.024426" steps="101251"/></proof>
+  <goal name="isqrt&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.029235" steps="61156"/></proof>
   </goal>
-  <goal name="isqrt&#39;vc.2" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.020307" steps="164"/></proof>
+  <goal name="isqrt&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.040841" steps="714"/></proof>
   </goal>
   <goal name="isqrt&#39;vc.3" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.046248" steps="730"/></proof>
+  <proof prover="0"><result status="valid" time="0.019417" steps="70"/></proof>
   </goal>
-  <goal name="isqrt&#39;vc.4" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.019417" steps="106"/></proof>
+  <goal name="isqrt&#39;vc.4" expl="loop variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.140226" steps="55242"/></proof>
   </goal>
-  <goal name="isqrt&#39;vc.5" expl="loop variant decrease" proved="true">
-  <proof prover="0"><result status="valid" time="0.246248" steps="6797"/></proof>
-  </goal>
-  <goal name="isqrt&#39;vc.6" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.955234" steps="26232"/></proof>
+  <goal name="isqrt&#39;vc.5" expl="loop invariant preservation">
+  <proof prover="0"><result status="timeout" time="5.000000" steps="92599"/></proof>
+  <proof prover="1" timelimit="1"><result status="outofmemory" time="1.270174"/></proof>
+  <proof prover="2" timelimit="1"><undone/></proof>
+  <proof prover="3" timelimit="1"><result status="timeout" time="1.000000" steps="276147"/></proof>
   </goal>
  </transf>
  </goal>

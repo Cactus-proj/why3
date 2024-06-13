@@ -33,6 +33,11 @@ let use_id =
 
 let idif = use_id "if"
 
+let tany =
+  Ptree_helpers.tapp
+  (Ptree_helpers.qualid ["any_reg64"])
+  [Ptree_helpers.term (Ttuple [])]
+
 let pty_bool  = PTtyapp (Qident (use_id "bool"), [])
 let pty_reg64 = PTtyapp (Qident (use_id "reg64"),[])
 let pty_flags = PTtyapp (Qident (use_id "flags"),[])
@@ -87,6 +92,10 @@ let ifdef =
                Coma_syntax.PPc (idthen,[],[]);
                Coma_syntax.PPc (idelse,[],[])] in
   def idif [] param d
+
+let parse_reglist str =
+  let lb = Lexing.from_string str in
+  Asm_x86_logic_lexer.parse_reglist "" lb
 
 let str2term str =
   let lb = Lexing.from_string str in
@@ -150,6 +159,13 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
         let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
         eapps (esym ~loc idif) ~loc
           [ c; Coma_syntax.PAc tt; Coma_syntax.PAc ff ]
+    | Mlog (Lhavoc s) ->
+        let cont = match cont with C c -> c | _ -> assert false in
+        let mk_any r =
+          mk_id Asm_x86_logic_syntax.(r.reg_name),
+          tany in
+        let sets = List.map mk_any (parse_reglist s) in
+        eset cont sets ~loc
     | Mlog (Lassert s) ->
         let cont = match cont with C c -> c | _ -> assert false in
         let t = str2term s in
@@ -188,7 +204,7 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
   let s = mk_id cfg.cfg_entry.id_string ~loc in
   let d = edef ~loc (ebox (edefs ~loc (esym ~loc s) defs) ~loc) out in
   let main = def (mk_id "the'main") [] pl_main d in
-  [ifdef; main]
+  [main]
 
 
   (* Format.printf "« %a » @\n" (Asm_x86_syntax.PP.text_instr false) h; *)

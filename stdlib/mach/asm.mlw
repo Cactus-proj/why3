@@ -12,19 +12,21 @@ module X86
   val function to_uint reg64 : int
   val function to_int reg64 : int
 
-  let constant max_i   : int =  0x7FFF_FFFF_FFFF_FFFF
-  let constant min_i   : int = -0x8000_0000_0000_0000
-  let constant max_ui  : int =  0xFFFF_FFFF_FFFF_FFFF
-  let constant pow2_63 : int =  0x8000_0000_0000_0000
-  let constant pow2_64 : int =  0x1_0000_0000_0000_0000
+  let constant int_max  : int =  0x7FFF_FFFF_FFFF_FFFF
+  let constant int_min  : int = -0x8000_0000_0000_0000
+  let constant uint_max : int =  0xFFFF_FFFF_FFFF_FFFF
+  let constant uint_min : int =  0x0000_0000_0000_0000
+  let constant pow2_63  : int =  0x8000_0000_0000_0000
+  let constant pow2_64  : int =  0x1_0000_0000_0000_0000
 
-  predicate uint_bounds (n: int) = 0 <= n <= max_ui
+  predicate uint_bounds (n: int) = 0 <= n <= uint_max
+  predicate wf_immediate (i: int) = -0x8000_0000 <= i <= 0x7FFF_FFFF
 
   axiom to_uint_bounds:
     forall r: reg64. uint_bounds (to_uint r)
 
   predicate int_bounds (n: int) =
-    min_i <= n <= max_i
+    int_min <= n <= int_max
 
   axiom to_int_bounds:
     forall r: reg64. int_bounds (to_int r)
@@ -38,13 +40,11 @@ module X86
   (* PROTO *)
   type memory
 
-  val function read (address : int ) (size : int) : reg64
+  val function read (address: int) (size: int) : reg64
 
-  val function writes_i (address size num : int) : unit
+  (* val function writes_i (address size num : int) : unit
     ensures { let z = read address size in
-              to_int z = num }
-
-
+              to_int z = num } *)
 
   type flags
 
@@ -66,46 +66,42 @@ module X86
 
   (* si on est trop précis plus rien ne prouve *)
   predicate sflags (r: int) (f: flags) =
-    let zf = r = 0 in            (* || mod r pow2_64 = 0         in *)
-    let of = not int_bounds r          in
-    let sf = mod (div r pow2_63) 2 = 1 in
-    let xso = xorb sf of in
-    (condition_e  f <-> zf    )              /\
-    (condition_ne f <-> not zf)              /\
-    (condition_s  f <-> sf)                  /\
-    (condition_ns f <-> not sf)              /\
-    (condition_g  f <-> (not xso) && not zf) /\
-    (condition_ge f <-> not xso )            /\
-    (condition_l  f <-> xso)                 /\
-    (condition_le f <-> xso || zf )
+    (condition_e  f <-> r =  0) /\
+    (condition_ne f <-> r <> 0) /\
+    (condition_s  f <-> r <  0) /\
+    (condition_ns f <-> r >= 0) /\
+    (condition_g  f <-> r >  0) /\
+    (condition_ge f <-> r >= 0) /\
+    (condition_l  f <-> r <  0) /\
+    (condition_le f <-> r <= 0)
 
-  predicate uflags (r : int) (f:flags) =
-    let zf = r = 0          in  (*mod r pow2_64 = 0 in*)
-    let cf = r > max_ui in
-    let coz = (cf || zf)  in
-    (condition_a  f <-> not coz) /\
-    (condition_ae f <-> not cf ) /\
-    (condition_b  f <-> cf     ) /\
-    (condition_be f <-> coz    )
+  predicate uflags (r: int) (f: flags) =
+    (* assuming r is >= 0 *)
+    (condition_a  f <-> r > 0 /\ uint_bounds r) /\
+    (condition_be f <-> r = 0 \/ r >= pow2_64 ) /\
+    (condition_ae f <-> uint_bounds r         ) /\
+    (condition_b  f <-> r > uint_max          )
+
+  val function any_reg64 () : reg64
 
   val constant zero64 : reg64
     ensures { to_bv64 result = BV64.zeros }
     ensures { to_int  result = 0 }
     ensures { to_uint result = 0 }
 
-  let rec function sum (lo hi : int) : int
+  let rec function sum (lo hi: int) : int
     variant { hi - lo }
   = if lo >= hi then 0 else lo + sum (lo+1) hi
 
   lemma suml: forall i j k. 0 < k < i <= j -> sum i j < sum k j
 
-  lemma sum_nonneg: forall i j. 0 <= i <= j -> 0 <= sum i j
+  lemma sum_nonneg: forall i j.   0 <= i <= j -> 0 <= sum i j
   lemma sum_split:  forall i j k. i <= j <= k -> sum i k = sum i j + sum j k
 
   (* LEA *)
 
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
-    requires { -0x8000_0000 < n <= 0x7FFF_FFFF }
+    requires { wf_immediate n }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
     (*ensures  { let r = n + to_uint x + to_uint y * m in (* FIXED: signed? *)
                uint_bounds r -> to_uint z = r } *)
@@ -113,168 +109,218 @@ module X86
                int_bounds r  -> to_int  z = r }
 
   (* INC *)
-
   val function inc_r (x: reg64) : (y: reg64, f:flags)
     ensures { let n = to_int x + 1 in
-              int_bounds n -> to_int y = n }
+              (int_bounds n -> to_int y = n) /\
+              (n > int_max  -> to_int y = n - pow2_64) }
     ensures { let n = to_uint x + 1 in
-              uint_bounds n -> to_uint y = n }
+              (uint_bounds n -> to_uint y = n) /\
+              ( n > uint_max -> to_uint y = n - pow2_64)/\
+              (uflags n f) }
     ensures { to_bv64 y = BV64.add (to_bv64 x) BV64.one }
+    ensures { sflags (to_int y) f }
 
   (* DEC *)
-
-  val function dec_r (x: reg64) : (y: reg64, f:flags)
+  val function dec_r (x: reg64) : (y: reg64, f: flags)
     ensures { let n = to_int x - 1 in
-              int_bounds n -> to_int y = n }
+              (int_bounds n -> to_int y = n) /\
+              (n > int_max  -> to_int y = n + pow2_64) }
     ensures { let n = to_uint x - 1 in
-              uint_bounds n -> to_uint y = n }
+              (uint_bounds n -> to_uint y = n) /\
+              ( n > uint_max -> to_uint y = n + pow2_64)/\
+              (uflags n f) }
     ensures { to_bv64 y = BV64.sub (to_bv64 x) BV64.one }
+    ensures { sflags (to_int y) f }
+
 
 
   (* NEG *)
-
   val function neg_r (x: reg64) : (y: reg64, f:flags)
-    ensures { let n = - (to_int x)  in
-              int_bounds n -> to_int y = n }
+    ensures { let n = to_int x in
+              (n =  int_min -> to_int y = n) /\
+              (n <> int_min -> to_int y = -n) /\
+              (sflags (to_int y) f)}
+              (* ALTERNATIVE : to_int x = int_min -> ne rien faire *)
+
     ensures { to_bv64 y = BV64.neg (to_bv64 x) }
-
-
+    ensures { let tmp = to_bv64 y in
+              (to_uint y = BV64.t'int tmp) }
+    (* CAN DO IT WITH UFLAGS? *)
+    ensures { let n = to_int x in
+              let n2 = to_int y in
+              (condition_ae f <-> n =  0) /\
+              (condition_b  f <-> n <> 0) /\
+              (condition_a  f <-> (n = 0 /\ n2 <> 0)) /\
+              (condition_be f <-> (n <> 0 \/ n2 = 0)) }
 
   (* NOT *)
-
-  val function not_r (x: reg64) : (y: reg64, f:flags)
-    ensures { to_bv64 y = (BV64.bw_not (to_bv64 x)) }
+  val function not_r (x: reg64) : (y: reg64)
+    ensures { let tmp = BV64.bw_not (to_bv64 x) in
+              (to_bv64 y = tmp) /\
+              (to_int y = BV64.to_int tmp) /\
+              (to_uint y = BV64.t'int tmp)  }
 
 
   (* ADD *)
-
-  val function add_r_r (x y: reg64) : (z: reg64, f:flags)
+  val function add_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { let n = to_int x + to_int y in
               int_bounds n -> to_int z = n }
+    ensures { let n = to_int x + to_int y in
+              n > int_max -> to_int z = n - pow2_64  }
+    ensures { let n = to_int x + to_int y in
+              n < int_min -> to_int z = n + pow2_64 }
+    ensures { sflags (to_int z) f }
+
     ensures { let n = to_uint x + to_uint y in
               uint_bounds n -> to_uint z = n }
-    ensures { sflags (to_int x + to_int y) f }
+    ensures { let n = to_uint x + to_uint y in
+              n > uint_max  -> to_uint z = n }
     ensures { uflags (to_uint x + to_uint y) f }
 
-
-
   val function add_r_i (x :reg64) (i:int) : (z: reg64, f:flags)
+    requires { wf_immediate i }
     ensures { let res = to_int x + i in
               int_bounds res -> to_int z = res }
-    ensures { let res = to_uint x + i in
-              uint_bounds res -> to_uint z = res }
+    ensures { let n = to_int x + i in
+              n > pow2_63 -> to_int z = n - pow2_64 }
 
+    ensures { i < 0 -> let n  = i + to_uint x in
+                       let n2 = n + pow2_64   in
+                       (n2 > uint_max  -> to_uint z = n) /\
+                       (uint_bounds n2 -> to_uint z = n2) /\
+                       uflags n2 f}
+    ensures { i >= 0 -> let n = i + to_uint x in
+                       (n  > uint_max  -> to_uint z = n - pow2_64) /\
+                       (uint_bounds n  -> to_uint z = n ) /\
+                       uflags n f}
 
+    (*ensures { let n = if i < 0 then to_uint x + i + pow2_64
+                      else to_uint x + i
+              in
+              uflags n f }
 
-
+    ensures { let n = if i < 0 then to_uint x + i + pow2_64
+                      else to_uint x + i
+              in
+              n > uint_max -> to_uint z = n - pow2_64 }
+    ensures { let n = if i < 0 then to_uint x + i + pow2_64
+                      else to_uint x + i
+              in
+              uint_bounds n -> to_uint z = n }*)
 
   (* SUB *)
-
   val function sub_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { let n = to_int x - to_int y in
-              int_bounds n -> to_int z = n }
+              (int_bounds n -> to_int z = n) /\
+              (n < int_min  -> to_int z = n + pow2_64) /\
+              (n > int_max  -> to_int z = n - pow2_64) }
     ensures { let n = to_uint x - to_uint y in
-              uint_bounds n -> to_uint z = n }
-    ensures { let n = to_int x - to_int y in
-              sflags n f}
-    ensures { let n = to_uint x - to_uint y in
-              uflags n f}
-
+              (uint_bounds n -> to_uint z = n )        /\
+              (n < uint_min  -> to_uint z = n + pow2_64) /\
+              (n > uint_max  -> to_uint z = n - pow2_64) }
+    ensures { to_bv64 z = (BV64.sub (to_bv64 x) (to_bv64 y))}
+    ensures { sflags (to_int z) f}
+    ensures { let n = to_uint x in
+              let n2 = to_uint y in
+              (condition_ae f <-> n >= n2) /\
+              (condition_b  f <-> n <  n2) /\
+              (condition_a  f <-> n >  n2) /\
+              (condition_be f <-> n <= n2) }
 
   val function sub_r_i (x:reg64) (i:int) : (z:reg64, f:flags)
+    requires { wf_immediate i }
     ensures { let n = to_int x - i in
-              int_bounds n -> to_int z = n }
-    ensures { let n = to_uint x - i in
-              uint_bounds n -> to_uint z = n }
+              (int_bounds n -> to_int z = n) /\
+              (n < int_min  -> to_int z = n + pow2_64) /\
+              (n > int_max  -> to_int z = n - pow2_64) }
+    ensures { let tmp  =  BV64.of_int i in
+              to_bv64 z = (BV64.sub (to_bv64 x) tmp)}
+    ensures { let n = to_int z in
+              ( n <  0 -> to_uint z = n + pow2_64) /\
+              ( n >= 0 -> to_uint z = n) }
     ensures { sflags (to_int x - i) f}
+
+
     (* ensures { uflags (to_uint x - i) f} *)
 
   (* IMUL *)
+  (* TODO *)
 
 
   (* XOR *)
   val function xor_r_r (x y: reg64): (z:reg64, f:flags)
-    ensures { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
+    ensures { let tmp = BV64.bw_xor (to_bv64 x) (to_bv64 y) in
+              (to_bv64 z = tmp) /\
+              (to_int  z = (BV64.to_int tmp)) /\
+              (to_uint z = (BV64.t'int tmp)) }
     ensures { x=y -> z=zero64 }
-    ensures { condition_a  f <-> to_uint z >  0 }
-    ensures { condition_ae f <-> to_uint z >= 0 }
-    ensures { condition_b  f <-> to_uint z <  0 }
-    ensures { condition_be f <-> to_uint z <= 0 }
-    ensures { condition_g  f <-> to_int  z >  0 }
-    ensures { condition_ge f <-> to_int  z >= 0 }
-    ensures { condition_l  f <-> to_int  z <  0 }
-    ensures { condition_le f <-> to_int  z <= 0 }
-    ensures { condition_e  f <-> to_int  z =  0 }
-    ensures { condition_ne f <-> to_int  z <> 0 }
+    ensures { sflags (to_int  z) f }
+    ensures { uflags (to_uint z) f }
 
+  (* find a way to proove it *)
+  (* lemma xor_0:
+    forall x: reg64.
+      let z,_ = xor_r_r x x in
+      z=zero64 *)
 
   (* OR *)
-  val function or_r_r (x y :reg64): (z:reg64, f:flags)
+  val function or_r_r (x y: reg64): (z: reg64, f: flags)
     ensures { to_bv64 z = BV64.bw_or (to_bv64 x) (to_bv64 y) }
-    ensures { condition_a  f <-> to_uint z >  0 }
-    ensures { condition_ae f <-> to_uint z >= 0 }
-    ensures { condition_b  f <-> to_uint z <  0 }
-    ensures { condition_be f <-> to_uint z <= 0 }
-    ensures { condition_g  f <-> to_int  z >  0 }
-    ensures { condition_ge f <-> to_int  z >= 0 }
-    ensures { condition_l  f <-> to_int  z <  0 }
-    ensures { condition_le f <-> to_int  z <= 0 }
-    ensures { condition_e  f <-> to_int  z =  0 }
-    ensures { condition_ne f <-> to_int  z <> 0 }
+
 
   (* AND *)
 
   val function and_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { let temp = BV64.bw_and (to_bv64 x) (to_bv64 y) in
               (to_bv64 z = temp)             /\
-              (to_int  z = BV64.to_int temp)  }
-    ensures { sflags (to_int z) f }
+              (to_int  z = BV64.to_int temp) /\
+              (to_uint z = (BV64.t'int temp)) }
+    ensures { sflags (to_int  z) f }
+    ensures { uflags (to_uint z) f }
 
-  val function and_r_i (x : reg64) (i: int): (z:reg64, f: flags)
+  val function and_r_i (x: reg64) (i: int): (z: reg64, f: flags)
     ensures { let temp = BV64.bw_and (to_bv64 x) (BV64.of_int i) in
+              (*let ires = BV64.to_int temp in
+              let ures = BV64.t'int  temp in
+              if ires < 0 then ires + pow2_64
+                         else ires in
               (to_bv64 z = temp)             /\
-              (to_int  z = BV64.to_int temp)  }
-    ensures { sflags (to_int z) f }
+              (to_int  z = ires)             /\
+              (to_uint z = ures)             }*)
+              (to_bv64 z = temp)             /\
+              (to_int  z = BV64.to_int temp) /\
+              (to_uint z = (BV64.t'int temp)) }
+    ensures { sflags (to_int z)  f }
+    ensures { uflags (to_uint z) f }
 
   (* CMP *)
-
-
   val function cmp_r_r (x y: reg64) : (f: flags)
     ensures { let _, f' = sub_r_r x y in f = f' }
-
 
   val function cmp_r_i (x: reg64) (y: int) : (f: flags)
     ensures {  let _, f' = sub_r_i x y in f = f' }
 
 
   (* TEST *)
-
-
   val function test_r_r (x y: reg64) : (f: flags)
-    ensures { let _,f' = and_r_r x y in f = f' } (* ALT *)
+    ensures { let z = BV64.bw_and (to_bv64 x) (to_bv64 y) in
+              (sflags (BV64.to_int z) f) /\
+              (uflags (BV64.t'int  z) f)  }
 
 
   val function test_r_i (x: reg64) (y: int) : (f: flags)
-    ensures { let _,f' = and_r_i x y in f = f' }
+    ensures { let z = BV64.bw_and (to_bv64 x) (BV64.of_int y) in
+              (sflags (BV64.to_int z) f) /\
+              (uflags (BV64.t'int  z) f)  }
 
 
-
-  (*val function mov_s (n: int) : reg64
-    requires { int_bounds n }
-    ensures  { to_int result = n }
-
-  val function mov_u (n: int) : reg64
-    requires { uint_bounds n }
-    ensures  { to_uint result = n }*)
-
-  val function mov_r_r (src: reg64) : (dst : reg64)
+  val function mov_r_r (src: reg64) : (dst: reg64)
     ensures  { dst = src }
 
-  val function mov_r_i (src: int) : (dst : reg64)
-    ensures { (-0x8000_0000 <= src <= 0x7FFF_FFFF) ->
-              to_int dst = src  } (* 32 sitgned bit *)
-    ensures { 0 <= src <= 0xFFFF_FFFF ->
-              to_uint dst = src  } (* TODO : INTERP TO_UINT *)
+  val function mov_r_i (src: int) : (dst: reg64) (* 32 sitgned bit *)
+    ensures { -0x8000_0000 <= src <= 0x7FFF_FFFF -> to_int  dst = src }
+    ensures { 0            <= src <= 0xFFFF_FFFF -> to_uint dst = src }
+    (* TODO : INTERP TO_UINT *)
 
 
 end

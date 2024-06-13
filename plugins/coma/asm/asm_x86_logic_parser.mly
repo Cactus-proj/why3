@@ -24,9 +24,10 @@ let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }
 %token <Asm_x86_logic_syntax.reg>  REG
 %token <Asm_x86_logic_syntax.size> BV
 
-%start main maintl
+%start main maintl reglist
 %type <Asm_x86_logic_syntax.entry> maintl
 %type <Asm_x86_logic_syntax.term>  main
+%type <Asm_x86_logic_syntax.reg list> reglist
 
 %right IN
 %nonassoc prec_no_else
@@ -50,6 +51,10 @@ main:
 maintl:
 | term  EOF       { Term  $1 }
 | label EOF       { Label $1 }
+;
+
+reglist:
+| REG* EOF        { $1 }
 ;
 
 label:

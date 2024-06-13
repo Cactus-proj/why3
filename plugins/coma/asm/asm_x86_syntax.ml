@@ -244,6 +244,7 @@ module PP = struct
     fprintf fmt "%a @[%a@]" dir d (pp_print_list ~pp_sep:pp_comma expr) el
 
   let logic fmt = function
+    | Asm_model.Lhavoc     s -> fprintf fmt "havoc %s"  s
     | Asm_model.Lassert    s -> fprintf fmt "assert %s" s
     | Asm_model.Lassume    s -> fprintf fmt "assume %s" s
     | Asm_model.Linvariant s -> fprintf fmt "invariant %s" s
@@ -316,7 +317,7 @@ module Model = struct
 
     | Not(_, Oreg r) ->
         let l = [MOreg r.register_name] in
-        Mins("not_r", Some r.register_name, true, l)
+        Mins("not_r", Some r.register_name, false, l)
 
     | Idiv(_, Oreg r) ->
         let l = [MOreg r.register_name] in

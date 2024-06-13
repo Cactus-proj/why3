@@ -50,7 +50,7 @@ let mk_data_instr d loc =
 %token X86_CALL X86_RET
 // X86_LEAVE X86_ENTER
 
-%token <string> X86_ASSERT X86_INVARIANT X86_ASSUME
+%token <string> X86_ASSERT X86_INVARIANT X86_ASSUME X86_HAVOC
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
 %token <string> X86_UNKNWN X86_USE
@@ -91,7 +91,7 @@ data_instruction_desc:
 
 directives:
 | X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
-| X86_BSS X86_EOL+              { (Bss,    []) }
+| X86_BSS X86_EOL+              { (Bss,    [])        }
 | X86_ASCIZ s=X86_STR X86_EOL+  { (Asciz,  [Estr(s)]) }
 | X86_STRING s=X86_STR X86_EOL+ { (String, [Estr(s)]) }
 | X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
@@ -99,7 +99,7 @@ directives:
 | X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
 | X86_GLOBL l=label X86_EOL+    { (Globl,  [Elab(l)]) }
 | l=X86_UNKNWN el = separated_list(COMMA, dir_expr) X86_EOL+
-                                { (Unknown l, el) }
+                                { (Unknown l, el)     }
 
 dir_expr:
 | s=X86_STR  { Estr s }
@@ -110,25 +110,26 @@ text_instruction:
 | t=text_instruction_desc          { mk_text_instr t $loc}
 
 text_instruction_desc:
-| o=text_ops X86_EOL+              { Tinstr o }
-| X86_JMP l=label X86_EOL+         { Tjump l }
-| s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l) }
-| l=label COLON X86_EOL*           { Tlabel l }
-| l=X86_LLAB X86_EOL*              { Tlabel (l, Loc.extract $loc) }
-| a=X86_ASSERT X86_EOL*            { Tlogic (Asm_model.Lassert a) }
+| o=text_ops X86_EOL+              { Tinstr  o                       }
+| X86_JMP l=label X86_EOL+         { Tjump   l                       }
+| s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l)     }
+| l=label COLON   X86_EOL*         { Tlabel  l                       }
+| l=X86_LLAB      X86_EOL*         { Tlabel (l, Loc.extract $loc)    }
+| a=X86_ASSERT    X86_EOL*         { Tlogic (Asm_model.Lassert    a) }
 | a=X86_INVARIANT X86_EOL*         { Tlogic (Asm_model.Linvariant a) }
-| a=X86_ASSUME  X86_EOL*           { Tlogic (Asm_model.Lassume a) }
-| d=directives                     { Tdir d }
+| a=X86_ASSUME    X86_EOL*         { Tlogic (Asm_model.Lassume    a) }
+| a=X86_HAVOC     X86_EOL*         { Tlogic (Asm_model.Lhavoc     a) }
+| d=directives                     { Tdir    d                       }
 
 
 text_ops:
 (* no operands *)
 | X86_CLTD                    { Cltd }
 | X86_CQTO                    { Cqto }
-| X86_RET                     { Ret }
+| X86_RET                     { Ret  }
 
 (* 1 operand *)
-|   X86_CALL o=label          { Call o }
+|   X86_CALL o=label          { Call o     }
 | i=X86_NEG  o=d              { Neg (i, o) }
 | i=X86_INC  o=d              { Inc (i, o) }
 | i=X86_DEC  o=d              { Dec (i, o) }
@@ -168,23 +169,23 @@ label:
 (* Valeur memoire *)
 
 s:
-| i=imm       { i }
-| r=X86_REG   { Oreg r }
-| mem=m       { mem }
+| imm       { $1 }
+| X86_REG   { Oreg $1 }
+| m         { $1 }
 
 d:
-| mem=m       { mem }
-| r=X86_REG   { Oreg r }
+| m         { $1 }
+| X86_REG   { Oreg $1 }
 
 r:
-| r=X86_REG   { Oreg r }
+| X86_REG   { Oreg $1 }
 
 imm:
-| X86_DOL i=imm_val { Oimm i }
+| X86_DOL imm_val { Oimm $2 }
 
 imm_val:
-| l = X86_LAB {Ilab (l, Loc.extract $loc)}
-| i = X86_INT {Iint i}
+| l = X86_LAB { Ilab (l, Loc.extract $loc) }
+| i = X86_INT { Iint i }
 
 m:
 | LEFTPAR r1=X86_REG RIGHTPAR

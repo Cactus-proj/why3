@@ -135,4 +135,13 @@ rule token = parse
       Asm_x86_logic_parser.Error as e ->
       raise (Loc.Located
                (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
+
+  let parse_reglist file lb =
+    Loc.set_file file lb;
+    try
+      Asm_x86_logic_parser.reglist token lb
+    with
+      Asm_x86_logic_parser.Error as e ->
+      raise (Loc.Located
+               (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
 }

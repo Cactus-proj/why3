@@ -7,8 +7,9 @@ type j =
   | J   of string
 
 type logic =
-    | Lassert of string
-    | Lassume of string
+    | Lassert    of string
+    | Lassume    of string
+    | Lhavoc     of string
     | Linvariant of string
 
 type model_codom =

@@ -5,12 +5,12 @@
 
 main: 
     xorq %rax, %rax
-#@ assert  true
-#@ assert true -> true
-#@ assert false -> false -> true
-#@ assert false -> false -> false
-#@ assert (1 = 1) -> true
-#@ assert not (1 = 1) <-> false
-#@ assert (1 = 1) <-> true
-#@ assert (1 = 1)
+    add    $-1, %rax
+#@ assert rax = 1
+    add   $-1, %rax
+#@ assert rax = 0
+    add    $0x800000000000000, %rax
+#@ assert rax = int_min
+    add $-1, %rax
+#@ assert rax = int_max
     ret

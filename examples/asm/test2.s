@@ -1,5 +1,3 @@
-#@ use mach.asm.X86
-
     .text
     .globl  isqrt
 

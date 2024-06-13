@@ -54,9 +54,10 @@
 
   let assertion_to_token asst log =
     match asst with
-    | "assume"   -> X86_ASSUME     log
+    | "assume"    -> X86_ASSUME    log
     | "invariant" -> X86_INVARIANT log
     | "assert"    -> X86_ASSERT    log
+    | "havoc"     -> X86_HAVOC     log
     | _           -> assert false
 
 }
@@ -122,7 +123,7 @@ let floatregister =  "xmm0"  | "xmm1"  | "xmm2"  | "xmm3"
                    | "xmm8"  | "xmm9"  | "xmm10" | "xmm11"
                    | "xmm12" | "xmm13" | "xmm14" | "xmm15"
 
-let assrt = "assert" | "assume" | "invariant"
+let assrt = "assert" | "assume" | "invariant" | "havoc"
 
 let unsuported_directives=
   ".abort"   | ".ABORT"  | ".align"  | ".app-file" |

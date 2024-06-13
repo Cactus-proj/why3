@@ -7,20 +7,21 @@
 
 f:
 #@ assume rdi   > 0
-#@ assume max_i > sum 1 (rdi + 1)
-        movq    $0, %rax
+#@ assume int_max > sum 1 (rdi + 1)
+        movq    $0,   %rax
         movq    %rdi, %rcx
         jmp     .L2
 .L3:
 #@ invariant 0 < rdi <= rcx
 #@ invariant rax    = sum (rdi + 1) (rcx + 1)
-#@ invariant max_i >= sum  rdi      (rcx + 1)
-#@ invariant max_i >= sum  1        (rcx + 1)
-        addq    %rdi, %rax
+#@ invariant int_max >= sum  rdi      (rcx + 1)
+#@ invariant int_max >= sum  1        (rcx + 1)
+        addq    %rdi,     %rax
         leaq    -1(%rdi), %rdi
-.L2:    testq   %rdi, %rdi
+.L2:    testq   %rdi,     %rdi
         jg      .L3
-#@ assert rax = sum 1 (rcx + 1 )
+#@ assert rdi = 0
+#@ assert rax = sum 1 (rcx + 1)
         ret
 
 
