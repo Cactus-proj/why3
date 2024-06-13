@@ -50,7 +50,7 @@ let mk_data_instr d loc =
 %token X86_CALL X86_RET
 // X86_LEAVE X86_ENTER
 
-%token <string> X86_ASSERT X86_INVARIANT X86_ASSUME 
+%token <string> X86_ASSERT X86_INVARIANT X86_ASSUME
 
 %token X86_TEXT X86_DATA X86_ASCII X86_ASCIZ X86_ZERO X86_GLOBL X86_BSS X86_STRING X86_LONG X86_SPACE
 %token <string> X86_UNKNWN X86_USE
@@ -203,4 +203,3 @@ m:
   { create_index ~r1 ~r2 ~s () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
   { create_index ~imm ~r1 ~r2 ~s () }
-

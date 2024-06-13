@@ -11,15 +11,14 @@ f:
         movq    $0, %rax
         mov   %rdi, %rcx
 .L2:
-#@ invariant 0 < rdi
-#@ invariant     rdi <= rcx
+#@ invariant 0 < rdi <= rcx
 #@ invariant rax    = sum (rdi + 1) (rcx + 1)
 #@ invariant max_i >= sum  rdi      (rcx + 1)
 #@ invariant max_i >= sum  1        (rcx + 1)
-
         addq    %rdi, %rax
         subq    $1,   %rdi
         jne     .L2
+# TODO @ assert let c = rdi at f in rax = sum 1 (c + 1)
 #@ assert rax = sum 1 (rcx + 1)
         ret
 

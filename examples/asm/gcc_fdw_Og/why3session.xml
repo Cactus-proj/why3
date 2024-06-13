@@ -2,74 +2,83 @@
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
-<prover id="0" name="CVC5" version="1.1.1" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="1" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="0" name="CVC5" version="1.1.1" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.12.5" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="2" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
-<prover id="3" name="Alt-Ergo" version="2.5.2" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="4" name="Z3" version="4.8.12" timelimit="1" steplimit="0" memlimit="1000"/>
-<prover id="5" name="Alt-Ergo" version="2.5.4" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="6" name="Alt-Ergo" version="2.5.2" alternative="counterexamples" timelimit="1" steplimit="0" memlimit="1000"/>
 <file format="x86-64" proved="true">
 <path name=".."/><path name="gcc_fdw_Og.s"/>
-<theory name="Asm x86-64">
- <goal name="vc_if">
- <proof prover="0" obsolete="true"><result status="valid" time="0.018784" steps="8308"/></proof>
+<theory name="Asm x86-64" proved="true">
+ <goal name="vc_if" proved="true">
+ <proof prover="0" timelimit="5" obsolete="true"><result status="valid" time="0.018784" steps="8308"/></proof>
+ <proof prover="3"><result status="valid" time="0.013113" steps="43"/></proof>
  </goal>
- <goal name="vc_the&#39;main">
- <transf name="eliminate_algebraic" >
-  <goal name="vc_the&#39;main.0">
-  <proof prover="0" obsolete="true"><result status="timeout" time="5.000000" steps="6897403"/></proof>
-  <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="22931593"/></proof>
+ <goal name="vc_the&#39;main" proved="true">
+ <transf name="eliminate_algebraic" proved="true" >
+  <goal name="vc_the&#39;main.0" proved="true">
+  <proof prover="0" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="6897403"/></proof>
+  <proof prover="1" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="22931593"/></proof>
   <proof prover="2" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="4497852"/></proof>
-  <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="66864"/></proof>
-  <transf name="split_vc" >
+  <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="66864"/></proof>
+  <transf name="split_vc" proved="true" >
+   <goal name="vc_the&#39;main.0.0" proved="true">
+   <proof prover="3"><result status="valid" time="0.017945" steps="107"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.1" proved="true">
+   <proof prover="3"><result status="valid" time="0.026769" steps="162"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.2" proved="true">
+   <proof prover="2"><result status="valid" time="0.066453" steps="21888"/></proof>
+   <proof prover="3"><result status="valid" time="0.038925" steps="370"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.3" proved="true">
+   <proof prover="1" timelimit="5"><result status="valid" time="0.026900" steps="60023"/></proof>
+   <proof prover="2"><result status="valid" time="0.053553" steps="18282"/></proof>
+   <proof prover="3"><result status="valid" time="0.021689" steps="144"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.4" proved="true">
+   <proof prover="1"><result status="valid" time="0.026065" steps="91909"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.5" proved="true">
+   <proof prover="1"><result status="valid" time="0.019484" steps="66502"/></proof>
+   <proof prover="6"><result status="timeout" time="1.276590" steps="33"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.6" proved="true">
+   <proof prover="1"><result status="valid" time="0.026594" steps="97510"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.7" proved="true">
+   <proof prover="2"><result status="valid" time="0.075581" steps="28046"/></proof>
+   <proof prover="3"><result status="valid" time="0.036795" steps="198"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.8" proved="true">
+   <proof prover="1" timelimit="5"><result status="valid" time="0.014582" steps="6026"/></proof>
+   <proof prover="2"><result status="valid" time="0.030067" steps="16004"/></proof>
+   <proof prover="3"><result status="valid" time="0.018282" steps="62"/></proof>
+   </goal>
    <goal name="vc_the&#39;main.0.0">
-   <proof prover="2"><result status="valid" time="0.038570" steps="15284"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.1">
-   <proof prover="2"><result status="valid" time="0.043840" steps="17677"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.2">
-   <proof prover="2"><result status="timeout" time="1.000000" steps="185648"/></proof>
-   <proof prover="4"><result status="timeout" time="1.000000"/></proof>
-   <proof prover="5"><result status="timeout" time="1.000000" steps="11961"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.3">
-   <proof prover="2"><result status="valid" time="0.066453" steps="24012"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.4">
-   <proof prover="1" obsolete="true"><result status="valid" time="0.026900" steps="95070"/></proof>
-   <proof prover="2"><result status="valid" time="0.053553" steps="18140"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.5">
-   <proof prover="1" obsolete="true"><result status="valid" time="0.175033" steps="411438"/></proof>
-   <proof prover="2"><result status="timeout" time="1.000000" steps="562034"/></proof>
-   <proof prover="4"><result status="timeout" time="1.000000"/></proof>
-   <proof prover="5"><result status="timeout" time="1.000000" steps="8324"/></proof>
+   <proof prover="0"><undone/></proof>
+   <proof prover="1"><undone/></proof>
+   <proof prover="2"><undone/></proof>
+   <proof prover="3"><undone/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.6">
+   <proof prover="0"><undone/></proof>
+   <proof prover="1"><undone/></proof>
+   <proof prover="2"><undone/></proof>
+   <proof prover="3"><undone/></proof>
    <proof prover="4"><result status="valid" time="0.028958" steps="75376"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.7">
-   <proof prover="5"><result status="valid" time="0.138295" steps="1036"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.8">
-   <proof prover="2"><result status="timeout" time="1.000000" steps="582446"/></proof>
-   <proof prover="4"><result status="timeout" time="1.000000"/></proof>
-   <proof prover="5"><result status="timeout" time="1.000000" steps="8986"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.9">
-   <proof prover="2"><result status="valid" time="0.075581" steps="28030"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.0.10">
-   <proof prover="1" obsolete="true"><result status="valid" time="1.104149" steps="8301692"/></proof>
-   <proof prover="2"><result status="valid" time="0.030067" steps="15733"/></proof>
    </goal>
   </transf>
   </goal>
  </transf>
  </goal>
  <goal name="vc_halt">
- <proof prover="3"><result status="valid" time="0.033559" steps="43"/></proof>
+ <proof prover="0"><undone/></proof>
+ <proof prover="1"><undone/></proof>
+ <proof prover="2"><undone/></proof>
+ <proof prover="3"><undone/></proof>
  </goal>
 </theory>
 </file>

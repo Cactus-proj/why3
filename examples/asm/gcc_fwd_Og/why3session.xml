@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.1" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="x86-64" proved="true">
+<path name=".."/><path name="gcc_fwd_Og.s"/>
+<theory name="Asm x86-64" proved="true">
+ <goal name="vc_if" proved="true">
+ <proof prover="1"><result status="valid" time="0.017982" steps="43"/></proof>
+ </goal>
+ <goal name="vc_the&#39;main" proved="true">
+ <transf name="eliminate_algebraic" proved="true" >
+  <goal name="vc_the&#39;main.0" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="vc_the&#39;main.0.0" proved="true">
+   <proof prover="0"><result status="valid" time="0.019308" steps="1338"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.1" proved="true">
+   <proof prover="1"><result status="valid" time="0.018672" steps="108"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.2" proved="true">
+   <proof prover="1"><result status="valid" time="0.020628" steps="164"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.3" proved="true">
+   <proof prover="1"><result status="valid" time="0.032766" steps="365"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.4" proved="true">
+   <proof prover="1"><result status="valid" time="0.021253" steps="146"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.5" proved="true">
+   <proof prover="0"><result status="valid" time="0.012679" steps="1338"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.6" proved="true">
+   <proof prover="0"><result status="valid" time="0.015150" steps="1338"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.7" proved="true">
+   <proof prover="0"><result status="valid" time="0.023771" steps="1338"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.8" proved="true">
+   <proof prover="1"><result status="valid" time="0.027493" steps="200"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.9" proved="true">
+   <proof prover="1"><result status="valid" time="0.023971" steps="62"/></proof>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

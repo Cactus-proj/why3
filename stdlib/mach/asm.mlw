@@ -44,7 +44,7 @@ module X86
     ensures { let z = read address size in
               to_int z = num }
 
-  
+
 
   type flags
 
@@ -226,15 +226,13 @@ module X86
 
   val function and_r_r (x y: reg64) : (z: reg64, f: flags)
     ensures { let temp = BV64.bw_and (to_bv64 x) (to_bv64 y) in
-              (to_bv64 z = temp)             /\ 
+              (to_bv64 z = temp)             /\
               (to_int  z = BV64.to_int temp)  }
     ensures { sflags (to_int z) f }
 
-
-
   val function and_r_i (x : reg64) (i: int): (z:reg64, f: flags)
     ensures { let temp = BV64.bw_and (to_bv64 x) (BV64.of_int i) in
-              (to_bv64 z = temp)             /\ 
+              (to_bv64 z = temp)             /\
               (to_int  z = BV64.to_int temp)  }
     ensures { sflags (to_int z) f }
 
