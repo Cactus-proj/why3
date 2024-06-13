@@ -13,6 +13,10 @@ Stage Ewen
     + [~] CMP
     + [~] TEST
     + [~] MOV
+    + [X] REPARER LEA
+            (Quand le 2ème registre n'est pas précisé LEA fait appel à un registre "0"
+             ce qui creer un problème dans why3 qui ne connait pas ce registre
+            (Patché en remplacant "0" par "zero64"))
   - [X] fusion des invariants successifs
   - [x] définir une syntaxe pour la spécification en `x86`
     + [ ] syntaxe pour les overflows ?
@@ -25,6 +29,8 @@ Stage Ewen
     + [ ] faire des exemples simple pour tester toutes les constructions
           de l'AST
     + [ ] fonction `model`
+  - [ ] traduction vers Coma
+    + [ ] Message d'erreur barrière éfinition récurssive.
   - [ ] remplir cette liste
 
 library/gallery migration

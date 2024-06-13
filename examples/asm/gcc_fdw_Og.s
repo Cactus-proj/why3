@@ -20,6 +20,6 @@ f:
         addq    %rdi, %rax
         subq    $1,   %rdi
         jne     .L2
-#@ assert let c = rdi at f in rax = sum 1 (c + 1)
+#@ assert rax = sum 1 (rcx + 1)
         ret
 

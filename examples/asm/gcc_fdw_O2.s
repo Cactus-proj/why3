@@ -1,6 +1,8 @@
+#@ use mach.asm.X86
+
 .text 
 
-.global main
+.global f
 
 f:      xorl    %eax, %eax
         leaq    -1(%rdi), %rdx
@@ -17,9 +19,3 @@ f:      xorl    %eax, %eax
         ret
 .L11:
         ret
-
-main:   pushq   %rbx
-        xorq    %rax, %rax
-        popq    %rbx
-        ret
-

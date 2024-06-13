@@ -2,7 +2,7 @@
 open Why3
 open Asm_x86_syntax
 
-let reg0 = { register_name = "0"; register_size = 0 }
+let reg0 = { register_name = "zero64"; register_size = 0 }
 
 let create_index ?(imm=Iint 0) ?(r1=reg0) ?(r2=reg0) ?(s=1) () =
   match s with
@@ -60,8 +60,11 @@ let mk_data_instr d loc =
 %token <int> X86_INT
 %token <string> X86_STR
 
-%start file
+
 %type <Asm_x86_syntax.file> file
+%start file
+
+
 
 %%
 file:
@@ -200,3 +203,4 @@ m:
   { create_index ~r1 ~r2 ~s () }
 | imm=imm_val LEFTPAR r1=X86_REG COMMA r2=X86_REG COMMA s=X86_INT RIGHTPAR
   { create_index ~imm ~r1 ~r2 ~s () }
+

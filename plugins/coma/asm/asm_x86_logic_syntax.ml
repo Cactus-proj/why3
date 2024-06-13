@@ -21,7 +21,7 @@ and term_desc =
   | Tcst of int
   | Treg of reg
   | Tvar of string
-  | Tmea of term * int
+  | Tmea of term * int (* Memory access *)
   | Tapp of string * term list
   | Tneg of term
   | Tadd of term * term
@@ -52,7 +52,6 @@ and term_desc =
   | Tgt  of term * term
   | Tge  of term * term
 
-  (* | Tlet of ident * term * term *)
 
 type label = string
 
