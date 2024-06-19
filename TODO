@@ -9,12 +9,12 @@ Stage Ewen
   - [ ] enregitrement des exceptions levées par les parser `x86` et `x86 logic`
   - [ ] modélisation logique `WhyML` des instructions `x86`
        (fichier `./stdlib/mach/asm.mlw`)
-    + [ ] NEG 
+    + [~] NEG 
        (Regarder si on ne peut pas faire une meilleure spécification)
     + [ ] MUL
     + [~] CMP
-    + [~] TEST
-    + [~] MOV
+    + [X] TEST
+    + [X] MOV
     + [X] REPARER LEA
             (Quand le 2ème registre n'est pas précisé LEA fait appel à un registre "0"
              ce qui creer un problème dans why3 qui ne connait pas ce registre
@@ -36,8 +36,8 @@ Stage Ewen
           de l'AST
     + [ ] fonction `model`
   - [ ] traduction vers Coma
-    + [ ] Message d'erreur barrière définition récurssive.
-  - [~] better names for asm_x86 constants names
+    + [ ] Message d'erreur barrière définition récursive.
+  - [X] better names for asm_x86 constants names
   - [ ] tester la spec de `add` en faisant des débordements arithmétiques 
   - [ ] remplir cette liste
 
