@@ -1,5 +1,3 @@
-
-
 module X86
   use export int.Int
   use bv.BV64 as BV64
@@ -19,6 +17,10 @@ module X86
   let constant pow2_63  : int =  0x8000_0000_0000_0000
   let constant pow2_64  : int =  0x1_0000_0000_0000_0000
 
+  let constant p28  : int = 256
+  let constant p216 : int = 256 * 256
+  let constant p232 : int = 256 * 256 * 256
+
   predicate uint_bounds (n: int) = 0 <= n <= uint_max
   predicate wf_immediate (i: int) = -0x8000_0000 <= i <= 0x7FFF_FFFF
 
@@ -36,15 +38,62 @@ module X86
       to_uint r = BV64.t'int  (to_bv64 r) /\
       to_int  r = BV64.to_int (to_bv64 r)
 
+  type memory = { mutable ghost elts : int -> int }
+  function ([]) (m: memory) (addr: int) : int = m.elts addr
 
-  (* PROTO *)
-  type memory
+  val function read_mem (mem: memory) (addr size: int): reg64
+    requires { size = 8 \/ size = 16 \/ size = 32 \/ size = 64 }
+    requires { addr >= 0 }
+    ensures  { size = 8  -> to_uint result = mem[addr] }
+    ensures  { size = 16 -> to_uint result = mem[addr] + p28*mem[addr+1] }
+    ensures  { size = 32 -> to_uint result = mem[addr] + p28*mem[addr+1] + p216*mem[addr+2] }
+    ensures  { size = 64 -> to_uint result =
+                mem[addr] + p28*mem[addr+1] + p216*mem[addr+2] + p232*mem[addr+3] }
+    ensures {
+      let ur = to_uint result in
+      if ur >= int_max
+      then to_int result = ur - pow2_64
+      else to_int result = ur
+    }
+    ensures {
+      to_bv64 result = BV64.of_int (to_int result)
+    }
 
-  val function read (address: int) (size: int) : reg64
+  val write_mem (mem: memory) (addr size num: int) : unit
+    writes   { mem }
+    requires { size = 8 \/ size = 16 \/ size = 32 \/ size = 64 }
+    requires { addr >= 0 }
+    ensures  { to_int (read_mem mem addr size) = num }
 
-  (* val function writes_i (address size num : int) : unit
-    ensures { let z = read address size in
-              to_int z = num } *)
+    ensures {
+      forall addr'.
+      size = 8 ->
+      addr' <> addr ->
+      old mem[addr'] = mem[addr'] }
+
+    ensures {
+      forall addr'.
+      size = 16 ->
+      addr' <> addr ->
+      addr' <> addr + 1 ->
+      old mem[addr'] = mem[addr'] }
+
+    ensures {
+      forall addr'.
+      size = 32 ->
+      addr' <> addr ->
+      addr' <> addr + 1 ->
+      addr' <> addr + 2 ->
+      old mem[addr'] = mem[addr'] }
+
+    ensures {
+      forall addr'.
+      size = 64 ->
+      addr' <> addr ->
+      addr' <> addr + 1 ->
+      addr' <> addr + 2 ->
+      addr' <> addr + 3 ->
+      old mem[addr'] = mem[addr'] }
 
   type flags
 
@@ -83,6 +132,8 @@ module X86
     (condition_b  f <-> r > uint_max          )
 
   val function any_reg64 () : reg64
+  (* val function any_reg64 (ref r: reg64) : reg64
+    writes {r} *)
 
   val constant zero64 : reg64
     ensures { to_bv64 result = BV64.zeros }
