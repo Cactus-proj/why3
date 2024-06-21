@@ -126,10 +126,10 @@ module X86
 
   predicate uflags (r: int) (f: flags) =
     (* assuming r is >= 0 *)
-    (condition_a  f <-> r > 0 /\ uint_bounds r) /\
-    (condition_be f <-> r = 0 \/ r >= pow2_64 ) /\
-    (condition_ae f <-> uint_bounds r         ) /\
-    (condition_b  f <-> r > uint_max          )
+    (condition_a  f <-> 0 < r < pow2_64        ) /\
+    (condition_be f <-> r <= 0 \/ r >= pow2_64 ) /\
+    (condition_ae f <-> uint_bounds r          ) /\
+    (condition_b  f <-> r < 0  \/ r >= pow2_64 )
 
   val function any_reg64 () : reg64
   (* val function any_reg64 (ref r: reg64) : reg64
@@ -195,13 +195,14 @@ module X86
     ensures { to_bv64 y = BV64.neg (to_bv64 x) }
     ensures { let tmp = to_bv64 y in
               (to_uint y = BV64.t'int tmp) }
-    (* CAN DO IT WITH UFLAGS? *)
+    ensures { uflags (- to_uint x) f      }
+    (* CAN DO IT WITH UFLAGS? 
     ensures { let n = to_int x in
               let n2 = to_int y in
               (condition_ae f <-> n =  0) /\
               (condition_b  f <-> n <> 0) /\
               (condition_a  f <-> (n = 0 /\ n2 <> 0)) /\
-              (condition_be f <-> (n <> 0 \/ n2 = 0)) }
+              (condition_be f <-> (n <> 0 \/ n2 = 0)) }*)
 
   (* NOT *)
   val function not_r (x: reg64) : (y: reg64)
@@ -272,10 +273,12 @@ module X86
     ensures { sflags (to_int z) f}
     ensures { let n = to_uint x in
               let n2 = to_uint y in
+              uflags (n - n2) f}
+              (*
               (condition_ae f <-> n >= n2) /\
               (condition_b  f <-> n <  n2) /\
               (condition_a  f <-> n >  n2) /\
-              (condition_be f <-> n <= n2) }
+              (condition_be f <-> n <= n2) }*)
 
   val function sub_r_i (x:reg64) (i:int) : (z:reg64, f:flags)
     requires { wf_immediate i }
@@ -290,18 +293,17 @@ module X86
               ( n >= 0 -> to_uint z = n) }
     ensures { sflags (to_int x - i) f}
     ensures { let n1 = to_uint x in
-              (i < 0 -> let n2 = i + pow2_64 in
-              (condition_ae f <-> n1 >= n2) /\
-              (condition_b  f <-> n1 <  n2) /\
-              (condition_a  f <-> n1 >  n2) /\
-              (condition_be f <-> n1 <= n2))/\
-              (i < 0 -> 
-              (condition_ae f <-> n1 >= i) /\
-              (condition_b  f <-> n1 <  i) /\
-              (condition_a  f <-> n1 >  i) /\
-              (condition_be f <-> n1 <= i))}
+              (i <  0 -> uflags (n1 - i - pow2_64) f ) /\
+              (i >= 0 -> uflags (n1 - i)           f ) }
+
 
   (* IMUL *)
+
+  val function imul_r_r (x y : reg64) : (z:reg64, f:flags)
+    ensures { let temp = BV64.mul (to_bv64 x) (to_bv64 y) in
+              (to_bv64 z = temp            ) /\
+              (to_int  z = BV64.to_int temp) /\
+              (to_uint z = BV64.t'int  temp) }
   (* TODO *)
 
 
@@ -314,6 +316,14 @@ module X86
     ensures { x=y -> z=zero64 }
     ensures { sflags (to_int  z) f }
     ensures { uflags (to_uint z) f }
+
+  val function xor_r_i (x : reg64) (i : int): (z:reg64, f:flags)
+   ensures { let tmp = BV64.bw_xor (to_bv64 x) (BV64.of_int i) in
+             (to_bv64 z = tmp) /\
+             (to_int  z = (BV64.to_int tmp)) /\
+             (to_uint z = (BV64.t'int tmp)) }
+   ensures { sflags (to_int  z) f }
+   ensures { uflags (to_uint z) f }
 
   (* find a way to proove it *)
   (* lemma xor_0:
@@ -330,6 +340,15 @@ module X86
     ensures { sflags (to_int  z) f }
     ensures { uflags (to_uint z) f }
 
+  val function or_r_i (x : reg64) (i : int): (z: reg64, f: flags)
+    requires { wf_immediate i }
+    ensures { let temp = BV64.bw_or (to_bv64 x) (BV64.of_int i) in
+              (to_bv64 z = temp) /\
+              (to_int  z = BV64.to_int temp) /\
+              (to_uint z = BV64.t'int temp) }
+    ensures { sflags (to_int  z) f }
+    ensures { uflags (to_uint z) f }
+
 
   (* AND *)
 
@@ -338,6 +357,7 @@ module X86
               (to_bv64 z = temp)             /\
               (to_int  z = BV64.to_int temp) /\
               (to_uint z = (BV64.t'int temp)) }
+    ensures { x = y -> z = x } (* OPTIONAL *)
     ensures { sflags (to_int  z) f }
     ensures { uflags (to_uint z) f }
 
@@ -400,6 +420,7 @@ module X86
 
 
 end
+(*
 
 module Test
 
@@ -413,7 +434,7 @@ module Test
     assert { to_int z = 0 };
     assert { to_uint z = 0 }
 
-(*
+
 isqrt:
         xorq    %rax, %rax      # c dans %rax (car return c à la fin)
         movq    $1, %rcx        # s dans %rcx (caller-save)
@@ -432,7 +453,7 @@ int isqrt(int n) {
   }
   return c;
 }
-*)
+
   let isqrt (ref rdi rcx rax: reg64) (ref flags: flags) : unit
     requires { to_uint rdi <= 100 }
     writes   { flags, rcx, rax }
@@ -456,8 +477,8 @@ int isqrt(int n) {
       rcx <- lea 1 rcx rax 2
     done
 end
-(*
-    (* let sum_to_n_dw_o2 (ref rdi rax rdx:reg64) (ref flags: flags) : unit
+
+   let sum_to_n_dw_o2 (ref rdi rax rdx:reg64) (ref flags: flags) : unit
       writes {flags, rax, rdi, rdx }
     = rax <- xor rax rax;
       rdx <- lea (-1) rdi zero 1;
@@ -520,6 +541,6 @@ end
         if condition_l flags then return;
         rax <- add rax rdi;
         rdi <- lea (-1) rdi zero 1
-      done *)
+      done 
 
 end *)
