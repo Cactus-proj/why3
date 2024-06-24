@@ -8,23 +8,23 @@ main:
         xorq    %rax, %rax
         xorq    %rbx, %rbx
         xorq    %rcx, %rcx
-#@ assert rbx[32:] = rax[32:]
+#@ assert rbx[31:] = rax[31:]
         movq    $1,   %rcx
         movq    $1,   %rax
         inc     %rax
         inc     %rax
         sub     $2, %rax
-#@ assert rcx[16:] = rax[16:]
+#@ assert rcx[15:] = rax[15:]
         inc     %rbx
         inc     %rbx
         inc     %rax
-#@ assert rbx[8:] = rax[8:]
+#@ assert rbx[7:] = rax[7:]
         xorq    %rbx, %rbx
         xorq    %rcx, %rcx
         xorq    %rax, %rax
         inc     %rbx
-#@ assert rax[16:8] = rcx[8:]
+#@ assert rax[15:8] = rcx[7:]
 #@ assert rbx = 1 /\ rcx = 0
-#@ assert rbx[16:8] = rcx[16:8]
+#@ assert rbx[15:8] = rcx[15:8]
 # demande une interprétation `bv` de `inc_r`
         ret

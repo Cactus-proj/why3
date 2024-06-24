@@ -2,16 +2,20 @@
 open Why3
 open Asm_x86_syntax
 
+let () = Exn_printer.register (fun fmt exn -> match exn with
+  | Error -> Format.pp_print_string fmt "syntax error"
+  | _ -> raise exn)
+
 let reg0 = { register_name = "zero64"; register_size = 0 }
 
 let create_index ?(imm=Iint 0) ?(r1=reg0) ?(r2=reg0) ?(s=1) () =
   match s with
   | 1 | 2 | 4 | 8 -> Oind (imm, r1, r2, s)
-  | _ -> failwith "TODO <error message>"
+  | _ -> failwith "TODO <error message>" (* TODO use registered exception *)
 
 let string_to_cc = function
-    | "e"  -> E
-    | "ne" -> Ne
+    | "e" | "z"   -> E
+    | "ne" | "nz" -> Ne
     | "s"  -> S
     | "ns" -> Ns
     | "g"  -> G
@@ -22,7 +26,7 @@ let string_to_cc = function
     | "ae" -> Ae
     | "b"  -> B
     | "be" -> Be
-    | _    -> failwith "TODO <error message>"
+    | _    -> assert false
 
 let mk_text_instr i loc =
     { text_instr_desc = i;
@@ -60,11 +64,8 @@ let mk_data_instr d loc =
 %token <int> X86_INT
 %token <string> X86_STR
 
-
 %type <Asm_x86_syntax.file> file
 %start file
-
-
 
 %%
 file:
@@ -80,8 +81,8 @@ uses:
 
 
 section:
-| X86_TEXT X86_EOL+ is = list(text_instruction) { Stext is }
-| X86_DATA X86_EOL+ dl = list(data_instruction) { Sdata dl }
+| X86_TEXT X86_EOL+ is=text_instruction* { Stext is }
+| X86_DATA X86_EOL+ dl=data_instruction* { Sdata dl }
 
 data_instruction:
 | d=data_instruction_desc       { mk_data_instr d $loc }
@@ -90,15 +91,15 @@ data_instruction_desc:
 | l=label COLON X86_EOL* dl=list(directives) { Ddecl(l, dl) }
 
 directives:
-| X86_ASCII s=X86_STR X86_EOL+  { (Ascii,  [Estr(s)]) }
-| X86_BSS X86_EOL+              { (Bss,    [])        }
-| X86_ASCIZ s=X86_STR X86_EOL+  { (Asciz,  [Estr(s)]) }
+| X86_ASCII  s=X86_STR X86_EOL+ { (Ascii,  [Estr(s)]) }
+| X86_BSS              X86_EOL+ { (Bss,    [])        }
+| X86_ASCIZ  s=X86_STR X86_EOL+ { (Asciz,  [Estr(s)]) }
 | X86_STRING s=X86_STR X86_EOL+ { (String, [Estr(s)]) }
-| X86_SPACE i=X86_INT X86_EOL+  { (Space,  [Eint(i)]) }
-| X86_LONG i=X86_INT X86_EOL+   { (Long,   [Eint(i)]) }
-| X86_ZERO i=X86_INT X86_EOL+   { (Zero,   [Eint(i)]) }
-| X86_GLOBL l=label X86_EOL+    { (Globl,  [Elab(l)]) }
-| l=X86_UNKNWN el = separated_list(COMMA, dir_expr) X86_EOL+
+| X86_SPACE  i=X86_INT X86_EOL+ { (Space,  [Eint(i)]) }
+| X86_LONG   i=X86_INT X86_EOL+ { (Long,   [Eint(i)]) }
+| X86_ZERO   i=X86_INT X86_EOL+ { (Zero,   [Eint(i)]) }
+| X86_GLOBL  l=label   X86_EOL+ { (Globl,  [Elab(l)]) }
+| l=X86_UNKNWN el=separated_list(COMMA, dir_expr) X86_EOL+
                                 { (Unknown l, el)     }
 
 dir_expr:
@@ -107,19 +108,19 @@ dir_expr:
 | l=label    { Elab l }
 
 text_instruction:
-| t=text_instruction_desc          { mk_text_instr t $loc}
+| t=text_instruction_desc       { mk_text_instr t $loc }
 
 text_instruction_desc:
-| o=text_ops X86_EOL+              { Tinstr  o                       }
-| X86_JMP l=label X86_EOL+         { Tjump   l                       }
-| s=X86_BRANCH l=label X86_EOL+    { Tbranch (string_to_cc s, l)     }
-| l=label COLON   X86_EOL*         { Tlabel  l                       }
-| l=X86_LLAB      X86_EOL*         { Tlabel (l, Loc.extract $loc)    }
-| a=X86_ASSERT    X86_EOL*         { Tlogic (Asm_model.Lassert    a) }
-| a=X86_INVARIANT X86_EOL*         { Tlogic (Asm_model.Linvariant a) }
-| a=X86_ASSUME    X86_EOL*         { Tlogic (Asm_model.Lassume    a) }
-| a=X86_HAVOC     X86_EOL*         { Tlogic (Asm_model.Lhavoc     a) }
-| d=directives                     { Tdir    d                       }
+| o=text_ops           X86_EOL+ { Tinstr  o                       }
+| X86_JMP l=label      X86_EOL+ { Tjump   l                       }
+| s=X86_BRANCH l=label X86_EOL+ { Tbranch (string_to_cc s, l)     }
+| l=label COLON        X86_EOL* { Tlabel  l                       }
+| l=X86_LLAB           X86_EOL* { Tlabel (l, Loc.extract $loc)    }
+| a=X86_ASSERT         X86_EOL* { Tlogic (Asm_model.Lassert    a) }
+| a=X86_INVARIANT      X86_EOL* { Tlogic (Asm_model.Linvariant a) }
+| a=X86_ASSUME         X86_EOL* { Tlogic (Asm_model.Lassume    a) }
+| a=X86_HAVOC          X86_EOL* { Tlogic (Asm_model.Lhavoc     a) }
+| d=directives                  { Tdir    d                       }
 
 
 text_ops:

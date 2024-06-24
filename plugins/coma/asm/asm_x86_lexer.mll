@@ -8,7 +8,7 @@
 
   let assertion_buffer = Buffer.create 1024
 
-  let char_to_int c = 
+  let char_to_int c =
     Char.code c - Char.code '0'
 
 
@@ -64,7 +64,7 @@
 
 
 (* Alphanumeric *)
-let space  = [' ' '\t']*
+let space  = [' ' '\t']
 let digit  = ['0'-'9']
 let lower  = ['a'-'z']
 let upper  = ['A'-'Z']
@@ -77,24 +77,23 @@ let label  = ('.'|'_'|letter) ('$'|letter| digit | '_')*
 let bin = ['0' '1']
 let hex = ['a'-'f' 'A'-'F']
 
-let binnum = '0'['b' 'B'](bin)*
+let binnum = '0'['b' 'B'](bin)+
 let octnum = '0'['0'-'7']*
 let decnum = ['1'-'9']digit*
-let hexnum = '0' ['x' 'X'](digit | hex)*
+let hexnum = '0' ['x' 'X'](digit | hex)+
 
-let integer = ('-')?(binnum | octnum | decnum | hexnum )
+let integer = ('-')?(binnum | decnum | hexnum )
 
 (* Data length *)
 let length = "b" | "w" | "l" | "q"
-let special_length = "bw" | "bl" | "bq"
-                          | "wl" | "wq"
-
+let special_length = "bw" | "bl" | "bq" | "wl" | "wq"
 
 (* Conditions codes *)
 
 let cc = "e" | "ne" | "s" | "ns"
        | "g" | "ge" | "l" | "le"
        | "a" | "ae" | "b" | "be"
+       | "z" | "nz"
 
 (* Registers *)
 let register64name =  "rax" | "rbx" | "rcx" | "rdx"
@@ -125,7 +124,7 @@ let floatregister =  "xmm0"  | "xmm1"  | "xmm2"  | "xmm3"
 
 let assrt = "assert" | "assume" | "invariant" | "havoc"
 
-let unsuported_directives=
+let unsuported_directives =
   ".abort"   | ".ABORT"  | ".align"  | ".app-file" |
   ".balign"  | ".byte"   | ".comm"   | ".def"      |
   ".desc"    | ".dim"    | ".double" | ".eject"    |
@@ -148,7 +147,7 @@ let use_regex = lower+ ('.' lower lud*)* ('.' upper lud*)
 
 rule token = parse
   | '\n'    { new_line lexbuf; X86_EOL }
-  | space*  { token lexbuf }
+  | space+  { token lexbuf }
 (*
   | '*'  { X86_EMUL }
   | '/'  { X86_EDIV }
@@ -183,7 +182,7 @@ rule token = parse
   | ".global" | ".globl" { X86_GLOBL }
   | unsuported_directives as ud
                          { X86_UNKNWN ud }
-  (* Branch and Jump*)
+  (* Branch and Jump *)
   | "jmp"                { X86_JMP }
   | "j"(cc as cond)      { X86_BRANCH(cond) }
 
@@ -265,16 +264,17 @@ rule token = parse
     { X86_REG(Asm_x86_syntax.{register_name = r; register_size = 8})}
 
   | integer as i                    { X86_INT (int_of_string i) }
+  | ('-'? octnum) as i              { X86_INT (int_of_string ("0o" ^ i)) }
   | label as l                      { X86_LAB l }
   | (digit as l) ':'                {inc_cell l; X86_LLAB (transform_local_name l false (lexeme_start_p lexbuf).pos_lnum) }
   | (digit as n) (['f' 'b'] as fwd) { X86_LAB (transform_local_name n (fwd = 'f') (lexeme_start_p lexbuf).pos_lnum) }
   | '\"'                            { X86_STR(str lexbuf) }
 
   (* ASSERTION FOR WHY3 *)
-  | "#@ use " (use_regex as u) space '\n' { new_line lexbuf; X86_USE u }
-  | "#@"space (assrt as as_type)  space ([^'\n']* as s) space '\n'
+  | "#@" space+ "use" space+ (use_regex as u) space* '\n' { new_line lexbuf; X86_USE u }
+  | "#@" space+ (assrt as as_type) space+ ([^'\n']* as s) '\n'
     { new_line lexbuf; assertion_to_token as_type s }
-  | "/*@" space (assrt as as_type) space
+  | "/*@" space+ (assrt as as_type) space+
     { let s = multiple_assertion lexbuf in assertion_to_token as_type s }
 
   | '#' [^'\n']* '\n' { new_line lexbuf; X86_EOL }
@@ -319,21 +319,9 @@ and multiple_assertion = parse
   | _ as c
     { Buffer.add_char assertion_buffer c; multiple_assertion lexbuf }
 
-
 {
-
-  let () = Exn_printer.register (fun fmt exn -> match exn with
-  | Asm_x86_parser.Error ->
-      Loc.errorm "Syntax error in x86 file: TODO add loc"
-  | _ -> raise exn)
-
   let parse_channel file c =
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    try
-      Asm_x86_parser.file token lb
-    with
-      Asm_x86_parser.Error as e ->
-      raise (Loc.Located
-               (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
+    Why3.Loc.with_location (Asm_x86_parser.file token) lb
 }

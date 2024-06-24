@@ -1,5 +1,10 @@
 %{
 open Asm_x86_logic_syntax
+
+let () = Exn_printer.register (fun fmt exn -> match exn with
+  | Error -> Format.pp_print_string fmt "syntax error"
+  | _ -> raise exn)
+
 let floc s e = Loc.extract (s,e)
 let mk_term_lo d s e = { term_desc = d; term_loc = floc s e }
 let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }

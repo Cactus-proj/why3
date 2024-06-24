@@ -3,14 +3,17 @@
     .text
     .globl main
 
-main: 
+main:
     xorq %rax, %rax
     add    $-1, %rax
-#@ assert rax = 1
+#@ assert rax = -1
     add   $-1, %rax
+#@ assert rax = -2
+    xorq %rax, %rax
+    dec  %rax
+#@ assert rax = -1
+#@ assert rax[u] = u64_max
+    inc %rax
 #@ assert rax = 0
-    add    $0x800000000000000, %rax
-#@ assert rax = int_min
-    add $-1, %rax
-#@ assert rax = int_max
+#@ assert rax[u] = 0
     ret

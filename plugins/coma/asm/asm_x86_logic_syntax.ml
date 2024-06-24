@@ -123,7 +123,7 @@ let rec term t =
   | Tmod (t1, t2)    -> tapp  ~loc  qmod   [term t1; term t2]
   | Tnot  t          -> tapp  ~loc  qnot   [term  t]
   | Teq  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qeq, term t2))
-  | Tat  (t, i)      -> pterm ~loc (Tat    (term t, i))
+  (* | Tat  (t, i)      -> pterm ~loc (Tat    (term t, i)) *)
   | Tlt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qlt, term t2))
   | Tle  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qle, term t2))
   | Tgt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qgt, term t2))

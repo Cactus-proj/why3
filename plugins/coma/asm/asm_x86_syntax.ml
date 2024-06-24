@@ -1,7 +1,7 @@
 open Why3
 
 type register = { register_name: string;
-                  register_size: int }
+                  register_size: int (* size in bits *) }
 
 type label = string * Loc.position
 
@@ -45,17 +45,16 @@ type instr =
   | Movz   of int * int * operand * operand
 
 type expr =
-  | Eint of int
+  | Eint of int    (* TODO: 64 bits? check *)
   | Estr of string
   | Elab of label
-
 
 type condition =
   | E | Ne | S | Ns
   | G | Ge | L | Le
   | A | Ae | B | Be
 
-type dir =
+type directive =
   | Ascii
   | Asciz
   | Long
@@ -66,20 +65,18 @@ type dir =
   | Globl
   | Unknown of string
 
-
-type dir_instruction = dir * expr list
+type dir_instruction = directive * expr list
 
 type text_instr_desc =
-  | Tjump    of label
-  | Tbranch  of condition * label
-  | Tlabel   of label
-  | Tinstr   of instr
-  | Tdir     of dir_instruction
-  | Tlogic   of Asm_model.logic
+  | Tjump   of label
+  | Tbranch of condition * label
+  | Tlabel  of label
+  | Tinstr  of instr
+  | Tdir    of dir_instruction
+  | Tlogic  of Asm_model.logic
 
-
-type text_instr = {text_instr_desc: text_instr_desc;
-                   text_instr_loc: Loc.position}
+type text_instr = { text_instr_desc: text_instr_desc;
+                    text_instr_loc: Loc.position }
 
 type data_instr_desc =
   | Ddecl of label * dir_instruction list
@@ -132,7 +129,7 @@ module PP = struct
   let label fmt (l, _)=
     fprintf fmt "%s" l
 
-  let immediate fmt i=
+  let immediate fmt i =
     match i with
     | Iint n -> fprintf fmt "%d" n
     | Ilab (l, _) -> fprintf fmt "%s" l
@@ -143,7 +140,6 @@ module PP = struct
     | Oabs l -> fprintf fmt "%a"  label l
     | Oind (i0, r0, r1, i1) ->
         fprintf fmt "%a(%a, %a, %d)" immediate i0 register r0 register r1 i1
-
 
   let operand_opt fmt = function
     | None   -> fprintf fmt ""
@@ -213,7 +209,6 @@ module PP = struct
     | Estr s -> fprintf fmt "%S" s
     (* (preproc_str s) *)
     | Elab l -> fprintf fmt "%a" label l
-
 
   let condition fmt = function
     | E  -> fprintf fmt "e"

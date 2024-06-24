@@ -2,11 +2,11 @@
 #@ use mach.asm.X86
 
     .text
-    .globl  main
+    .globl main
 
 main:
 #@ havoc rax rbx
-#@ assert rax = rbx
+#@ assert rax $$ = rbx
         ret
 
 ##         xorq    %rax, %rax

@@ -6,9 +6,10 @@ Stage Ewen
   - [ ] enregitrement des exceptions levées par les parser `x86` et `x86 logic`
   - [ ] modélisation logique `WhyML` des instructions `x86`
        (fichier `./stdlib/mach/asm.mlw`)
-    + [~] NEG 
+    + [~] NEG
        (Regarder si on ne peut pas faire une meilleure spécification)
     + [ ] MUL
+    + [ ] MOVABS
     + [~] CMP
     + [X] TEST
     + [X] MOV
@@ -16,7 +17,7 @@ Stage Ewen
             (Quand le 2ème registre n'est pas précisé LEA fait appel à un registre "0"
              ce qui creer un problème dans why3 qui ne connait pas ce registre
             (Patché en remplacant "0" par "zero64"))
-            
+
     + [ ] /!\ EN DERNIER, VERIFIER QUE LES OPERATIONS LEVENT DES DRAPEAUX 
               LE CAS ÉCHÉANT, VÉRIFIER LA SPÉCIFICATION
   - [ ] x86 logic language
@@ -39,6 +40,12 @@ Stage Ewen
     + [ ] syntaxe pour les overflows ?
   - [x] factoriser `f` et `last` dans `Asm_cfg2coma`
   - [X] better names for asm_x86 constants names
+  - [ ] remplir cette liste
+  - [ ] suite de tests simples pour lexer/parser
+  - [ ] écrire une documentation
+  - [ ] lexer ajouter "\r"
+  - [ ] ajouter la loc du début du commentaire non fermé
+  - [ ] loc syntax error assertion
 
 library/gallery migration
 -------------------------

@@ -2,6 +2,7 @@
   open Why3
   open Lexing
   open Asm_x86_logic_parser
+  open Asm_x86_error
 
   let letter_to_size l =
     match l with
@@ -25,12 +26,12 @@ let label  = ('.'|'_'|letter) ('$'|letter| digit | '_')*
 let bin = ['0' '1']
 let hex = ['a'-'f' 'A'-'F']
 
-let binnum = '0'['b' 'B'](bin)*
+let binnum = '0'['b' 'B'](bin)+
 let octnum = '0'['0'-'7']*
 let decnum = ['1'-'9']digit*
-let hexnum = '0' ['x' 'X'](digit | hex)*
+let hexnum = '0' ['x' 'X'](digit | hex)+
 
-let integer = ('-')?(binnum | octnum | decnum | hexnum )
+let integer = ('-')?(binnum | decnum | hexnum )
 
 let register64name =  "rax" | "rbx" | "rcx" | "rdx"
                     | "rsi" | "rdi" | "rbp" | "rsp"
@@ -97,17 +98,15 @@ rule token = parse
   | size as s              { SIZE (letter_to_size s) }
 
   | "[:]"
-  | "[64:]" | "[64:0]"     { BV All }
-  | "[32:]" | "[32:0]"     { BV Half }
-  | "[16:]" | "[16:0]"     { BV Quarter }
-  | "[8:]"  | "[8:0]"      { BV Lo }
-  | "[16:8]"               { BV Hi }
+  | "[63:]" | "[63:0]"     { BV All }
+  | "[31:]" | "[31:0]"     { BV Half }
+  | "[15:]" | "[15:0]"     { BV Quarter }
+  | "[7:]"  | "[7:0]"      { BV Lo }
+  | "[15:8]"               { BV Hi }
   | "[u]"                  { U }
-
 
   | '@' | "at"                       { AT }
   | "label" space+ ([^ '\n']* as s)  { LABEL s }
-
 
   | register64name  as r   { REG { reg_name = r; reg_type = Rint All } }
   | register32name  as r   { REG { reg_name = r; reg_type = Rint Half } }
@@ -117,31 +116,20 @@ rule token = parse
 
   | ident   as i   { IDENT i }
   | integer as i   { INT (int_of_string i) }
+  | ('-'? octnum) as i  { INT (int_of_string ("0o" ^ i)) }
 
-  | eof            { EOF }
-  |  _ as c        { failwith (Format.sprintf "TODO: not reco char %c" c) }
+  (* literal constant BV *)
+  | '#' integer as i   { failwith "TODO" }
+
+  | eof     { EOF }
+  |  _ as c { raise (Lexing_error (Printf.sprintf "Error unknown character %C" c)) }
 
 {
-  let () = Exn_printer.register (fun fmt exn -> match exn with
-  | Asm_x86_logic_parser.Error ->
-      Loc.errorm "Syntax error in x86 logic proposition: TODO add loc"
-  | _ -> raise exn)
+  let parse_reglist file lb =
+    Loc.set_file file lb;
+    Why3.Loc.with_location (Asm_x86_logic_parser.reglist token) lb
 
   let parse_channel file lb =
     Loc.set_file file lb;
-    try
-      Asm_x86_logic_parser.main token lb
-    with
-      Asm_x86_logic_parser.Error as e ->
-      raise (Loc.Located
-               (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
-
-  let parse_reglist file lb =
-    Loc.set_file file lb;
-    try
-      Asm_x86_logic_parser.reglist token lb
-    with
-      Asm_x86_logic_parser.Error as e ->
-      raise (Loc.Located
-               (Loc.extract (lb.Lexing.lex_start_p, lb.Lexing.lex_curr_p),e))
+    Why3.Loc.with_location (Asm_x86_logic_parser.main token) lb
 }
