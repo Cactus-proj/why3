@@ -35,7 +35,6 @@ let mk_id id s e = Ptree.{ id_str = id; id_ats = []; id_loc = floc s e }
 %type <Asm_x86_logic_syntax.reg list> reglist
 
 %right IN
-%nonassoc prec_no_else
 %nonassoc DOT ELSE
 %right    IFF IMP
 %right    OR AOR
@@ -92,12 +91,11 @@ term_desc:
 | term MUL  term  { Tmul ($1, $3) }
 | term DIV  term  { Tdiv ($1, $3) }
 | term MOD  term  { Tmod ($1, $3) }
-| NEG term %prec unary_minus           { Tneg $2 }
-| IF term THEN term %prec prec_no_else { Tif($2, $4, None) }
-| IF term THEN term ELSE term          { Tif($2, $4, Some $6) }
-| LET ident EQ term IN term            { Tlet ($2, $4, $6) }
-| quant ident+ DOT term                { Tqua ($1, $2, $4) }
-| term AT ident                        { Tat  ($1, $3) }
+| NEG term %prec unary_minus  { Tneg $2 }
+| IF term THEN term ELSE term { Tif($2, $4, $6) }
+| LET ident EQ term IN term   { Tlet ($2, $4, $6) }
+| quant ident+ DOT term       { Tqua ($1, $2, $4) }
+| term AT ident               { Tat  ($1, $3) }
 ;
 
 expr:

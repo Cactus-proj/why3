@@ -12,6 +12,8 @@ module X86
 
   let constant i64_max : int =  0x7FFF_FFFF_FFFF_FFFF
   let constant i64_min : int = -0x8000_0000_0000_0000
+  let constant i32_max : int =  0x7FFF_FFFF
+  let constant i32_min : int = -0x8000_0000
   let constant u64_max : int =  0xFFFF_FFFF_FFFF_FFFF
   let constant u64_min : int =  0x0000_0000_0000_0000
 
@@ -153,8 +155,9 @@ module X86
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
     requires { i32_bounds n }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
-    ensures  { let r = n + to_int x + to_int y * m in (* FIXED: signed? *)
+    ensures  { let r = n + to_int x + to_int y * m in
                int_bounds r  -> to_int  z = r }
+    (* TODO: uint interpretation *)
 
   (* INC *)
   val function inc_r (x: reg64) : (y: reg64, f:flags)
@@ -217,7 +220,7 @@ module X86
     ensures { let n = to_uint x + to_uint y in
               uint_bounds n -> to_uint z = n }
     ensures { let n = to_uint x + to_uint y in
-              n > u64_max  -> to_uint z = n }
+              n > u64_max -> to_uint z = n - pow2_64 }
     ensures { uflags (to_uint x + to_uint y) f }
 
   val function add_r_i (x :reg64) (i:int) : (z: reg64, f:flags)

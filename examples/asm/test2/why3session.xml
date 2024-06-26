@@ -2,46 +2,36 @@
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
-<prover id="0" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
-<prover id="1" name="CVC5" version="1.1.1" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="2" name="Z3" version="4.12.5" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="3" name="Alt-Ergo" version="2.5.2" timelimit="5" steplimit="0" memlimit="1000"/>
-<prover id="4" name="Z3" version="4.8.12" timelimit="30" steplimit="0" memlimit="4000"/>
-<prover id="5" name="Alt-Ergo" version="2.5.4" timelimit="1" steplimit="0" memlimit="4000"/>
-<file format="x86-64">
+<prover id="3" name="Alt-Ergo" version="2.5.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="x86-64" proved="true">
 <path name=".."/><path name="test2.s"/>
-<theory name="Asm x86-64">
- <goal name="vc_if">
- </goal>
- <goal name="vc_the&#39;main">
- <transf name="eliminate_algebraic" >
-  <goal name="vc_the&#39;main.0">
-  <transf name="split_vc" >
+<theory name="Asm x86-64" proved="true">
+ <goal name="vc_the&#39;main" proved="true">
+ <transf name="eliminate_algebraic" proved="true" >
+  <goal name="vc_the&#39;main.0" proved="true">
+  <transf name="split_vc" proved="true" >
    <goal name="vc_the&#39;main.0.0" proved="true">
-   <proof prover="3" obsolete="true"><result status="valid" time="0.025109" steps="134"/></proof>
-   <proof prover="5" memlimit="1000"><result status="valid" time="0.086154" steps="1426"/></proof>
+   <proof prover="3"><result status="valid" time="0.025109" steps="1132"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.1" proved="true">
-   <proof prover="0"><result status="valid" time="0.057682" steps="21439"/></proof>
+   <proof prover="3"><result status="valid" time="0.075348" steps="1199"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.2" proved="true">
-   <proof prover="0"><result status="valid" time="0.076690" steps="26377"/></proof>
-   <proof prover="3" obsolete="true"><result status="valid" time="0.052637" steps="726"/></proof>
+   <proof prover="3"><result status="valid" time="0.175170" steps="4600"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.3" proved="true">
-   <proof prover="0"><result status="valid" time="0.076590" steps="25382"/></proof>
+   <proof prover="3"><result status="valid" time="0.574380" steps="15960"/></proof>
    </goal>
    <goal name="vc_the&#39;main.0.4" proved="true">
-   <proof prover="2" obsolete="true"><result status="valid" time="0.017815" steps="59222"/></proof>
-   <proof prover="5" timelimit="10"><result status="valid" time="2.083249" steps="42275"/></proof>
+   <proof prover="3"><result status="valid" time="0.806583" steps="20421"/></proof>
    </goal>
-   <goal name="vc_the&#39;main.0.5">
-   <proof prover="0" timelimit="30" memlimit="4000"><result status="timeout" time="30.000000" steps="9254958"/></proof>
-   <proof prover="1" obsolete="true"><result status="timeout" time="5.000000" steps="6727217"/></proof>
-   <proof prover="2" obsolete="true"><result status="timeout" time="5.000000" steps="5915710"/></proof>
-   <proof prover="3" obsolete="true"><result status="timeout" time="5.000000" steps="105226"/></proof>
-   <proof prover="4"><result status="timeout" time="30.000000"/></proof>
-   <proof prover="5" timelimit="30"><result status="timeout" time="30.000000" steps="124391"/></proof>
+   <goal name="vc_the&#39;main.0.5" proved="true">
+   <proof prover="3"><result status="valid" time="0.975540" steps="27362"/></proof>
+   </goal>
+   <goal name="vc_the&#39;main.0.6" proved="true">
+   <proof prover="2" obsolete="true"><result status="valid" time="0.019044" steps="79172"/></proof>
+   <proof prover="3"><result status="valid" time="0.039958" steps="391"/></proof>
    </goal>
   </transf>
   </goal>

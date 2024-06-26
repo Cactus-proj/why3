@@ -43,7 +43,7 @@ and term_desc =
   | Tao  of term * term
   | Timp of term * term
   | Tiff of term * term
-  | Tif  of term * term * term option
+  | Tif  of term * term * term
 
   | Teq  of term * term
   | Tne  of term * term
@@ -139,6 +139,5 @@ let rec term t =
   | Tqua (q, il, t)  ->
       let bl = List.map Ptree.(fun i -> i.id_loc, Some i, false, None) il in
       pterm ~loc (Tquant (q, bl, [], term t))
-  | Tif  (t1, t2, None)    -> pterm ~loc (Tif (term t1, term t2, ttrue))
-  | Tif  (t1, t2, Some p3) -> pterm ~loc (Tif (term t1, term t2, term p3))
+  | Tif  (t1, t2, t3) -> pterm ~loc (Tif (term t1, term t2, term t3))
   |_ -> assert false
