@@ -153,8 +153,6 @@ module X86
   val function lea (n: int) (x y: reg64) (m: int) : (z: reg64)
     requires { i32_bounds n }
     requires { m = 1 || m = 2 || m = 4 || m = 8 }
-    (*ensures  { let r = n + to_uint x + to_uint y * m in (* FIXED: signed? *)
-               uint_bounds r -> to_uint z = r } *)
     ensures  { let r = n + to_int x + to_int y * m in (* FIXED: signed? *)
                int_bounds r  -> to_int  z = r }
 
@@ -188,7 +186,6 @@ module X86
               (n =  i64_min -> to_int y = n) /\
               (n <> i64_min -> to_int y = -n) /\
               (sflags (to_int y) f)}
-
     ensures { to_bv64 y = BV64.neg (to_bv64 x) }
     ensures { let tmp = to_bv64 y in
               (to_uint y = BV64.t'int tmp) }
@@ -410,7 +407,6 @@ module X86
     ensures  { i <  0 -> to_uint dst = i + pow2_64 }
     ensures  { i >= 0 -> to_uint dst = i           }
     ensures  { to_bv64 dst = BV64.of_int i         }
-
 
 end
 (*
