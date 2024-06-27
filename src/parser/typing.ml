@@ -910,12 +910,128 @@ let rec eff_dterm muc denv {term_desc = desc; term_loc = loc} =
   | Ptree.Tcast (e1, pty) ->
       let d1 = eff_dterm muc denv e1 in
       DEcast (d1, dity_of_pty muc pty)
+
   | Ptree.Tat _ -> Loc.errorm ~loc "`at' and `old' cannot be used here"
-  | Ptree.Tidapp _ | Ptree.Tconst _ | Ptree.Tinfix _ | Ptree.Tinnfix _
-  | Ptree.Ttuple _ | Ptree.Tlet _ | Ptree.Tcase _ | Ptree.Tif _
-  | Ptree.Ttrue | Ptree.Tfalse | Ptree.Tnot _ | Ptree.Tbinop _ | Ptree.Tbinnop _
-  | Ptree.Tquant _ | Ptree.Trecord _ | Ptree.Tupdate _ | Ptree.Teps _ ->
-      Loc.errorm ~loc "unsupported effect expression")
+  | Ptree.Tconst _  | Ptree.Tnot _   | Ptree.Ttrue     | Ptree.Tfalse
+  | Ptree.Tlet _    | Ptree.Tif _    | Ptree.Tidapp _  | Ptree.Tinfix _
+  | Ptree.Tinnfix _ | Ptree.Ttuple _ | Ptree.Tcase _   | Ptree.Tbinop _
+  | Ptree.Tbinnop _ | Ptree.Tquant _ | Ptree.Trecord _ | Ptree.Tupdate _
+  | Ptree.Teps _ -> Loc.errorm ~loc "unsupported effect expression")
+
+let rec dexpr_of_inductive_arg muc denv {term_desc = desc; term_loc = loc} =
+  let expr_app loc e el =
+    List.fold_left (fun e1 e2 ->
+      DEapp (Dexpr.dexpr ~loc e1, e2)) e el in
+  let qualid_app loc q el =
+    let e = try DEsym (find_prog_symbol muc q) with
+      | _ -> DEls_pure (find_lsymbol muc.muc_theory q, false) in
+    expr_app loc e el in
+  let qualid_app loc q el = match q with
+    | Qident {id_str = n} ->
+        (match denv_get_opt denv n with
+        | Some d -> expr_app loc d el
+        | None -> qualid_app loc q el)
+    | _ -> qualid_app loc q el in
+  Dexpr.dexpr ~loc (match desc with
+  | Ptree.Tident q ->
+      qualid_app loc q []
+  | Ptree.Tidapp (q, e) ->
+      qualid_app loc q (List.map (dexpr_of_inductive_arg muc denv) e)
+  | Ptree.Tapply (e1, e2) ->
+      DEapp (dexpr_of_inductive_arg muc denv e1,
+             dexpr_of_inductive_arg muc denv e2)
+  | Ptree.Tscope (q, e1) ->
+      let loc = qloc q in
+      let muc = open_scope muc "dummy" in
+      let muc = import_scope ~loc muc (string_list_of_qualid q) in
+      DEattr (dexpr_of_inductive_arg muc denv e1, Sattr.empty)
+  | Ptree.Tasref q ->
+      let e1 = { term_desc = Tident q; term_loc = loc } in
+      let d1 = dexpr_of_inductive_arg muc denv e1 in
+      DEattr (undereference d1, Sattr.empty)
+  | Ptree.Tattr (ATpos uloc, e1) ->
+      DEuloc (dexpr_of_inductive_arg muc denv e1, uloc)
+  | Ptree.Tattr (ATstr attr, e1) ->
+      DEattr (dexpr_of_inductive_arg muc denv e1, Sattr.singleton attr)
+  | Ptree.Tcast (e1, pty) ->
+      let d1 = dexpr_of_inductive_arg muc denv e1 in
+      DEcast (d1, dity_of_pty muc pty)
+  | Ptree.Tconst (Constant.ConstInt _ as c) ->
+      let dty = if Mts.is_empty muc.muc_theory.uc_ranges
+                then dity_int else dity_fresh () in
+      DEconst (c, dty)
+  | Ptree.Tconst (Constant.ConstReal _ as c) ->
+      let dty = if Mts.is_empty muc.muc_theory.uc_floats
+                then dity_real else dity_fresh () in
+      DEconst (c, dty)
+  | Ptree.Tconst (Constant.ConstStr _ as c) ->
+      DEconst (c, dity_str)
+  | Ptree.Tnot d ->
+      DEnot (dexpr_of_inductive_arg muc denv d)
+  | Ptree.Ttrue -> DEtrue
+  | Ptree.Tfalse -> DEfalse
+  | Ptree.Tlet (i,e,d) ->
+      let e = dexpr_of_inductive_arg muc denv e in
+      let d = dexpr_of_inductive_arg muc denv d in
+      let id = { pre_name = i.id_str; pre_attrs = Sattr.empty;
+                 pre_loc = Some i.id_loc } in
+      DElet ((id, false, RKnone, e), d)
+  | Ptree.Tif (c,y,n) ->
+      DEif (dexpr_of_inductive_arg muc denv c,
+            dexpr_of_inductive_arg muc denv y,
+            dexpr_of_inductive_arg muc denv n)
+  | Ptree.Tinfix (e1, op1, e23)
+  | Ptree.Tinnfix (e1, op1, e23) ->
+      let apply loc de1 op de2 =
+        if op.id_str = Ident.op_neq then
+          let oq = Qident { op with id_str = Ident.op_equ } in
+          let dt = qualid_app op.id_loc oq [de1;de2] in
+          DEnot (Dexpr.dexpr ~loc dt)
+        else
+          qualid_app op.id_loc (Qident op) [de1;de2] in
+      let rec chain n1 n2 loc de1 op1 = function
+        | { term_desc = Ptree.Tinfix (e2, op2, e3); term_loc = loc23 } ->
+            let de2 = dexpr_of_inductive_arg muc denv e2 in
+            let re = is_reusable de2 in
+            let v = if re then de2 else mk_var n1 de2 in
+            let loc12 = loc_cutoff loc loc23 e2.term_loc in
+            let de12 = Dexpr.dexpr ~loc:loc12 (apply loc12 de1 op1 v) in
+            let de23 = Dexpr.dexpr ~loc:loc23 (chain n2 n1 loc23 v op2 e3) in
+            let d = DEand (de12, de23) in
+            if re then d else mk_let ~loc n1 de2 d
+        | e23 ->
+            apply loc de1 op1 (dexpr_of_inductive_arg muc denv e23) in
+      chain "q1 " "q2 " loc (dexpr_of_inductive_arg muc denv e1) op1 e23
+  | Ptree.Ttuple el ->
+      let e = DEsym (RS (rs_tuple (List.length el))) in
+      expr_app loc e (List.map (dexpr_of_inductive_arg muc denv) el)
+  | Ptree.Trecord fl ->
+      let ls_of_rs rs = match rs.rs_logic with
+        | RLls ls -> ls | _ -> assert false in
+      let get_val _cs pj = function
+        | None -> Loc.error ~loc (Decl.RecordFieldMissing (ls_of_rs pj))
+        | Some e -> dexpr_of_inductive_arg muc denv e in
+      let cs,fl = parse_record ~loc muc get_val fl in
+      expr_app loc (DEsym (RS cs)) fl
+  | Ptree.Tupdate ({ term_loc = e1_loc } as e1, fl) ->
+      let e1 = dexpr_of_inductive_arg muc denv e1 in
+      let re = is_reusable e1 in
+      let v = if re then e1 else mk_var "_q " e1 in
+      let used = ref false in
+      let get_val _ pj = function
+        | None ->
+            used := true;
+            let pj = Dexpr.dexpr ~loc (DEsym (RS pj)) in
+            Dexpr.dexpr ~loc (DEapp (pj, v))
+        | Some e -> dexpr_of_inductive_arg muc denv e in
+      let cs,fl = parse_record ~loc muc get_val fl in
+      if not !used then
+        Loc.warning warn_unused_expression ~loc:e1_loc "unused expression (every field is overwritten)";
+        let d = expr_app loc (DEsym (RS cs)) fl in
+        if re then d else mk_let ~loc "_q " e1 d
+  | Ptree.Tat _ -> Loc.errorm ~loc "`at' and `old' cannot be used here"
+  | Ptree.Tcase _ | Ptree.Tbinop _ | Ptree.Tbinnop _ | Ptree.Tquant _
+  | Ptree.Teps _ -> Loc.errorm ~loc "Unsupported inductive argument.")
 
 let tick_lemma id =
   { id with id_str = id.id_str ^ "'lemma" }
@@ -928,26 +1044,32 @@ let tick_lemma = function
 let hyp_name name at =
   try Strings.remove_prefix "hyp_name:" at with Not_found -> name
 
-let extract_inductive_ls muc pind name ls =
+let extract_inductive_ls muc pind name args ls =
   let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
   match d.d_node with
-  | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il) pind
+  | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il, args) pind
   | _ -> Mstr.remove name pind
 
-let extract_inductive muc pind sp =
-  let rec collect name pind p =
+let extract_inductive muc denv pind sp =
+  let rec collect name pind args p =
     match p.term_desc with
-    | Tattr (ATstr {attr_string=at}, t) -> collect (hyp_name name at) pind t
-    | Tattr (_, t) -> collect name pind t
-    | Tapply (q, _) when name <> "" ->
+    | Tattr (ATstr {attr_string=at}, t) ->
+        collect (hyp_name name at) pind args t
+    | Tattr (_, t) -> collect name pind args t
+    | Tapply (q, a) when name <> "" ->
+        let args = a::args in
         (match q.term_desc with
          | Tident q ->
              let ls = find_lsymbol muc.muc_theory q in
-             extract_inductive_ls muc pind name ls
-         | Tapply _ -> collect name pind q
+             let extract_dity a =
+               let de = dexpr_of_inductive_arg muc denv a in
+               Dexpr.dity_of_dvty de.de_dvty in
+             let args = List.map extract_dity args in
+             extract_inductive_ls muc pind name args ls
+         | Tapply _ -> collect name pind args q
          | _ -> Mstr.remove name pind)
     | _ -> Mstr.remove name pind in
-  let collect pind p = try collect "" pind p with _ -> pind in
+  let collect pind p = try collect "" pind [] p with _ -> pind in
   List.fold_left collect pind sp.sp_pre
 
 let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
@@ -1087,7 +1209,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       DErec (rd, dexpr muc denv tail pind e1)
   | Ptree.Efun (bl, pty, pat, msk, sp, e) ->
       let bl = List.map (dbinder muc) bl in
-      let pind = extract_inductive muc pind sp in
+      let pind = extract_inductive muc denv pind sp in
       let ds = dspec_no_variant muc bl sp in
       let dity = dity_of_opt muc pty in
       let denv = denv_add_args denv bl in
@@ -1127,14 +1249,15 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
   | Ptree.Ematch_ind (i, bl) ->
       if not tail then
         Loc.errorm ~loc "match inductive should be in tail position";
-      let _, pl = try Mstr.find i.id_str pind with Not_found ->
+      let _, pl, t = try Mstr.find i.id_str pind with Not_found ->
         Loc.errorm ~loc "unknown inductive predicate instance: %s" i.id_str in
-      let attr = Sattr.singleton (create_attribute ("match_inductive:" ^ i.id_str)) in
+      let attr =
+        Sattr.singleton (create_attribute ("match_inductive:" ^ i.id_str)) in
       let abs = Dexpr.dexpr ~loc DEabsurd in
       let mpr = List.fold_left (fun m (pr,t) -> Mpr.add pr t m) Mpr.empty pl in
-      let ind_branch acc br = ind_branch muc denv pind abs loc acc br in
+      let ind_branch acc br = ind_branch muc denv pind abs acc br t in
       let mpr, bl = List.fold_left ind_branch (mpr, []) bl in
-      let absurd_branch acc b = absurd_branch muc denv pind abs loc acc b in
+      let absurd_branch acc b = absurd_branch muc denv pind abs loc acc b t in
       let bl = List.fold_left absurd_branch bl (Mpr.bindings mpr) in
       let bm = List.fold_left (fun bm (id,b) -> Mid.add id b bm) Mid.empty bl in
       let add_let ({pr_name=id}, _) d =
@@ -1250,89 +1373,96 @@ and drec_defn muc denv pind fdl =
     let pre denv =
       let denv = denv_add_args denv bl in
       let dv = dvariant muc sp.sp_variant in
-      let pind = extract_inductive muc pind sp in
+      let pind = extract_inductive muc denv pind sp in
       dspec muc bl sp, dv, dexpr muc denv true pind e in
     create_user_prog_id id, gh, kind, bl, dity, msk, pre in
   Dexpr.drec_defn denv (List.map prep fdl)
 
-and ind_branch muc denv pind abs loc (mpr, acc) (qu, bl, e) =
+and ind_branch muc denv pind abs (mpr, acc) (qu, bl, e) goal_args =
   let pr = find_prop muc.muc_theory qu in
+  let loc = e.expr_loc in
   let str = pr.pr_name.id_string in
-  let t = try Mpr.find pr mpr with Not_found ->
+  let c = try Mpr.find pr mpr with Not_found ->
     Loc.errorm ~loc "unknown or duplicate case: %s" str in
   let mpr = Mpr.remove pr mpr in
-  let rec associate vars hyps pind t bl = match t.t_node, bl with
+  let rec analyse_clause vars typs hyps pind t bl = match t.t_node, bl with
     | Tbinop (Timplies, _, _), (loc, _, _, Some _) :: _ ->
         Loc.errorm ~loc "illegal type annotation"
-    | Tbinop (Timplies, _, r), (_, None, _, None) :: bl ->
-        associate vars (None::hyps) pind r bl
-    | Tbinop (Timplies, {t_node = Tapp (ps,_)}, r),
+    | Tbinop (Timplies, {t_node = Tapp (_, al)}, r),
+      (_, None, _, None) :: bl ->
+        let ditys = List.map (fun _ -> dity_fresh ()) al in
+        analyse_clause vars (ditys::typs) (None::hyps) pind r bl
+    | Tbinop (Timplies, {t_node = Tapp (ps, al)}, r),
       (_, Some id, _, None) :: bl ->
-        let pind = extract_inductive_ls muc pind id.id_str ps in
-        associate vars (Some id.id_str::hyps) pind r bl
+        let ditys = List.map (fun _ -> dity_fresh ()) al in
+        let pind = extract_inductive_ls muc pind id.id_str ditys ps in
+        analyse_clause vars (ditys::typs) (Some id.id_str::hyps) pind r bl
+    | Tbinop (Timplies, _, r), (_, None, _, None) :: bl ->
+        analyse_clause vars typs (None::hyps) pind r bl
     | Tbinop (Timplies, _, r),(_, Some id, _, None) :: bl ->
-        associate vars (Some id.id_str::hyps) (Mstr.remove id.id_str pind) r bl
+        analyse_clause vars typs (Some id.id_str::hyps)
+          (Mstr.remove id.id_str pind) r bl
     | Tbinop (Timplies, _, _), [] ->
         Loc.errorm ~loc "Missing arguments for case %s" str
     | Tquant (Tforall, q), bl ->
         let vl, _, t = t_open_quant q in
-        let rec consume vars vl bl = match vl, bl with
-          | [], _        -> associate vars hyps pind t bl
-          | _, []        -> Loc.errorm ~loc "Missing arguments for case %s" str
-          | _::vl, b::bl -> consume (b :: vars) vl bl in
-        consume vars vl bl
-    | _, _ :: _ ->
-        Loc.errorm ~loc "Too many arguments for case %s" str
+        let rec consume vars typs vl bl = match vl, bl with
+          | [], _ -> analyse_clause vars typs hyps pind t bl
+          | _, [] -> Loc.errorm ~loc "Missing arguments for case %s" str
+          | _::vl, (loc, id, gh, pty)::bl ->
+              let dity = dity_of_opt muc pty in
+              consume ((loc, id, gh, dity)::vars) ([dity]::typs) vl bl in
+        consume vars typs vl bl
+    | _, _ :: _ -> Loc.errorm ~loc "Too many arguments for case %s" str
     | Tapp _, [] ->
-        ghost_fun muc denv pind abs loc vars hyps e
-    | _ ->
-        Loc.errorm ~loc "unexpected inductive clause (please report)" in
-  mpr, (pr.pr_name, associate [] [] pind t bl) :: acc
+        ghost_fun muc denv pind abs loc vars (goal_args::typs) hyps e c
+    | _ -> Loc.errorm ~loc "Unexpected inductive clause (please report)" in
+  mpr, (pr.pr_name, analyse_clause [] [] [] pind c bl) :: acc
 
-and absurd_branch muc denv pind abs loc bl (pr, t) =
-  let rec decompose vars hyps pind t = match t.t_node with
+and absurd_branch muc denv pind abs loc bl (pr, c) goal_args =
+  let rec analyse_clause vars typs hyps pind t = match t.t_node with
+    | Tbinop (Timplies, {t_node = Tapp (_, al)}, r) ->
+        let ditys = List.map (fun _ -> dity_fresh ()) al in
+        analyse_clause vars (ditys::typs) (None::hyps) pind r
     | Tbinop (Timplies, _, r) ->
-        decompose vars (None :: hyps) pind r
+        analyse_clause vars typs (None::hyps) pind r
     | Tquant (Tforall, q) ->
         let vl, _, t = t_open_quant q in
-        let rec binders vars = function
-          | []    -> decompose vars hyps pind t
-          | v::vl ->
-              let b = Ptree_helpers.ident v.vs_name.id_string in
-              binders ((loc, Some b, true, None) :: vars) vl
-        in
-        binders vars vl
-    | Tapp _ ->
-        ghost_fun muc denv pind abs loc vars hyps (Ptree_helpers.expr ~loc Eabsurd)
-    | _ ->
-        Loc.errorm ~loc "unexpected inductive clause (please report)"
-  in
-  (pr.pr_name, decompose [] [] pind t) :: bl
+        let rec binders vars typs = function
+          | []    -> analyse_clause vars typs hyps pind t
+          | _::vl ->
 
-and ghost_fun muc denv pind abs loc vars hyps e =
-  let bl = List.rev vars in
-  let pre = List.rev_map
-    (fun h -> Ptree_helpers.term (match h with
+              let dity = dity_fresh () in
+              binders ((loc, None, true, dity) :: vars) ([dity]:: typs) vl in
+        binders vars typs vl
+    | Tapp _ ->
+        let absurd = Ptree_helpers.expr ~loc Eabsurd in
+        ghost_fun muc denv pind abs loc vars (goal_args::typs) hyps absurd c
+    | _ ->
+        Loc.errorm ~loc "unexpected inductive clause (please report)" in
+  (pr.pr_name, analyse_clause [] [] [] pind c) :: bl
+
+and ghost_fun muc denv pind abs loc vars typs hyps body clause =
+  Dexpr.specialize_clause loc clause (List.rev typs);
+  let bl = if vars <> [] then List.rev vars else
+    [Loc.dummy_position, None, false, dity_of_pty muc (PTtuple [])] in
+  let pre = List.rev_map (fun h ->
+    let t = match h with
       | Some h ->
           let at = ATstr (create_attribute ("hyp_name:"^h)) in
           Tattr (at, Ptree_helpers.term Ttrue)
-      | None -> Ttrue)) hyps in
-
-  (* Ptree.Efun *)
-  let bl = List.map (dbinder muc) bl in
+      | None -> Ttrue in
+    Ptree_helpers.term t) hyps in
+  let bl = List.map (fun (_, id, gh, dity) ->
+    Option.map create_user_prog_id id, gh, dity) bl in
   let sp = { Ptree_helpers.empty_spec with sp_pre = pre } in
   let ds = dspec_no_variant muc bl sp in
   let denv = denv_add_args denv bl in
-  let e = dexpr muc denv true pind e in
-  let f = Dexpr.dexpr ~loc (DEfun (bl, Dexpr.dity_fresh(), MaskGhost, ds, e)) in
-
-  (* Ptree.Eghost *)
-  let f = Dexpr.dexpr ~loc (DEghost f) in
-  let e = match f.de_node with
-    | DEghost ({de_node = DEfun (_, _, _, _, e)}) -> e
-    | _ -> assert false in
-  dexpr_expected_type e (snd abs.de_dvty);
-  f
+  let body = dexpr muc denv true pind body in
+  dexpr_expected_type body (snd abs.de_dvty);
+  let f = Dexpr.dexpr ~loc
+    (DEfun (bl, Dexpr.dity_fresh(), MaskGhost, ds, body)) in
+  Dexpr.dexpr ~loc (DEghost f)
 
 let type_expr_in_muc muc ?(denv=Dexpr.denv_empty) expr =
   let e = dexpr muc denv false Mstr.empty expr in
