@@ -1350,7 +1350,7 @@ let rec e_match_inductive kn am post d =
             let un = t_and_l (List.map2 t_equ tl (List.map (t_subst sbs) rl)) in
             un :: acc
         | _, _ :: _ -> Loc.errorm ~loc "too many arguments for case %s" s
-        | _         -> Loc.errorm ~loc "unexpected inductive clause" in
+        | _ -> Loc.errorm ~loc "unexpected inductive clause (please report)" in
       let collect_pre acc s a p i = List.rev (collect_pre acc s a p i) in
       let cty = ce.c_cty in
       let pre = collect_pre [] Mvs.empty cty.cty_args cty.cty_pre inv in
@@ -1361,15 +1361,13 @@ let rec e_match_inductive kn am post d =
       | Elet (LDvar (_,{e_node=Eassert (Assume, {t_node=Tfalse})}), _), [] -> d
       | Elet (LDvar (_,{e_node=Eassert (Assume, {t_node=Tfalse})}), _), _  ->
           Loc.errorm ?loc:d.e_loc "too many cases in inductive definition"
-
       | Elet (LDsym (rs, ce), e), c::cl ->
           let l = match d.e_loc with Some l -> l | None -> Loc.dummy_position in
           let ce = complete_ldef l ce c in
           let ld = LDsym (rs, c_match_inductive kn am ce) in
           mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect
-
-      | Elet (LDvar _, _), _ | Elet (LDrec _, _), _ ->
-          Loc.errorm ?loc:d.e_loc "unexpected var/rec ldef"
+      | Elet (LDvar _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected var ldef"
+      | Elet (LDrec _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected rec ldef"
       | Elet _, [] ->
           Loc.errorm ?loc:d.e_loc "too few cases in inductive definition"
       | _ -> assert false in

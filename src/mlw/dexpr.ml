@@ -341,6 +341,43 @@ let specialize_ls {ls_args = args; ls_value = res} =
   let spec_arg ty = dity_sim (spec_val () ty) in
   List.map spec_arg args, Opt.fold spec_val dity_bool res
 
+let specialize_clause loc t ditys =
+  let hv = Htv.create 3 and hr = Hreg.create 3 in
+  let spec_val ty = spec_ity hv hr isb_empty (ity_of_ty_pure ty) in
+  let rec analyse_clause t ditys =
+    match t.t_node, ditys with
+    | Tquant (Tforall, tq), _ ->
+        let vs, _, t = t_open_quant tq in
+        let rec unify_vars vs ditys = match vs, ditys with
+          | [], _ -> analyse_clause t ditys
+          | v::_, [] ->
+              Loc.errorm ~loc
+                "Missing arguments for type unification for %s (please report)"
+                v.vs_name.id_string
+          | v::vs, [d]::ditys ->
+              dity_unify (spec_val v.vs_ty) d;
+              unify_vars vs ditys
+          | v::_, _ ->
+              Loc.errorm ~loc "Cannot unify types for %s (please report)"
+                v.vs_name.id_string in
+        unify_vars vs ditys
+    | Tbinop (Timplies, {t_node = Tapp (ps, al)}, r), d::ditys ->
+        begin try List.iter2 (fun a d -> match a.t_ty with
+          | None -> assert false
+          | Some ty -> dity_unify (spec_val ty) d) al d; analyse_clause r ditys
+        with Invalid_argument _ ->
+          Loc.errorm ~loc "Missing arguments to %s for type unification"
+            ps.ls_name.id_string end
+    | Tapp (_, args), [d] ->
+        begin try List.iter2 (fun a d -> match a.t_ty with
+          | None -> assert false
+          | Some ty -> dity_unify (spec_val ty) d) args d
+        with Invalid_argument _ ->
+          Loc.errorm ~loc "Missing arguments for type unification of final app"
+        end
+    | _ -> Loc.errorm ~loc "Unexpected inductive clause (please report)" in
+  analyse_clause t ditys
+
 type dxsymbol =
   | DElexn of string * dity
   | DEgexn of xsymbol

@@ -33,6 +33,8 @@ val dity_unit : dity
 type dvty = dity list * dity (* A -> B -> C == ([A;B],C) *)
 type dref = bool list * bool
 
+val dity_of_dvty : dvty -> dity
+
 (** Patterns *)
 
 type dpattern = private {
@@ -150,6 +152,8 @@ and drec_defn = private { fds : dfun_defn list }
 
 and dfun_defn = preid * ghost * rs_kind * dbinder list *
   dity * mask * dspec later * variant list later * dexpr
+
+val specialize_clause : Loc.position -> Term.term -> dity list list -> unit
 
 (** Environment *)
 
