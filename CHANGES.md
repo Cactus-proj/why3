@@ -5,16 +5,6 @@ Standard library
 
 Core
   * extended notion of strategies: goal-oriented strategies
-  * time taken by solvers is now uniformly reported with the precision
-    of a microseconds, at least internally, in particular in session
-    files. The statistics with cumulated times computed e.g. by `why3
-    session info --provers-stats` are mopre precise. Additionally, the
-    computation time reported for Alt-Ergo is, as for any other
-    solvers, the one reported by the Why3 server, and not the one
-    reported by Alt-Ergo itself. The use of the `time` regexp in
-    driver files should be considered as deprecated.
-  * New function `fold_right` in Extset and Extmap, to traverse the
-    collection in the reverse order.
 
 Plugins
   * new goal-oriented strategy `forward_propagation` to automatically
