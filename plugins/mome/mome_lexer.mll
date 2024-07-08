@@ -348,13 +348,13 @@ rule token st = parse
   | (dec+ as i)     ("" as f)    ['e' 'E'] (['-' '+']? dec+ as e)
   | (dec+ as i) '.' (dec* as f) (['e' 'E'] (['-' '+']? dec+ as e))?
   | (dec* as i) '.' (dec+ as f) (['e' 'E'] (['-' '+']? dec+ as e))?
-      { let e = Opt.map Lexlib.remove_leading_plus e in
+      { let e = Option.map Lexlib.remove_leading_plus e in
         let l = Number.real_literal ~radix:10 ~neg:false ~int:i ~frac:f ~exp:e in
         add st lexbuf (REAL l) }
   | '0' ['x' 'X'] (hex+ as i) ("" as f) ['p' 'P'] (['-' '+']? dec+ as e)
   | '0' ['x' 'X'] (hex+ as i) '.' (hex* as f) (['p' 'P'] (['-' '+']? dec+ as e))?
   | '0' ['x' 'X'] (hex* as i) '.' (hex+ as f) (['p' 'P'] (['-' '+']? dec+ as e))?
-      { let e = Opt.map Lexlib.remove_leading_plus e in
+      { let e = Option.map Lexlib.remove_leading_plus e in
         let l = Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e in
         add st lexbuf (REAL l) }
   | quote (lalpha suffix as id)
