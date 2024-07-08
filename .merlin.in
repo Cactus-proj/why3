@@ -21,6 +21,7 @@ S plugins/transform
 S plugins/tptp
 S plugins/python
 S plugins/coma
+S plugins/coma/asm
 
 B src/util
 B src/core
@@ -45,6 +46,7 @@ B plugins/transform
 B plugins/tptp
 B plugins/python
 B plugins/coma
+B plugins/coma/asm
 B lib/why3
 
 PKG @RELIB@ unix zarith dynlink @ZIPLIB@ @LABLGTKPKG@ @META_OCAMLGRAPH@ @JSOFOCAMLPKG@ @MLMPFR@ @INFERPKG@ @SEXPLIB@

@@ -1,0 +1,45 @@
+#!/bin/sh
+
+pgm="bin/why3 prove -L prelude"
+
+asm_bad () {
+    test -d $1 || exit 1
+    for f in $1/*.s ; do
+        printf "  $pgm $2 $f... "
+        if $pgm $2 $f > /dev/null 2>&1; then
+            echo "failed! (should have an error)"
+            echo $pgm $2 $f
+            $pgm $2 $f
+            exit 1
+        fi
+        echo "ok"
+    done
+}
+
+asm_good () {
+    test -d $1 || exit 1
+    rm -f bench_errors
+    rm -f bench_error
+    for f in $1/*.s ; do
+        printf " $pgm $f... "
+        if ! $pgm $f > /dev/null 2> bench_error; then
+            echo "failed!"
+            echo "invocation: $pgm $opts $f" | tee -a bench_errors
+            cat bench_error | tee -a bench_errors
+            rm -f bench_errors bench_error
+            exit 1
+        fi
+        rm -f bench_error
+        echo "ok"
+    done
+}
+
+make -j
+
+echo "=== Checking bad files (asm) ==="
+asm_bad ./bench/plugins/coma-asm/bad
+echo ""
+
+echo "=== Checking good files (asm) ==="
+asm_good ./bench/plugins/coma-asm/good
+echo ""

@@ -19,11 +19,13 @@ open Coma_typing
 open Ptree
 
 let debug = Debug.register_flag "coma" ~desc:"Coma@ plugin@ debug@ flag."
+let debug_s = Debug.register_flag "x86-64" ~desc:"Coma+x86-64@ plugin@ debug@ flag."
 
 let debug_no_eval = Debug.register_flag "coma_no_eval"
   ~desc:"Do@ not@ simplify@ pattern@ matching@ in@ Coma@ proof@ obligations."
 
 let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
+let asm_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
 
 let read_module env path s =
   let path = if path = [] then ["why3"; s] else path in
@@ -102,3 +104,38 @@ let read_channel_coma env path file c =
 
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
+
+let read_channel_asm env path file c =
+  let uses, ast = Asm_x86_lexer.parse_channel file c in
+
+  let mk_ident s = { id_str = s; id_ats = []; id_loc = Loc.dummy_position } in
+
+  let bv16    = Ptree_helpers.qualid ["bv";"BVConverter_16_64"] in
+  let bv8'    = Ptree_helpers.qualid ["bv";"BVConverter_8_16_64"] in
+  let bv8     = Ptree_helpers.qualid ["bv";"BVConverter_8_64"] in
+  let bv32    = Ptree_helpers.qualid ["bv";"BVConverter_32_64"] in
+  let prelude = Ptree_helpers.qualid ["prelude";"Asm_X86"] in
+  let u8      = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8,  Some (mk_ident "C8"))) in
+  let u8'     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8', Some (mk_ident "C816"))) in
+  let u16     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv16, Some (mk_ident "C16"))) in
+  let u32     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv32, Some (mk_ident "C32"))) in
+  let prelude = Coma_syntax.Use (Coma_syntax.Puseimport (false, prelude, None)) in
+  let uses = uses @ [u8; u8'; u16; u32; prelude] in
+  Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
+  if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
+  let ast = Asm_x86_typing.check ast in
+  if Debug.test_flag Typing.debug_type_only  then Mstr.empty else
+  let asmc, entry = Asm_x862asm.transl ast in
+  Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
+  let cfg = Asm_cfg.purge_cfg (Asm_cfg.transl ~entry asmc) in
+  Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.cfg (Asm_x86_syntax.PP.text_instr false)) cfg;
+  let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.str2term Asm_x86_syntax.Model.get_loc in
+  Debug.dprintf debug_s "@\n%a@." Coma_syntax.PPp.pp_def_block dl;
+  let f =
+    { id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position },
+    uses @ List.map (fun d -> Blo [d]) dl in
+  fst (read_module env path (Mstr.empty,Mstr.empty) f)
+
+let () =
+  Env.register_format
+    asm_language "x86-64" ["s"] read_channel_asm ~desc:"x86 ~> Coma"

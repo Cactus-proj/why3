@@ -86,7 +86,7 @@ module PP : sig
   val pp_pval   : formatter -> Term.vsymbol -> unit
 
   val pp_var :
-    bool -> formatter -> Term.vsymbol -> unit
+    bool -> bool -> formatter -> Term.vsymbol -> unit
 
   val pp_hdl :
     formatter ->
