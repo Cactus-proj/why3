@@ -1,0 +1,36 @@
+use int.Int
+use coma.Std
+
+
+-- let f0 (x: int)
+--   ensures { result = x }
+-- = return x
+
+-- let f1 (x: int)
+--   ensures { result = x + x + 16 }
+-- = let y = f0 x in
+--   return (f0 (y + 16))
+
+-- let f2 (x: int)
+--   ensures { let y = (x + x + 16) in result = y + y + 8  }
+-- = let y = f1 x in
+--   return (f1 (y + 8))
+
+let f0 (x: int) (o (x:int)) = o {x}
+let f1 (x: int) (o (x:int)) = f0 {x} (fun (y: int) -> f0 {y+16} o)
+let f2 (x: int) (o (x:int)) = f1 {x} (fun (y: int) -> f1 {y+8} o)
+let f3 (x: int) (o (x:int)) = f2 {x} (fun (y: int) -> f2 {y+4} o)
+let f4 (x: int) (o (x:int)) = f3 {x} (fun (y: int) -> f3 {y+2} o)
+let f5 (x: int) (o (x:int)) = f4 {x} (fun (y: int) -> f4 {y+1} o)
+let main {} (o (x: int) {x > 0}) = f5 {42} o
+
+-- let f0 (x: int) (o) = { x > 0 } o
+-- let f1 (x: int) (o) = f0 {x} (-> f0 {x+16} o)
+-- let f2 (x: int) (o) = f1 {x} (-> f1 {x+8} o)
+-- let f3 (x: int) (o) = f2 {x} (-> f2 {x+4} o)
+-- let f4 (x: int) (o) = f3 {x} (-> f3 {x+2} o)
+-- let f5 (x: int) (o) = f4 {x} (-> f4 {x+1} o)
+
+
+-- let main {} = f5 {42} halt
+

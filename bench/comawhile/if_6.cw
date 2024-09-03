@@ -1,0 +1,28 @@
+
+param p1: int;
+param p2: int;
+param p3: int;
+param p4: int;
+param p5: int;
+param p6: int;
+let x1: int = p1;
+let x2: int = p2;
+let x3: int = p3;
+let x4: int = p4;
+let x5: int = p5;
+let x6: int = p6;
+if x1<>0 then x1=0; fi;
+if x2<>0 then x2=0; fi;
+if x3<>0 then x3=0; fi;
+if x4<>0 then x4=0; fi;
+if x5<>0 then x5=0; fi;
+if x6<>0 then x6=0; fi;
+assert {
+    x1
+  = x2
+  = x3
+  = x4
+  = x5
+  = x6
+};
+halt;

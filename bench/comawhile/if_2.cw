@@ -1,0 +1,12 @@
+
+param p1: int;
+param p2: int;
+let x1: int = p1;
+let x2: int = p2;
+if x1<>0 then x1=0; fi;
+if x2<>0 then x2=0; fi;
+assert {
+    x1
+  = x2
+};
+halt;

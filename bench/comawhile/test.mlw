@@ -1,0 +1,19 @@
+use int.Int
+let f0 (x: int)
+  ensures { result = x }
+= return x
+
+let f1 (x: int)
+  ensures { result = x + 16 }
+= let y = f0 x in
+  return (f0 (y + 16))
+
+let f2 (x: int)
+  ensures { result = (x + 16) + 8 + 16  }
+= let y = f1 x in
+  return (f1 (y + 8))
+
+let f3 (x: int)
+  ensures { result = ((x + 16) + 8 + 16 + 4 + 16) + 8 + 16  }
+= let y = f2 x in
+  return (f2 (y + 4))

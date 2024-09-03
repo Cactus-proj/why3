@@ -1,0 +1,110 @@
+-------------------------------------------------------------------------------
+make set -B
+-------------------------------------------------------------------------------
+
+echo "" > vc_size_set
+hyperfine \
+	--runs 10 \
+	--parameter-scan num_var 2 17 \
+	--setup './set.sh {num_var}' \
+	--cleanup 'why3 prove --debug coma_no_merge if_{num_var}.cw | wc -w | xargs -I++ echo "{num_var} ++" >> vc_size_set' \
+	'why3 prove --debug coma_no_merge if_{num_var}.cw'
+Benchmark 1: why3 prove --debug coma_no_merge if_2.cw
+  Time (mean ± σ):      68.8 ms ±   4.7 ms    [User: 52.9 ms, System: 15.5 ms]
+  Range (min … max):    61.7 ms …  72.9 ms    10 runs
+ 
+Benchmark 2: why3 prove --debug coma_no_merge if_3.cw
+  Time (mean ± σ):      67.1 ms ±   3.3 ms    [User: 46.0 ms, System: 20.7 ms]
+  Range (min … max):    62.4 ms …  72.0 ms    10 runs
+ 
+Benchmark 3: why3 prove --debug coma_no_merge if_4.cw
+  Time (mean ± σ):      66.2 ms ±   3.9 ms    [User: 49.7 ms, System: 16.1 ms]
+  Range (min … max):    62.4 ms …  73.3 ms    10 runs
+ 
+Benchmark 4: why3 prove --debug coma_no_merge if_5.cw
+  Time (mean ± σ):      66.9 ms ±   4.4 ms    [User: 48.8 ms, System: 17.6 ms]
+  Range (min … max):    61.2 ms …  74.0 ms    10 runs
+ 
+Benchmark 5: why3 prove --debug coma_no_merge if_6.cw
+  Time (mean ± σ):      68.3 ms ±   3.1 ms    [User: 53.6 ms, System: 14.4 ms]
+  Range (min … max):    66.0 ms …  74.9 ms    10 runs
+ 
+Benchmark 6: why3 prove --debug coma_no_merge if_7.cw
+  Time (mean ± σ):      68.7 ms ±   3.1 ms    [User: 53.8 ms, System: 14.7 ms]
+  Range (min … max):    63.8 ms …  74.8 ms    10 runs
+ 
+Benchmark 7: why3 prove --debug coma_no_merge if_8.cw
+  Time (mean ± σ):      75.3 ms ±   3.3 ms    [User: 58.1 ms, System: 16.9 ms]
+  Range (min … max):    70.6 ms …  81.2 ms    10 runs
+ 
+Benchmark 8: why3 prove --debug coma_no_merge if_9.cw
+  Time (mean ± σ):      92.3 ms ±   6.5 ms    [User: 73.8 ms, System: 18.1 ms]
+  Range (min … max):    82.3 ms … 101.7 ms    10 runs
+ 
+Benchmark 9: why3 prove --debug coma_no_merge if_10.cw
+  Time (mean ± σ):     123.3 ms ±   4.0 ms    [User: 106.8 ms, System: 16.1 ms]
+  Range (min … max):   116.1 ms … 129.1 ms    10 runs
+ 
+Benchmark 10: why3 prove --debug coma_no_merge if_11.cw
+  Time (mean ± σ):     183.7 ms ±   3.7 ms    [User: 162.1 ms, System: 21.2 ms]
+  Range (min … max):   177.8 ms … 188.9 ms    10 runs
+ 
+Benchmark 11: why3 prove --debug coma_no_merge if_12.cw
+  Time (mean ± σ):     339.0 ms ±   7.8 ms    [User: 300.4 ms, System: 37.8 ms]
+  Range (min … max):   330.2 ms … 353.9 ms    10 runs
+ 
+Benchmark 12: why3 prove --debug coma_no_merge if_13.cw
+  Time (mean ± σ):     647.2 ms ±  10.1 ms    [User: 589.5 ms, System: 56.5 ms]
+  Range (min … max):   637.8 ms … 665.2 ms    10 runs
+ 
+Benchmark 13: why3 prove --debug coma_no_merge if_14.cw
+  Time (mean ± σ):      1.328 s ±  0.013 s    [User: 1.236 s, System: 0.089 s]
+  Range (min … max):    1.316 s …  1.357 s    10 runs
+ 
+Benchmark 14: why3 prove --debug coma_no_merge if_15.cw
+  Time (mean ± σ):      2.712 s ±  0.012 s    [User: 2.580 s, System: 0.128 s]
+  Range (min … max):    2.697 s …  2.735 s    10 runs
+ 
+Benchmark 15: why3 prove --debug coma_no_merge if_16.cw
+  Time (mean ± σ):      5.782 s ±  0.025 s    [User: 5.433 s, System: 0.342 s]
+  Range (min … max):    5.747 s …  5.838 s    10 runs
+ 
+Benchmark 16: why3 prove --debug coma_no_merge if_17.cw
+  Time (mean ± σ):     11.913 s ±  0.022 s    [User: 11.295 s, System: 0.604 s]
+  Range (min … max):   11.891 s … 11.950 s    10 runs
+ 
+Summary
+  why3 prove --debug coma_no_merge if_4.cw ran
+    1.01 ± 0.09 times faster than why3 prove --debug coma_no_merge if_5.cw
+    1.01 ± 0.08 times faster than why3 prove --debug coma_no_merge if_3.cw
+    1.03 ± 0.08 times faster than why3 prove --debug coma_no_merge if_6.cw
+    1.04 ± 0.08 times faster than why3 prove --debug coma_no_merge if_7.cw
+    1.04 ± 0.09 times faster than why3 prove --debug coma_no_merge if_2.cw
+    1.14 ± 0.08 times faster than why3 prove --debug coma_no_merge if_8.cw
+    1.39 ± 0.13 times faster than why3 prove --debug coma_no_merge if_9.cw
+    1.86 ± 0.12 times faster than why3 prove --debug coma_no_merge if_10.cw
+    2.77 ± 0.17 times faster than why3 prove --debug coma_no_merge if_11.cw
+    5.12 ± 0.32 times faster than why3 prove --debug coma_no_merge if_12.cw
+    9.77 ± 0.59 times faster than why3 prove --debug coma_no_merge if_13.cw
+   20.04 ± 1.19 times faster than why3 prove --debug coma_no_merge if_14.cw
+   40.93 ± 2.40 times faster than why3 prove --debug coma_no_merge if_15.cw
+   87.28 ± 5.11 times faster than why3 prove --debug coma_no_merge if_16.cw
+  179.84 ± 10.50 times faster than why3 prove --debug coma_no_merge if_17.cw
+cat vc_size_set
+
+2 54
+3 127
+4 296
+5 681
+6 1546
+7 3467
+8 7692
+9 16909
+10 36878
+11 79887
+12 172048
+13 368657
+14 786450
+15 1671187
+16 3538964
+17 7471125
