@@ -900,6 +900,7 @@ let why_lang = get_extra_lang "why3" "Why3"
 let why3py_lang = get_extra_lang "why3py" "Why3python"
 let why3c_lang = get_extra_lang "why3c" "Why3c"
 let coma_lang = get_extra_lang "coma" "Coma"
+let comawhile_lang = get_extra_lang "comawhile" "Comawhile"
 let rust_lang = get_extra_lang "rust" "Rust"
 let ada_lang = get_extra_lang "ada" "Ada"
 let java_lang = get_extra_lang "java" "Java"
@@ -917,6 +918,8 @@ let change_lang view lang =
     | ".c"      -> c_lang ()
     | "coma"
     | ".coma"   -> coma_lang ()
+    | "comawhile"
+    | ".cw"   -> comawhile_lang ()
     | ".mlw"
     | ".why"
     | "whyml"   ->  why_lang ()
