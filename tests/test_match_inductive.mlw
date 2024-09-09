@@ -1,4 +1,3 @@
-
 type elt
 predicate r elt elt
 
@@ -8,11 +7,10 @@ inductive star elt elt =
 
 let rec lemma star_trans (x y z: elt)
   requires i { star x y }
-  requires   { star y z }
-  ensures    { star x z }
-  variant    { 0 }
+  requires { star y z }
+  ensures { star x z }
+  variant { inductive i }
 = match inductive i with
-  | R (a: elt)         -> ()
-  | T (a b c: elt) _ _ -> star_trans b y z
+  | R _         -> ()
+  | T _ w _ _ _ -> star_trans w y z
   end
-

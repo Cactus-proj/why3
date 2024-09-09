@@ -1361,10 +1361,13 @@ type_invariant:
 
 variant:
 | VARIANT option(ident_nq) LEFTBRC comma_list1(single_variant) RIGHTBRC
-    { List.map (fun (t,r) -> (name_term $2 "Variant" t,r)) $4 }
+    { List.map (fun (n,t,r) -> (name_term $2 n t,r)) $4 }
 
 single_variant:
-| single_term preceded(WITH,lqualid)?  { $1, $2 }
+| single_term preceded(WITH,lqualid)?
+    { "Variant", $1, $2 }
+| INDUCTIVE ident preceded(WITH,lqualid)?
+    { "InductiveVariant", mk_term (Tident (Qident $2)) $startpos($2) $endpos($2), $3 }
 
 return_opt:
 | (* epsilon *)       { mk_pat Pwild $startpos $endpos, None, Ity.MaskVisible }
