@@ -803,9 +803,28 @@ let find_variant_ls muc q = match find_lsymbol muc.muc_theory q with
   | { ls_args = [u;v]; ls_value = None } as ls when ty_equal u v -> ls
   | s -> Loc.errorm ~loc:(qloc q) "Not an order relation: %a" Pretty.print_ls s
 
-let dvariant muc varl lvm _xsm old =
-  let dvar t = type_term muc lvm old t in
-  let dvar (t,q) = dvar t, Option.map (find_variant_ls muc) q in
+let dvariant muc pind varl lvm _xsm old =
+  let dvar ({ term_desc = d } as t) = match d with
+    | Tattr (ATstr { attr_string = "hyp_name:InductiveVariant" },
+             { term_desc = Tident (Qident { id_str = s }) }) ->
+        begin try
+          let _, _, _, topt = Mstr.find s pind in
+          match topt with
+          | None ->
+              Loc.errorm ~loc:t.term_loc
+                "No such inductive hypothesis in contract: %s" s
+          | Some t ->
+              let a = ATstr (Ident.create_attribute ("hyp_name:" ^ s)) in
+              let t = { t with term_desc = Tattr (a, t) } in
+              let a = ATstr (Ident.create_attribute "InductiveVariant") in
+              let t = { t with term_desc = Tattr (a, t) } in
+              type_term muc lvm old t
+        with Not_found ->
+          Loc.errorm ~loc:t.term_loc "No such inductive hypothesis: %s" s end
+    | Tattr (ATstr { attr_string = "hyp_name:InductiveVariant" }, _) ->
+        Loc.errorm ~loc:t.term_loc "Invalid inductive variant"
+    | _ -> type_term muc lvm old t in
+  let dvar (t, q) = dvar t, Option.map (find_variant_ls muc) q in
   List.map dvar varl
 
 let dspec muc ids sp lvm xsm old ity = {
@@ -1044,10 +1063,10 @@ let tick_lemma = function
 let hyp_name name at =
   try Strings.remove_prefix "hyp_name:" at with Not_found -> name
 
-let extract_inductive_ls muc pind name args ls =
+let extract_inductive_ls muc pind name args ls t =
   let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
   match d.d_node with
-  | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il, args) pind
+  | Dind (Ind, il) -> Mstr.add name (ls, List.assq ls il, args, t) pind
   | _ -> Mstr.remove name pind
 
 let extract_inductive muc denv pind sp =
@@ -1065,7 +1084,7 @@ let extract_inductive muc denv pind sp =
                let de = dexpr_of_inductive_arg muc denv a in
                Dexpr.dity_of_dvty de.de_dvty in
              let args = List.map extract_dity args in
-             extract_inductive_ls muc pind name args ls
+             extract_inductive_ls muc pind name args ls (Some p)
          | Tapply _ -> collect name pind args q
          | _ -> Mstr.remove name pind)
     | _ -> Mstr.remove name pind in
@@ -1249,7 +1268,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
   | Ptree.Ematch_ind (i, bl) ->
       if not tail then
         Loc.errorm ~loc "match inductive should be in tail position";
-      let _, pl, t = try Mstr.find i.id_str pind with Not_found ->
+      let _, pl, t, _ = try Mstr.find i.id_str pind with Not_found ->
         Loc.errorm ~loc "unknown inductive predicate instance: %s" i.id_str in
       let attr =
         Sattr.singleton (create_attribute ("match_inductive:" ^ i.id_str)) in
@@ -1291,7 +1310,7 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       let e1 = dexpr muc denv false pind e1 in
       let e2 = dexpr muc denv false pind e2 in
       let inv = dinvariant muc inv in
-      let var = dvariant muc var in
+      let var = dvariant muc Mstr.empty var in
       DEwhile (e1, inv, var, e2)
   | Ptree.Efor (id, efrom, dir, eto, inv, e1) ->
       let efrom = dexpr muc denv false pind efrom in
@@ -1372,8 +1391,8 @@ and drec_defn muc denv pind fdl =
     let dity = dity_of_opt muc pty in
     let pre denv =
       let denv = denv_add_args denv bl in
-      let dv = dvariant muc sp.sp_variant in
       let pind = extract_inductive muc denv pind sp in
+      let dv = dvariant muc pind sp.sp_variant in
       dspec muc bl sp, dv, dexpr muc denv true pind e in
     create_user_prog_id id, gh, kind, bl, dity, msk, pre in
   Dexpr.drec_defn denv (List.map prep fdl)
@@ -1395,7 +1414,7 @@ and ind_branch muc denv pind abs (mpr, acc) (qu, bl, e) goal_args =
     | Tbinop (Timplies, {t_node = Tapp (ps, al)}, r),
       (_, Some id, _, None) :: bl ->
         let ditys = List.map (fun _ -> dity_fresh ()) al in
-        let pind = extract_inductive_ls muc pind id.id_str ditys ps in
+        let pind = extract_inductive_ls muc pind id.id_str ditys ps None in
         analyse_clause vars (ditys::typs) (Some id.id_str::hyps) pind r bl
     | Tbinop (Timplies, _, r), (_, None, _, None) :: bl ->
         analyse_clause vars typs (None::hyps) pind r bl
@@ -1431,7 +1450,6 @@ and absurd_branch muc denv pind abs loc bl (pr, c) goal_args =
         let rec binders vars typs = function
           | []    -> analyse_clause vars typs hyps pind t
           | _::vl ->
-
               let dity = dity_fresh () in
               binders ((loc, None, true, dity) :: vars) ([dity]:: typs) vl in
         binders vars typs vl
