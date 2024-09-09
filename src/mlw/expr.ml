@@ -1365,7 +1365,7 @@ let rec e_match_inductive kn am post d =
           let l = match d.e_loc with Some l -> l | None -> Loc.dummy_position in
           let ce = complete_ldef l ce c in
           let ld = LDsym (rs, c_match_inductive kn am ce) in
-          mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect
+          e_attr_copy d (mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect)
       | Elet (LDvar _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected var ldef"
       | Elet (LDrec _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected rec ldef"
       | Elet _, [] ->
@@ -1689,7 +1689,7 @@ and print_let_defn fmt = function
         (print_lexpr 0 (*4*)) e
   | LDsym (s,{c_node = Cfun e; c_cty = ({cty_args = _::_} as c)}) ->
       fprintf fmt "@[<hov 2>let %a%a =@\n%a@]"
-        print_rs_head s print_cty s.rs_cty (*FIXME: c*)
+        print_rs_head s print_cty c
         (print_lexpr 0 (*4*)) e;
       forget_cty c
   | LDsym (s,{c_node = Cany; c_cty = ({cty_args = _::_} as c)}) ->
