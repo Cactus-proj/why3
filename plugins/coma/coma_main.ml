@@ -107,20 +107,17 @@ let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
 
 let read_channel_asm env path file c =
   let uses, ast = Asm_x86_lexer.parse_channel file c in
-
-  let mk_ident s = { id_str = s; id_ats = []; id_loc = Loc.dummy_position } in
-
-  let bv16    = Ptree_helpers.qualid ["bv";"BVConverter_16_64"] in
+  (* let bv16    = Ptree_helpers.qualid ["bv";"BVConverter_16_64"] in
   let bv8'    = Ptree_helpers.qualid ["bv";"BVConverter_8_16_64"] in
   let bv8     = Ptree_helpers.qualid ["bv";"BVConverter_8_64"] in
-  let bv32    = Ptree_helpers.qualid ["bv";"BVConverter_32_64"] in
-  let prelude = Ptree_helpers.qualid ["prelude";"Asm_X86"] in
-  let u8      = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8,  Some (mk_ident "C8"))) in
+  let bv32    = Ptree_helpers.qualid ["bv";"BVConverter_32_64"] in *)
+  let prelude = Ptree_helpers.qualid ["coma";"Std"] in
+  (* let u8      = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8,  Some (mk_ident "C8"))) in
   let u8'     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv8', Some (mk_ident "C816"))) in
   let u16     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv16, Some (mk_ident "C16"))) in
-  let u32     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv32, Some (mk_ident "C32"))) in
+  let u32     = Coma_syntax.Use (Coma_syntax.Puseimport (false, bv32, Some (mk_ident "C32"))) in *)
   let prelude = Coma_syntax.Use (Coma_syntax.Puseimport (false, prelude, None)) in
-  let uses = uses @ [u8; u8'; u16; u32; prelude] in
+  let uses = uses @ [(*u8; u8'; u16; u32;*)prelude] in
   Debug.dprintf debug_s "@\n%a@." Asm_x86_syntax.PP.afile ast;
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
   let ast = Asm_x86_typing.check ast in
@@ -128,8 +125,9 @@ let read_channel_asm env path file c =
   let asmc, entry = Asm_x862asm.transl ast in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.asm_list (Asm_x86_syntax.PP.text_instr false)) asmc;
   let cfg = Asm_cfg.purge_cfg (Asm_cfg.transl ~entry asmc) in
+  let dominator = Asm_cfg.dominator cfg in
   Debug.dprintf debug_s "@\n%a@." (Asm_syntax.PP.cfg (Asm_x86_syntax.PP.text_instr false)) cfg;
-  let dl = Asm_cfg2coma.transl cfg Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.str2term Asm_x86_syntax.Model.get_loc in
+  let dl = Asm_cfg2coma.transl cfg dominator Asm_x86_syntax.Model.text_instr Asm_x86_syntax.Model.str2term Asm_x86_syntax.Model.get_loc in
   Debug.dprintf debug_s "@\n%a@." Coma_syntax.PPp.pp_def_block dl;
   let f =
     { id_str = "Asm x86-64"; id_ats = []; id_loc = Loc.dummy_position },

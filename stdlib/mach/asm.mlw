@@ -41,7 +41,7 @@ module X86
       to_uint r = BV64.t'int  (to_bv64 r) /\
       to_int  r = BV64.to_int (to_bv64 r)
 
-  type memory = { mutable ghost elts : int -> int }
+  (* type memory = { mutable ghost elts : int -> int }
   function ([]) (m: memory) (addr: int) : int = m.elts addr
 
   val function read_mem (mem: memory) (addr size: int): reg64
@@ -96,7 +96,7 @@ module X86
       addr' <> addr + 1 ->
       addr' <> addr + 2 ->
       addr' <> addr + 3 ->
-      old mem[addr'] = mem[addr'] }
+      old mem[addr'] = mem[addr'] } *)
 
   type flags
 
@@ -223,7 +223,7 @@ module X86
               n > u64_max -> to_uint z = n - pow2_64 }
     ensures { uflags (to_uint x + to_uint y) f }
 
-  val function add_r_i (x :reg64) (i:int) : (z: reg64, f:flags)
+  val function add_r_i (x: reg64) (i:int) : (z: reg64, f: flags)
     requires { i32_bounds i }
     ensures { let res = to_int x + i in
               int_bounds res -> to_int z = res }

@@ -177,6 +177,8 @@ rule token = parse
     { X86_NOT ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   | "and" (length as l)?
     { X86_AND ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
+  | "andn" (length as l)?
+    { X86_ANDN ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   | "or"  (length as l)?
     { X86_OR ((letter_to_size l (lexeme_start_p lexbuf).pos_lnum)) }
   | "xor" (length as l)?

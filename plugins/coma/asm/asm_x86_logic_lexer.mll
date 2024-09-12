@@ -2,6 +2,7 @@
   open Why3
   open Lexing
   open Asm_x86_logic_parser
+  open Asm_x86_logic_syntax
   open Asm_x86_error
 
   let letter_to_size = function
@@ -32,27 +33,32 @@ let hexnum = '0' ['x' 'X'](digit | hex)+
 
 let integer = ('-')?(binnum | decnum | hexnum )
 
-let register64name =  "rax" | "rbx" | "rcx" | "rdx"
-                    | "rsi" | "rdi" | "rbp" | "rsp"
-                    | "r8"  | "r9"  | "r10" | "r11"
-                    | "r12" | "r13" | "r14" | "r15"
+let reg64 = "rax" | "rbx" | "rcx" | "rdx"
+          | "rsi" | "rdi" | "rbp" | "rsp"
+          | "r8"  | "r9"  | "r10" | "r11"
+          | "r12" | "r13" | "r14" | "r15"
 
-let register32name =  "eax"  | "ebx"  | "ecx"  | "edx"
-                    | "esi"  | "edi"  | "ebp"  | "esp"
-                    | "r8d"  | "r9d"  | "r10d" | "r11d"
-                    | "r12d" | "r13d" | "r14d" | "r15d"
+let reg64_z = "rax0" | "rbx0" | "rcx0" | "rdx0"
+            | "rsi0" | "rdi0" | "rbp0" | "rsp0"
+            | "r80"  | "r90"  | "r100" | "r110"
+            | "r120" | "r130" | "r140" | "r150"
 
-let register16name =  "ax"   | "bx"   | "cx"   | "dx"
-                    | "si"   | "di"   | "bp"   | "sp"
-                    | "r8w"  | "r9w"  | "r10w" | "r11w"
-                    | "r12w" | "r13w" | "r14w" | "r15w"
+let reg32 = "eax"  | "ebx"  | "ecx"  | "edx"
+          | "esi"  | "edi"  | "ebp"  | "esp"
+          | "r8d"  | "r9d"  | "r10d" | "r11d"
+          | "r12d" | "r13d" | "r14d" | "r15d"
 
-let register8name_l = "al"   | "bl"   | "cl"   | "dl"
-                    | "sil"  | "dil"  | "bpl"  | "spl"
-                    | "r8b"  | "r9b"  | "r10b" | "r11b"
-                    | "r12b" | "r13b" | "r14b" | "r15b"
+let reg16 = "ax"   | "bx"   | "cx"   | "dx"
+          | "si"   | "di"   | "bp"   | "sp"
+          | "r8w"  | "r9w"  | "r10w" | "r11w"
+          | "r12w" | "r13w" | "r14w" | "r15w"
 
-let register8name_h = "ah" | "bh" | "ch" | "dh"
+let reg8_l = "al"   | "bl"   | "cl"   | "dl"
+           | "sil"  | "dil"  | "bpl"  | "spl"
+           | "r8b"  | "r9b"  | "r10b" | "r11b"
+           | "r12b" | "r13b" | "r14b" | "r15b"
+
+let reg8_h = "ah" | "bh" | "ch" | "dh"
 
 let size = ['b' 'w' 'l' 'q']
 
@@ -106,18 +112,19 @@ rule token = parse
 
   | '@' | "at"                       { AT }
 
-  | register64name  as r   { REG { reg_name = r; reg_type = Rint All } }
-  | register32name  as r   { REG { reg_name = r; reg_type = Rint Half } }
-  | register16name  as r   { REG { reg_name = r; reg_type = Rint Quarter } }
-  | register8name_l as r   { REG { reg_name = r; reg_type = Rint Lo } }
-  | register8name_h as r   { REG { reg_name = r; reg_type = Rint Hi } }
+  | reg64_z  as r { REG { reg_name = r; reg_type = Rint All } }
+  | reg64  as r   { REG { reg_name = r; reg_type = Rint All } }
+  | reg32  as r   { REG { reg_name = r; reg_type = Rint Half } }
+  | reg16  as r   { REG { reg_name = r; reg_type = Rint Quarter } }
+  | reg8_l as r   { REG { reg_name = r; reg_type = Rint Lo } }
+  | reg8_h as r   { REG { reg_name = r; reg_type = Rint Hi } }
 
   | ident   as i   { IDENT i }
   | integer as i   { INT (int_of_string i) }
   | ('-'? octnum) as i  { INT (int_of_string ("0o" ^ i)) }
 
   (* literal constant BV *)
-  | '#' integer as i   { failwith "TODO" }
+  | '#' integer    { failwith "TODO" }
 
   | eof     { EOF }
   |  _ as c { raise (Lexing_error (Printf.sprintf "Error unknown character %C" c)) }

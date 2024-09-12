@@ -836,6 +836,75 @@ module BVConverter_128_256
     axiom toBig_to_uint    (* TODO: "lemma"? "goal"? *)
 end
 
+module BV64_bits
+  use BV64 as BV64
+
+  function bit0  BV64.t: BV64.t
+  function bit1  BV64.t: BV64.t
+  function bit2  BV64.t: BV64.t
+  function bit3  BV64.t: BV64.t
+  function bit4  BV64.t: BV64.t
+  function bit5  BV64.t: BV64.t
+  function bit6  BV64.t: BV64.t
+  function bit7  BV64.t: BV64.t
+  function bit8  BV64.t: BV64.t
+  function bit9  BV64.t: BV64.t
+  function bit10 BV64.t: BV64.t
+  function bit11 BV64.t: BV64.t
+  function bit12 BV64.t: BV64.t
+  function bit13 BV64.t: BV64.t
+  function bit14 BV64.t: BV64.t
+  function bit15 BV64.t: BV64.t
+  function bit16 BV64.t: BV64.t
+  function bit17 BV64.t: BV64.t
+  function bit18 BV64.t: BV64.t
+  function bit19 BV64.t: BV64.t
+  function bit20 BV64.t: BV64.t
+  function bit21 BV64.t: BV64.t
+  function bit22 BV64.t: BV64.t
+  function bit23 BV64.t: BV64.t
+  function bit24 BV64.t: BV64.t
+  function bit25 BV64.t: BV64.t
+  function bit26 BV64.t: BV64.t
+  function bit27 BV64.t: BV64.t
+  function bit28 BV64.t: BV64.t
+  function bit29 BV64.t: BV64.t
+  function bit30 BV64.t: BV64.t
+  function bit31 BV64.t: BV64.t
+  function bit32 BV64.t: BV64.t
+  function bit33 BV64.t: BV64.t
+  function bit34 BV64.t: BV64.t
+  function bit35 BV64.t: BV64.t
+  function bit36 BV64.t: BV64.t
+  function bit37 BV64.t: BV64.t
+  function bit38 BV64.t: BV64.t
+  function bit39 BV64.t: BV64.t
+  function bit40 BV64.t: BV64.t
+  function bit41 BV64.t: BV64.t
+  function bit42 BV64.t: BV64.t
+  function bit43 BV64.t: BV64.t
+  function bit44 BV64.t: BV64.t
+  function bit45 BV64.t: BV64.t
+  function bit46 BV64.t: BV64.t
+  function bit47 BV64.t: BV64.t
+  function bit48 BV64.t: BV64.t
+  function bit49 BV64.t: BV64.t
+  function bit50 BV64.t: BV64.t
+  function bit51 BV64.t: BV64.t
+  function bit52 BV64.t: BV64.t
+  function bit53 BV64.t: BV64.t
+  function bit54 BV64.t: BV64.t
+  function bit55 BV64.t: BV64.t
+  function bit56 BV64.t: BV64.t
+  function bit57 BV64.t: BV64.t
+  function bit58 BV64.t: BV64.t
+  function bit59 BV64.t: BV64.t
+  function bit60 BV64.t: BV64.t
+  function bit61 BV64.t: BV64.t
+  function bit62 BV64.t: BV64.t
+  function bit63 BV64.t: BV64.t
+end
+
 module BVConverter_64_256
   use BV64 as BV64
   use BV256 as BV256

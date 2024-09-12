@@ -53,3 +53,19 @@ let i_cant_believe_it_can_sort (a: array elt) : unit
       if lt a[i] a[j] then swap a i j
     done
   done
+
+let i_cant_believe_it_can_sort2 (a: array elt) : unit
+  ensures { permut_all (old a) a }
+  (* ensures { forall i. 0 < i < a.length -> le a[i - 1] a[i] } *)
+  ensures { forall i1 i2 : int. 0 <= i1 <= i2 < a.length -> le a[i1] a[i2] }
+= let n = length a in
+  for i = 0 to n - 1 do
+    invariant { permut_all (old a) a }
+    invariant { forall i1' i2'. 0 <= i1' <= i2' < i -> le a[i1'] a[i2'] }
+    for j = 0 to n - 1 do
+      invariant { permut_all (old a) a }
+      invariant { forall j'. 0 <= j' < j -> le a[j'] a[i] }
+      invariant { forall i1' i2'. 0 <= i1' <= i2' < i  -> le a[i1'] a[i2'] }
+      if lt a[i] a[j] then swap a i j
+    done
+  done

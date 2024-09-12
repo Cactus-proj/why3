@@ -4,14 +4,8 @@ open Asm_model
 
 let labels = Hashtbl.create 16
 
-type operand_type =
-  | Mem
-  | Reg of int
-  | Imm
-
 let iimm_range n =
   n < 0x800000000000 && n >= -2147483648
-
 
 (* FAUX *)
 let rec operand_size o loc=
@@ -45,7 +39,7 @@ and check_oind o loc =
         if s <> 1 && s <> 2 && s <> 4 && s <> 8
         then Loc.errorm ~loc  "Scale value must be 1, 2, 4 or 8."
       end
-  | Oind (Ilab l, r1, r2, s) -> assert false
+  | Oind (Ilab _l, _r1, _r2, _s) -> assert false
   | _ -> assert false
 
 let check_dir_instr _d = () (* TODO *)
@@ -79,7 +73,7 @@ let verify_shifts s o1 o2 loc =
   check_size s o1 loc;
   check_size s o2 loc;
   match o1, o2 with
-  | Oimm _ , Oreg _    (* TODO *)
+  (*| Oimm _ , Oreg _ TODO *)
   | Oimm _ , Oreg _ -> ()
   | _ -> Loc.errorm ~loc "Wrong type of operand."
 
@@ -111,51 +105,61 @@ let check_instr i loc =
       let os = operand_size o loc in
       if not (os = s && (s = 8 || s = 16 || s=64))
       then Loc.errorm ~loc "Wrong operand size."
+  | Andn _ -> () (* todo *)
   | Imul _
   | Movabs _
   | Call _
   | Ret | Cqto | Cltd -> ()
 
-let check_text_instr ti =
-  match ti.text_instr_desc with
+let _check_text_instr t =
+  match t.text_instr_desc with
   | Tjump l
   | Tbranch (_, l) ->
       if not (Hashtbl.mem labels l) then Hashtbl.add labels l false
   | Tlabel l -> Hashtbl.add labels l true
-  | Tinstr i -> check_instr i ti.text_instr_loc
+  | Tinstr i -> check_instr i t.text_instr_loc
   | Tdir   d -> check_dir_instr d
   | _ -> ()
 
+let gen_sym =
+  let r = ref 0 in
+  fun () -> incr r; "invariant'" ^ (string_of_int !r)
+
  let trans l =
+   let lab = {
+     text_instr_desc = Tlabel (gen_sym (), Loc.dummy_position);
+     text_instr_loc  = Loc.dummy_position
+   } in
    let rec aux l acc =
      match l, acc with
      | [],    _  -> List.rev acc
-     | e::ll, [] -> aux ll (e::[])
+     | e::ll, [] -> aux ll (e::[lab])
      | { text_instr_desc=Tlogic Linvariant s; text_instr_loc=loc }::ll, _ ->
         aux ll ({text_instr_desc = Tlogic (Lassert s); text_instr_loc=loc}::acc)
-     | _-> assert false
+     | _ -> assert false
    in
    aux l []
 
-let rec filter_map_foldright til acc acc2 =
-  match til with
-  | {text_instr_desc = Tlogic (Linvariant i); _} as first :: sl
-     -> filter_map_foldright sl (first :: acc) acc2
-  | e :: sl -> filter_map_foldright sl [] ((e::(trans acc)):: acc2)
-  | [] -> List.flatten acc2 |> List.rev
+let is_invariant = function
+  | { text_instr_desc = Tlogic (Linvariant _); _} -> true
+  | _ -> false
 
-let check_data_instr di =
-  match di.data_instr_desc with
-  | Ddecl (_, dil) -> List.iter check_dir_instr dil
+let rec fold_filter_map l acc acc2 = match l with
+  | h :: t when is_invariant h -> fold_filter_map t (h::acc) acc2
+  | e :: t                     -> fold_filter_map t [] ((e::trans acc)::acc2)
+  | []                         -> assert (acc = []); List.rev (List.flatten acc2)
 
-let check_section s =
-  match s with
-  | Stext til -> Stext (filter_map_foldright til [] [])
-  | Sdata dil -> List.iter check_data_instr dil; s
+let check_data_instr d =
+  match d.data_instr_desc with
+  | Ddecl (_, l) -> List.iter check_dir_instr l
+
+let check_section s = match s with
+  | Stext t -> Stext (fold_filter_map t [] [])
+  | Sdata d -> List.iter check_data_instr d; s
 
 let check ast =
-  let typed = List.map check_section ast in
+  let ast = List.map check_section ast in
   Hashtbl.iter (fun a b ->
       let loc = snd a in
       if not b then Loc.errorm ~loc "Undefined reference.") labels;
-  typed
+  ast

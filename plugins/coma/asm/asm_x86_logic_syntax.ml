@@ -56,17 +56,9 @@ and term_desc =
 open Ptree_helpers
 
 let pterm  = Ptree_helpers.term
-let ttrue  = pterm Ptree.Ttrue
-let tfalse = pterm Ptree.Tfalse
 
 let infix s = Ptree.Qident (ident (Ident.op_infix s))
 let qnot = infix "not"
-let qand = infix "/\\"
-let qor  = infix "\\/"
-let qimp = infix "->"
-let qequ = infix "<->"
-let qaa  = infix "&&"
-let qao  = infix "||"
 let qadd = infix "+"
 let qsub = infix "-"
 let qmul = infix "*"
@@ -74,7 +66,6 @@ let qdiv = infix "/"
 let qmod = infix "mod"
 
 let qeq  = ident (Ident.op_infix "=")
-let qne  = ident (Ident.op_infix "<>")
 let qlt  = ident (Ident.op_infix "<")
 let qgt  = ident (Ident.op_infix ">")
 let qle  = ident (Ident.op_infix "<=")
@@ -117,21 +108,21 @@ let rec term t =
   | Tdiv (t1, t2)    -> tapp  ~loc  qdiv   [term t1; term t2]
   | Tmod (t1, t2)    -> tapp  ~loc  qmod   [term t1; term t2]
   | Tnot  t          -> tapp  ~loc  qnot   [term  t]
-  | Teq  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qeq, term t2))
-  | Tlt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qlt, term t2))
-  | Tle  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qle, term t2))
-  | Tgt  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qgt, term t2))
-  | Tge  (t1, t2)    -> pterm ~loc (Tinfix (term t1, qge, term t2))
-  | Tand (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTand,      term t2))
-  | Tor  (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTor,       term t2))
-  | Taa  (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTand_asym, term t2))
-  | Tao  (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTor_asym,  term t2))
-  | Timp (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTimplies,  term t2))
-  | Tiff (t1, t2)    -> pterm ~loc (Tbinop (term t1, Dterm.DTiff,      term t2))
-  | Tne  (t1, t2)    -> pterm ~loc (Tnot   (tapp (Qident qeq) [term t1; term t2]))
-  | Tlet (i, t1, t2) -> pterm ~loc (Tlet   (i, term t1, term t2))
+  | Teq  (t1, t2)    -> pterm ~loc (Ptree.Tinfix (term t1, qeq, term t2))
+  | Tlt  (t1, t2)    -> pterm ~loc (Ptree.Tinfix (term t1, qlt, term t2))
+  | Tle  (t1, t2)    -> pterm ~loc (Ptree.Tinfix (term t1, qle, term t2))
+  | Tgt  (t1, t2)    -> pterm ~loc (Ptree.Tinfix (term t1, qgt, term t2))
+  | Tge  (t1, t2)    -> pterm ~loc (Ptree.Tinfix (term t1, qge, term t2))
+  | Tand (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTand,      term t2))
+  | Tor  (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTor,       term t2))
+  | Taa  (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTand_asym, term t2))
+  | Tao  (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTor_asym,  term t2))
+  | Timp (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTimplies,  term t2))
+  | Tiff (t1, t2)    -> pterm ~loc (Ptree.Tbinop (term t1, Dterm.DTiff,      term t2))
+  | Tne  (t1, t2)    -> pterm ~loc (Ptree.Tnot   (tapp (Ptree.Qident qeq) [term t1; term t2]))
+  | Tlet (i, t1, t2) -> pterm ~loc (Ptree.Tlet   (i, term t1, term t2))
   | Tqua (q, il, t)  ->
       let bl = List.map Ptree.(fun i -> i.id_loc, Some i, false, None) il in
-      pterm ~loc (Tquant (q, bl, [], term t))
-  | Tif  (t1, t2, t3) -> pterm ~loc (Tif (term t1, term t2, term t3))
+      pterm ~loc (Ptree.Tquant (q, bl, [], term t))
+  | Tif  (t1, t2, t3) -> pterm ~loc (Ptree.Tif (term t1, term t2, term t3))
   |_ -> assert false

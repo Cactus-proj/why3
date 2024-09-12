@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.2" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Alt-Ergo" version="2.5.4" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Alt-Ergo" version="2.5.4" alternative="BV" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="4" name="CVC4" version="1.8" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="6" name="Eprover" version="2.6" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="7" name="Z3" version="4.13.0" alternative="noBV" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="8" name="Alt-Ergo" version="2.5.4" alternative="FPA" timelimit="5" steplimit="0" memlimit="1000"/>
+<file format="coma" proved="true">
+<path name=".."/><path name="i_cant_believe_it_can_sort_an_integer.coma"/>
+<theory name="Coma" proved="true">
+ <goal name="vc_main" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="vc_main.0" expl="I1" proved="true">
+  <transf name="assert" proved="true" arg1="((to_bv64 (mov_r_i_res 1073741824)) = of_int (pow2 30))">
+   <goal name="vc_main.0.0" expl="asserted formula" proved="true">
+   <proof prover="1"><result status="valid" time="0.052520" steps="522"/></proof>
+   <proof prover="7"><result status="valid" time="0.069576"/></proof>
+   </goal>
+   <goal name="vc_main.0.1" expl="I1" proved="true">
+   <proof prover="3"><result status="valid" time="0.048451" steps="117626"/></proof>
+   </goal>
+  </transf>
+  <transf name="remove" proved="true" arg1="acc,well_founded,zero,one1,(-),(&gt;),(&lt;=),(&gt;=),abs,andb,orb,notb,xorb,implb,size,two_power_size,t&#39;maxInt,t&#39;minInt,t&#39;eq,zeros,one,ones,to_int1,uint_in_range,ult,ule,ugt,uge,slt,sle,sgt,sge,eq_sub,(==),rflags,pop_count,Assoc1,Unit_def_l,Unit_def_r,Inv_def_l,Inv_def_r,Comm1,Assoc,Mul_distr_l,Mul_distr_r,Comm,Unitary,NonTrivialRing,Refl,Trans,Antisymm,Total,ZeroLessOne,CompatOrderAdd,CompatOrderMult,Abs_le,Abs_pos,Div_mod,Mod_bound,Div_unique,Div_bound,Mod_1,Div_1,Div_inf,Div_inf_neg,Mod_0,Div_1_left,Div_minus1_left,Mod_1_left,Mod_minus1_left,Div_mult,Mod_mult,Power_0,Power_s,Power_1,Power_sum,pow2pos,pow2_0,pow2_1,pow2_2,pow2_3,pow2_4,pow2_5,pow2_6,pow2_7,pow2_8,pow2_9,pow2_10,pow2_11,pow2_12,pow2_13,pow2_14,pow2_15,pow2_16,pow2_17,pow2_18,pow2_19,pow2_20,pow2_21,pow2_22,pow2_23,pow2_24,pow2_25,pow2_26,pow2_27,pow2_28,pow2_29,pow2_31,pow2_32,pow2_33,pow2_34,pow2_35,pow2_36,pow2_37,pow2_38,pow2_39,pow2_40,pow2_41,pow2_42,pow2_43,pow2_44,pow2_45,pow2_46,pow2_47,pow2_48,pow2_49,pow2_50,pow2_51,pow2_52,pow2_53,pow2_54,pow2_55,pow2_56,pow2_57,pow2_58,pow2_59,pow2_60,pow2_61,pow2_62,pow2_63,pow2_64,t&#39;inj,nth_out_of_bound,Nth_zeros,Nth_ones,Nth_bw_and,Nth_bw_or,Nth_bw_xor,Nth_bw_not,Lsr_nth_low,Lsr_nth_high,lsr_zeros,Asr_nth_low,Asr_nth_high,asr_zeros,Lsl_nth_high,Lsl_nth_low,lsl_zeros,Nth_rotate_right,Nth_rotate_left,to_uint_extensionality,to_int_extensionality,to_uint_bounds,to_uint_of_int,to_uint_size_bv,to_uint_zeros,to_uint_one,to_uint_ones,ult_wf,ugt_wf,slt_wf,sgt_wf,positive_is_ge_zeros,to_uint_add,to_uint_add_bounded,to_uint_add_overflow,to_uint_sub,to_uint_sub_bounded,to_uint_sub_overflow,to_uint_neg,to_uint_neg_no_mod,to_uint_mul,to_uint_mul_bounded,to_uint_udiv,to_uint_urem,lsr_bv_is_lsr,to_uint_lsr,asr_bv_is_asr,lsl_bv_is_lsl,to_uint_lsl,rotate_left_bv_is_rotate_left,rotate_right_bv_is_rotate_right,nth_bv_def,Nth_bv_is_nth,Nth_bv_is_nth2,eq_sub_bv_def,eq_sub_equiv,Extensionality,zero64&#39;def,bv_int_consistency,neg_r_res&#39;spec,neg_r_flags&#39;spec,not_r&#39;spec,xor_r_r_res&#39;spec,xor_r_r_flags&#39;spec,xor_r_i_res&#39;spec,xor_r_i_flags&#39;spec,or_r_r_res&#39;spec,or_r_r_flags&#39;spec,and_r_r_res&#39;spec,and_r_r_flags&#39;spec,andn_r_r_res&#39;spec,andn_r_r_flags&#39;spec,mov_r_r_res&#39;spec,mov_r_i_res&#39;spec,shr_r_i_res&#39;spec,shr_r_i_flags&#39;spec,shr_one_pop,swap&#39;spec,swap&#39;def">
+   <goal name="vc_main.0.0" expl="I1" proved="true">
+   <transf name="assert" proved="true" arg1="((to_bv64 (mov_r_i_res 1073741824)) = of_int (pow2 30))">
+    <goal name="vc_main.0.0.0" expl="asserted formula" proved="true">
+    <proof prover="1"><result status="valid" time="0.006881" steps="7"/></proof>
+    <proof prover="7"><result status="valid" time="0.007135"/></proof>
+    </goal>
+    <goal name="vc_main.0.0.1" expl="I1" proved="true">
+    <proof prover="3"><result status="valid" time="0.009025" steps="1264"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_main.1" expl="I2" proved="true">
+  <proof prover="0"><result status="valid" time="0.492148" steps="163422"/></proof>
+  <transf name="remove" proved="true" arg1="zero,one1,(-),(&gt;),(&lt;=),(&gt;=),abs,andb,orb,notb,xorb,implb,size,two_power_size,t&#39;maxInt,t&#39;minInt,t&#39;eq,zeros,one,ones,Assoc1,Unit_def_l,Unit_def_r,Inv_def_l,Inv_def_r,Comm1,Assoc,Mul_distr_l,Mul_distr_r,Comm,Unitary,NonTrivialRing,Refl,Trans,Antisymm,Total,ZeroLessOne,CompatOrderAdd,CompatOrderMult,Abs_le,Abs_pos,Div_mod,Mod_bound,Div_unique,Div_bound,Mod_1,Div_1,Div_inf,Div_inf_neg,Mod_0,Div_1_left,Div_minus1_left,Mod_1_left,Mod_minus1_left,Div_mult,Mod_mult,Power_0,Power_s,Power_1,Power_sum,pow2pos,pow2_0,pow2_1,pow2_2,pow2_3,pow2_4,pow2_5,pow2_6,pow2_7,pow2_8,pow2_9,pow2_10,pow2_11,pow2_12,pow2_13,pow2_14,pow2_15,pow2_16,pow2_17,pow2_18,pow2_19,pow2_20,pow2_21,pow2_22,pow2_23,pow2_24,pow2_25,pow2_26,pow2_27,pow2_28,pow2_29,pow2_30,pow2_31,t&#39;inj,nth_out_of_bound,Nth_zeros,Nth_ones,Nth_bw_and,Nth_bw_or,Nth_bw_xor,Nth_bw_not,Lsr_nth_low,Lsr_nth_high,lsr_zeros,Asr_nth_low,Asr_nth_high,asr_zeros,Lsl_nth_high,Lsl_nth_low,lsl_zeros,Nth_rotate_right,Nth_rotate_left">
+   <goal name="vc_main.1.0" expl="I2" proved="true">
+   <proof prover="0"><result status="valid" time="0.441826" steps="158556"/></proof>
+   <proof prover="1" timelimit="5"><result status="valid" time="0.020910" steps="138"/></proof>
+   <proof prover="4" timelimit="1"><result status="valid" time="1.162686" steps="385553"/></proof>
+   <proof prover="6"><result status="valid" time="0.014853"/></proof>
+   <proof prover="7"><result status="valid" time="0.021341"/></proof>
+   <transf name="remove" proved="true" arg1="acc,well_founded,to_int1,uint_in_range,ult,ule,ugt,uge,slt,sle,sgt,sge,eq_sub,(==),rflags,pop_count,pow2_32,pow2_33,pow2_34,pow2_35,pow2_36,pow2_37,pow2_38,pow2_39,pow2_40,pow2_41,pow2_42,pow2_43,pow2_44,pow2_45,pow2_46,pow2_47,pow2_48,pow2_49,pow2_50,pow2_51,pow2_52,pow2_53,pow2_54,pow2_55,pow2_56,pow2_57,pow2_58,pow2_59,pow2_60,pow2_61,pow2_62,pow2_63,pow2_64,to_uint_extensionality,to_int_extensionality,to_uint_bounds,to_uint_of_int,to_uint_size_bv,to_uint_zeros,to_uint_one,to_uint_ones,ult_wf,ugt_wf,slt_wf,sgt_wf,positive_is_ge_zeros,to_uint_add,to_uint_add_bounded,to_uint_add_overflow,to_uint_sub,to_uint_sub_bounded,to_uint_sub_overflow,to_uint_neg,to_uint_neg_no_mod,to_uint_mul,to_uint_mul_bounded,to_uint_udiv,to_uint_urem,lsr_bv_is_lsr,to_uint_lsr,asr_bv_is_asr,lsl_bv_is_lsl,to_uint_lsl,rotate_left_bv_is_rotate_left,rotate_right_bv_is_rotate_right,nth_bv_def,Nth_bv_is_nth,Nth_bv_is_nth2,eq_sub_bv_def,eq_sub_equiv,Extensionality,zero64&#39;def,bv_int_consistency,neg_r_res&#39;spec,neg_r_flags&#39;spec,not_r&#39;spec,xor_r_r_res&#39;spec,xor_r_r_flags&#39;spec,xor_r_i_res&#39;spec,xor_r_i_flags&#39;spec,or_r_r_res&#39;spec,or_r_r_flags&#39;spec,and_r_r_res&#39;spec,and_r_r_flags&#39;spec,andn_r_r_res&#39;spec,andn_r_r_flags&#39;spec,mov_r_i_res&#39;spec,mov_r_i_res&#39;spec&#39;0,shr_r_i_res&#39;spec,shr_r_i_flags&#39;spec,shr_one_pop,pop_pow2,swap&#39;spec,swap&#39;def,Assert">
+    <goal name="vc_main.1.0.0" expl="I2" proved="true">
+    <proof prover="0"><result status="valid" time="0.013049" steps="131"/></proof>
+    <proof prover="1" timelimit="5"><result status="valid" time="0.003496" steps="2"/></proof>
+    <proof prover="2"><result status="valid" time="0.002837" steps="2"/></proof>
+    <proof prover="3" timelimit="5"><result status="valid" time="0.006585" steps="443"/></proof>
+    <proof prover="4"><result status="valid" time="0.006618" steps="163"/></proof>
+    <proof prover="6" timelimit="0.009868"><result status="valid" time="0.008695"/></proof>
+    <proof prover="8"><result status="valid" time="0.013525" steps="2"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_main.2" expl="J1" proved="true">
+  <proof prover="1"><result status="valid" time="0.224777" steps="1977"/></proof>
+  <transf name="remove" proved="true" arg1="acc,well_founded,zero,one1,(-),(&gt;),(&lt;=),(&gt;=),abs,andb,orb,notb,xorb,implb,size,two_power_size,t&#39;maxInt,t&#39;minInt,t&#39;eq,zeros,one,ones,to_int1,uint_in_range,ult,ule,ugt,uge,slt,sle,sgt,sge,eq_sub,(==),rflags,pop_count,Assoc1,Unit_def_l,Unit_def_r,Inv_def_l,Inv_def_r,Comm1,Assoc,Mul_distr_l,Mul_distr_r,Comm,Unitary,NonTrivialRing,Refl,Trans,Antisymm,Total,ZeroLessOne,CompatOrderAdd,CompatOrderMult,Abs_le,Abs_pos,Div_mod,Mod_bound,Div_unique,Div_bound,Mod_1,Div_1,Div_inf,Div_inf_neg,Mod_0,Div_1_left,Div_minus1_left,Mod_1_left,Mod_minus1_left,Div_mult,Mod_mult,Power_0,Power_s,Power_1,Power_sum,pow2pos,pow2_0,pow2_1,pow2_2,pow2_3,pow2_4,pow2_5,pow2_6,pow2_7,pow2_8,pow2_9,pow2_10,pow2_11,pow2_12,pow2_13,pow2_14,pow2_15,pow2_16,pow2_17,pow2_18,pow2_19,pow2_20,pow2_21,pow2_22,pow2_23,pow2_24,pow2_25,pow2_26,pow2_28,pow2_29,pow2_31,pow2_32,pow2_33,pow2_34,pow2_35,pow2_36,pow2_37,pow2_38,pow2_39,pow2_40,pow2_41,pow2_42,pow2_43,pow2_44,pow2_45,pow2_46,pow2_47,pow2_48,pow2_49,pow2_50,pow2_51,pow2_52,pow2_53,pow2_54,pow2_55,pow2_56,pow2_57,pow2_58,pow2_59,pow2_60,pow2_61,pow2_62,pow2_63,pow2_64,t&#39;inj,nth_out_of_bound,Nth_zeros,Nth_ones,Nth_bw_and,Nth_bw_or,Nth_bw_xor,Nth_bw_not,Lsr_nth_low,Lsr_nth_high,lsr_zeros,Asr_nth_low,Asr_nth_high,asr_zeros,Lsl_nth_high,Lsl_nth_low,lsl_zeros,Nth_rotate_right,Nth_rotate_left,to_uint_extensionality,to_int_extensionality,to_uint_bounds,to_uint_of_int,to_uint_size_bv,to_uint_zeros,to_uint_one,to_uint_ones,ult_wf,ugt_wf,slt_wf,sgt_wf,positive_is_ge_zeros,to_uint_add,to_uint_add_bounded,to_uint_add_overflow,to_uint_sub,to_uint_sub_bounded,to_uint_sub_overflow,to_uint_neg,to_uint_neg_no_mod,to_uint_mul,to_uint_mul_bounded,to_uint_udiv,to_uint_urem,lsr_bv_is_lsr,to_uint_lsr,asr_bv_is_asr,lsl_bv_is_lsl,to_uint_lsl,rotate_left_bv_is_rotate_left,rotate_right_bv_is_rotate_right,nth_bv_def,Nth_bv_is_nth,Nth_bv_is_nth2,eq_sub_bv_def,eq_sub_equiv,Extensionality,zero64&#39;def,bv_int_consistency,neg_r_res&#39;spec,neg_r_flags&#39;spec,not_r&#39;spec,xor_r_r_res&#39;spec,xor_r_r_flags&#39;spec,xor_r_i_res&#39;spec,xor_r_i_flags&#39;spec,or_r_r_res&#39;spec,or_r_r_flags&#39;spec,and_r_r_res&#39;spec,and_r_r_flags&#39;spec,andn_r_r_res&#39;spec,andn_r_r_flags&#39;spec,mov_r_r_res&#39;spec,mov_r_i_res&#39;spec,shr_r_i_flags&#39;spec,shr_one_pop,swap&#39;spec,swap&#39;def,Assert1,Assert">
+   <goal name="vc_main.2.0" expl="J1" proved="true">
+   <proof prover="1" timelimit="0.008358"><result status="valid" time="0.004465" steps="12"/></proof>
+   <proof prover="7"><result status="valid" time="0.013853"/></proof>
+   <proof prover="8"><result status="valid" time="0.006596" steps="13"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_main.3" expl="J2" proved="true">
+  <proof prover="3"><result status="valid" time="0.013706" steps="38901"/></proof>
+  </goal>
+  <goal name="vc_main.4" expl="J1" proved="true">
+  <transf name="apply" proved="true" arg1="shr_one_pop" arg2="with" arg3="(to_bv64 rsi)">
+   <goal name="vc_main.4.0" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.030370" steps="41774"/></proof>
+   </goal>
+   <goal name="vc_main.4.1" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.270754" steps="163679"/></proof>
+   </goal>
+   <goal name="vc_main.4.2" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.161845" steps="164343"/></proof>
+   </goal>
+  </transf>
+  <transf name="split_vc" proved="true" >
+   <goal name="vc_main.4.0" expl="J1" proved="true">
+   <proof prover="1" timelimit="30"><result status="valid" time="6.959560" steps="24371"/></proof>
+   </goal>
+   <goal name="vc_main.4.1" expl="J1" proved="true">
+   <transf name="split_vc" proved="true" >
+    <goal name="vc_main.4.1.0" expl="J1" proved="true">
+    <proof prover="1" timelimit="30"><result status="valid" time="7.110095" steps="24373"/></proof>
+    </goal>
+    <goal name="vc_main.4.1.1" expl="J1" proved="true">
+    <proof prover="1" timelimit="30"><result status="valid" time="7.076051" steps="24374"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_main.5" expl="J2" proved="true">
+  <proof prover="1"><result status="valid" time="0.425323" steps="3442"/></proof>
+  </goal>
+  <goal name="vc_main.6" expl="I1" proved="true">
+  <transf name="apply" proved="true" arg1="shr_one_pop" arg2="with" arg3="(to_bv64 rdi)">
+   <goal name="vc_main.6.0" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.035675" steps="41787"/></proof>
+   </goal>
+   <goal name="vc_main.6.1" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.131261" steps="163901"/></proof>
+   </goal>
+   <goal name="vc_main.6.2" expl="apply premises" proved="true">
+   <proof prover="3"><result status="valid" time="0.158978" steps="164558"/></proof>
+   </goal>
+  </transf>
+  <transf name="split_vc" proved="true" >
+   <goal name="vc_main.6.0" expl="I1" proved="true">
+   <proof prover="1" timelimit="10" memlimit="4000"><result status="valid" time="8.799408" steps="24373"/></proof>
+   </goal>
+   <goal name="vc_main.6.1" expl="I1" proved="true">
+   <transf name="split_vc" proved="true" >
+    <goal name="vc_main.6.1.0" expl="I1" proved="true">
+    <proof prover="1" timelimit="10" memlimit="4000"><result status="valid" time="8.560609" steps="24374"/></proof>
+    </goal>
+    <goal name="vc_main.6.1.1" expl="I1" proved="true">
+    <proof prover="1" timelimit="10" memlimit="4000"><result status="valid" time="9.519653" steps="24375"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="vc_main.7" expl="I2" proved="true">
+  <proof prover="1"><result status="valid" time="0.412574" steps="3444"/></proof>
+  </goal>
+  <goal name="vc_main.8" expl="post" proved="true">
+  <proof prover="1"><result status="valid" time="0.334770" steps="2990"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

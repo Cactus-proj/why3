@@ -23,6 +23,7 @@ type instr =
   | Dec  of int * operand
   | Not  of int * operand
   | And  of int * operand * operand
+  | Andn of int * operand * operand * operand
   | Or   of int * operand * operand
   | Xor  of int * operand * operand
   | Neg  of int * operand
@@ -94,26 +95,10 @@ type file = Coma_syntax.pdecl list * section list
 module PP = struct
   open Format
 
-  let string_buffer  = Buffer.create 1024
-
   let pp_nl    fmt () = fprintf fmt "@\n"
-  let pp_nlnl  fmt () = fprintf fmt "@\n@\n"
+  let _pp_nlnl fmt () = fprintf fmt "@\n@\n"
   let pp_comma fmt () = fprintf fmt ",@ "
   let sp8 = "        "
-
-  let preproc_str s =
-    Buffer.add_char string_buffer '\"';
-    String.iter (fun c ->
-        match c with
-        | '\n' -> Buffer.add_string string_buffer "\\n"
-        | '\t' -> Buffer.add_string string_buffer "\\t"
-        | '\\' -> Buffer.add_string string_buffer "\\\\"
-        | _ -> Buffer.add_char string_buffer c
-      ) s;
-    Buffer.add_char string_buffer '\"';
-    let tmp =Buffer.contents string_buffer in
-    Buffer.reset string_buffer;
-    tmp
 
   let int_to_size fmt = function
     | 0  -> ()
@@ -160,6 +145,8 @@ module PP = struct
         fprintf fmt "not%a %a" int_to_size i operand o
     | And(i, o1, o2) ->
         fprintf fmt "and%a %a, %a" int_to_size i operand o1 operand o2
+    | Andn(i, o1, o2, o3) ->
+        fprintf fmt "andn%a %a, %a, %a" int_to_size i operand o1 operand o2 operand o3
     | Or(i, o1, o2)  ->
         fprintf fmt "or%a %a, %a" int_to_size i operand o1 operand o2
     | Xor(i, o1, o2) ->
@@ -207,7 +194,6 @@ module PP = struct
   let expr fmt = function
     | Eint i -> fprintf fmt "%d" i
     | Estr s -> fprintf fmt "%S" s
-    (* (preproc_str s) *)
     | Elab l -> fprintf fmt "%a" label l
 
   let condition fmt = function
@@ -363,6 +349,14 @@ module Model = struct
         let l = [MOreg r2.register_name; MOimm n] in
         Mins("and_r_i", Some r2.register_name, true, l)
 
+    | Andn(_, Oreg r1, Oreg r2, Oreg r3) ->
+        let l = [MOreg r1.register_name; MOreg r2.register_name] in
+        Mins("andn_r_r", Some r3.register_name, true, l)
+
+    | Shr(_, Oimm (Iint n), Oreg r2) ->
+        let l = [MOreg r2.register_name; MOimm n] in
+        Mins("shr_r_i", Some r2.register_name, true, l)
+
     | Or(_, Oreg r1, Oreg r2) ->
         let l = [MOreg r1.register_name; MOreg r2.register_name] in
         Mins("or_r_r", Some r2.register_name, true, l)
@@ -390,9 +384,6 @@ module Model = struct
     | Sar(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOimm n; MOreg r2.register_name] in
         Mins("sar", Some r2.register_name, true, l)
-    | Shr(_, Oimm (Iint n), Oreg r2) ->
-        let l = [MOimm n; MOreg r2.register_name] in
-        Mins("shr", Some r2.register_name, true, l)
 
     | Movabs(_, Oimm (Iint n), Oreg r2) ->
         let l = [MOimm n; MOreg r2.register_name] in
@@ -425,10 +416,10 @@ module Model = struct
 
     | _ -> assert false
 
-    let str2term str =
+    let str2term ~loc str =
       let lb = Lexing.from_string str in
       let p = Asm_x86_logic_lexer.parse_channel "" lb in
-      Asm_x86_logic_syntax.term p
+      Asm_x86_logic_syntax.term { p with Asm_x86_logic_syntax.term_loc = loc }
 
     let text_instr t = match t.text_instr_desc with
       | Tjump   (l,_)     -> Mjmp (J l)

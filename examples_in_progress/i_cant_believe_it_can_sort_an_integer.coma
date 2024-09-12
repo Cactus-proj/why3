@@ -1,0 +1,48 @@
+use mach.asmmini.X86
+use coma.Std
+
+let main [] (&rax &rbx &rcx &rdx &rsi &rdi &rbp &rsp &r8 &r9 &r10 &r11
+             &r12 &r13 &r14 &r15: reg64) (&flags: flags) (out [])
+= (! sortbits
+     [ sortbits [] =
+       [ &rax   <- mov_r_r_res rdi ]
+       [ &rdi   <- mov_r_i_res 1073741824 ]
+       loop1
+       [ loop1 [] =
+         { [@expl:I1] pop_count (to_bv64 rdi) = 1 }
+         { [@expl:I2] pop_count (to_bv64 rax) = base }
+         (! [ &rsi   <- mov_r_i_res 1073741824 ]
+            loop2
+            [ loop2 [] =
+              { [@expl:J1] pop_count (to_bv64 rsi) = 1 }
+              { [@expl:J2] pop_count (to_bv64 rax) = base }
+              (!
+              [ &rcx   <- mov_r_r_res rax ]
+              [ &rcx   <- and_r_r_res rdi rcx
+              | &flags <- and_r_r_flags rdi rcx ]
+              if {if condition_ne flags then True else False} cont2 test2)
+              [ test2 [] =
+                [ &rcx   <- mov_r_r_res rax ]
+                [ &rcx   <- and_r_r_res rsi rcx
+                | &flags <- and_r_r_flags rsi rcx ]
+                if {if condition_e flags then True else False} cont2 swap
+                [ swap [] =
+                  [ &rax   <- or_r_r_res rdi rax
+                  | &flags <- or_r_r_flags rdi rax ]
+                  [ &rax   <- andn_r_r_res rax rsi
+                  | &flags <- andn_r_r_flags rax rsi ]
+                  cont2]]
+              [ cont2 [] =
+                [ &rsi   <- shr_r_i_res rsi 1
+                | &flags <- shr_r_i_flags rsi 1 ]
+                if {if condition_ne flags then True else False} loop2 cont1
+                [ cont1 [] =
+                  [ &rdi   <- shr_r_i_res rdi 1
+                  | &flags <- shr_r_i_flags rdi 1 ]
+                  if {if condition_ne flags then True else False} loop1
+                    dummy
+                  [ dummy [] = {true}
+                               out1]]]]
+        )]])
+  [ out1 [] = { [@expl:post] pop_count (to_bv64 rax) = base } (! out)]
+  [ base: int = pop_count (to_bv64 rdi) ]

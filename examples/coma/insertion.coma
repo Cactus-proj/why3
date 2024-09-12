@@ -13,3 +13,15 @@ let rec insert (x: int) (l: list int) {sorted l}
       insert {x} {t} . fun (r: list int) ->
       return {Cons h r})
     (return {Cons x Nil})
+
+function any_l () : 'b
+
+let any_int (o (&r: int))
+= o &y [ &y : int = any_l () ]
+
+let any_ref (o (&r: int) {}) = any
+
+let f {} (h (&r: int) {r = 1})
+= any_ref (fun (&r: int) -> h &r)
+
+let any_ref3 (o (&r1 &r2 &r3: int) {}) = any

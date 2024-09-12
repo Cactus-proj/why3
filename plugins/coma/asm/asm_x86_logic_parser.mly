@@ -102,7 +102,8 @@ arith:
 ;
 
 reg:
-| REG    {   $1                            }
+| REG    { { $1 with reg_type = Rbitv All } }
+// | REG    {   $1                            }
 | REG BV { { $1 with reg_type = Rbitv $2 } }
 | REG U  { { $1 with reg_type = Ruint    } }
 ;

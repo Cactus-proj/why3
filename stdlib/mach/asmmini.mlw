@@ -1,0 +1,125 @@
+module X86
+  use export int.Int
+  use bv.BV64
+
+  (* Registers -------------------------------------------------------------- *)
+  type reg64
+
+  val function to_bv64 reg64: BV64.t
+
+  val constant zero64: reg64
+    ensures { to_bv64 result = BV64.zeros }
+
+  val function to_int reg64: int
+
+  axiom bv_int_consistency:
+    forall r: reg64. to_int r = BV64.to_int (to_bv64 r)
+
+  (* Flags ------------------------------------------------------------------ *)
+  type flags
+
+  val predicate condition_e  flags
+  val predicate condition_ne flags
+
+  predicate rflags (f: flags) (r: BV64.t) =
+    (condition_e  f <-> r = BV64.zeros) /\
+    (condition_ne f <-> r <> BV64.zeros)
+
+  (* Instructions ----------------------------------------------------------- *)
+  val function neg_r_res (x: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.neg (to_bv64 x) }
+  val function neg_r_flags (x: reg64): (f:flags)
+    ensures  { rflags f (BV64.neg (to_bv64 x)) }
+
+  val function not_r (x: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_not (to_bv64 x) }
+
+  val function xor_r_r_res (x y: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_xor (to_bv64 x) (to_bv64 y) }
+  val function xor_r_r_flags (x y: reg64): (f: flags)
+    ensures  { rflags f (BV64.bw_xor (to_bv64 x) (to_bv64 y)) }
+
+  val function xor_r_i_res (x: reg64) (i: int): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_xor (to_bv64 x) (BV64.of_int i) }
+  val function xor_r_i_flags (x: reg64) (i: int): (f: flags)
+    ensures  { rflags f (BV64.bw_xor (to_bv64 x) (BV64.of_int i)) }
+
+  val function or_r_r_res (x y: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_or (to_bv64 x) (to_bv64 y) }
+  val function or_r_r_flags (x y: reg64): (f: flags)
+    ensures  { rflags f (BV64.bw_or (to_bv64 x) (to_bv64 y)) }
+
+  val function and_r_r_res (x y: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_and (to_bv64 x) (to_bv64 y) }
+  val function and_r_r_flags (x y: reg64): (f: flags)
+    ensures  { rflags f (BV64.bw_and (to_bv64 x) (to_bv64 y)) }
+
+  val function andn_r_r_res (x y: reg64): (z: reg64)
+    ensures  { to_bv64 z = BV64.bw_and (to_bv64 x) (BV64.bw_not (to_bv64 y)) }
+  val function andn_r_r_flags (x y: reg64): (f: flags)
+    ensures  { rflags f (BV64.bw_and (to_bv64 x) (BV64.bw_not (to_bv64 y))) }
+
+  val function mov_r_r_res (x: reg64): (z: reg64)
+    ensures  { x = z }
+
+  val function mov_r_i_res (i: int): (z: reg64)
+    requires { -0x8000_0000 <= i <= 0x7FFF_FFFF }
+    ensures  { to_bv64 z = BV64.of_int i        }
+    ensures  { to_int z = i        }
+
+  val function shr_r_i_res (x: reg64) (i: int): (z: reg64)
+    requires { 0 <= i < 64 }
+    ensures  { to_bv64 z = BV64.lsr_bv (to_bv64 x) (BV64.of_int i) }
+  val function shr_r_i_flags (x: reg64) (i: int): (f: flags)
+    requires { 0 <= i < 64 }
+    ensures  { rflags f (BV64.lsr_bv (to_bv64 x) (BV64.of_int i)) }
+
+  (* Auxiliary -------------------------------------------------------------- *)
+
+  use bv.BV64_bits as BV64_bits
+
+  function pop_count (x: BV64.t): int =
+    let r = BV64.add (BV64_bits.bit0  x) BV64.zeros in
+    let r = BV64.add (BV64_bits.bit1  x) r in let r = BV64.add (BV64_bits.bit2  x) r in let r = BV64.add (BV64_bits.bit3  x) r in
+    let r = BV64.add (BV64_bits.bit4  x) r in let r = BV64.add (BV64_bits.bit5  x) r in let r = BV64.add (BV64_bits.bit6  x) r in
+    let r = BV64.add (BV64_bits.bit7  x) r in let r = BV64.add (BV64_bits.bit8  x) r in let r = BV64.add (BV64_bits.bit9  x) r in
+    let r = BV64.add (BV64_bits.bit10 x) r in let r = BV64.add (BV64_bits.bit11 x) r in let r = BV64.add (BV64_bits.bit12 x) r in
+    let r = BV64.add (BV64_bits.bit13 x) r in let r = BV64.add (BV64_bits.bit14 x) r in let r = BV64.add (BV64_bits.bit15 x) r in
+    let r = BV64.add (BV64_bits.bit16 x) r in let r = BV64.add (BV64_bits.bit17 x) r in let r = BV64.add (BV64_bits.bit18 x) r in
+    let r = BV64.add (BV64_bits.bit19 x) r in let r = BV64.add (BV64_bits.bit20 x) r in let r = BV64.add (BV64_bits.bit21 x) r in
+    let r = BV64.add (BV64_bits.bit22 x) r in let r = BV64.add (BV64_bits.bit23 x) r in let r = BV64.add (BV64_bits.bit24 x) r in
+    let r = BV64.add (BV64_bits.bit25 x) r in let r = BV64.add (BV64_bits.bit26 x) r in let r = BV64.add (BV64_bits.bit27 x) r in
+    let r = BV64.add (BV64_bits.bit28 x) r in let r = BV64.add (BV64_bits.bit29 x) r in let r = BV64.add (BV64_bits.bit30 x) r in
+    let r = BV64.add (BV64_bits.bit31 x) r in let r = BV64.add (BV64_bits.bit32 x) r in let r = BV64.add (BV64_bits.bit33 x) r in
+    let r = BV64.add (BV64_bits.bit34 x) r in let r = BV64.add (BV64_bits.bit35 x) r in let r = BV64.add (BV64_bits.bit36 x) r in
+    let r = BV64.add (BV64_bits.bit37 x) r in let r = BV64.add (BV64_bits.bit38 x) r in let r = BV64.add (BV64_bits.bit39 x) r in
+    let r = BV64.add (BV64_bits.bit40 x) r in let r = BV64.add (BV64_bits.bit41 x) r in let r = BV64.add (BV64_bits.bit42 x) r in
+    let r = BV64.add (BV64_bits.bit43 x) r in let r = BV64.add (BV64_bits.bit44 x) r in let r = BV64.add (BV64_bits.bit45 x) r in
+    let r = BV64.add (BV64_bits.bit46 x) r in let r = BV64.add (BV64_bits.bit47 x) r in let r = BV64.add (BV64_bits.bit48 x) r in
+    let r = BV64.add (BV64_bits.bit49 x) r in let r = BV64.add (BV64_bits.bit50 x) r in let r = BV64.add (BV64_bits.bit51 x) r in
+    let r = BV64.add (BV64_bits.bit52 x) r in let r = BV64.add (BV64_bits.bit53 x) r in let r = BV64.add (BV64_bits.bit54 x) r in
+    let r = BV64.add (BV64_bits.bit55 x) r in let r = BV64.add (BV64_bits.bit56 x) r in let r = BV64.add (BV64_bits.bit57 x) r in
+    let r = BV64.add (BV64_bits.bit58 x) r in let r = BV64.add (BV64_bits.bit59 x) r in let r = BV64.add (BV64_bits.bit60 x) r in
+    let r = BV64.add (BV64_bits.bit61 x) r in let r = BV64.add (BV64_bits.bit62 x) r in let r = BV64.add (BV64_bits.bit63 x) r in
+    BV64.to_int r
+
+  lemma shr_one_pop:
+    forall x. let y = BV64.lsr_bv x (BV64.of_int 1) in
+              pop_count x = 1 -> y <> BV64.zeros -> pop_count y = 1
+
+  (* constant bv_one: BV64.t = BV64.one *)
+
+  use bv.Pow2int
+
+  lemma pop_pow2:
+    forall x. 0 <= x < 64 ->
+      pop_count (BV64.of_int (pow2 x)) = 1
+      by BV64.of_int (pow2 x) = BV64.lsl_bv BV64.one (BV64.of_int x)
+
+  let function swap (rax i j: reg64): reg64
+    requires { pop_count (to_bv64 i) = 1 }
+    requires { pop_count (to_bv64 j) = 1 }
+    ensures  { pop_count (to_bv64 result) = pop_count (to_bv64 rax) }
+  = andn_r_r_res (or_r_r_res i rax) j
+
+end

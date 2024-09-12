@@ -1,5 +1,4 @@
 %{
-open Why3
 open Asm_x86_syntax
 
 let () = Exn_printer.register (fun fmt exn -> match exn with
@@ -42,7 +41,7 @@ let mk_data_instr d loc =
 %token X86_JMP
 %token <string> X86_BRANCH
 %token <int> X86_CMP X86_TEST
-%token <int> X86_NOT X86_AND X86_XOR X86_OR
+%token <int> X86_NOT X86_AND X86_ANDN X86_XOR X86_OR
 %token <int> X86_SAL X86_SAR X86_SHR
 %token <int> X86_ADD X86_SUB X86_INC X86_DEC X86_NEG X86_IMUL X86_LEA
 %token <int> X86_DIV X86_IDIV
@@ -158,8 +157,8 @@ text_ops:
 | i=X86_MOVZ    o1=s   COMMA o2=d  { Movz  (fst i, snd i, o1, o2) }
 | i=X86_IMUL    o1=d   COMMA o2=r  { Imul  (i, o1, Some o2, None) }
 (* 3 operands*)
-| i=X86_IMUL o1=imm COMMA o2=d COMMA o3=r
-  { Imul(i, o1, Some o2, Some o3) }
+| i=X86_ANDN o1=r   COMMA o2=r COMMA o3=r { Andn  (i, o1, o2, o3) }
+| i=X86_IMUL o1=imm COMMA o2=d COMMA o3=r { Imul(i, o1, Some o2, Some o3) }
 
 label:
 | l=X86_LAB

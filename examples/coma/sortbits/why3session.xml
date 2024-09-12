@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="Alt-Ergo" version="2.5.3" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Alt-Ergo" version="2.6.0" timelimit="30" steplimit="0" memlimit="1000"/>
+<file format="x86-64" proved="true">
+<path name=".."/><path name="sortbits.s"/>
+<theory name="Asm x86-64" proved="true">
+ <goal name="vc_the&#39;main" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="vc_the&#39;main.0" proved="true">
+  <proof prover="1"><result status="valid" time="0.020080" steps="1729"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.1" proved="true">
+  <proof prover="0" obsolete="true"><result status="valid" time="0.216893" steps="2990"/></proof>
+  <proof prover="1"><result status="valid" time="5.399272" steps="11282"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.2" proved="true">
+  <proof prover="0" timelimit="30" obsolete="true"><result status="valid" time="5.273284" steps="21742"/></proof>
+  <proof prover="1"><result status="valid" time="7.326938" steps="16448"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.3" proved="true">
+  <proof prover="0" obsolete="true"><result status="valid" time="0.218814" steps="1977"/></proof>
+  <proof prover="1"><result status="valid" time="0.173021" steps="2665"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.3">
+  <proof prover="0" timelimit="30" obsolete="true"><result status="valid" time="5.305616" steps="21743"/></proof>
+  <proof prover="1"><undone/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.0">
+  <proof prover="0"><result status="valid" time="0.098119" steps="1726"/></proof>
+  <proof prover="1"><undone/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

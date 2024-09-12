@@ -15,10 +15,12 @@ open Ident
 open Asm_syntax
 open Asm_model
 
-let mk_coma_expr ?(loc=Loc.dummy_position) e =
+let dloc = Loc.dummy_position
+
+let mk_coma_expr ?(loc=dloc) e =
   Coma_syntax.{ pexpr_desc = e; pexpr_loc  = loc; }
 
-let oloc l = Option.value ~default:Loc.dummy_position l
+let oloc l = Option.value ~default:dloc l
 
 let mk_id      = Ptree_helpers.ident
 let id2term id = Ptree_helpers.term (Tident (Qident id))
@@ -33,36 +35,37 @@ let use_id =
 
 let idif = use_id "if"
 
-let tany =
+(* let tany =
   Ptree_helpers.tapp
   (Ptree_helpers.qualid ["any_reg64"])
-  [Ptree_helpers.term (Ttuple [])]
+  [Ptree_helpers.term (Ttuple [])] *)
 
-let pty_bool  = PTtyapp (Qident (use_id "bool"), [])
 let pty_reg64 = PTtyapp (Qident (use_id "reg64"),[])
 let pty_flags = PTtyapp (Qident (use_id "flags"),[])
 
 let box   e    = Coma_syntax.PEbox  e
 let set   e sl = Coma_syntax.PEset (e, sl)
-let sym   h    = Coma_syntax.PEsym  h
+let llet  e ll = Coma_syntax.PElet (e, ll)
+let sym   h    = Coma_syntax.PEsym  (h, None)
 let (>>)  e d  = Coma_syntax.PEdef (e, true, [d])
 let (>>>) e dl = Coma_syntax.PEdef (e, false, dl)
 let app   e t  = Coma_syntax.PEapp (e, t)
 let tuc   p e  = Coma_syntax.PEcut ([p, false], e)
 let cut   p e  = Coma_syntax.PEcut ([p, true], e)
 
-let expr  e    ~loc = mk_coma_expr e  ~loc
-let eset  e sl ~loc = expr (set e sl) ~loc
-let edef  e d  ~loc = expr (e >> d)   ~loc
-let edefs e dl ~loc = expr (e >>> dl) ~loc
+let expr  e    ~loc = mk_coma_expr e   ~loc
+let eset  e sl ~loc = expr (set e sl)  ~loc
+let elet  e ll ~loc = expr (llet e ll) ~loc
+let edef  e d  ~loc = expr (e >> d)    ~loc
+let edefs e dl ~loc = expr (e >>> dl)  ~loc
 let esym  h    ~loc = expr (sym (Ptree.Qident h)) ~loc
 let ebox  e    ~loc = expr (box e) ~loc
 let eapps e tl ~loc =
   List.fold_left (fun acc ti -> mk_coma_expr (app acc ti) ~loc) e tl
 
-let any = expr Coma_syntax.PEany ~loc:Loc.dummy_position
+let any = expr Coma_syntax.PEany ~loc:dloc
 
-let def ?(loc=Loc.dummy_position) n w pl b =
+let def ?(loc=dloc) n w pl b =
   Coma_syntax.{
     pdefn_loc = loc;
     pdefn_desc = {
@@ -71,10 +74,11 @@ let def ?(loc=Loc.dummy_position) n w pl b =
       pdefn_params = pl;
       pdefn_body = b } }
 
-let simpl_def ?(loc=Loc.dummy_position) n b = def ~loc n [] [] b
+let simpl_def ?(loc=dloc) n b = def ~loc n [] [] b
 
-let ifdef =
-  let loc = Loc.dummy_position in
+let _ifdef =
+  let pty_bool  = PTtyapp (Qident (use_id "bool"), []) in
+  let loc = dloc in
   let idthen = use_id "then" in
   let idelse = use_id "else" in
   let idq    = use_id "q"    in
@@ -92,10 +96,6 @@ let ifdef =
                Coma_syntax.PPc (idthen,[],[]);
                Coma_syntax.PPc (idelse,[],[])] in
   def idif [] param d
-
-(* let parse_reglist str =
-  let lb = Lexing.from_string str in
-  Asm_x86_logic_lexer.parse_reglist "" lb *)
 
 let idout   = use_id "out"
 let idflags = use_id "flags"
@@ -120,36 +120,53 @@ let pl_main = [
   Coma_syntax.PPr(idflags,        pty_flags);
   Coma_syntax.PPc(idout,   [], []) ]
 
+let add_lets ~loc e =
+  let f = function
+    | Coma_syntax.PPr (id, pty) ->
+        Some (use_id (id.id_str ^ "0"), id2term id, pty, false)
+    | _ -> None
+  in
+  elet ~loc e (List.filter_map f pl_main)
+
 type tt = J of Coma_syntax.pexpr * Coma_syntax.pexpr
         | C of Coma_syntax.pexpr
 
+let inverse dominator cfg =
+  let childrens = Hid.create 12 in
+  Mid.iter (fun i _ ->
+            if not (Ident.id_equal i cfg.cfg_entry) then begin
+               let di = dominator i in
+               let l = try Hid.find childrens di with Not_found -> [] in
+              Hid.replace childrens di (i :: l) end) cfg.cfg_code;
+  childrens
 
-let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
-  str2term
-  (get_loc: 'instr -> Loc.position)
-  : Coma_syntax.pdefn list =
-  let ex ~loc i cont =
+
+let transl
+  (cfg: 'instr Asm_syntax.cfg) (dominator: ident -> ident)
+  (model: 'instr model) str2term (get_loc: 'instr -> Loc.position)
+  : Coma_syntax.pdefn list
+= let ex ~loc i cont =
     match model i with
     | Mins (iname, targ, b, srcs) ->
         let ps = List.map (function
           | MOreg r -> Ptree_helpers.tvar ~loc (Qident (use_id r))
           | MOimm i -> Ptree_helpers.tconst ~loc i) srcs in
-        let iname = Qident (use_id iname) in
-        let _fst l = Ptree_helpers.tapp ~loc (Ptree_helpers.qualid ["fst"]) l in
-        let _snd l = Ptree_helpers.tapp ~loc (Ptree_helpers.qualid ["snd"]) l in
-        let term = Ptree_helpers.tapp ~loc iname ps in
-        let cont = match cont with C c -> c | _ -> assert false in
+        let iname_r = Qident (use_id (iname ^ "_res")) in
+        let iname_f = Qident (use_id (iname ^ "_flags")) in
+        let term_res = Ptree_helpers.tapp ~loc iname_r ps in
+        let term_flags = Ptree_helpers.tapp ~loc iname_f ps in
+        let [@warning "-8"] C cont = cont in
         begin match targ, b with
         | Some t, true ->
-            eset cont [use_id t, _fst [term]; idflags, _snd [term]] ~loc
+            eset cont [use_id t, term_res; idflags, term_flags] ~loc
         | Some t, false ->
-            eset cont [use_id t, term] ~loc
+            eset cont [use_id t, term_res] ~loc
         | None, true ->
-            eset cont [idflags, term] ~loc
+            eset cont [idflags, term_res] ~loc
         | _ -> failwith "unreachable"
         end
     | Mjmp (Jif (cond, _)) ->
-        let tt,ff = match cont with J(tt,ff) -> tt,ff | _ -> assert false in
+        let [@warning "-8"] J (tt,ff) = cont in
         let qualid_cond = Ptree_helpers.qualid ["condition_" ^ cond] in
         let t_flags = [id2term idflags] in
         let c = Coma_syntax.PAv (Ptree_helpers.tapp qualid_cond t_flags) in
@@ -163,21 +180,25 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
         let sets = List.map mk_any (parse_reglist s) in
         eset cont sets ~loc *)
     | Mlog (Lassert s) ->
-        let cont = match cont with C c -> c | _ -> assert false in
-        let t = str2term s in
+        let [@warning "-8"] C cont = cont in
+        let t = str2term ~loc s in
         expr (cut t cont) ~loc
     | Mlog (Lassume s) ->
-        let cont = match cont with C c -> c | _ -> assert false in
-        let t = str2term s in
+        let [@warning "-8"] C cont = cont in
+        let t = str2term ~loc s in
         expr (tuc t cont) ~loc
     | Mlog (Linvariant s) ->
-        let cont = match cont with C c -> c | _ -> assert false in
-        let t = str2term s in
+        let [@warning "-8"] C cont = cont in
+        let t = str2term ~loc s in
         expr (cut t (ebox cont ~loc)) ~loc
     | _ -> assert false in
-  let bb2def _ { bb_name; bb_code; bb_exit } acc =
+  let bb2def { bb_name; bb_code; bb_exit } =
     let loc  = oloc  bb_name.id_loc in
-    let name = mk_id bb_name.id_string ~loc in
+    let attrs =
+      if bb_name.id_string = "loop2" then
+        [ATstr (create_attribute "coma:weird")]
+      else [] in
+    let name = mk_id ~attrs bb_name.id_string ~loc in
     let cont =
       match bb_exit with
       | Ejump l2  -> C (esym (use_id l2.id_string) ~loc:(oloc l2.id_loc))
@@ -190,17 +211,45 @@ let transl (cfg: 'instr Asm_syntax.cfg) (model: 'instr model)
     let rec smap = function
       | e::[] -> ex e cont         ~loc:(get_loc e)
       | e::l  -> ex e (C (smap l)) ~loc:(get_loc e)
-      | []    -> esym ~loc:Loc.dummy_position idout in
-    simpl_def name (smap bb_code) :: acc in
-  let defs = Mid.fold bb2def cfg.cfg_code [] in
-  let loc = Loc.dummy_position in
-  let out = ebox ~loc (esym ~loc idout) in
-  let out = simpl_def idout out in
+      | []    -> let [@warning "-8"] C x = cont in x in
+    simpl_def name (smap bb_code) in
+  let childrens = inverse dominator cfg in
+  let lab2def = Hid.create 12 in
+  Mid.iter (fun i e -> Hid.add lab2def i (bb2def e)) cfg.cfg_code;
+  let out = simpl_def idout (ebox ~loc:dloc (esym ~loc:dloc idout)) in
   let loc = oloc cfg.cfg_entry.id_loc in
   let s = mk_id cfg.cfg_entry.id_string ~loc in
-  let d = edef ~loc (ebox (edefs ~loc (esym ~loc s) defs) ~loc) out in
+  let defs =
+    let rec f label =
+      match Hid.find childrens label with
+      | exception Not_found | [] -> []
+      | l ->
+          let defs = List.fold_left (fun acc li ->
+            let defli = Hid.find lab2def li in
+            Coma_syntax.{
+              defli with pdefn_desc =
+              { defli.pdefn_desc with pdefn_body =
+                { defli.pdefn_desc.pdefn_body with pexpr_desc =
+                  let e = defli.pdefn_desc.pdefn_body in
+                  let rec insert e = match e.pexpr_desc with
+                  | PEcut (l, ({pexpr_desc = PEbox e} as pec)) ->
+                      let pec = { pec with pexpr_desc = PEdef (e, false, f li) } in
+                      let pec = { pec with pexpr_desc = PEbox pec } in
+                      PEcut (l, pec)
+                  | _ -> PEdef (e, false, f li)
+                  in
+                  insert e } } } :: acc)
+            [] l in
+          defs
+          in
+    let d = Hid.find lab2def cfg.cfg_entry in
+    Coma_syntax.{
+      d with pdefn_desc =
+      { d.pdefn_desc with pdefn_body =
+        { d.pdefn_desc.pdefn_body with pexpr_desc =
+          let e = d.pdefn_desc.pdefn_body in
+          PEdef (e, false, f cfg.cfg_entry) } } } in
+  let d = edef ~loc (ebox (edef ~loc (esym ~loc s) defs) ~loc) out in
+  let d = add_lets ~loc d in
   let main = def (mk_id "the'main") [] pl_main d in
   [main]
-
-
-  (* Format.printf "« %a » @\n" (Asm_x86_syntax.PP.text_instr false) h; *)
