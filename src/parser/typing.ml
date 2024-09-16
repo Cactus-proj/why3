@@ -821,13 +821,16 @@ let dvariant muc pind varl lvm _xsm old =
     | Tattr (ATstr { attr_string = "hyp_name:InductiveVariant" },
              { term_desc = Tident (Qident { id_str = s }) }) ->
         begin try
-          let _, _, _, topt, _ = Mstr.find s pind in
+          let _, _, _, topt, anc_id = Mstr.find s pind in
+          let anc_id = string_of_int anc_id in
           match topt with
           | None ->
               Loc.errorm ~loc:t.term_loc
                 "No such inductive hypothesis in contract: %s" s
           | Some t ->
               let a = ATstr (Ident.create_attribute ("hyp_name:" ^ s)) in
+              let t = { t with term_desc = Tattr (a, t) } in
+              let a = ATstr (Ident.create_attribute ("hyp_anc:" ^ anc_id)) in
               let t = { t with term_desc = Tattr (a, t) } in
               let a = ATstr (Ident.create_attribute "InductiveVariant") in
               let t = { t with term_desc = Tattr (a, t) } in
@@ -1091,11 +1094,11 @@ let extract_inductive_ls muc pind anc name args ls t anc_id =
   | _ -> Mstr.remove name pind, Mstr.remove name anc, None
 
 let extract_inductive muc denv pind anc sp =
-  let rec collect name pind anc args p =
-    match p.term_desc with
+  let rec collect name pind anc args t old_t =
+    match t.term_desc with
     | Tattr (ATstr {attr_string=at}, t) ->
-        collect (hyp_name name at) pind anc args t
-    | Tattr (_, t) -> collect name pind anc args t
+        collect (hyp_name name at) pind anc args t old_t
+    | Tattr (_, t) -> collect name pind anc args t old_t
     | Tapply (q, a) when name <> "" ->
         let args = a::args in
         (match q.term_desc with
@@ -1105,16 +1108,16 @@ let extract_inductive muc denv pind anc sp =
                let de = dexpr_of_inductive_arg muc denv a in
                Dexpr.dity_of_dvty de.de_dvty in
              let args = List.map extract_dity args in
-             extract_inductive_ls muc pind anc name args ls (Some p) None
-         | Tapply _ -> collect name pind anc args q
+             extract_inductive_ls muc pind anc name args ls (Some old_t) None
+         | Tapply _ -> collect name pind anc args q old_t
          | _ -> Mstr.remove name pind, Mstr.remove name anc, None)
     | _ -> Mstr.remove name pind, Mstr.remove name anc, None in
   let collect (pind, anc, pr) p = try
-      let pind, anc, anc_id = collect "" pind anc [] p in
+      let pind, anc, anc_id = collect "" pind anc [] p p in
       match anc_id with
       | None    -> pind, anc, p::pr
       | Some id ->
-          let at = ATstr (create_attribute ("hyp_id" ^ string_of_int id)) in
+          let at = ATstr (create_attribute ("hyp_anc:" ^ string_of_int id)) in
           let p = { p with term_desc = Tattr (at, p) } in
           pind, anc, p::pr
     with _ -> pind, anc, p::pr in

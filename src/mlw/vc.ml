@@ -286,6 +286,43 @@ let sp_let env v t sp rd =
   t_let_close_simp env v.pv_vs t sp
 
 (* variant decrease preconditions *)
+let find_hyp_id t =
+  let f a = String.starts_with ~prefix:"hyp_anc:" a.attr_string in
+  let s = Sattr.filter f t.t_attrs in
+  try let a = Sattr.choose s in
+    if Sattr.is_empty (Sattr.remove a s) then
+      let id = Strings.remove_prefix "hyp_anc:" a.attr_string in
+      Some (int_of_string id)
+    else let loc = match t.t_loc with
+      | Some l -> l
+      | None -> Loc.dummy_position in
+      Loc.errorm ~loc "Multiple hypothesis ids (please report)"
+  with Not_found -> None
+
+let is_indpred env loc ls =
+  try let d = Mid.find ls.ls_name env.known_map in
+    match d.pd_node, d.pd_pure with
+    | PDpure, {d_node=Dind _}::_ -> true
+    | _ -> false
+  with Not_found ->
+    let loc = match loc with Some l -> l | None -> Loc.dummy_position in
+    Loc.errorm ~loc "Unknown identifier: %s" ls.ls_name.id_string
+
+let variant_equal old_t t =
+  match old_t.t_node, t.t_node, find_hyp_id old_t with
+  | Tif ({t_node = Tapp (ols, oal)}, _, _),
+    Tif ({t_node = Tapp (nls, nal)}, _, _),
+    Some _ when ls_equal ols nls ->
+      List.for_all2 t_equal oal nal
+  | _ -> t_equal old_t t
+
+let variant_equ old_t t =
+  match old_t.t_node, t.t_node, find_hyp_id old_t with
+  | Tif ({t_node = Tapp (ols, oal)}, _, _),
+    Tif ({t_node = Tapp (nls, nal)}, _, _),
+    Some _ when ls_equal ols nls ->
+      t_and_simp_l (List.map2 t_equ oal nal)
+  | _ -> t_equ old_t t
 
 let decrease_alg env loc old_t t =
   let oty = t_type old_t and nty = t_type t in
@@ -325,23 +362,33 @@ let decrease_def env loc old_t t =
   in
   t_attr_copy t f
 
-let decrease env loc attrs expl olds news =
+let decrease_ind env anc loc old_t t =
+  match old_t.t_node, t.t_node, find_hyp_id old_t with
+  | Tif ({t_node = Tapp (ols, _)}, _, _),
+    Tif ({t_node = Tapp (nls, al)}, _, _),
+    Some id when ls_equal ols nls && is_indpred env loc ols ->
+      let small_props = Mls.find ols (Mint.find id anc) in
+      let equ l = t_and_simp_l (List.map2 t_equ l al) in
+      t_or_simp_l (List.map equ small_props)
+  | _ -> decrease_def env loc old_t t
+
+let decrease env anc loc attrs expl olds news =
   if olds = [] && news = [] then t_true else
   let rec decr olds news = match olds, news with
     | (old_t, Some old_r)::olds, (t, Some r)::news when ls_equal old_r r ->
-        if t_equal old_t t then decr olds news else
+        if variant_equal old_t t then decr olds news else
         let dt = ps_app r [t; old_t] in
         let dt =
           if Mls.mem r env.proved_wf then dt else
             t_and dt (accessible r old_t) in
         let dt = t_attr_copy t dt in
-        t_or_simp dt (t_and_simp (t_equ old_t t) (decr olds news))
+        t_or_simp dt (t_and_simp (variant_equ old_t t) (decr olds news))
     | (old_t, None)::olds, (t, None)::news when oty_equal old_t.t_ty t.t_ty ->
-        if t_equal old_t t then decr olds news else
-        let dt = decrease_def env loc old_t t in
-        t_or_simp dt (t_and_simp (t_equ old_t t) (decr olds news))
+        if variant_equal old_t t then decr olds news else
+        let dt = decrease_ind env anc loc old_t t in
+        t_or_simp dt (t_and_simp (variant_equ old_t t) (decr olds news))
     | (old_t, None)::_, (t, None)::_ ->
-        decrease_def env loc old_t t
+        decrease_ind env anc loc old_t t
     | _::_, [] -> t_true
     | _ -> t_false in
   vc_expl loc attrs expl (decr olds news)
@@ -596,8 +643,10 @@ let add_loc_attr label loc attrs =
    [res] names the result of the normal execution of [e]
    [xmap] maps every raised exception to a pair [i,xres]:
    - [i] is a positive int assigned at the catching site
-   - [xres] names the value carried by the exception *)
-let rec k_expr env lps e res xmap =
+   - [xres] names the value carried by the exception
+   - [anc] stores smaller properties obtained through
+     hypothesis deconstruction with match inductive *)
+let rec k_expr env lps e res xmap anc =
   (* Format.eprintf "[Vc.k_expr] res = %a@." print_pv_attr res; *)
   let loc = e.e_loc and eff = e.e_effect in
   let attrs = Sattr.diff e.e_attrs vc_attrs in
@@ -606,7 +655,7 @@ let rec k_expr env lps e res xmap =
     match e.e_node with
     | Evar v -> k v
     | _ -> let v = proxy_of_expr e in
-           Kseq (k_expr env lps e v xmap, 0, k v) in
+           Kseq (k_expr env lps e v xmap anc, 0, k v) in
   let var_or_proxy = var_or_proxy_case xmap in
   let check_divergence k =
     if diverges eff.eff_oneway && not env.divergent then begin
@@ -655,7 +704,7 @@ let rec k_expr env lps e res xmap =
           (new_exn env, v), Kseq (xq, 0, bot)) xq_lost in
         (* complete xmap with new indices, then handle e1 *)
         let xmap = Mxs.set_union (Mxs.map fst xq_lost) xmap in
-        let k = Kseq (k_expr env lps e1 res xmap, 0, post) in
+        let k = Kseq (k_expr env lps e1 res xmap anc, 0, post) in
         let add_xq _ ((i,_), xq) k = Kseq (k, i, xq) in
         let k = Mxs.fold add_xq xq_lost k in
         let k = Mxs.fold add_xq xq_pass k in
@@ -675,7 +724,7 @@ let rec k_expr env lps e res xmap =
           | {t_node = Tapp (ls, tl)} :: pl when Mls.mem ls lps ->
               let ovl, rll = Mls.find ls lps in
               let nvl = List.combine tl rll in
-              let d = decrease env loc attrs expl_variant ovl nvl in
+              let d = decrease env anc loc attrs expl_variant ovl nvl in
               wp_and d (wp_of_pre loc attrs pl), renew_oldies oldies
           | pl -> wp_of_pre loc attrs pl, (oldies, Mvs.empty) in
         let is_fully_applied = ce.c_cty.cty_args = [] in
@@ -744,7 +793,7 @@ let rec k_expr env lps e res xmap =
             else Kpar (Kstop p, k) in
         let k = List.fold_right assert_inv pinv k in
         begin match ce.c_node with
-          | Cfun e -> Kpar (k_fun env lps ~xmap ce.c_cty e, k)
+          | Cfun e -> Kpar (k_fun env lps ~xmap ce.c_cty e anc, k)
           | _ -> k end
     | Eassign asl ->
         let cv = eff.eff_covers in
@@ -781,11 +830,11 @@ let rec k_expr env lps e res xmap =
           with Not_found -> acc in
         Kseq (Khavoc (Mreg.fold add_write wr Mreg.empty, loc, attrs), 0, k_unit res)
     | Elet (LDvar (v, e0), e1) ->
-       let k = k_expr env lps e1 res xmap in
+       let k = k_expr env lps e1 res xmap anc in
        (* Format.eprintf "[Vc.k_expr/Elet] v = %a@." print_pv_attr v; *)
-       Kseq (k_expr env lps e0 v xmap, 0, k)
+       Kseq (k_expr env lps e0 v xmap anc, 0, k)
     | Elet ((LDsym _| LDrec _) as ld, e1) ->
-        let k = k_expr env lps e1 res xmap in
+        let k = k_expr env lps e1 res xmap anc in
         (* when we havoc the VC of a locally defined function,
            we must take into account every write in the following
            expression and ignore the resets, because the function
@@ -831,15 +880,15 @@ let rec k_expr env lps e res xmap =
                 | [k] -> k | [] -> assert false
                 | k::kl -> Kpar (k, k_par kl) in
               let envs = List.map (fun _ -> env) rdl in
-              Kpar (k_havoc loc attrs eff (k_par (k_rec envs lps rdl)), k)
+              Kpar (k_havoc loc attrs eff (k_par (k_rec envs lps rdl anc)), k)
           | LDsym (_, {c_node = Cfun e; c_cty = cty}) ->
-              Kpar (k_havoc loc attrs eff (k_fun env lps cty e), k)
+              Kpar (k_havoc loc attrs eff (k_fun env lps cty e anc), k)
           | _ -> k end
     | Eif (e0, e1, e2) ->
         (* with both branches pure, switch to SP to avoid splitting *)
         let s = eff_pure e1.e_effect && eff_pure e2.e_effect in
-        let k1 = k_expr env lps e1 res xmap in
-        let k2 = k_expr env lps e2 res xmap in
+        let k1 = k_expr env lps e1 res xmap anc in
+        let k2 = k_expr env lps e2 res xmap anc in
         let kk v =
           if s then try
             if not (ity_equal e.e_ity ity_bool) ||
@@ -859,7 +908,7 @@ let rec k_expr env lps e res xmap =
         (* try-with is just another semicolon *)
         let branch xs (vl,e) (xl,xm) =
           let i = new_exn env in
-          let xk = k_expr env lps e res xmap in
+          let xk = k_expr env lps e res xmap anc in
           (* a single pv for the carried value *)
           let v, xk = match vl with
             | [] -> pv_of_ity "_" ity_unit, xk
@@ -873,7 +922,7 @@ let rec k_expr env lps e res xmap =
         let xl, cxmap = Mxs.fold branch xl ([], xmap) in
         (* with all branches pure, switch to SP to avoid splitting *)
         let s = List.for_all (fun (_,e) -> eff_pure e.e_effect) bl in
-        let branch (pp,e) = pp.pp_pat, k_expr env lps e res xmap in
+        let branch (pp,e) = pp.pp_pat, k_expr env lps e res xmap anc in
         let bl = List.map branch bl in
         let kk v =
           if s then (* try
@@ -892,11 +941,11 @@ let rec k_expr env lps e res xmap =
           else Kcase (v, bl) in
         let k = match bl with
           | [] ->
-              k_expr env lps e0 res cxmap
+              k_expr env lps e0 res cxmap anc
           | [{pat_node = Pvar v}, k1] ->
-              Kseq (k_expr env lps e0 (restore_pv v) cxmap, 0, k1)
+              Kseq (k_expr env lps e0 (restore_pv v) cxmap anc, 0, k1)
           | [p, k1] when Svs.is_empty p.pat_vars ->
-              Kseq (k_expr env lps e0 (proxy_of_expr e0) cxmap, 0, k1)
+              Kseq (k_expr env lps e0 (proxy_of_expr e0) cxmap anc, 0, k1)
           | _ ->
               var_or_proxy_case cxmap e0 kk in
         (* caught xsymbols are converted to unique integers,
@@ -905,7 +954,7 @@ let rec k_expr env lps e res xmap =
         List.fold_left (fun k (i,xk) -> Kseq (k,i,xk)) k xl
     | Eraise (xs, e0) ->
         let i, v = Mxs.find xs xmap in
-        Kseq (k_expr env lps e0 v xmap, 0, Kcont i)
+        Kseq (k_expr env lps e0 v xmap anc, 0, Kcont i)
     | Eassert (Assert, f) ->
         let f = vc_expl None attrs expl_assert f in
         let k = Kseq (Kcut f, 0, k_unit res) in
@@ -920,7 +969,7 @@ let rec k_expr env lps e res xmap =
         inv_of_pure env e.e_loc [f] k
     | Eghost e0
     | Eexn (_,e0) ->
-        k_expr env lps e0 res xmap
+        k_expr env lps e0 res xmap anc
     | Epure t ->
         let t = if t.t_ty <> None then t_tag t else
           t_if_simp (t_tag t) t_bool_true t_bool_false in
@@ -945,12 +994,12 @@ let rec k_expr env lps e res xmap =
           match varl with
           | (var_t, _) :: _ when var_t.t_loc <> None -> var_t.t_loc
           | _ -> loc in
-        let decr = decrease env variant_loc attrs expl_loop_vari ovarl varl in
+        let decr = decrease env anc variant_loc attrs expl_loop_vari ovarl varl in
         let keep = wp_and decr keep in
         let iinv = inv_of_loop env e.e_loc invl varl in
         let j = List.fold_right assert_inv iinv (Kstop init) in
         let k = List.fold_right assert_inv iinv (Kstop keep) in
-        let k = Kseq (k_expr env lps e1 res xmap, 0, k) in
+        let k = Kseq (k_expr env lps e1 res xmap anc, 0, k) in
         let k = if is_e_true e0 then k
           else var_or_proxy e0 (fun v -> Kif (v, k, k_unit res)) in
         let k = Kseq (Kval ([], prev), 0, bind_oldies oldies k) in
@@ -984,7 +1033,7 @@ let rec k_expr env lps e res xmap =
         let iinv = inv_of_loop env e.e_loc invl [] in
         let j = List.fold_right assert_inv iinv (Kstop init) in
         let k = List.fold_right assert_inv iinv (Kstop keep) in
-        let k = Kseq (k_expr env lps e1 res xmap, 0, k) in
+        let k = Kseq (k_expr env lps e1 res xmap anc, 0, k) in
         let k =
           if pv_equal vx vi then
             Kseq (Kval ([vx], sp_and bounds prev), 0, k)
@@ -1008,7 +1057,7 @@ let rec k_expr env lps e res xmap =
   if Sattr.mem sp_attr e.e_attrs then Ktag (SP, k) else
   if Sattr.mem wp_attr e.e_attrs then Ktag (WP, k) else k
 
-and k_fun env lps ?(oldies=Mpv.empty) ?(xmap=Mxs.empty) cty e =
+and k_fun env lps ?(oldies=Mpv.empty) ?(xmap=Mxs.empty) cty e anc =
   (* ASSUME pre ; LET o = arg ; TRY e ; STOP post WITH STOP xpost *)
   let res, q = wp_of_post expl_post e.e_loc cty.cty_result cty.cty_post in
   let xq = complete_xpost cty e.e_effect xmap in
@@ -1031,7 +1080,26 @@ and k_fun env lps ?(oldies=Mpv.empty) ?(xmap=Mxs.empty) cty e =
   (* do not check termination if asked nicely *)
   let env = if Sattr.mem nt_attr e.e_attrs then
     { env with divergent = true } else env in
-  let k = k_expr env lps e res xmap in
+  let collect_ind_hyp_anc anc pre =
+    let hyp_id = find_hyp_id pre in
+    match hyp_id with
+    | Some id ->
+      let lsm = Mint.find_opt id anc in
+      let ls, a = match pre.t_node with
+        | Tapp (ls, a) -> ls, a
+        | _ -> assert false in
+      let lsm = match lsm with
+        | Some m -> m
+        | None   -> Mls.empty in
+      let all = Mls.find_opt ls lsm in
+      let all = match all with
+        | Some l -> a::l
+        | None -> [a] in
+      let lsm = Mls.add ls all lsm in
+      Mint.add id lsm anc
+    | None -> anc in
+  let anc = List.fold_left collect_ind_hyp_anc anc cty.cty_pre in
+  let k = k_expr env lps e res xmap anc in
   let k = Kseq (k, 0, add_qinv res q) in
   let k = Mxs.fold (fun _ ((i,r), xq) k ->
     Kseq (k, i, add_qinv r xq)) xq k in
@@ -1042,7 +1110,7 @@ and k_fun env lps ?(oldies=Mpv.empty) ?(xmap=Mxs.empty) cty e =
   let p = List.fold_right sp_and pinv (sp_of_pre cty.cty_pre) in
   Kseq (Kval (cty.cty_args, p), 0, k)
 
-and k_rec envs lps rdl =
+and k_rec envs lps rdl anc =
   let k_rd env {rec_fun = c; rec_varl = varl} =
     let e = match c.c_node with
       | Cfun e -> e | _ -> assert false in
@@ -1053,7 +1121,7 @@ and k_rec envs lps rdl =
     let add lps rd =
       let decr = Option.get (ls_decr_of_rec_defn rd) in
       Mls.add decr (varl, List.map snd rd.rec_varl) lps in
-    k_fun env (List.fold_left add lps rdl) ~oldies c.c_cty e in
+    k_fun env (List.fold_left add lps rdl) ~oldies c.c_cty e anc in
   List.map2 k_rd envs rdl
 
 (* stage 2: push sub-expressions up as far as we can *)
@@ -1668,10 +1736,10 @@ let vc_kode env vc_wp k =
   wp_expr env k Mint.empty
 
 let vc_fun env vc_wp cty e =
-  vc_kode env vc_wp (k_fun env Mls.empty cty e)
+  vc_kode env vc_wp (k_fun env Mls.empty cty e Mint.empty)
 
 let vc_rec envs vc_wp rdl =
-  List.map2 (fun env k -> vc_kode env vc_wp k) envs (k_rec envs Mls.empty rdl)
+  List.map2 (fun env k -> vc_kode env vc_wp k) envs (k_rec envs Mls.empty rdl Mint.empty)
 
 let mk_vc_decl ({known_map = kn; keep_trace } as env) id f =
   let {id_string = nm; id_attrs = attrs; id_loc = loc} = id in
