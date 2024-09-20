@@ -1081,23 +1081,13 @@ and k_fun env lps ?(oldies=Mpv.empty) ?(xmap=Mxs.empty) cty e anc =
   let env = if Sattr.mem nt_attr e.e_attrs then
     { env with divergent = true } else env in
   let collect_ind_hyp_anc anc pre =
-    let hyp_id = find_hyp_id pre in
-    match hyp_id with
-    | Some id ->
-      let lsm = Mint.find_opt id anc in
-      let ls, a = match pre.t_node with
-        | Tapp (ls, a) -> ls, a
-        | _ -> assert false in
-      let lsm = match lsm with
-        | Some m -> m
-        | None   -> Mls.empty in
-      let all = Mls.find_opt ls lsm in
-      let all = match all with
-        | Some l -> a::l
-        | None -> [a] in
-      let lsm = Mls.add ls all lsm in
-      Mint.add id lsm anc
-    | None -> anc in
+    match find_hyp_id pre with
+    | None -> anc | Some id ->
+      let ls, il = match pre.t_node with
+        | Tapp (ls, il) -> ls, il | _ -> assert false in
+      let mls = Option.value (Mint.find_opt id anc) ~default:Mls.empty in
+      let ill = Option.value (Mls.find_opt ls mls) ~default:[] in
+      Mint.add id (Mls.add ls (il::ill) mls) anc in
   let anc = List.fold_left collect_ind_hyp_anc anc cty.cty_pre in
   let k = k_expr env lps e res xmap anc in
   let k = Kseq (k, 0, add_qinv res q) in
