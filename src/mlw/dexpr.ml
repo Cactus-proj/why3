@@ -368,6 +368,7 @@ let specialize_clause loc t ditys =
         with Invalid_argument _ ->
           Loc.errorm ~loc "Missing arguments to %s for type unification"
             ps.ls_name.id_string end
+    | Tbinop (Timplies, _, r), _ -> analyse_clause r ditys
     | Tapp (_, args), [d] ->
         begin try List.iter2 (fun a d -> match a.t_ty with
           | None -> assert false
