@@ -1064,7 +1064,7 @@ let rec dexpr_of_inductive_arg muc denv {term_desc = desc; term_loc = loc} =
         Loc.warning warn_unused_expression ~loc:e1_loc "unused expression (every field is overwritten)";
         let d = expr_app loc (DEsym (RS cs)) fl in
         if re then d else mk_let ~loc "_q " e1 d
-  | Ptree.Tat _ -> Loc.errorm ~loc "`at' and `old' cannot be used here"
+  | Ptree.Tat (e1, _) -> DEattr (dexpr_of_inductive_arg muc denv e1, Sattr.empty)
   | Ptree.Tcase _ | Ptree.Tbinop _ | Ptree.Tbinnop _ | Ptree.Tquant _
   | Ptree.Teps _ -> Loc.errorm ~loc "Unsupported inductive argument.")
 
@@ -1083,37 +1083,33 @@ let hyp_id =
   let i = ref (-1) in
   fun () -> incr i; string_of_int !i
 
-let extract_inductive_ls muc pind name args ls t id =
+let find_inductive_clause muc ls =
   let d = Mid.find ls.ls_name muc.muc_theory.uc_known in
   match d.d_node with
-  | Dind (Ind, il) ->
-      Mstr.add name (ls, List.assq ls il, args, t, id) pind
-  | _ -> Mstr.remove name pind
+  | Dind (Ind, il) -> List.assq ls il
+  | _ -> raise Not_found
 
 let extract_inductive muc denv pind sp =
-  let rec collect name pind args t old_t =
-    match t.term_desc with
-    | Tattr (ATstr {attr_string=at}, t) ->
-        collect (hyp_name name at) pind args t old_t
-    | Tattr (_, t) -> collect name pind args t old_t
-    | Tapply (q, a) when name <> "" ->
-        let args = a::args in
-        (match q.term_desc with
-         | Tident q ->
-             begin try
-               let ls = find_lsymbol muc.muc_theory q in
-               let extract_dity a =
-                 let de = dexpr_of_inductive_arg muc denv a in
-                 Dexpr.dity_of_dvty de.de_dvty in
-               let args = List.map extract_dity args in
-               extract_inductive_ls muc pind name args ls (Some old_t) (hyp_id ())
-             with Loc.Located (_, UnboundSymbol _) | UnboundSymbol _ ->
-               Mstr.remove name pind end
-         | Tapply _ -> collect name pind args q old_t
-         | _ -> Mstr.remove name pind)
+  let rec collect name pind args t p = match t.term_desc with
+    | Tattr (_, t) -> collect name pind args t p
+    | Tapply (t, a) -> collect name pind (a::args) t p
+    | Tident q ->
+        begin try
+          let ls = find_lsymbol muc.muc_theory q in
+          let ic = find_inductive_clause muc ls in
+          let get_dity a = let de = dexpr_of_inductive_arg muc denv a in
+                           Dexpr.dity_of_dvty de.de_dvty in
+          Mstr.add name (ls, ic, List.map get_dity args, p, hyp_id ()) pind
+        with Loc.Located (_, UnboundSymbol _) | UnboundSymbol _ | Not_found ->
+          Mstr.remove name pind end
     | _ -> Mstr.remove name pind in
-  let collect pind p = collect "" pind [] p p in
-  List.fold_left collect pind sp.sp_pre
+  let rec get name pind t = match t.term_desc with
+    | Tattr (ATstr {attr_string=at}, t) ->
+        get (hyp_name name at) pind t
+    | Tattr (_, t) -> get name pind t
+    | Tapply _ when name <> "" -> collect name pind [] t (Some t)
+    | _ -> Mstr.remove name pind in
+  List.fold_left (get "") pind sp.sp_pre
 
 let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
   let expr_app loc e el =
@@ -1441,7 +1437,9 @@ and ind_branch muc denv pind abs (mpr, acc) (qu, bl, e) goal_args anc_id =
     | Tbinop (Timplies, {t_node = Tapp (ps, al)}, r),
       (_, Some id, _, None) :: bl ->
         let ditys = List.map (fun _ -> dity_fresh ()) al in
-        let pind = extract_inductive_ls muc pind id.id_str ditys ps None anc_id in
+        let pind = try let ic = find_inductive_clause muc ps in
+                       Mstr.add id.id_str (ps, ic, ditys, None, anc_id) pind
+                   with Not_found -> Mstr.remove id.id_str pind in
         analyse_clause vars (ditys::typs) (Some id.id_str::hyps) pind r bl
     | Tbinop (Timplies, _, r), (_, None, _, None) :: bl ->
         analyse_clause vars typs (None::hyps) pind r bl
