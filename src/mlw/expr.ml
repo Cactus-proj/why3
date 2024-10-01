@@ -1312,7 +1312,7 @@ let ls_decr_of_rec_defn = function
   | { rec_rsym = {rs_cty = {cty_pre = {t_node = Tapp (ls,_)}::_}} } -> Some ls
   | _ -> None
 
-let collect_inductive kn am cty = 
+let collect_inductive kn am cty =
   let collect_pre am p =
     let collect_attr at am =
       let collect_ind at = match p.t_node with
@@ -1333,7 +1333,7 @@ let rec e_match_inductive kn am post d =
     let a, (ls, tl, cl) = Mattr.choose ats in
     if not (Mattr.is_empty (Mattr.remove a ats)) then
       Loc.errorm ?loc:d.e_loc "Multiple match-inductive attributes";
-    let complete_ldef loc ce (pr, inv) = 
+    let complete_ldef loc ce (pr, inv) =
       let s = pr.Decl.pr_name.id_string in
       let post, xpost = post in
       let rec collect_pre acc sbs args pre inv = match inv.t_node, pre with
@@ -1400,16 +1400,16 @@ let rec e_match_inductive kn am post d =
       if c' == c && e' == e then d else e_while c' inv vl e'
   | Eraise (xs,e) ->
       let e' = e_match_inductive kn am post e in
-      if e' == e then d else e_raise xs e' e.e_ity
+      if e' == e then d else e_raise xs e' d.e_ity
   | Ematch (e,bl,xl) ->
-      let b = ref false in
+      let same = ref true in
       let e_m_i e =
         let e' = e_match_inductive kn am post e in
-        if e' == e then e else (b := true; e') in
+        if e' == e then e else (same := false; e') in
       let e = e_m_i e in
       let bl = List.map (fun (pp,e) -> pp, e_m_i e) bl in
       let xl = Mxs.map (fun (vl,e) -> vl, e_m_i e) xl in
-      if !b then e_match e bl xl else d
+      if !same then d else e_match e bl xl
 
 and c_match_inductive kn am ({c_node = n; c_cty = c} as d) = match n with
   | Cany | Cpur _ | Capp _ -> d
@@ -1422,7 +1422,7 @@ and c_match_inductive kn am ({c_node = n; c_cty = c} as d) = match n with
 and ld_match_inductive kn am post ld = match ld with
   | LDvar (v,d) -> LDvar (v, e_match_inductive kn am post d)
   | LDsym (s,d) -> LDsym (s, c_match_inductive kn am d)
-  | LDrec fdl -> 
+  | LDrec fdl ->
       let conv fd =
         { fd with rec_fun = c_match_inductive kn am fd.rec_fun } in
       LDrec (List.map conv fdl)
