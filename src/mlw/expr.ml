@@ -1365,7 +1365,7 @@ let rec e_match_inductive kn am post d =
           let l = match d.e_loc with Some l -> l | None -> Loc.dummy_position in
           let ce = complete_ldef l ce c in
           let ld = LDsym (rs, c_match_inductive kn am ce) in
-          e_attr_copy d (mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect)
+          e_attr_copy d @@ mk_expr (Elet (ld, unfold_lets e cl)) d.e_ity d.e_mask d.e_effect
       | Elet (LDvar _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected var ldef"
       | Elet (LDrec _, _), _ -> Loc.errorm ?loc:d.e_loc "unexpected rec ldef"
       | Elet _, [] ->
@@ -1376,31 +1376,31 @@ let rec e_match_inductive kn am post d =
   | Evar _ | Econst _ | Eassign _ | Eassert _ | Epure _ | Eabsurd -> d
   | Eexn (xs,e) ->
       let e' = e_match_inductive kn am post e in
-      if e' == e then d else e_exn xs e'
+      if e' == e then d else e_attr_copy d @@ e_exn xs e'
   | Eghost e ->
       let e' = e_match_inductive kn am post e in
-      if e' == e then d else e_ghostify true e'
+      if e' == e then d else e_attr_copy d @@ e_ghostify true e'
   | Eexec (c,_) -> let c' = c_match_inductive kn am c in
-      if c' == c then d else e_exec c'
+      if c' == c then d else e_attr_copy d @@ e_exec c'
   | Elet (ld, e) ->
       let ld' = ld_match_inductive kn am post ld in
       let e' = e_match_inductive kn am post e in
-      if ld' == ld && e' == e then d else e_let ld' e'
+      if ld' == ld && e' == e then d else e_attr_copy d @@ e_let ld' e'
   | Eif (c,y,n) ->
       let c' = e_match_inductive kn am post c in
       let y' = e_match_inductive kn am post y in
       let n' = e_match_inductive kn am post n in
-      if c' == c && y' == y && n' == n then d else e_if c' y' n'
+      if c' == c && y' == y && n' == n then d else e_attr_copy d @@ e_if c' y' n'
   | Efor (v,b,i,inv,e) ->
       let e' = e_match_inductive kn am post e in
-      if e' == e then d else e_for_raw v b i inv e'
+      if e' == e then d else e_attr_copy d @@ e_for_raw v b i inv e'
   | Ewhile (c,inv,vl,e) ->
       let c' = e_match_inductive kn am post c in
       let e' = e_match_inductive kn am post e in
-      if c' == c && e' == e then d else e_while c' inv vl e'
+      if c' == c && e' == e then d else e_attr_copy d @@ e_while c' inv vl e'
   | Eraise (xs,e) ->
       let e' = e_match_inductive kn am post e in
-      if e' == e then d else e_raise xs e' d.e_ity
+      if e' == e then d else e_attr_copy d @@ e_raise xs e' d.e_ity
   | Ematch (e,bl,xl) ->
       let same = ref true in
       let e_m_i e =
@@ -1409,7 +1409,7 @@ let rec e_match_inductive kn am post d =
       let e = e_m_i e in
       let bl = List.map (fun (pp,e) -> pp, e_m_i e) bl in
       let xl = Mxs.map (fun (vl,e) -> vl, e_m_i e) xl in
-      if !same then d else e_match e bl xl
+      if !same then d else e_attr_copy d @@ e_match e bl xl
 
 and c_match_inductive kn am ({c_node = n; c_cty = c} as d) = match n with
   | Cany | Cpur _ | Capp _ -> d

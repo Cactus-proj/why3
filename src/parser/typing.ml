@@ -945,7 +945,6 @@ let rec eff_dterm muc denv {term_desc = desc; term_loc = loc} =
   | Ptree.Tcast (e1, pty) ->
       let d1 = eff_dterm muc denv e1 in
       DEcast (d1, dity_of_pty muc pty)
-
   | Ptree.Tat _ -> Loc.errorm ~loc "`at' and `old' cannot be used here"
   | Ptree.Tconst _  | Ptree.Tnot _   | Ptree.Ttrue     | Ptree.Tfalse
   | Ptree.Tlet _    | Ptree.Tif _    | Ptree.Tidapp _  | Ptree.Tinfix _
