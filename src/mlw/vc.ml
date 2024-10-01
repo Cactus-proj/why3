@@ -289,7 +289,7 @@ let sp_let env v t sp rd =
 
 (* variant decrease preconditions *)
 let find_hyp_id t prefix =
-  let f a = String.starts_with ~prefix a.attr_string in
+  let f a = Strings.has_prefix prefix a.attr_string in
   let s = Sattr.filter f t.t_attrs in
   try let a = Sattr.choose s in
     if Sattr.is_empty (Sattr.remove a s) then
