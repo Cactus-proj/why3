@@ -56,6 +56,19 @@ module UFloat
     }
   = uround RNE (to_real x *. to_real y)
 
+  let ghost function umul2 (x y:t) : t
+    ensures {
+      abs (to_real result -. (to_real x *. to_real y))
+        <=. abs (to_real x *. to_real y) *. eps
+      \/
+      (
+      to_real result = 0. /\
+      abs (to_real result -. (to_real x *. to_real y))
+        <=. eta
+      )
+    }
+  = uround RNE (to_real x *. to_real y)
+
   let ghost function udiv (x y:t) : t
     requires { to_real y <> 0. }
     ensures {
@@ -81,6 +94,7 @@ module UFloat
   let ghost function ( ++. ) (x:t) (y:t) : t = uadd x y
   let ghost function ( --. ) (x:t) (y:t) : t = usub x y
   let ghost function ( **. ) (x:t) (y:t) : t = umul x y
+  let ghost function ( ***. ) (x:t) (y:t) : t = umul2 x y
   (* Why3 doesn't support abbreviations so we need to add the requires *)
   let ghost function ( //. ) (x:t) (y:t) : t
     requires { to_real y <> 0. }
@@ -489,6 +503,56 @@ module USingleLemmas
     assert { abs (x *. y) <=. x_factor *. y_factor by
        abs x *. abs y <=. x_factor *. abs y = abs y *. x_factor <=. y_factor *. x_factor };
   mult_err_combine (to_real x_f) x x_factor x_rel x_abs (to_real y_f) y y_factor y_rel y_abs
+
+  use list.List
+  use list.FoldLeft
+
+  predicate underflowed (t:usingle) (exact_t:real) (l:list real) =
+    to_real t = 0. /\ fold_left (fun b r -> b \/ abs exact_t <=. r) true l
+
+  predicate full_error (t:usingle) (exact_t:real) (factor:real) (rel:real) (cst:real) (l:list real)
+  =
+  abs (to_real t -. exact_t) <=. rel *. factor +. cst \/ underflowed t exact_t l
+
+  let ghost function combine_underflows (exact_x exact_y:real) (xl yl:list real) : list real =
+  (* Basic error eta plus all underflows errors of y multiplied by exact_x *)
+  let l = fold_left (fun l r -> Cons (r *. exact_x) l) (Cons eta Nil) yl in
+  (* Add all underflows errors of x multiplied by exact_y, and all underflows of x multiplied by all underflows of y *)
+  fold_left (fun l r -> fold_left (fun l r' -> Cons (abs (r *. r')) l) (Cons (r *. exact_y) l) yl) l xl
+
+  let lemma umul_single_error_propagation2 (x_uf y_uf r : usingle) (x x' x_rel_err x_cst_err y y' y_rel_err y_cst_err : real) (xl yl: list real)
+    (* requires { *)
+    (*   abs (to_real x_uf -. x) <=. x_rel_err *. x' +. x_cst_err *)
+    (* } *)
+    (* requires { *)
+    (*   abs (to_real y_uf -. y) <=. y_rel_err *. y' +. y_cst_err *)
+    (* } *)
+    requires { full_error x_uf x x' x_rel_err x_cst_err xl }
+    requires { full_error y_uf y y' y_rel_err y_cst_err yl }
+    requires { abs x <=. x' }
+    requires { abs y <=. y' }
+    requires { 0. <=. x_rel_err }
+    requires { 0. <=. y_rel_err }
+    requires { 0. <=. x_cst_err }
+    requires { 0. <=. y_cst_err }
+    requires { r = x_uf **. y_uf }
+    ensures {
+      let rel = (eps +. (x_rel_err +. y_rel_err +. x_rel_err *. y_rel_err) *. (1. +. eps)) in
+      let cst = ((y_cst_err +. y_cst_err *. x_rel_err) *. x'
+        +. (x_cst_err +. x_cst_err *. y_rel_err) *. y'
+        +. x_cst_err *. y_cst_err) *. (1. +. eps) in
+      let l = combine_underflows x y xl yl in
+      full_error r (x *. y) (x' *. y') rel cst l
+    }
+  =
+  assert {
+    to_real x_uf *. to_real y_uf -. abs (to_real x_uf *. to_real y_uf) *. eps -. eta
+    <=. to_real (x_uf **. y_uf)
+    <=. to_real x_uf *. to_real y_uf +. abs (to_real x_uf *. to_real y_uf) *. eps +. eta
+  };
+    assert { abs (x *. y) <=. x' *. y' by
+       abs x *. abs y <=. x' *. abs y = abs y *. x' <=. y' *. x' };
+  mult_err_combine (to_real x_uf) x x' x_rel_err x_cst_err (to_real y_uf) y y' y_rel_err y_cst_err
 
   use real.ExpLog
 
