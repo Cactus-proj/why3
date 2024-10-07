@@ -1420,12 +1420,20 @@ and c_match_inductive kn am ({c_node = n; c_cty = c} as d) = match n with
         c.cty_post c.cty_xpost c.cty_oldies e'
 
 and ld_match_inductive kn am post ld = match ld with
-  | LDvar (v,d) -> LDvar (v, e_match_inductive kn am post d)
-  | LDsym (s,d) -> LDsym (s, c_match_inductive kn am d)
+  | LDvar (v, d) ->
+      let d' = e_match_inductive kn am post d in
+      if d == d' then ld else LDvar (v, d')
+  | LDsym (s, d) ->
+      let d' = c_match_inductive kn am d in
+      if d == d' then ld else LDsym (s, d)
   | LDrec fdl ->
+      let same = ref true in
       let conv fd =
-        { fd with rec_fun = c_match_inductive kn am fd.rec_fun } in
-      LDrec (List.map conv fdl)
+        let rf' = c_match_inductive kn am fd.rec_fun in
+        if rf' == fd.rec_fun then fd
+        else (same := false; { fd with rec_fun = rf' }) in
+      let fdl' = List.map conv fdl in
+      if !same then ld else LDrec fdl'
 
 let process_match_inductive kn =
   ld_match_inductive kn Mattr.empty ([], Mxs.empty)
