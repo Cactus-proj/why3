@@ -1,0 +1,233 @@
+
+(** Substitution of redexes *)
+
+module Substitution
+
+  use int.Int
+
+  use redexes.Redexes
+
+  (* Similar to lift_rec of Terms *)
+  let rec function lift_rec_r (l: redexes) (k n: int) : redexes =
+    match l with
+    | Var i     -> Var (if k <= i then n + i else i)
+    | Fun m     -> Fun (lift_rec_r m (k+1) n)
+    | Ap b m m' -> Ap b (lift_rec_r m k n) (lift_rec_r m' k n)
+    end
+
+  let function lift_r (n: int) (m: redexes) = lift_rec_r m 0 n
+
+  let function insert_Var (n: redexes) (i k: int) =
+    if k < i then Var (i - 1)
+    else if k = i then lift_r k n
+    else Var i
+
+  (* Similar to subst_rec of Terms *)
+  let rec function subst_rec_r (l n: redexes) (k: int) : redexes =
+    match l with
+    | Var i     -> insert_Var n i k
+    | Fun m     -> Fun (subst_rec_r m n (k+1))
+    | Ap b m m' -> Ap b (subst_rec_r m n k) (subst_rec_r m' n k)
+    end
+
+  let function subst_r (n m: redexes) = subst_rec_r m n 0
+
+  lemma lift_le:
+    forall n i k: int. k <= i -> lift_rec_r (Var i) k n = Var (n + i)
+
+  lemma lift_gt:
+    forall n i k: int. k > i -> lift_rec_r (Var i) k n = Var i
+
+  let rec lemma lift1 (u: redexes) (j i k: int)
+    requires { i >= 0 /\ j >= 0 /\ k >= 0 }
+    ensures { lift_rec_r (lift_rec_r u i j) (j + i) k = lift_rec_r u i (j + k) }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> lift1 m j (i+1) k
+    | Ap _ m m' -> lift1 m j i k; lift1 m' j i k
+    end
+
+  let rec lemma lift_lift_rec (u: redexes) (k p n i: int)
+    requires { i <= n }
+    requires { k >= 0 /\ p >= 0 /\ n >= 0 /\ i >= 0 }
+    ensures {
+      lift_rec_r (lift_rec_r u i p) (p + n) k =
+      lift_rec_r (lift_rec_r u n k) i p
+    }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> lift_lift_rec m k p (n+1) (i+1)
+    | Ap _ m m' -> lift_lift_rec m k p n i; lift_lift_rec m' k p n i
+    end
+
+  lemma lift_lift: forall u: redexes. forall k p n: int.
+    k >= 0 -> p >= 0 -> n >= 0 ->
+    lift_rec_r (lift_r p u) (p + n) k = lift_r p (lift_rec_r u n k)
+
+  let rec lemma liftrec0 (u: redexes) (n: int)
+    requires { n >= 0 }
+    ensures { lift_rec_r u n 0 = u }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> liftrec0 m (n+1)
+    | Ap _ m m' -> liftrec0 m n; liftrec0 m' n
+    end
+
+  lemma lift0: forall u: redexes. lift_r 0 u = u
+
+  let rec lemma lift_rec_lift_rec (u: redexes) (n p k i: int)
+    requires { n >= 0 /\ p >= 0 /\ k >= 0 /\ i >= 0 }
+    requires { k <= i + n }
+    requires { i <= k }
+    ensures { lift_rec_r (lift_rec_r u i n) k p = lift_rec_r u i (p + n) }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> lift_rec_lift_rec m n p (k+1) (i+1)
+    | Ap _ m m' -> lift_rec_lift_rec m n p k i; lift_rec_lift_rec m' n p k i
+    end
+
+  lemma lift_rec_lift:
+    forall u: redexes. forall n p k i: int.
+    n >= 0 -> p >= 0 -> k >= 0 -> i >= 0 -> k <= n ->
+    lift_rec_r (lift_r n u) k p = lift_r (p + n) u
+
+  (* The three cases of substitution of u for (Var n) *)
+
+  lemma subst_eq:
+    forall u: redexes. forall n: int. subst_rec_r (Var n) u n = lift_r n u
+
+  lemma subst_gt:
+    forall u: redexes. forall n p: int. n > p ->
+    subst_rec_r (Var n) u p = Var (n-1)
+
+  lemma subst_lt:
+    forall u: redexes. forall n p: int. p > n ->
+    subst_rec_r (Var n) u p = Var n
+
+  (* Substitution lemma *)
+
+  let rec lemma lift_rec_subst_rec (u v: redexes) (k p n: int)
+    requires { k >= 0 /\ p >= 0 /\ n >= 0 }
+    ensures {
+      lift_rec_r (subst_rec_r v u p) (p+n) k =
+      subst_rec_r (lift_rec_r v (p+n+1) k) (lift_rec_r u n k) p
+    }
+  = match v with
+    | Var _     -> ()
+    | Fun m     -> lift_rec_subst_rec u m k (p+1) n
+    | Ap _ m m' -> lift_rec_subst_rec u m k p n; lift_rec_subst_rec u m' k p n
+    end
+
+  lemma lift_subst: forall u v: redexes. forall k n: int. k >= 0 -> n >= 0 ->
+    lift_rec_r (subst_r u v) n k =
+    subst_r (lift_rec_r u n k) (lift_rec_r v (n+1) k)
+
+  let rec lemma subst_rec_lift_rec1 (u v: redexes) (n p k: int)
+    requires { n >= 0 /\ p >= 0 /\ k >= 0 }
+    requires { k <= n }
+    ensures {
+      subst_rec_r (lift_rec_r u k p) v (p+n) =
+      lift_rec_r (subst_rec_r u v n) k p
+    }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> subst_rec_lift_rec1 m v (n+1) p (k+1)
+    | Ap _ m m' -> subst_rec_lift_rec1 m v n p k; subst_rec_lift_rec1 m' v n p k
+    end
+
+  lemma subst_rec_lift1: forall u v: redexes. forall n p: int.
+    n >= 0 -> p >= 0 ->
+    subst_rec_r (lift_r p u) v (p+n) = lift_r p (subst_rec_r u v n)
+
+  let rec lemma subst_rec_lift_rec (u v: redexes) (p q n: int)
+    requires { p >= 0 /\ q >= 0 /\ n >= 0 }
+    requires { q <= p + n }
+    requires { n <= q }
+    ensures { subst_rec_r (lift_rec_r u n (p+1)) v q = lift_rec_r u n p }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> subst_rec_lift_rec m v p (q+1) (n+1)
+    | Ap _ m m' -> subst_rec_lift_rec m v p q n; subst_rec_lift_rec m' v p q n
+    end
+
+  lemma subst_rec_lift: forall u v: redexes. forall p q: int.
+    p >= 0 -> q >= 0 -> q <= p -> subst_rec_r (lift_r (p+1) u) v q = lift_r p u
+
+  let rec lemma subst_rec_subst_rec (u v w: redexes) (n p: int)
+    requires { n >= 0 /\ p >= 0 }
+    ensures {
+      subst_rec_r (subst_rec_r v u p) w (p+n) =
+      subst_rec_r (subst_rec_r v w (p+n+1)) (subst_rec_r u w n) p
+    }
+  = match v with
+    | Var _     -> ()
+    | Fun m     -> subst_rec_subst_rec u m w n (p+1)
+    | Ap _ m m' -> subst_rec_subst_rec u m w n p; subst_rec_subst_rec u m' w n p
+    end
+
+  lemma subst_rec_subst_0: forall u v w: redexes. forall n: int. n >= 0 ->
+    subst_rec_r (subst_rec_r v u 0) w n =
+    subst_rec_r (subst_rec_r v w (n+1)) (subst_rec_r u w n) 0
+
+  (* The substitution lemma *)
+  lemma substitution: forall u v w: redexes. forall n: int. n >= 0 ->
+    subst_rec_r (subst_r u v) w n =
+    subst_r (subst_rec_r u w n) (subst_rec_r v w (n+1))
+
+  (* Substitution preserves compatibility *)
+
+  let rec lemma lift_rec_preserve_comp (u1 v1: redexes) (n m: int)
+    requires cuv { comp u1 v1 }
+    ensures { comp (lift_rec_r u1 m n) (lift_rec_r v1 m n) }
+    variant { inductive cuv }
+  = match inductive cuv with
+    | comp_var _     -> ()
+    | comp_fun a b _ -> lift_rec_preserve_comp a b n (m+1)
+    | comp_ap a1 b1 _ a2 b2 _ _ _ ->
+        lift_rec_preserve_comp a1 b1 n m; lift_rec_preserve_comp a2 b2 n m
+    end
+
+  let rec lemma subst_rec_preserve_comp (u1 v1 u2 v2: redexes) (n: int)
+    requires cuv1 { comp u1 v1 }
+    requires cuv2 { comp u2 v2 }
+    ensures { comp (subst_rec_r u1 u2 n) (subst_rec_r v1 v2 n) }
+    variant { inductive cuv1 }
+  = match inductive cuv1 with
+    | comp_var _     -> ()
+    | comp_fun a b _ -> subst_rec_preserve_comp a b u2 v2 (n+1)
+    | comp_ap a1 b1 _ a2 b2 _ _ _ ->
+        subst_rec_preserve_comp a1 b1 u2 v2 n;
+        subst_rec_preserve_comp a2 b2 u2 v2 n
+    end
+
+  lemma subst_preserve_comp: forall u1 v1 u2 v2: redexes.
+    comp u1 v1 -> comp u2 v2 -> comp (subst_r u2 u1) (subst_r v2 v1)
+
+  (* Substitution preserves regularity *)
+
+  let rec lemma lift_rec_preserve_regular (u: redexes) (n m: int)
+    requires { regular u }
+    ensures { regular (lift_rec_r u m n) }
+  = match u with
+    | Var _     -> ()
+    | Fun u     -> lift_rec_preserve_regular u n (m+1)
+    | Ap _ u u' ->
+      lift_rec_preserve_regular u n m; lift_rec_preserve_regular u' n m
+    end
+
+  let rec lemma subst_rec_preserve_regular (u v: redexes) (n: int)
+    requires { regular u }
+    requires { regular v }
+    ensures { regular (subst_rec_r u v n) }
+  = match u with
+    | Var _     -> ()
+    | Fun m     -> subst_rec_preserve_regular m v (n+1)
+    | Ap _ m m' ->
+        subst_rec_preserve_regular m v n;
+        subst_rec_preserve_regular m' v n
+    end
+
+  lemma subst_preserve_regular:
+    forall u v: redexes. regular u -> regular v -> regular (subst_r u v)
+
+end

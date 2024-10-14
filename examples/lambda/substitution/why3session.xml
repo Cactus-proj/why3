@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Alt-Ergo" version="2.5.4" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="substitution.mlw"/>
+<theory name="Substitution" proved="true">
+ <goal name="lift_le" proved="true">
+ <proof prover="3"><result status="valid" time="0.006267" steps="29"/></proof>
+ </goal>
+ <goal name="lift_gt" proved="true">
+ <proof prover="3"><result status="valid" time="0.007348" steps="27"/></proof>
+ </goal>
+ <goal name="lift1&#39;vc" expl="VC for lift1" proved="true">
+ <proof prover="3"><result status="valid" time="0.041282" steps="786"/></proof>
+ </goal>
+ <goal name="lift_lift_rec&#39;vc" expl="VC for lift_lift_rec" proved="true">
+ <proof prover="3"><result status="valid" time="0.055733" steps="1231"/></proof>
+ </goal>
+ <goal name="lift_lift" proved="true">
+ <proof prover="2"><result status="valid" time="0.006799" steps="35227"/></proof>
+ </goal>
+ <goal name="liftrec0&#39;vc" expl="VC for liftrec0" proved="true">
+ <proof prover="3"><result status="valid" time="0.014395" steps="299"/></proof>
+ </goal>
+ <goal name="lift0" proved="true">
+ <proof prover="2"><result status="valid" time="0.017429" steps="35517"/></proof>
+ </goal>
+ <goal name="lift_rec_lift_rec&#39;vc" expl="VC for lift_rec_lift_rec" proved="true">
+ <proof prover="3"><result status="valid" time="0.055359" steps="1109"/></proof>
+ </goal>
+ <goal name="lift_rec_lift" proved="true">
+ <proof prover="2"><result status="valid" time="0.009954" steps="37131"/></proof>
+ </goal>
+ <goal name="subst_eq" proved="true">
+ <proof prover="3"><result status="valid" time="0.019067" steps="75"/></proof>
+ </goal>
+ <goal name="subst_gt" proved="true">
+ <proof prover="3"><result status="valid" time="0.016146" steps="89"/></proof>
+ </goal>
+ <goal name="subst_lt" proved="true">
+ <proof prover="3"><result status="valid" time="0.018144" steps="168"/></proof>
+ </goal>
+ <goal name="lift_rec_subst_rec&#39;vc" expl="VC for lift_rec_subst_rec" proved="true">
+ <proof prover="3"><result status="valid" time="0.282371" steps="5738"/></proof>
+ </goal>
+ <goal name="lift_subst" proved="true">
+ <proof prover="2"><result status="valid" time="0.006885" steps="40283"/></proof>
+ </goal>
+ <goal name="subst_rec_lift_rec1&#39;vc" expl="VC for subst_rec_lift_rec1" proved="true">
+ <proof prover="3"><result status="valid" time="0.306210" steps="6065"/></proof>
+ </goal>
+ <goal name="subst_rec_lift1" proved="true">
+ <proof prover="2"><result status="valid" time="0.008724" steps="41470"/></proof>
+ </goal>
+ <goal name="subst_rec_lift_rec&#39;vc" expl="VC for subst_rec_lift_rec" proved="true">
+ <proof prover="3"><result status="valid" time="0.058312" steps="957"/></proof>
+ </goal>
+ <goal name="subst_rec_lift" proved="true">
+ <proof prover="2"><result status="valid" time="0.013386" steps="42822"/></proof>
+ </goal>
+ <goal name="subst_rec_subst_rec&#39;vc" expl="VC for subst_rec_subst_rec" proved="true">
+ <proof prover="3"><result status="valid" time="0.413503" steps="7931"/></proof>
+ </goal>
+ <goal name="subst_rec_subst_0" proved="true">
+ <proof prover="2"><result status="valid" time="0.005821" steps="43728"/></proof>
+ </goal>
+ <goal name="substitution" proved="true">
+ <proof prover="2"><result status="valid" time="0.007080" steps="4306"/></proof>
+ </goal>
+ <goal name="lift_rec_preserve_comp&#39;vc" expl="VC for lift_rec_preserve_comp" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="lift_rec_preserve_comp&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.016725" steps="52392"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.009947" steps="4335"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.007176" steps="4339"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.015513" steps="34"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.014248" steps="4340"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.007204" steps="4344"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.007594" steps="4353"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.010620" steps="4357"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.026020" steps="83318"/></proof>
+  </goal>
+  <goal name="lift_rec_preserve_comp&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="2"><result status="valid" time="0.008867" steps="2334"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="subst_rec_preserve_comp&#39;vc" expl="VC for subst_rec_preserve_comp" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="subst_rec_preserve_comp&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.321550" steps="817999"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.014066" steps="4365"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.005755" steps="4369"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.007749" steps="4374"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.4" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.013113" steps="36"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.5" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.010385" steps="4370"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.6" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.013957" steps="4374"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.006321" steps="4379"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.8" expl="variant decrease" proved="true">
+  <proof prover="2"><result status="valid" time="0.010390" steps="4383"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.9" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.007441" steps="4387"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.012076" steps="4392"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.11" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.560298" steps="10673"/></proof>
+  </goal>
+  <goal name="subst_rec_preserve_comp&#39;vc.12" expl="unreachable point" proved="true">
+  <proof prover="2"><result status="valid" time="0.009005" steps="2350"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="subst_preserve_comp" proved="true">
+ <proof prover="2"><result status="valid" time="0.017394" steps="45374"/></proof>
+ </goal>
+ <goal name="lift_rec_preserve_regular&#39;vc" expl="VC for lift_rec_preserve_regular" proved="true">
+ <proof prover="0"><result status="valid" time="0.045561" steps="21472"/></proof>
+ </goal>
+ <goal name="subst_rec_preserve_regular&#39;vc" expl="VC for subst_rec_preserve_regular" proved="true">
+ <proof prover="0"><result status="valid" time="0.047910" steps="23675"/></proof>
+ </goal>
+ <goal name="subst_preserve_regular" proved="true">
+ <proof prover="2"><result status="valid" time="0.016975" steps="45676"/></proof>
+ </goal>
+</theory>
+</file>
+</why3session>

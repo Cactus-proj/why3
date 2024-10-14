@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Alt-Ergo" version="2.5.4" alternative="counterexamples" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="simulation.mlw"/>
+<theory name="Simulation" proved="true">
+ <goal name="mark_lift_rec&#39;vc" expl="VC for mark_lift_rec" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="mark_lift_rec&#39;vc.0" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.017221" steps="16106"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.009755" steps="5466"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.011633" steps="16116"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.012800" steps="5466"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.006624" steps="16202"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.013599" steps="5487"/></proof>
+  </goal>
+  <goal name="mark_lift_rec&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.563577" steps="135974"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="mark_lift" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="mark_lift.0" proved="true">
+  <proof prover="3"><result status="valid" time="0.015674" steps="58487"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="mark_subst_rec&#39;vc" expl="VC for mark_subst_rec" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="mark_subst_rec&#39;vc.0" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.007790" steps="16326"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.018219" steps="62422"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.009100" steps="16336"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.003138" steps="5536"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.013958" steps="16436"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.008047" steps="5561"/></proof>
+  </goal>
+  <goal name="mark_subst_rec&#39;vc.6" expl="postcondition" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="mark_subst_rec&#39;vc.6.0" expl="postcondition" proved="true">
+   <proof prover="2"><result status="valid" time="0.406366" steps="9"/></proof>
+   </goal>
+   <goal name="mark_subst_rec&#39;vc.6.1" expl="postcondition" proved="true">
+   <proof prover="2"><result status="valid" time="0.020662" steps="12"/></proof>
+   </goal>
+   <goal name="mark_subst_rec&#39;vc.6.2" expl="postcondition" proved="true">
+   <proof prover="3"><result status="valid" time="0.019498" steps="70447"/></proof>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="mark_subst" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="mark_subst.0" proved="true">
+  <proof prover="3"><result status="valid" time="0.018150" steps="59240"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="simulation&#39;vc" expl="VC for simulation" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="simulation&#39;vc.0" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.017872" steps="5621"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.010642" steps="5625"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.006616" steps="5638"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.003011" steps="5642"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.4" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.065221" steps="227212"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.5" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.023059" steps="85685"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.011301" steps="5612"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.010081" steps="5616"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.057084" steps="13"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.9" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.014330" steps="5617"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.011287" steps="5621"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.11" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.016715" steps="5634"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.007476" steps="5638"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.13" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.045815" steps="151579"/></proof>
+  </goal>
+  <goal name="simulation&#39;vc.14" expl="unreachable point" proved="true">
+  <proof prover="3"><result status="valid" time="0.003218" steps="3011"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="unmark_lift_rec&#39;vc" expl="VC for unmark_lift_rec" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="unmark_lift_rec&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.009459" steps="5631"/></proof>
+  </goal>
+  <goal name="unmark_lift_rec&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.012618" steps="5631"/></proof>
+  </goal>
+  <goal name="unmark_lift_rec&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.013069" steps="5652"/></proof>
+  </goal>
+  <goal name="unmark_lift_rec&#39;vc.3" expl="postcondition" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="unmark_lift_rec&#39;vc.3.0" expl="postcondition" proved="true">
+   <proof prover="3"><result status="valid" time="0.021207" steps="76321"/></proof>
+   </goal>
+   <goal name="unmark_lift_rec&#39;vc.3.1" expl="postcondition" proved="true">
+   <proof prover="2"><result status="valid" time="0.010355" steps="13"/></proof>
+   </goal>
+   <goal name="unmark_lift_rec&#39;vc.3.2" expl="postcondition" proved="true">
+   <proof prover="3"><result status="valid" time="0.016252" steps="83462"/></proof>
+   </goal>
+  </transf>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="unmark_lift" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="unmark_lift.0" proved="true">
+  <proof prover="3"><result status="valid" time="0.022162" steps="60216"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="unmark_subst_rec&#39;vc" expl="VC for unmark_subst_rec" proved="true">
+ <proof prover="2"><result status="valid" time="0.167506" steps="16"/></proof>
+ </goal>
+ <goal name="unmark_subst" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="unmark_subst.0" proved="true">
+  <proof prover="3"><result status="valid" time="0.013682" steps="60955"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="completeness&#39;vc" expl="VC for completeness" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="completeness&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.019137" steps="72660"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.020415" steps="5786"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.008945" steps="5790"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.016812" steps="83490"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.006411" steps="5791"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.011659" steps="5795"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.009585" steps="5804"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.009417" steps="5808"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.022449" steps="81015"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.9" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.015167" steps="5799"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.003517" steps="5803"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.11" expl="variant decrease" proved="true">
+  <proof prover="3"><result status="valid" time="0.014920" steps="5812"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.009639" steps="5816"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.13" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.022993" steps="102561"/></proof>
+  </goal>
+  <goal name="completeness&#39;vc.14" expl="unreachable point" proved="true">
+  <proof prover="3"><result status="valid" time="0.006237" steps="3096"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="reduction_function" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="reduction_function.0" proved="true">
+  <proof prover="3"><result status="valid" time="0.013064" steps="68046"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

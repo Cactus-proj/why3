@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="Eprover" version="2.6" alternative="alt" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="CVC5" version="1.1.2" timelimit="30" steplimit="0" memlimit="4000"/>
+<prover id="3" name="Alt-Ergo" version="2.5.3" timelimit="30" steplimit="0" memlimit="4000"/>
+<prover id="4" name="Eprover" version="2.6" timelimit="5" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="conversion.mlw"/>
+<theory name="Conversion" proved="true">
+ <goal name="sym_conv&#39;vc" expl="VC for sym_conv" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="sym_conv&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.016588" steps="82052"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010210" steps="21403"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013565" steps="7167"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.007739" steps="7171"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006011" steps="7172"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.011613" steps="7176"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.016712" steps="78730"/></proof>
+  </goal>
+  <goal name="sym_conv&#39;vc.7" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.007737" steps="3825"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="church_rosser&#39;vc" expl="VC for church_rosser" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="church_rosser&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.018378" steps="102852"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.025973" steps="102850"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.2" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.010798" steps="3837"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="0" obsolete="true"><result status="unknown" time="0.000001"/></proof>
+  <proof prover="1" timelimit="30" memlimit="4000" obsolete="true"><result status="timeout" time="30.000000" steps="44453552"/></proof>
+  <proof prover="2" obsolete="true"><result status="timeout" time="30.000000" steps="2607542"/></proof>
+  <proof prover="3" obsolete="true"><result status="timeout" time="30.000000" steps="89094"/></proof>
+  <proof prover="4"><result status="valid" time="0.040250"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.011000" steps="7184"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010026" steps="7188"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006675" steps="7201"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003302" steps="7205"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.148844" steps="624663"/></proof>
+  </goal>
+  <goal name="church_rosser&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.003624" steps="3834"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

@@ -1,0 +1,208 @@
+
+(** Parallel beta reduction with residual tracing *)
+
+module Residuals
+
+  use int.Int
+
+  use redexes.Redexes
+  use substitution.Substitution
+
+  (* (residuals u v w) means w are residuals of redexes u by step v *)
+
+  inductive residuals redexes redexes redexes =
+    | res_var: forall n: int. residuals (Var n) (Var n) (Var n)
+    | res_fun: forall u v w: redexes.
+        residuals u v w -> residuals (Fun u) (Fun v) (Fun w)
+    | res_ap:
+        forall u1 v1 w1: redexes. residuals u1 v1 w1 ->
+        forall u2 v2 w2: redexes. residuals u2 v2 w2 ->
+        forall b: bool. residuals (Ap b u1 u2) (Ap false v1 v2) (Ap b w1 w2)
+    | res_redex:
+        forall u1 v1 w1: redexes. residuals u1 v1 w1 ->
+        forall u2 v2 w2: redexes. residuals u2 v2 w2 ->
+        forall b: bool.
+        residuals (Ap b (Fun u1) u2) (Ap true (Fun v1) v2) (subst_r w2 w1)
+
+  let rec lemma residuals_function (u v w w': redexes)
+    requires ruvw { residuals u v w }
+    requires ruvw' { residuals u v w' }
+    ensures { w = w' }
+    variant { inductive ruvw }
+  = match inductive ruvw with
+    | res_var _ -> ()
+    | res_fun a b c _ ->
+        match inductive ruvw' with res_fun _ _ c' _ ->
+            residuals_function a b c c'
+        end
+    | res_ap a1 b1 c1 _ a2 b2 c2 _ _ ->
+        match inductive ruvw' with res_ap _ _ c1' _ _ _ c2' _ _ ->
+            residuals_function a1 b1 c1 c1'; residuals_function a2 b2 c2 c2'
+        end
+    | res_redex a1 b1 c1 _ a2 b2 c2 _ _ ->
+        match inductive ruvw' with res_redex _ _ c1' _ _ _ c2' _ _ ->
+            residuals_function a1 b1 c1 c1'; residuals_function a2 b2 c2 c2'
+    end end
+
+(* Commutation theorem                                                        *)
+
+  let rec lemma residuals_lift_rec (u1 u2 u3: redexes) (k n: int)
+    requires r { residuals u1 u2 u3 }
+    requires { k >= 0 /\ n >= 0 }
+    ensures {
+      residuals
+        (lift_rec_r u1 n k) (lift_rec_r u2 n k) (lift_rec_r u3 n k) }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _           -> ()
+    | res_fun a b c _ -> residuals_lift_rec a b c k (n+1)
+    | res_ap a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_lift_rec a1 b1 c1 k n; residuals_lift_rec a2 b2 c2 k n
+    | res_redex a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_lift_rec a1 b1 c1 k (n+1); residuals_lift_rec a2 b2 c2 k n
+    end
+
+  lemma residuals_lift:
+    forall u1 u2 u3: redexes. residuals u1 u2 u3 ->
+    forall k: int. k >= 0 ->
+    residuals (lift_r k u1) (lift_r k u2) (lift_r k u3)
+
+  let rec lemma residuals_subst_rec (u1 u2 u3 v1 v2 v3: redexes) (k: int)
+    requires r { residuals u1 u2 u3 }
+    requires { residuals v1 v2 v3 }
+    requires { k >= 0 }
+    ensures {
+      residuals
+        (subst_rec_r u1 v1 k) (subst_rec_r u2 v2 k) (subst_rec_r u3 v3 k) }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _       -> ()
+    | res_fun a b c _ -> residuals_subst_rec a b c v1 v2 v3 (k+1)
+    | res_ap a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_subst_rec a1 b1 c1 v1 v2 v3 k;
+        residuals_subst_rec a2 b2 c2 v1 v2 v3 k
+    | res_redex a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_subst_rec a1 b1 c1 v1 v2 v3 (k+1);
+        residuals_subst_rec a2 b2 c2 v1 v2 v3 k
+    end
+
+  (* The Commutation Theorem *)
+  lemma commutation:
+    forall u1 u2 u3 v1 v2 v3: redexes.
+    residuals u1 u2 u3 -> residuals v1 v2 v3 ->
+    residuals (subst_r v1 u1) (subst_r v2 u2) (subst_r v3 u3)
+
+  let rec lemma residuals_comp (u v w: redexes)
+    requires r { residuals u v w }
+    ensures { comp u v }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _       -> ()
+    | res_fun a b c _ -> residuals_comp a b c
+    | res_ap a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_comp a1 b1 c1; residuals_comp a2 b2 c2
+    | res_redex a1 b1 c1 _ a2 b2 c2 _ _ ->
+        residuals_comp a1 b1 c1; residuals_comp a2 b2 c2
+    end
+
+  let rec lemma preservation1 (u v uv t: redexes)
+    requires r { residuals u v uv }
+    requires un { union u v t }
+    ensures { residuals t v uv }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _ -> ()
+    | res_fun a b c _ ->
+        match inductive un with union_fun _ _ c' _ ->
+            preservation1 a b c c'
+        end
+    | res_ap a1 b1 c1 _ a2 b2 c2 _ _ ->
+        match inductive un with  union_ap _ _ c1' _ _ _ c2' _ _ _ ->
+            preservation1 a1 b1 c1 c1'; preservation1 a2 b2 c2 c2'
+        end
+    | res_redex a1 b1 c1 _ a2 b2 c2 _ _ ->
+        match t with
+        | Ap _ _ t2 ->
+            match inductive un with union_ap _ _ _ uabc1' _ _ _ _ _ _ ->
+                match inductive uabc1' with union_fun _ _ c3 _ ->
+                    preservation1 a1 b1 c1 c3; preservation1 a2 b2 c2 t2
+    end end end end
+
+  lemma preservation: forall u v w uv: redexes.
+    union u v w -> residuals u v uv -> residuals w v uv
+
+  let rec lemma mutual_residuals_comp (w u uw v vw: redexes)
+    requires ru { residuals u w uw }
+    requires rv { residuals v w vw }
+    ensures { comp uw vw }
+    variant { inductive rv, inductive ru }
+  = match w with
+    | Var _ -> ()
+    | Fun w' ->
+        match inductive ru with res_fun u' _ uw' _ ->
+            match inductive rv with res_fun v' _ vw' _ ->
+                mutual_residuals_comp w' u' uw' v' vw'
+        end end
+    | Ap _ w1 w2 ->
+        match inductive rv with res_ap v1 _ vw1 _ v2 _ vw2 _ _ ->
+            match inductive ru with res_ap u1 _ uw1 _ u2 _ uw2 _ _ ->
+                mutual_residuals_comp w1 u1 uw1 v1 vw1;
+                mutual_residuals_comp w2 u2 uw2 v2 vw2
+            end
+        | res_redex v1 _ vw1 _ v2 _ vw2 _ _ ->
+            match inductive ru with res_redex u1 wu1 uw1 _ u2 _ uw2 _ _ ->
+                mutual_residuals_comp wu1 u1 uw1 v1 vw1;
+                mutual_residuals_comp w2 u2 uw2 v2 vw2
+    end end end
+
+  (* We take residuals only by regular redexes *)
+
+  let rec lemma residuals_regular (u v w: redexes)
+    requires r { residuals u v w }
+    ensures { regular v }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _ -> ()
+    | res_fun u' v' w' _ -> residuals_regular u' v' w'
+    | res_ap u1 v1 w1 _ u2 v2 w2 _ _ ->
+        residuals_regular u1 v1 w1; residuals_regular u2 v2 w2
+    | res_redex u1 v1 w1 _ u2 v2 w2 _ _ ->
+        residuals_regular u1 v1 w1; residuals_regular u2 v2 w2
+    end
+
+  (* Conversely, residuals by compatible regular redexes always exist *)
+  (* (and are unique by residuals_function lemma above) *)
+
+  let rec lemma residuals_intro (u v: redexes)
+    requires c { comp u v }
+    requires { regular v }
+    ensures { exists w: redexes. residuals u v w }
+    variant { inductive c }
+  = match inductive c with
+    | comp_var _ -> ()
+    | comp_fun u0 v0 _ -> residuals_intro u0 v0
+    | comp_ap u1 v1 c1 u2 v2 _ _ b2 ->
+        if b2 then
+          match inductive c1 with comp_fun u0 v0 _ ->
+              residuals_intro u0 v0; residuals_intro u2 v2
+          end
+        else (residuals_intro u1 v1; residuals_intro u2 v2)
+    end
+
+  let rec lemma residuals_preserve_regular (u v w: redexes)
+    requires ruvw { residuals u v w }
+    requires ru { regular u }
+    ensures { regular w }
+    variant { inductive ruvw }
+  = match inductive ruvw with
+    | res_var _          -> ()
+    | res_fun u' v' w' _ -> residuals_preserve_regular u' v' w'
+    | res_ap u1 v1 w1 _ u2 v2 w2 _ _ ->
+        residuals_preserve_regular u1 v1 w1;
+        residuals_preserve_regular u2 v2 w2
+    | res_redex u1 v1 w1 _ u2 v2 w2 _ _ ->
+        residuals_preserve_regular u1 v1 w1;
+        residuals_preserve_regular u2 v2 w2
+    end
+
+end

@@ -1,0 +1,155 @@
+
+(** Prism Theorem *)
+
+module Cube
+
+  use redexes.Redexes
+  use residuals.Residuals
+  use substitution.Substitution
+
+  (* Auxiliary notion: compat *)
+  (* Used to generate the right simultaneous induction on u, v and w *)
+
+  (* (compat u v w) <-> u,v,w are compatible markings, and (sub v u) *)
+  inductive compat redexes redexes redexes =
+    | compat_var: forall n: int. compat (Var n) (Var n) (Var n)
+    | compat_fun:
+        forall u v w: redexes. compat u v w -> compat (Fun u) (Fun v) (Fun w)
+    | compat_ap1:
+        forall u1 v1 w1: redexes. compat u1 v1 w1 ->
+        forall u2 v2 w2: redexes. compat u2 v2 w2 ->
+        forall b: bool. compat (Ap false u1 u2) (Ap false v1 v2) (Ap b w1 w2)
+    | compat_ap2:
+        forall u1 v1 w1: redexes. compat u1 v1 w1 ->
+        forall u2 v2 w2: redexes. compat u2 v2 w2 ->
+        forall b b': bool.
+        compat (Ap true (Fun u1) u2) (Ap b (Fun v1) v2) (Ap b' (Fun w1) w2)
+
+  let rec lemma compat_intro (u w wu v wv: redexes)
+    requires rwu { residuals w u wu }
+    requires rwv { residuals w v wv }
+    requires svu { sub v u }
+    ensures { compat u v w }
+    variant { inductive rwu }
+  = match inductive rwu with
+    | res_var _ -> ()
+    | res_fun w' u' wu' _ ->
+        match inductive rwv with res_fun _ v' wv' _ ->
+            compat_intro u' w' wu' v' wv'
+        end
+    | res_ap w1 u1 wu1 _ w2 u2 wu2 _ _ ->
+        match inductive rwv with res_ap _ v1 wv1 _ _ v2 wv2 _ _ ->
+            compat_intro u1 w1 wu1 v1 wv1; compat_intro u2 w2 wu2 v2 wv2
+        end
+    | res_redex w1 u1 wu1 _ w2 u2 wu2 _ _ ->
+        match inductive rwv with
+        | res_ap _ _ _ rwv1 _ v2 wv2 _ _ ->
+            match inductive svu with sub_ap1 _ _ svu1 _ _ _ _ ->
+                match inductive svu1 with sub_fun v1' _ _ ->
+                    match inductive rwv1 with res_fun _ _ wv1' _ ->
+                        compat_intro u1 w1 wu1 v1' wv1';
+                        compat_intro u2 w2 wu2 v2 wv2
+            end end end
+        | res_redex _ v1 wv1 _ _ v2 wv2 _ _ ->
+            compat_intro u1 w1 wu1 v1 wv1; compat_intro u2 w2 wu2 v2 wv2
+    end end
+
+  let rec lemma prism0 (u v w uv wu wv: redexes)
+    requires c { compat u v w }
+    requires ruv { residuals u v uv }
+    requires rwu { residuals w u wu }
+    requires rwv { residuals w v wv }
+    ensures { residuals wv uv wu }
+    variant { inductive c }
+  = match inductive c with
+    | compat_var _ ->
+        match inductive ruv with res_var _ ->
+            match inductive rwu with res_var _ ->
+                match inductive rwv with res_var _ ->
+                    ()
+        end end end
+    | compat_fun u' v' w' _ ->
+        match inductive ruv with res_fun _ _ uv' _ ->
+            match inductive rwu with res_fun _ _ wu' _ ->
+                match inductive rwv with res_fun _ _ wv' _ ->
+                    prism0 u' v' w' uv' wu' wv'
+        end end end
+    | compat_ap1 u1 v1 w1 _ u2 v2 w2 _ _ ->
+        match inductive ruv with res_ap _ _ uv1 _ _ _ uv2 _ _ ->
+            match inductive rwu with res_ap _ _ wu1 _ _ _ wu2 _ _ ->
+                match inductive rwv with res_ap _ _ wv1 _ _ _ wv2 _ _ ->
+                    prism0 u1 v1 w1 uv1 wu1 wv1; prism0 u2 v2 w2 uv2 wu2 wv2
+        end end end
+    | compat_ap2 u1 v1 w1 _ u2 v2 w2 _ b _ ->
+        if b then
+          match inductive ruv with res_redex _ _ uv1 _ _ _ uv2 _ _ ->
+              match inductive rwu with res_redex _ _ wu1 _ _ _ wu2 _ _ ->
+                  match inductive rwv with res_redex _ _ wv1 _ _ _ wv2 _ _ ->
+                      prism0 u1 v1 w1 uv1 wu1 wv1; prism0 u2 v2 w2 uv2 wu2 wv2
+          end end end
+        else
+          match inductive ruv with res_ap _ _ _ ruv1 _ _ uv2 _ _ ->
+              match inductive rwu with res_redex _ _ wu1 _ _ _ wu2 _ _ ->
+                  match inductive rwv with res_ap _ _ _ rwv1 _ _ wv2 _ _ ->
+                      match inductive ruv1 with res_fun _ _ uv1' _ ->
+                          match inductive rwv1 with res_fun _ _ wv1' _ ->
+                              prism0 u1 v1 w1 uv1' wu1 wv1';
+                              prism0 u2 v2 w2 uv2 wu2 wv2
+    end   end end end end end
+
+  (* Theorem prism: (u,v,w:redexes)(sub v u) -> *)
+  (*     (uv:redexes)(residuals u v uv) ->      *)
+  (*     (wv:redexes)(residuals w v wv) ->      *)
+  (*     (wu:redexes)(residuals w u wu) <->     *)
+  (*     (residuals wv uv wu).                  *)
+
+  lemma prism1:
+    forall u v w: redexes. sub v u ->
+    forall uv: redexes. residuals u v uv ->
+    forall wv: redexes. residuals w v wv ->
+    forall wu: redexes. residuals w u wu ->
+    residuals wv uv wu
+
+  lemma prism2:
+    forall u v w: redexes. sub v u -> regular u ->
+    forall uv: redexes. residuals u v uv ->
+    forall wv: redexes. residuals w v wv ->
+    forall wu: redexes. residuals wv uv wu ->
+    residuals w u wu
+
+  lemma prism:
+    forall u v w: redexes. sub v u ->
+    forall uv: redexes. residuals u v uv ->
+    forall wv: redexes. residuals w v wv ->
+    forall wu: redexes. residuals w u wu <->
+    regular u /\ residuals wv uv wu
+
+  (* Levy's cube lemma:                                                  *)
+  (* (u,v,uv,vu:redexes)  (residuals u v uv) -> (residuals v u vu) ->    *)
+  (* (w,wu,wv,wuv:redexes)(residuals w u wu) -> (residuals wu vu wuv) -> *)
+  (*                      (residuals w v wv) -> (residuals wv uv wuv).   *)
+
+  let lemma cube (u v uv vu w wu wv wuv: redexes)
+    requires { residuals u v uv }
+    requires { residuals v u vu }
+    requires { residuals w u wu }
+    requires { residuals wu vu wuv }
+    requires { residuals w v wv }
+    ensures { residuals wv uv wuv }
+  = assert { comp u v };
+    assert { exists t.
+      union u v t /\ sub v t /\ sub u t /\ regular t /\
+      residuals t v uv /\ residuals t u vu }
+
+  (* 3-dimensional paving diagram *)
+  let lemma paving (u v w wu wv: redexes)
+    requires { residuals w u wu }
+    requires { residuals w v wv }
+    ensures {
+      exists uv vu wuv: redexes. residuals wu vu wuv /\ residuals wv uv wuv }
+  = assert {
+      exists uv. residuals u v uv /\
+      exists vu. residuals v u vu /\
+      exists wuv. residuals wu vu wuv }
+
+end

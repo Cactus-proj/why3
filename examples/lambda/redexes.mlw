@@ -1,0 +1,154 @@
+
+(** Lambda terms with marked redexes *)
+
+module Redexes
+
+  use int.Int
+
+  use reduction.Reduction
+  use terms.Terms
+
+  type redexes =
+    | Var int
+    | Fun redexes
+    | Ap bool redexes redexes
+
+  (* A redex is marked as (Ap true (Fun M) N) *)
+
+  (* The Boolean algebra of sets of redexes *)
+
+  inductive sub redexes redexes =
+    | sub_var: forall n: int. sub (Var n) (Var n)
+    | sub_fun:
+        forall u v: redexes. sub u v -> sub (Fun u) (Fun v)
+    | sub_ap1:
+        forall u1 v1: redexes. sub u1 v1 ->
+        forall u2 v2: redexes. sub u2 v2 ->
+        forall b: bool. sub (Ap false u1 u2) (Ap b v1 v2)
+    | sub_ap2:
+        forall u1 v1: redexes. sub u1 v1 ->
+        forall u2 v2: redexes. sub u2 v2 ->
+        forall _: bool. sub (Ap true u1 u2) (Ap true v1 v2)
+
+  inductive union redexes redexes redexes =
+    | union_var: forall n: int. union (Var n) (Var n) (Var n)
+    | union_fun:
+        forall u v w: redexes. union u v w -> union (Fun u) (Fun v) (Fun w)
+    | union_ap:
+        forall u1 v1 w1: redexes. union u1 v1 w1 ->
+        forall u2 v2 w2: redexes. union u2 v2 w2 ->
+        forall b1 b2: bool.
+          union (Ap b1 u1 u2) (Ap b2 v1 v2) (Ap (b1 || b2) w1 w2)
+
+  let rec lemma union_l (u v w: redexes)
+    requires un { union u v w }
+    ensures { sub u w }
+    variant { inductive un }
+  = match inductive un with
+    | union_var _                        -> ()
+    | union_fun a b c _                  -> union_l a b c
+    | union_ap a1 b1 c1 _ a2 b2 c2 _ _ _ -> union_l a1 b1 c1; union_l a2 b2 c2
+    end
+
+  let rec lemma union_r (u v w: redexes)
+    requires un { union u v w }
+    ensures { sub v w }
+    variant { inductive un }
+  = match inductive un with
+    | union_var _                        -> ()
+    | union_fun a b c _                  -> union_r a b c
+    | union_ap a1 b1 c1 _ a2 b2 c2 _ _ _ -> union_r a1 b1 c1; union_r a2 b2 c2
+    end
+
+  let rec lemma union_sym (u v w: redexes)
+    requires un { union u v w }
+    ensures { union v u w }
+    variant { inductive un }
+  = match inductive un with
+    | union_var _       -> ()
+    | union_fun a b c _ -> union_sym a b c
+    | union_ap a1 b1 c1 _ a2 b2 c2 _ _ _ ->
+        union_sym a1 b1 c1; union_sym a2 b2 c2
+    end
+
+  (* Compatibility *)
+  (* (comp U V) <-> (unmark U) = (unmark V) *)
+
+  inductive comp redexes redexes =
+    | comp_var: forall n: int. comp (Var n) (Var n)
+    | comp_fun:
+        forall u v: redexes. comp u v -> comp (Fun u) (Fun v)
+    | comp_ap:
+        forall u1 v1: redexes. comp u1 v1 ->
+        forall u2 v2: redexes. comp u2 v2 ->
+        forall b1 b2: bool. comp (Ap b1 u1 u2) (Ap b2 v1 v2)
+
+  let rec lemma comp_refl (u: redexes)
+    ensures { comp u u }
+  = match u with
+    | Var _ -> ()
+    | Fun u -> comp_refl u
+    | Ap _ u v -> comp_refl u; comp_refl v
+    end
+
+  let rec lemma comp_sym (u v: redexes)
+    requires c { comp u v }
+    ensures { comp v u }
+    variant { inductive c }
+  = match inductive c with
+    | comp_var _                  -> ()
+    | comp_fun a b _              -> comp_sym a b
+    | comp_ap a1 b1 _ a2 b2 _ _ _ -> comp_sym a1 b1; comp_sym a2 b2
+    end
+
+  let rec lemma comp_trans (u v w: redexes)
+    requires cuv { comp u v }
+    requires cvw { comp v w }
+    ensures { comp u w }
+    variant { inductive cuv, inductive cvw }
+  = match inductive cuv with
+    | comp_var _ -> ()
+    | comp_fun a b _ ->
+        match inductive cvw with comp_fun _ c _ ->
+            comp_trans a b c
+        end
+    | comp_ap a1 b1 _ a2 b2 _ _ _ ->
+        match inductive cvw with comp_ap _ b3 _ _ b4 _ _ _ ->
+            comp_trans a1 b1 b3; comp_trans a2 b2 b4
+    end end
+
+  let rec lemma union_defined (u v: redexes)
+    requires cuv { comp u v }
+    ensures { exists w: redexes. union u v w }
+    variant { inductive cuv }
+  = match inductive cuv with
+    | comp_var _                  -> ()
+    | comp_fun a b _              -> union_defined a b
+    | comp_ap a1 b1 _ a2 b2 _ _ _ -> union_defined a1 b1; union_defined a2 b2
+    end
+
+  (* An element of type redexes is said to be *)
+  (* regular if its true marks label redexes. *)
+
+  let rec predicate regular (u: redexes) =
+    match u with
+    | Var _               -> true
+    | Fun v               -> regular v
+    | Ap _ (Fun _ as v) w -> regular v && regular w
+    | Ap b v w            -> not b && regular v && regular w
+    end
+
+  let rec lemma union_preserve_regular (u v w: redexes)
+    requires uuvw { union u v w }
+    requires { regular u }
+    requires { regular v }
+    ensures { regular w }
+    variant { inductive uuvw }
+  = match inductive uuvw with
+    | union_var _       -> ()
+    | union_fun a b c _ -> union_preserve_regular a b c
+    | union_ap a1 b1 c1 _ a2 b2 c2 _ _ _ ->
+        union_preserve_regular a1 b1 c1; union_preserve_regular a2 b2 c2
+    end
+
+end

@@ -1,0 +1,106 @@
+
+(** Reduction of a term by a set of redexes *)
+
+module Simulation
+
+  use int.Int
+
+  use marks.Marks
+  use redexes.Redexes
+  use reduction.Reduction
+  use residuals.Residuals
+  use substitution.Substitution
+  use terms.Terms
+
+  (* Commuting mark and subst *)
+
+  let rec lemma mark_lift_rec (m: lambda) (n k: int)
+    requires { 0 <= n }
+    ensures { lift_rec_r (mark m) k n = mark (lift_rec m k n) }
+    variant { m }
+  = match m with
+    | Ref _    -> ()
+    | Abs m    -> mark_lift_rec m n (k+1)
+    | App m m' -> mark_lift_rec m n k; mark_lift_rec m' n k
+    end
+
+  lemma mark_lift:
+    forall m: lambda. forall n: int.
+    0 <= n -> lift_r n (mark m) = mark (lift n m)
+
+  let rec lemma mark_subst_rec (n m: lambda) (k: int)
+    requires { 0 <= k }
+    ensures { subst_rec_r (mark m) (mark n) k = mark (subst_rec m n k) }
+    variant { m }
+  = match m with
+    | Ref _    -> ()
+    | Abs m    -> mark_subst_rec n m (k+1)
+    | App m m' -> mark_subst_rec n m k; mark_subst_rec n m' k
+    end
+
+  lemma mark_subst:
+    forall m n: lambda. subst_r (mark m) (mark n) = mark (subst m n)
+
+  (* residuals simulates par_red1 *)
+
+  let rec lemma simulation (m m': lambda)
+    requires pr { par_red1 m m' }
+    ensures { exists v: redexes. residuals (mark m) v (mark m') }
+    variant { inductive pr }
+  = match inductive pr with
+    | par_beta    m1 m1' _ m2 m2' _ -> simulation m1 m1'; simulation m2 m2'
+    | ref_par_red _                 -> ()
+    | abs_par_red m1 m1' _          -> simulation m1 m1'
+    | app_par_red m1 m1' _ m2 m2' _ -> simulation m1 m1'; simulation m2 m2'
+    end
+
+  (* Commuting unmark and subst *)
+
+  let rec lemma unmark_lift_rec (u: redexes) (n k: int)
+    requires { 0 <= n }
+    ensures { lift_rec (unmark u) k n = unmark (lift_rec_r u k n) }
+  = match u with
+    | Var _     -> ()
+    | Fun u     -> unmark_lift_rec u n (k+1)
+    | Ap _ u u' -> unmark_lift_rec u n k; unmark_lift_rec u' n k
+    end
+
+  lemma unmark_lift:
+    forall u: redexes. forall n: int. 0 <= n ->
+    lift n (unmark u) = unmark (lift_r n u)
+
+  let rec lemma unmark_subst_rec (v u: redexes) (n: int)
+    requires { 0 <= n }
+    ensures { subst_rec (unmark u) (unmark v) n = unmark (subst_rec_r u v n) }
+  = match u with
+    | Var _     -> ()
+    | Fun u     -> unmark_subst_rec v u (n+1)
+    | Ap _ u u' -> unmark_subst_rec v u n; unmark_subst_rec v u' n
+    end
+
+  lemma unmark_subst:
+    forall u v: redexes. subst (unmark u) (unmark v) = unmark (subst_r u v)
+
+  let rec lemma completeness (u v w: redexes)
+    requires r { residuals u v w }
+    ensures { par_red1 (unmark u) (unmark w) }
+    variant { inductive r }
+  = match inductive r with
+    | res_var _          -> ()
+    | res_fun u' v' w' _ -> completeness u' v' w'
+    | res_ap u1 v1 w1 _ u2 v2 w2 _ _ ->
+        completeness u1 v1 w1; completeness u2 v2 w2
+    | res_redex u1 v1 w1 _ u2 v2 w2 _ _ ->
+        completeness u1 v1 w1; completeness u2 v2 w2
+    end
+
+  (* Reduction of a lambda term by a set of redexes *)
+
+  predicate reduction (m: lambda) (u: redexes) (n: lambda) =
+    residuals (mark m) u (mark n)
+
+  lemma reduction_function:
+    forall m n p: lambda. forall u: redexes.
+    reduction m u n -> reduction m u p -> n = p
+
+end

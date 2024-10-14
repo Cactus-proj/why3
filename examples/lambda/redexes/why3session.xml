@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="1" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Alt-Ergo" version="2.5.4" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="redexes.mlw"/>
+<theory name="Redexes" proved="true">
+ <goal name="union_l&#39;vc" expl="VC for union_l" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union_l&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009461" steps="31808"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010902" steps="2159"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009872" steps="2163"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006301" steps="31205"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013735" steps="2180"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006479" steps="2184"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013137" steps="2470"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006130" steps="2474"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.016112" steps="83588"/></proof>
+  </goal>
+  <goal name="union_l&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.012823" steps="1141"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="union_r&#39;vc" expl="VC for union_r" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union_r&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010107" steps="32067"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010046" steps="2461"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009524" steps="2465"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.020473" steps="31452"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006645" steps="2482"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.005113" steps="2486"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010403" steps="2487"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003232" steps="2491"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.031678" steps="105685"/></proof>
+  </goal>
+  <goal name="union_r&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.005981" steps="1295"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="union_sym&#39;vc" expl="VC for union_sym" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union_sym&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010680" steps="7491"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009561" steps="2478"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006285" steps="2482"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012141" steps="31694"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006449" steps="2499"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010236" steps="2503"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.015859" steps="2504"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003256" steps="2508"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.015930" steps="40202"/></proof>
+  </goal>
+  <goal name="union_sym&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.008246" steps="1304"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="comp_refl&#39;vc" expl="VC for comp_refl" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="comp_refl&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.015233" steps="34961"/></proof>
+  </goal>
+  <goal name="comp_refl&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.013265" steps="32762"/></proof>
+  </goal>
+  <goal name="comp_refl&#39;vc.2" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.015382" steps="40031"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="comp_sym&#39;vc" expl="VC for comp_sym" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="comp_sym&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.005409" steps="8176"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013403" steps="2701"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006734" steps="2705"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012960" steps="33838"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006337" steps="2706"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006440" steps="2710"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006112" steps="2711"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009960" steps="2715"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.017004" steps="41851"/></proof>
+  </goal>
+  <goal name="comp_sym&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.009282" steps="1422"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="comp_trans&#39;vc" expl="VC for comp_trans" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="comp_trans&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010836" steps="8262"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.1" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.011077" steps="8199"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013562" steps="2746"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006787" steps="2750"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006000" steps="11205"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.5" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012354" steps="38320"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.6" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.007401" steps="8259"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.7" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.010335" steps="1447"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.8" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.008806" steps="8237"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.011279" steps="8267"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.10" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.012790" steps="2756"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.11" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012871" steps="2760"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.005536" steps="11321"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.13" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006124" steps="2761"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.14" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003441" steps="2765"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.15" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.008842" steps="11352"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.16" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.021754" steps="54582"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.17" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.009754" steps="1450"/></proof>
+  </goal>
+  <goal name="comp_trans&#39;vc.18" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.011286" steps="1434"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="union_defined&#39;vc" expl="VC for union_defined" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union_defined&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.011709" steps="38011"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010767" steps="2743"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006552" steps="2747"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="2"><result status="valid" time="0.019097" steps="101"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006032" steps="2748"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.007182" steps="2752"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.016968" steps="2757"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003373" steps="2761"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.019905" steps="56370"/></proof>
+  </goal>
+  <goal name="union_defined&#39;vc.9" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.014259" steps="1444"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="union_preserve_regular&#39;vc" expl="VC for union_preserve_regular" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union_preserve_regular&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003491" steps="8793"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009865" steps="2932"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.005680" steps="2936"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012797" steps="36653"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.011033" steps="36717"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.5" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009790" steps="36712"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006387" steps="2953"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003423" steps="2957"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009515" steps="36255"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.9" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.013175" steps="36320"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.10" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009185" steps="2958"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.11" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.007144" steps="2962"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.016350" steps="36319"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.13" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006431" steps="36384"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.14" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.050052" steps="161782"/></proof>
+  </goal>
+  <goal name="union_preserve_regular&#39;vc.15" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.010796" steps="1564"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

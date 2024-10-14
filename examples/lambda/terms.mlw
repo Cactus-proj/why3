@@ -1,0 +1,217 @@
+
+(** Lambda terms with de Bruijn indices *)
+
+module Terms
+
+  use int.Int
+  use int.MinMax
+
+  type lambda =
+    | Ref int
+    | Abs lambda
+    | App lambda lambda
+
+  let rec predicate valid (t: lambda) : bool =
+    match t with
+    | Ref m   -> 0 <= m
+    | Abs t   -> valid t
+    | App t u -> valid t && valid u
+    end
+
+  let rec predicate valid_at_depth (n: int) (t: lambda) : bool =
+    match t with
+    | Ref m   -> m < n
+    | Abs t   -> valid_at_depth (n+1) t
+    | App t u -> valid_at_depth n t && valid_at_depth n u
+    end
+  let predicate closed_term (t: lambda) : bool = valid_at_depth 0 t
+
+  let rec function abstract_ (n: int) (t: lambda) : lambda
+    requires { n >= 0 }
+    ensures  {
+      forall m: int. valid_at_depth m t <-> valid_at_depth (m-n) result }
+    variant { n }
+  = if n = 0 then t else abstract_ (n-1) (Abs t)
+
+  lemma valid_is_closed_abs: forall n: int. forall t: lambda.
+    n >= 0 -> valid t -> valid_at_depth n t <-> closed_term (abstract_ n t)
+
+  let rec lemma gt_valid_is_valid (n m: int) (t: lambda)
+    requires { m >= n >= 0 }
+    requires { valid t }
+    requires { valid_at_depth n t }
+    ensures  { valid_at_depth m t }
+    variant  { t }
+  = match t with
+    | Ref _   -> ()
+    | Abs t   -> gt_valid_is_valid (n+1) (m+1) t
+    | App t u -> gt_valid_is_valid n m t; gt_valid_is_valid n m u
+    end
+
+  let function min_context_depth (t: lambda) : int
+    requires { valid t }
+    ensures  { result >= 0 }
+    ensures  { closed_term (abstract_ result t) }
+  = let rec function min_rec (n: int) (t: lambda) : int
+      requires { n >= 0 }
+      requires { valid t }
+      ensures  { result >= 0 }
+      ensures  { valid_at_depth (result + n) t }
+      variant  { t }
+    = match t with
+      | Ref m   -> max 0 (m-n+1)
+      | Abs t   -> min_rec (n+1) t
+      | App t u -> max (min_rec n t) (min_rec n u)
+      end
+    in min_rec 0 t
+
+  let function closure (t: lambda) : lambda
+    requires { valid t }
+    ensures { closed_term result }
+  = abstract_ (min_context_depth t) t
+
+  let rec function lift_rec (t: lambda) (k n: int) : lambda
+    requires { 0 <= n }
+    variant  { t }
+  = match t with
+    | Ref m   -> if m < k then Ref m else Ref (n+m)
+    | Abs t   -> Abs (lift_rec t (k+1) n)
+    | App t u -> App (lift_rec t k n) (lift_rec u k n)
+    end
+
+  let function lift (n: int) (t: lambda) : lambda
+    requires { 0 <= n }
+  = lift_rec t 0 n
+
+  lemma lift_test:
+    lift 1 (Abs (App (Ref 0) (Ref 1))) = Abs (App (Ref 0) (Ref 2))
+
+  let function insert_Ref (n: lambda) (i k: int)
+    requires { 0 <= k }
+  = if k < i then Ref (i - 1)
+    else if k = i then lift k n
+    else Ref i
+
+  let rec function subst_rec (w t: lambda) (n: int) : lambda
+    requires { 0 <= n }
+    variant  { w }
+  = match w with
+    | Ref k   -> insert_Ref t k n
+    | Abs w   -> Abs (subst_rec w t (n+1))
+    | App w w' -> App (subst_rec w t n) (subst_rec w' t n)
+    end
+
+  let function subst (w t: lambda) : lambda = subst_rec t w 0
+
+end
+
+
+(** Computation strategies *)
+
+module Computation
+
+  use int.Int
+
+  use Terms
+
+  (* * Normal order/call by need/lazy evaluation *)
+  (* ** Head normal form *)
+  (* *** Strong reduction *)
+
+  (* Reduce a term to head normal form *)
+  let rec hnf (t: lambda) : lambda
+    diverges
+  = match t with
+    | Ref n   -> Ref n
+    | Abs t   -> Abs (hnf t)
+    | App t u ->
+        match hnf t with
+        | Abs w -> hnf (subst u w)
+        | h     -> App h u
+        end
+    end
+  (* A term t is said to be defined or solvable if hnf(t) terminates *)
+
+  (* *** Weak reduction *)
+  (* Weak head normal form *)
+  let rec whnf (t: lambda) : lambda
+    diverges
+  = match t with
+    | App t u ->
+        match whnf t with
+        | Abs w -> whnf (subst u w)
+        | h     -> App h u
+        end
+    | x -> x
+    end
+
+  (* ** Normal form *)
+  (* *** Strong reduction *)
+  (* Normal order normal form *)
+  let rec nf (t: lambda) : lambda
+    diverges
+  = match t with
+    | Ref n   -> Ref n
+    | Abs t   -> Abs (nf t)
+    | App t u ->
+        match hnf t with
+        | Abs w -> nf (subst u w)
+        | h     -> App (nf h) (nf u)
+        end
+    end
+
+  (* *** Weak reduction *)
+  (* Weak normal form - not usual *)
+  let rec wnf (t: lambda) : lambda
+    diverges
+  = match t with
+    | App t u ->
+        match whnf t with
+        | Abs w -> wnf (subst u w)
+        | h     -> App (wnf h) (wnf u)
+        end
+    | x -> x
+    end
+
+  (* * Applicative order/call by value/eager evaluation *)
+  (* ** Strong reduction *)
+  (* Applicative-order normal form *)
+  let rec vnf (t: lambda) : lambda
+    diverges
+  = match t with
+    | Ref n   -> Ref n
+    | Abs t   -> Abs (vnf t)
+    | App t u ->
+        let v = vnf u in
+        match whnf t with
+        | Abs w -> wnf (subst v w)
+        | h     -> App (vnf h) v
+        end
+    end
+
+  (* ** Weak reduction *)
+  (* Applicative-order weak normal form *)
+  let rec vwnf (t: lambda) : lambda
+    diverges
+  = match t with
+    | App f x ->
+        let vx = vwnf x in
+        match vwnf f with
+        | Abs t -> vwnf (subst vx t)
+        | t     -> App t vx
+        end
+    | t -> t
+    end
+
+  (** Lambda conversion by normalisation *)
+
+  let rec conv (t s: lambda) : bool
+    diverges
+  = match whnf t, whnf s with
+    | Ref m,     Ref n     -> m = n
+    | Abs t,     Abs s     -> conv t s
+    | App t1 t2, App s1 s2 -> conv t1 s1 && conv t2 s2
+    | _                    -> false
+    end
+
+end

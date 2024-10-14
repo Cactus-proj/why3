@@ -1,0 +1,43 @@
+
+(** Beta conversion and Church Rosser *)
+
+module Conversion
+
+  use confluence.Confluence
+  use reduction.Reduction
+  use terms.Terms
+
+  inductive conv1 lambda lambda =
+    | red1_conv: forall m n: lambda. red1 m n -> conv1 m n
+    | exp1_conv: forall m n: lambda. red1 n m -> conv1 m n
+
+  inductive conv lambda lambda =
+    | one_step_conv: forall m n: lambda. conv1 m n -> conv m n
+    | refl_conv: forall m: lambda. conv m m
+    | trans_conv: forall m n p: lambda. conv m n -> conv n p -> conv m p
+
+  let rec lemma sym_conv (m n: lambda)
+    requires c { conv m n }
+    ensures { conv n m }
+    variant { inductive c }
+  = match inductive c with
+    | one_step_conv _ _ _  -> ()
+    | refl_conv _          -> ()
+    | trans_conv _ p _ _ _ -> sym_conv m p; sym_conv p n
+    end
+
+  let rec lemma church_rosser (m n: lambda)
+    requires c { conv m n }
+    ensures { exists p: lambda. red m p /\ red n p }
+    variant { inductive c }
+  = match inductive c with
+    | one_step_conv _ _ c1 ->
+        match inductive c1 with
+        | red1_conv _ _ _  -> ()
+        | exp1_conv _ _ _  -> ()
+        end
+    | refl_conv _          -> ()
+    | trans_conv _ v _ _ _ -> church_rosser m v; church_rosser v n
+    end
+
+end

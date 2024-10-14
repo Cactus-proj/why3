@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="confluence.mlw"/>
+<theory name="Confluence" proved="true">
+ <goal name="parallel_moves&#39;vc" expl="VC for parallel_moves" proved="true">
+ <proof prover="0"><result status="valid" time="0.746245" steps="2353441"/></proof>
+ </goal>
+ <goal name="confluence_parallel_reduction1" proved="true">
+ <proof prover="0"><result status="valid" time="0.043721" steps="183555"/></proof>
+ </goal>
+ <goal name="strip_lemma_r&#39;vc" expl="VC for strip_lemma_r" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="strip_lemma_r&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.006489" steps="6705"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.003430" steps="6710"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.2" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.025672" steps="74870"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.3" expl="variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.013171" steps="6706"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.006114" steps="6710"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.007389" steps="6715"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.006366" steps="6716"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.008605" steps="6720"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.006590" steps="6725"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.9" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.016537" steps="74987"/></proof>
+  </goal>
+  <goal name="strip_lemma_r&#39;vc.10" expl="unreachable point" proved="true">
+  <proof prover="0"><result status="valid" time="0.009361" steps="3588"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="strip_lemma" proved="true">
+ <proof prover="0"><result status="valid" time="0.016107" steps="80246"/></proof>
+ </goal>
+ <goal name="strip_lemma_l&#39;vc" expl="VC for strip_lemma_l" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="strip_lemma_l&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.010600" steps="6783"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.009274" steps="6788"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.2" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.010020" steps="75448"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.3" expl="variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.010089" steps="6784"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.009624" steps="6788"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.012713" steps="6793"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.009229" steps="6794"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.007526" steps="6798"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.013030" steps="6803"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.9" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.023319" steps="75444"/></proof>
+  </goal>
+  <goal name="strip_lemma_l&#39;vc.10" expl="unreachable point" proved="true">
+  <proof prover="0"><result status="valid" time="0.014351" steps="3628"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="confluence_parallel_reduction" proved="true">
+ <proof prover="0"><result status="valid" time="0.034903" steps="150025"/></proof>
+ </goal>
+ <goal name="confluence_beta_reduction" proved="true">
+ <proof prover="0"><result status="valid" time="0.363009" steps="1436323"/></proof>
+ </goal>
+</theory>
+</file>
+</why3session>

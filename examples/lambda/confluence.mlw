@@ -1,0 +1,60 @@
+
+(** Confluence *)
+
+module Confluence
+
+  use cube.Cube
+  use marks.Marks
+  use reduction.Reduction
+  use simulation.Simulation
+  use terms.Terms
+
+  predicate confluence (r: lambda -> lambda -> bool) =
+    forall x y: lambda. r x y ->
+    forall z: lambda. r x z ->
+    exists u: lambda. r y u /\ r z u
+
+  let lemma parallel_moves (x y z: lambda) : (u: lambda)
+    requires { par_red1 x y }
+    requires { par_red1 x z }
+    ensures { par_red1 y u /\ par_red1 z u }
+  = any lambda returns { u -> par_red1 y u /\ par_red1 z u }
+
+  lemma confluence_parallel_reduction1: confluence par_red1
+
+  predicate strip =
+    forall x y: lambda. par_red x y ->
+    forall z: lambda. par_red1 x z ->
+    exists u: lambda. par_red1 y u /\ par_red z u
+
+  let rec lemma strip_lemma_r (x y z: lambda) : (u: lambda)
+    requires p { par_red x y }
+    requires { par_red1 x z }
+    ensures { par_red1 y u /\ par_red z u }
+    variant { inductive p }
+  = match inductive p with
+    | one_step_par_red _ _ _ -> parallel_moves x y z
+    | trans_par_red _ v _ _ _ ->
+        let u' = strip_lemma_r x v z in
+        strip_lemma_r v y u'
+    end
+
+  lemma strip_lemma: strip
+
+  let rec lemma strip_lemma_l (x y z: lambda) : (u: lambda)
+    requires p { par_red x y }
+    requires { par_red x z }
+    ensures { par_red y u /\ par_red z u }
+    variant { inductive p }
+  = match inductive p with
+    | one_step_par_red _ _ _  -> strip_lemma_r x z y
+    | trans_par_red _ v _ _ _ ->
+        let u' = strip_lemma_l x v z in
+        strip_lemma_l v y u'
+    end
+
+  lemma confluence_parallel_reduction: confluence par_red
+
+  lemma confluence_beta_reduction: confluence red
+
+end

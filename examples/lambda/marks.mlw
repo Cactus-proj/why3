@@ -1,0 +1,45 @@
+
+(** Translation between lambda terms and redexes *)
+
+module Marks
+
+  use redexes.Redexes
+  use terms.Terms
+
+  (* Translation from terms to redexes *)
+
+  let rec function mark (e: lambda) : redexes =
+    match e with
+    | Ref n -> Var n
+    | Abs m -> Fun (mark m)
+    | App m n -> Ap false (mark m) (mark n)
+    end
+
+  (* Reverse translation: erasing the marks *)
+
+  let rec function unmark (e: redexes) : lambda =
+    match e with
+    | Var n -> Ref n
+    | Fun u -> Abs (unmark u)
+    | Ap _ u v -> App (unmark u) (unmark v)
+    end
+
+  let rec lemma inverse (m: lambda)
+    ensures { m = unmark (mark m) }
+  = match m with
+    | Ref _ -> ()
+    | Abs m -> inverse m
+    | App m n -> inverse m; inverse n
+    end
+
+  let rec lemma comp_unmark_eq (u v: redexes)
+    requires cuv { comp u v }
+    ensures { unmark u = unmark v }
+    variant { inductive cuv }
+  = match inductive cuv with
+    | comp_var _                  -> ()
+    | comp_fun a b _              -> comp_unmark_eq a b
+    | comp_ap a1 b1 _ a2 b2 _ _ _ -> comp_unmark_eq a1 b1; comp_unmark_eq a2 b2
+    end
+
+end

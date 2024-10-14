@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="reduction.mlw"/>
+<theory name="Reduction" proved="true">
+ <goal name="red_abs&#39;vc" expl="VC for red_abs" proved="true">
+ <proof prover="1"><result status="valid" time="0.012994" steps="31193"/></proof>
+ </goal>
+ <goal name="red_appl&#39;vc" expl="VC for red_appl" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="red_appl&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.014334" steps="14452"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010100" steps="15669"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.013598" steps="1308"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006436" steps="1312"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009306" steps="1321"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.008816" steps="1325"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.008379" steps="15337"/></proof>
+  </goal>
+  <goal name="red_appl&#39;vc.7" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.004272" steps="712"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="red_appr&#39;vc" expl="VC for red_appr" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="red_appr&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.011370" steps="14795"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.008062" steps="16051"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010076" steps="1333"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006581" steps="1337"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.011559" steps="1346"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006305" steps="1350"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010235" steps="15731"/></proof>
+  </goal>
+  <goal name="red_appr&#39;vc.7" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.003244" steps="725"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="red_app" proved="true">
+ <proof prover="1"><result status="valid" time="0.006456" steps="133208"/></proof>
+ </goal>
+ <goal name="red_beta" proved="true">
+ <proof prover="1"><result status="valid" time="0.009998" steps="18528"/></proof>
+ </goal>
+ <goal name="refl_par_red1&#39;vc" expl="VC for refl_par_red1" proved="true">
+ <proof prover="1"><result status="valid" time="0.010014" steps="77719"/></proof>
+ </goal>
+ <goal name="red1_par_red1&#39;vc" expl="VC for red1_par_red1" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="red1_par_red1&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.025894" steps="7897"/></proof>
+  <proof prover="1"><result status="valid" time="0.190704" steps="513587"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.003281" steps="1731"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006689" steps="1735"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.010793" steps="21782"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.008531" steps="1731"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009317" steps="1735"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.013546" steps="26737"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.7" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.005444" steps="1731"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.002838" steps="1735"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.9" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.028344" steps="8355"/></proof>
+  </goal>
+  <goal name="red1_par_red1&#39;vc.10" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.009940" steps="926"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="red_par_red&#39;vc" expl="VC for red_par_red" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="red_par_red&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.014334" steps="19530"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.1" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.015034" steps="22583"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010091" steps="1745"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003259" steps="1749"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.4" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.010022" steps="1829"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006251" steps="1833"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.6" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.015982" steps="21604"/></proof>
+  </goal>
+  <goal name="red_par_red&#39;vc.7" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.010386" steps="935"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="par_red1_red&#39;vc" expl="VC for par_red1_red" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="par_red1_red&#39;vc.0" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009794" steps="1853"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.005657" steps="1857"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.2" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.007745" steps="1858"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006603" steps="1862"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.4" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012455" steps="23442"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.5" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006896" steps="23424"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.6" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.012148" steps="1844"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.002882" steps="1848"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.8" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.007108" steps="23084"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.9" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.014060" steps="1849"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.006598" steps="1853"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.11" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006680" steps="1854"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.003682" steps="1858"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.13" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009981" steps="23276"/></proof>
+  </goal>
+  <goal name="par_red1_red&#39;vc.14" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.005627" steps="985"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="par_red_red&#39;vc" expl="VC for par_red_red" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="par_red_red&#39;vc.0" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.012317" steps="19980"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.1" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.009929" steps="1858"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009610" steps="1862"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.3" expl="variant decrease" proved="true">
+  <proof prover="1"><result status="valid" time="0.006294" steps="1863"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.009367" steps="1867"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.5" expl="postcondition" proved="true">
+  <proof prover="1"><result status="valid" time="0.014041" steps="22087"/></proof>
+  </goal>
+  <goal name="par_red_red&#39;vc.6" expl="unreachable point" proved="true">
+  <proof prover="1"><result status="valid" time="0.010313" steps="994"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>

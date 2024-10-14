@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC5" version="1.1.2" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="Alt-Ergo" version="2.5.3" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="2" name="Z3" version="4.13.0" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml">
+<path name=".."/><path name="terms.mlw"/>
+<theory name="Terms" proved="true">
+ <goal name="abstract_&#39;vc" expl="VC for abstract_" proved="true">
+ <proof prover="2"><result status="valid" time="0.013766" steps="14500"/></proof>
+ </goal>
+ <goal name="valid_is_closed_abs" proved="true">
+ <proof prover="2"><result status="valid" time="0.009432" steps="3151"/></proof>
+ </goal>
+ <goal name="gt_valid_is_valid&#39;vc" expl="VC for gt_valid_is_valid" proved="true">
+ <proof prover="1"><result status="valid" time="0.026706" steps="445"/></proof>
+ </goal>
+ <goal name="min_context_depth&#39;vc" expl="VC for min_context_depth" proved="true">
+ <proof prover="1"><result status="valid" time="0.043736" steps="882"/></proof>
+ </goal>
+ <goal name="closure&#39;vc" expl="VC for closure" proved="true">
+ <proof prover="2"><result status="valid" time="0.007801" steps="4810"/></proof>
+ </goal>
+ <goal name="lift_rec&#39;vc" expl="VC for lift_rec" proved="true">
+ <proof prover="2"><result status="valid" time="0.006416" steps="5682"/></proof>
+ </goal>
+ <goal name="lift&#39;vc" expl="VC for lift" proved="true">
+ <proof prover="2"><result status="valid" time="0.012320" steps="647"/></proof>
+ </goal>
+ <goal name="lift_test" proved="true">
+ <proof prover="0"><result status="valid" time="0.020108" steps="8417"/></proof>
+ </goal>
+ <goal name="insert_Ref&#39;vc" expl="VC for insert_Ref" proved="true">
+ <proof prover="2"><result status="valid" time="0.003296" steps="749"/></proof>
+ </goal>
+ <goal name="subst_rec&#39;vc" expl="VC for subst_rec" proved="true">
+ <proof prover="2"><result status="valid" time="0.008727" steps="15215"/></proof>
+ </goal>
+ <goal name="subst&#39;vc" expl="VC for subst" proved="true">
+ <proof prover="2"><result status="valid" time="0.010032" steps="905"/></proof>
+ </goal>
+</theory>
+<theory name="Computation">
+ <goal name="hnf&#39;vc" expl="VC for hnf">
+ </goal>
+ <goal name="whnf&#39;vc" expl="VC for whnf">
+ </goal>
+ <goal name="nf&#39;vc" expl="VC for nf">
+ </goal>
+ <goal name="wnf&#39;vc" expl="VC for wnf">
+ </goal>
+ <goal name="vnf&#39;vc" expl="VC for vnf">
+ </goal>
+ <goal name="vwnf&#39;vc" expl="VC for vwnf">
+ </goal>
+ <goal name="conv&#39;vc" expl="VC for conv">
+ </goal>
+</theory>
+</file>
+</why3session>

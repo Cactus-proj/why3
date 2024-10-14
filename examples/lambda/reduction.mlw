@@ -1,0 +1,130 @@
+
+(** Beta reduction and parallel beta reduction for lambda terms *)
+
+module Reduction
+
+  use terms.Terms
+
+  (** Beta reduction *)
+  inductive red1 lambda lambda =
+    | beta: forall m n: lambda. red1 (App (Abs m) n) (subst n m)
+    | abs_red: forall m n: lambda. red1 m n -> red1 (Abs m) (Abs n)
+    | app_red_l:
+        forall m n: lambda. red1 m n ->
+        forall o: lambda. red1 (App m o) (App n o)
+    | app_red_r:
+        forall m n: lambda. red1 m n ->
+        forall o: lambda. red1 (App o m) (App o n)
+
+  (* Transitive reflexive closure of red1 *)
+  inductive red lambda lambda =
+    | step:  forall m n: lambda. red1 m n -> red m n
+    | refl:  forall m: lambda. red m m
+    | trans: forall m n p: lambda. red m n -> red n p -> red m p
+
+  let rec lemma red_abs (m m': lambda)
+    requires r { red m m' }
+    ensures { red (Abs m) (Abs m') }
+    variant { inductive r }
+  = match inductive r with
+    | step  _ _ _      -> ()
+    | refl  _          -> ()
+    | trans m n m' _ _ -> red_abs m n; red_abs n m'
+    end
+
+  let rec lemma red_appl (m m' n: lambda)
+    requires r { red m m' }
+    ensures { red (App m n) (App m' n) }
+    variant { inductive r }
+  = match inductive r with
+    | step  _ _ _       -> ()
+    | refl  _           -> ()
+    | trans m n' m' _ _ -> red_appl m n' n; red_appl n' m' n
+    end
+
+  let rec lemma red_appr (m m' n: lambda)
+    requires r { red m m' }
+    ensures { red (App n m) (App n m') }
+    variant { inductive r }
+  = match inductive r with
+    | step  _ _ _       -> ()
+    | refl  _           -> ()
+    | trans m n' m' _ _ -> red_appr m n' n; red_appr n' m' n
+    end
+
+  lemma red_app: forall m m' n n': lambda.
+    red m m' -> red n n' -> red (App m n) (App m' n')
+
+  lemma red_beta: forall m m' n n': lambda.
+    red m m' -> red n n' -> red (App (Abs m) n) (subst n' m')
+
+  (** Parallel beta reduction *)
+  inductive par_red1 lambda lambda =
+    | par_beta:
+        forall m m': lambda. par_red1 m m' ->
+        forall n n': lambda. par_red1 n n' ->
+        par_red1 (App (Abs m) n) (subst n' m')
+    | ref_par_red: forall n: int. par_red1 (Ref n) (Ref n)
+    | abs_par_red:
+        forall m m': lambda. par_red1 m m' -> par_red1 (Abs m) (Abs m')
+    | app_par_red:
+        forall m m': lambda. par_red1 m m' ->
+        forall n n': lambda. par_red1 n n' ->
+        par_red1 (App m n) (App m' n')
+
+  let rec lemma refl_par_red1 (m: lambda)
+    ensures { par_red1 m m }
+  = match m with
+    | Ref _   -> ()
+    | Abs t   -> refl_par_red1 t
+    | App t u -> refl_par_red1 t; refl_par_red1 u
+    end
+
+  let rec lemma red1_par_red1 (m n: lambda)
+    requires r { red1 m n }
+    ensures { par_red1 m n }
+    variant { inductive r }
+  = match inductive r with
+    | beta      _ _     -> ()
+    | abs_red   a b _   -> red1_par_red1 a b
+    | app_red_l a b _ _ -> red1_par_red1 a b
+    | app_red_r a b _ _ -> red1_par_red1 a b
+    end
+
+  (** Multi-step parallel beta reduction *)
+  inductive par_red lambda lambda =
+    | one_step_par_red: forall m n: lambda. par_red1 m n -> par_red m n
+    | trans_par_red:
+        forall m n p: lambda. par_red m n -> par_red n p -> par_red m p
+
+  let rec lemma red_par_red (m n: lambda)
+    requires r { red m n }
+    ensures { par_red m n }
+    variant { inductive r }
+  = match inductive r with
+    | step  _ _ _     -> ()
+    | refl  _         -> ()
+    | trans a b c _ _ -> red_par_red a b; red_par_red b c
+    end
+
+  let rec lemma par_red1_red (m n: lambda)
+    requires pr { par_red1 m n }
+    ensures { red m n }
+    variant { inductive pr }
+  = match inductive pr with
+    | par_beta    a a' _ b b' _ -> par_red1_red a a'; par_red1_red b b'
+    | ref_par_red _             -> ()
+    | abs_par_red a a' _        -> par_red1_red a a'
+    | app_par_red a a' _ b b' _ -> par_red1_red a a'; par_red1_red b b'
+    end
+
+  let rec lemma par_red_red (m n: lambda)
+    requires pr { par_red m n }
+    ensures { red m n }
+    variant { inductive pr }
+  = match inductive pr with
+    | one_step_par_red _ _ _  -> ()
+    | trans_par_red a b c _ _ -> par_red_red a b; par_red_red b c
+    end
+
+end
