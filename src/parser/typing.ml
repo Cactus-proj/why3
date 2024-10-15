@@ -1248,10 +1248,10 @@ let rec dexpr muc denv tail pind {expr_desc = desc; expr_loc = loc} =
       DErec (rd, dexpr muc denv tail pind e1)
   | Ptree.Efun (bl, pty, pat, msk, sp, e) ->
       let bl = List.map (dbinder muc) bl in
-      let pind = extract_inductive muc denv pind sp in
       let ds = dspec_no_variant muc bl sp in
       let dity = dity_of_opt muc pty in
       let denv = denv_add_args denv bl in
+      let pind = extract_inductive muc denv pind sp in
       handle_alias denv sp.sp_alias pat dity;
       DEfun (bl, dity, msk, ds, dexpr muc denv true pind e)
   | Ptree.Eany (pl, kind, pty, pat, msk, sp) ->
