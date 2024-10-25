@@ -1,0 +1,57 @@
+module Vector
+
+  use int.Int
+  use int.MinMax
+  use array.Array as A
+
+  type rarray 'a =
+    { dummy: 'a; mutable length: int; mutable data: A.array 'a }
+    invariant { 0 <= length <= A.length data }
+    invariant { forall i: int. length <= i < A.length data ->
+                  A.([]) data i = dummy }
+    by { dummy = any 'a; length = 0; data = A.make 0 (any 'a) }
+
+  let get (r: rarray 'a) (i: int) (o (r: 'a))
+  = o {A.([]) r.data i}
+
+  let set (&r: rarray 'a) (i: int) (v: 'a)
+          [old_r: rarray 'a = r]
+          (o { r.length = old_r.length }
+             { r.data.A.elts = A.Map.([<-]) (old_r).data.A.elts i v })
+    = [ &r <- A.defensive_set r.data i v ] o
+
+  -- val make (len: int) (dummy: 'a) : rarray 'a
+  --   requires { 0 <= len }
+  --   ensures  { result.length = len }
+  --   ensures  { result.data = Const.const dummy }
+  --   (* ensures  { forall i: int. 0 <= i < len -> result[i] = dummy } *)
+
+  -- val ([]) (r: rarray 'a) (i: int) : 'a
+  --   requires { 0 <= i < r.length } ensures { result = r[i] }
+
+  -- val ([]<-) (r: rarray 'a) (i: int) (v: 'a) : unit writes {r}
+  --   requires { 0 <= i < r.length } ensures { r = (old r)[i <- v] }
+
+  -- val resize (r: rarray 'a) (len: int) : unit writes {r}
+  --   requires { 0 <= len }
+  --   ensures  { r.length = len }
+  --   ensures  { forall i: int.
+  --              0 <= i < old r.length -> i < len -> r[i] = (old r)[i] }
+
+  -- val append (r1: rarray 'a) (r2: rarray 'a) : unit writes {r1}
+  --   ensures { r1.length = (old r1.length) + r2.length }
+  --   ensures { forall i: int. 0 <= i < r1.length ->
+  --              (i < old r1.length  -> r1[i] = (old r1)[i]) /\
+  --              (old r1.length <= i -> r1[i] = r2[i - old r1.length]) }
+
+  -- let get (&a: t) (i: int) (o (e: elt)) = any
+
+  -- let set (&a: t) (i: int) (e: elt) (o) =
+  --   [ &a <- { a with contents = a.contents[i <- Some e] } ]
+  --   o
+
+  -- let push (&a: t) (e: elt) (o) =
+  --   [ &a <- { a with contents = a.contents[i <- Some e] } ]
+  --   o
+
+end

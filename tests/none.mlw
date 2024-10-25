@@ -1,0 +1,18 @@
+use int.Int
+
+type t = A | B | Error
+
+predicate lt (a b: t)
+= a <> b && b = Error
+
+(* predicate ltb (a b: bool) = not a && b *)
+
+let rec function test (a: t) : int
+  (* variant { a = Error with ltb } *)
+  variant { a with lt }
+  (* variant { a } *)
+= match a with
+  | A -> 0
+  | B -> 1
+  | Error -> test A + test B
+  end

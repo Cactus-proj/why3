@@ -360,8 +360,8 @@ type cache = {
   c_tv : ty Mtv.t;
   c_vs : term Mvs.t;
   c_hs : handler Mhs.t;
-  c_ph : Shs.t;
-  c_go : bool;
+  c_ph : Shs.t;          (* protected handlers *)
+  c_go : bool;           (* c_go = true iff mode non neutral *)
 }
 
 and handler = bool -> binding list -> wpsp
@@ -558,7 +558,7 @@ let rec f_eval c o bl = match o with
       let c,vl,hl,bl = consume mm c pl bl in
       close vl hl (f_eval c f bl)
   | Fcut (s, pp, f) ->
-      (if pp && c.c_go then w_and_asym else w_implies)
+      (if pp && c.c_go && (assert (Shs.empty = c.c_ph); true) then w_and_asym else w_implies)
         (add_stop_split (c_inst_t c s)) (f_eval c f bl)
   | Fall (pl,f) -> f_eval c (f_lambda pl f) (jack c.c_go [] pl)
   | Fand (f, g) -> w_and (f_eval c f bl) (f_eval c g bl)
@@ -941,7 +941,9 @@ let vc_defn (kn,hc,c) flat dfl =
   let cc = if flat then c else ctx c pl (jack true [] pl) in
   let add_dl (pl,gl) c = ctx c pl (bl_of_gl c gl) in
   let c = List.fold_right add_dl ll cc in
-  let eval (h,_,_,_) f = h, top_eval kn (if flat then cc else c) f in
+  let eval (h,_,_,_) f =
+    Format.printf "-------\n%s:\n%a@." h.hs_name.id_string print_formula f;
+    h, top_eval kn (if flat then cc else c) f in
   let keep (_,f) = not (Debug.test_flag debug_triv && is_true f) in
   (kn, hc_of_pl hc pl, c), List.filter keep (List.map2 eval dfl fl)
 
@@ -950,7 +952,8 @@ let extspec_attr = create_attribute "coma:extspec"
 let vc_spec (_,hc,c) h =
   if not (hs_tagged extspec_attr h) then [] else
   let wr, pl = Mhs.find h hc in
-  if unspeccable pl then [] else
+  if unspeccable pl then
+    Loc.errorm "extspec tag cannot apply to handler `%s'" h.hs_name.id_string;
   let n = h.hs_name.id_string in
   let id_pre = id_fresh (n ^ "'pre") in
   let y = Bc (fun _ _ -> w_true) in

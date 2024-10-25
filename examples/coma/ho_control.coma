@@ -1,0 +1,35 @@
+module Control
+
+  use coma.Std
+  use int.Int
+
+  let for_ (i j &r: int) (b [r] (o)) (o)
+  = if { i < j } (b (for_ {i+1} {j} &r b o)) o
+
+  let for__ (i j: int) {} (b {} (ob {})) (o {})
+  = if { i < j } (b (for__ {i+1} {j} b o)) o
+
+  let for (i j &r: int) {}
+          (b (&r: int) {} (bo {}))
+          (o (&r: int) {})
+  = if { i < j } (b &r (for {i+1} {j} &r b o)) (o &r)
+
+end
+
+module Client
+
+  use Control
+  use coma.Std
+  use int.Int
+
+  let test (i j: int) {i < j} --(ret {})
+  = for {i} {j} &v
+      (fun (&r: int) (loop) -> [ &r <- r+1 ] loop)
+      (fun (&r: int) -> {r = j - i} halt)
+    [ &v: int = 0 ]
+
+end
+
+-- let rec ff: (int -> 'a -> char) -> int -> char =
+--              fun k o ->
+--   k o ff

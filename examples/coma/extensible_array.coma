@@ -1,0 +1,68 @@
+module ExtensibleArray
+
+  use option.Option
+  use map.Map
+  use map.Const
+  use array.Array
+
+
+  type loc
+  let eq (l1 l2: loc) (o (eq:bool) {eq <-> l1 = l2}) = any
+
+  constant null : loc
+
+  type mem = { mutable depot: map loc (array loc) }
+
+  let cdr (p: loc) (&mem: mem) { p <> null } (o (&mem: mem) (r: array loc) { r = mem.depot p })
+  = o &mem {mem.depot p}
+
+  let memmem : int = 1
+
+  let set_cdr (p: loc) (v: loc) (mem0: mem) { p <> null } (o (mem: mem) { mem.depot p = mem0.depot[p <- v] })
+  = o { mem0.depot[p <- v] }
+
+  -- "examples/coma/extensible_array.coma"
+  -- "stdlib/map.mlw"
+  -- "examples/hashtbl_impl.mlw"
+  -- "examples/linked_list_rev.mlw"
+
+  -- type elt
+  -- constant default : elt
+
+
+  -- type t = {
+  --   size: int;
+  --   front: option (array elt);
+  --   depot: option t;
+  --   view: map int elt
+  -- }
+
+  -- predicate valid (t: t) =
+  --   match t.front with
+  --   | None -> true
+  --   | Some f -> f.length = 256
+  --   end
+  --   &&
+  --   match t.depot with
+  --   | None -> true
+  --   | Some d -> valid d
+  --   end
+
+
+  -- let make (o (&r: t)) =
+  --   o &r
+  --   [ &r: t = { size = 0; front = None; depot = None; view = Const.const default } ]
+
+  -- -- { not (is_none a.contents[i]) }
+
+  -- let get (&a: t) (i: int) (o (e: elt)) = any
+
+  -- let set (&a: t) (i: int) (e: elt) (o) =
+  --   [ &a <- { a with contents = a.contents[i <- Some e] } ]
+  --   o
+
+  -- let push (&a: t) (e: elt) (o) =
+  --   [ &a <- { a with contents = a.contents[i <- Some e] } ]
+  --   o
+
+end

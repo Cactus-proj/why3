@@ -1,0 +1,61 @@
+use coma.Std
+
+predicate pre
+predicate pre_g
+predicate post
+predicate post_g
+
+predicate pre2
+predicate pre_g2
+predicate post2
+predicate post_g2
+
+
+let f (x: int) (p: int -> bool) {pre}
+      (g (x: int) {pre_g} (og (r: int) {post_g}))
+      (o (r: int) {post})
+= if {p x} (-> g {x} o)
+           (-> o {x})
+
+let g (x: int) (p: int -> bool) {pre2}
+      (g (x: int) {pre_g2} (og (r: int) {post_g2}))
+      (o (r: int) {post2})
+= f {x} {p} g o
+
+
+-- let f (x: int) (p: int -> bool)
+--       (g (x: int) (og (r: int))
+--       (o (r: int))
+-- = {Pre}! if {p x} (-> gg {x} oo) (-> oo {x})
+--   / gg (x: int) (og (r: int)) =
+--       {PreG}! g x ogg
+--       / ogg (x: int) = {PostG}! og
+--   / oo (x: int)= {Post}! o x
+
+
+-- A(f) =
+--   λx: int.
+--   λp: int -> bool.
+--   λg: int -> (int -> Prop) -> Prop.
+--   λo: (int -> Prop).
+--     Ctb(f_body)
+--     =
+--     Pre
+--     ∧ ∀(x: int) (og (r: int)) = PreG → PostG
+--     ∧ ∀(x: int) = Post → (o x)
+
+-- (forall x p g o .
+--   (lambda g o . -{ pre }- if [p @ x] (g [x] (o)) (o [x]))
+--   ((lambda x og . (lambda og . { pre_g } TOP)
+--      ((lambda r . { post_g } TOP)) AND
+--      (forall r . -{ post_g }- og [r]))) ((lambda r . { post } TOP)))
+
+-- (forall x p g o .
+--   (lambda g o .
+--     -{ pre2 }- f [x1] [p1] (g) (o))
+
+--   g:λx.λog. (λog. { pre_g2 } TOP)
+--      (λr. { post_g2 } TOP) AND
+--      (∀ r . -{ post_g2 }- og [r1])
+--   o: λr. { post2 } TOP
+-- )

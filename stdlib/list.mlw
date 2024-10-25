@@ -75,6 +75,25 @@ module Quant
 
 end
 
+(* module Quant2
+
+  use List
+  use Mem
+  use Length
+
+  let rec function for_all2 (p: 'a -> 'a -> bool) (l1 l2: list 'a)
+    requires { length l1 = length l2 }
+    variant { l1 }
+    ensures { result <-> forall x. mem x l forall x. mem x l -> p x }
+  =
+    match l1, l2 with
+    | Cons h1 t1, Cons h2 t2 -> p h1 h2 && for_all2 p t1 t2
+    | Nil,        Nil        -> true
+    | _,          _          -> false
+    end
+
+end *)
+
 
 module Elements
 
