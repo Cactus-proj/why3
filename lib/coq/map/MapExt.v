@@ -4,7 +4,6 @@ Require Import BuiltIn.
 Require BuiltIn.
 Require HighOrd.
 
-
 Require Import ClassicalEpsilon.
 
 Lemma function_extensionality:

@@ -362,7 +362,7 @@ Defined.
 
 (* Why3 goal *)
 Lemma product_def {a:Type} {a_WT:WhyType a} {b:Type} {b_WT:WhyType b} :
-  forall (s1:a -> Init.Datatypes.bool) (s2:b -> Init.Datatypes.bool)
+  forall (s1:a -> Init.Datatypes.bool) (s2:b -> Init.Datatypes.bool) 
     (x:a) (y:b),
   mem (x, y) (product s1 s2) <-> mem x s1 /\ mem y s2.
 Proof.
@@ -452,3 +452,4 @@ intuition.
 apply H1.
 exists x; intuition.
 Qed.
+
