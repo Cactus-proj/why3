@@ -1137,7 +1137,7 @@
   </transf>
   </goal>
   <goal name="wmpz_sub&#39;vc.304" expl="postcondition" proved="true">
-  <proof prover="4"><result status="valid" time="0.250000" steps="23481"/></proof>
+  <proof prover="4"><result status="valid" time="0.124450" steps="23481"/></proof>
   </goal>
   <goal name="wmpz_sub&#39;vc.305" expl="postcondition" proved="true">
   <proof prover="5"><result status="valid" time="1.150000" steps="982"/></proof>
@@ -3905,7 +3905,7 @@
   <goal name="wmpz_ui_sub&#39;vc.217" expl="postcondition" proved="true">
   <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz1">
    <goal name="wmpz_ui_sub&#39;vc.217.0" expl="apply premises" proved="true">
-   <proof prover="4" timelimit="5" memlimit="2000"><result status="valid" time="0.260000" steps="21008"/></proof>
+   <proof prover="4" timelimit="5" memlimit="2000"><result status="valid" time="0.130429" steps="21008"/></proof>
    </goal>
    <goal name="wmpz_ui_sub&#39;vc.217.1" expl="apply premises" proved="true">
    <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz2">

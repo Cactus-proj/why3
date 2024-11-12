@@ -2221,7 +2221,7 @@
   <proof prover="7" timelimit="5"><result status="valid" time="0.040000" steps="7389"/></proof>
   </goal>
   <goal name="wmpn_lshift_in_place&#39;vc.65" expl="precondition" proved="true">
-  <proof prover="7"><result status="valid" time="0.277805" steps="16361"/></proof>
+  <proof prover="7"><result status="valid" time="0.146811" steps="16361"/></proof>
   </goal>
   <goal name="wmpn_lshift_in_place&#39;vc.66" expl="precondition" proved="true">
   <proof prover="7"><result status="valid" time="0.040000" steps="7216"/></proof>
@@ -2230,7 +2230,7 @@
   <proof prover="7"><result status="valid" time="0.060000" steps="7532"/></proof>
   </goal>
   <goal name="wmpn_lshift_in_place&#39;vc.68" expl="assertion" proved="true">
-  <proof prover="7"><result status="valid" time="0.291258" steps="17500"/></proof>
+  <proof prover="7"><result status="valid" time="0.152406" steps="17500"/></proof>
   </goal>
   <goal name="wmpn_lshift_in_place&#39;vc.69" expl="postcondition" proved="true">
   <proof prover="4"><result status="valid" time="0.050000"/></proof>

@@ -5152,7 +5152,7 @@
   <proof prover="3"><result status="valid" time="0.100000" steps="25902"/></proof>
   </goal>
   <goal name="wmpn_powm&#39;vc.433" expl="precondition" proved="true">
-  <proof prover="3" timelimit="5" memlimit="2000"><result status="valid" time="0.270000" steps="32808"/></proof>
+  <proof prover="3" timelimit="5" memlimit="2000"><result status="valid" time="0.142987" steps="32808"/></proof>
   </goal>
   <goal name="wmpn_powm&#39;vc.434" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.020000" steps="26464"/></proof>

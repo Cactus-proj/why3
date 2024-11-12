@@ -220,7 +220,7 @@
  </transf>
  </goal>
  <goal name="no_shift&#39;vc" expl="VC for no_shift" proved="true">
- <proof prover="0"><result status="valid" time="0.160000" steps="21219"/></proof>
+ <proof prover="0"><result status="valid" time="0.319381" steps="37128"/></proof>
  </goal>
  <goal name="search&#39;vc" expl="VC for search" proved="true">
  <transf name="split_vc" proved="true" >

@@ -29,7 +29,7 @@
   <proof prover="9" timelimit="10" memlimit="4000"><result status="valid" time="2.070000" steps="112046"/></proof>
   </goal>
   <goal name="countStep.3" proved="true">
-  <proof prover="9"><result status="valid" time="0.100000" steps="43564"/></proof>
+  <proof prover="9"><result status="valid" time="0.213442" steps="43564"/></proof>
   </goal>
  </transf>
  </goal>

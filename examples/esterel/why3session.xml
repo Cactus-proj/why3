@@ -34,7 +34,7 @@
   </goal>
   <goal name="aboveMin&#39;vc.4" expl="postcondition" proved="true">
   <proof prover="0"><result status="valid" time="0.020000" steps="158"/></proof>
-  <proof prover="1"><result status="valid" time="0.010000" steps="28173"/></proof>
+  <proof prover="1"><result status="valid" time="0.010000" steps="31698"/></proof>
   <proof prover="7"><result status="valid" time="0.030000" steps="11612"/></proof>
   </goal>
  </transf>

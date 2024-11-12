@@ -49,7 +49,7 @@
   <proof prover="4"><result status="valid" time="0.006841" steps="19"/></proof>
   </goal>
   <goal name="inversion_mem_star_gen.4" proved="true">
-  <proof prover="4"><result status="valid" time="0.014160" steps="25"/></proof>
+  <proof prover="4"><result status="valid" time="0.014160" steps="26"/></proof>
   </goal>
   <goal name="inversion_mem_star_gen.5" proved="true">
   <proof prover="4"><result status="valid" time="0.014574" steps="61"/></proof>
@@ -59,14 +59,14 @@
    <goal name="inversion_mem_star_gen.6.0" proved="true">
    <transf name="case" proved="true" arg1="(w1 = empty)">
     <goal name="inversion_mem_star_gen.6.0.0" expl="true case" proved="true">
-    <proof prover="4"><result status="valid" time="0.013836" steps="146"/></proof>
+    <proof prover="4"><result status="valid" time="0.121372" steps="1331"/></proof>
     </goal>
     <goal name="inversion_mem_star_gen.6.0.1" expl="false case" proved="true">
     <transf name="exists" proved="true" arg1="w1[1..]">
      <goal name="inversion_mem_star_gen.6.0.1.0" proved="true">
      <transf name="exists" proved="true" arg1="w2">
       <goal name="inversion_mem_star_gen.6.0.1.0.0" proved="true">
-      <proof prover="4"><result status="valid" time="0.121475" steps="2099"/></proof>
+      <proof prover="4"><result status="valid" time="0.370085" steps="3576"/></proof>
       </goal>
      </transf>
      </goal>
@@ -79,7 +79,7 @@
  </transf>
  </goal>
  <goal name="inversion_mem_star" proved="true">
- <proof prover="4"><result status="valid" time="0.023392" steps="56"/></proof>
+ <proof prover="4"><result status="valid" time="0.023392" steps="300"/></proof>
  </goal>
  <goal name="residual&#39;vc" expl="VC for residual" proved="true">
  <transf name="split_goal_right" proved="true" >

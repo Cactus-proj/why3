@@ -94,7 +94,7 @@
            </transf>
            </goal>
            <goal name="no_prod_impl_no_divider&#39;vc.0.0.0.0.0.1.0.0.0.1" expl="false case" proved="true">
-           <proof prover="9"><result status="valid" time="2.920000" steps="443"/></proof>
+           <proof prover="9"><result status="valid" time="3.463818" steps="443"/></proof>
            </goal>
           </transf>
           </goal>
@@ -1319,7 +1319,7 @@
      <proof prover="11"><result status="valid" time="0.070000" steps="119911"/></proof>
      </goal>
      <goal name="remove_products&#39;vc.89.0.2.1" expl="precondition" proved="true">
-     <proof prover="10"><result status="valid" time="0.349603" steps="45828"/></proof>
+     <proof prover="10"><result status="valid" time="0.208990" steps="45828"/></proof>
      </goal>
     </transf>
     </goal>
@@ -1636,7 +1636,7 @@
   <proof prover="10"><result status="valid" time="0.160000" steps="28844"/></proof>
   </goal>
   <goal name="conservation_inv_arr_on_jump&#39;vc.4" expl="postcondition" proved="true">
-  <proof prover="9"><result status="valid" time="5.774406" steps="2811"/></proof>
+  <proof prover="9"><result status="valid" time="5.774406" steps="2820"/></proof>
   </goal>
  </transf>
  </goal>
@@ -2036,8 +2036,8 @@
   </goal>
   <goal name="set_next&#39;vc.25" expl="postcondition" proved="true">
   <proof prover="9"><result status="valid" time="0.020000" steps="54"/></proof>
-  <proof prover="10"><result status="valid" time="0.120000" steps="28895"/></proof>
-  <proof prover="11"><result status="valid" time="0.040000" steps="68740"/></proof>
+  <proof prover="10"><result status="valid" time="0.120000" steps="35414"/></proof>
+  <proof prover="11"><result status="valid" time="0.040000" steps="147393"/></proof>
   </goal>
  </transf>
  </goal>
@@ -2253,8 +2253,8 @@
   </goal>
   <goal name="set_mark&#39;vc.30" expl="postcondition" proved="true">
   <proof prover="9"><result status="valid" time="0.020000" steps="56"/></proof>
-  <proof prover="10"><result status="valid" time="0.120000" steps="29445"/></proof>
-  <proof prover="11"><result status="valid" time="0.040000" steps="70774"/></proof>
+  <proof prover="10"><result status="valid" time="0.120000" steps="36493"/></proof>
+  <proof prover="11"><result status="valid" time="0.040000" steps="151830"/></proof>
   </goal>
   <goal name="set_mark&#39;vc.31" expl="precondition" proved="true">
   <proof prover="9"><result status="valid" time="0.040000" steps="36"/></proof>
@@ -2333,8 +2333,8 @@
   </goal>
   <goal name="set_mark&#39;vc.47" expl="postcondition" proved="true">
   <proof prover="9"><result status="valid" time="0.020000" steps="48"/></proof>
-  <proof prover="10"><result status="valid" time="0.120000" steps="28637"/></proof>
-  <proof prover="11"><result status="valid" time="0.040000" steps="68069"/></proof>
+  <proof prover="10"><result status="valid" time="0.120000" steps="35291"/></proof>
+  <proof prover="11"><result status="valid" time="0.040000" steps="143371"/></proof>
   </goal>
  </transf>
  </goal>
@@ -2443,7 +2443,7 @@
  </goal>
  <goal name="EulerSieve.set_next&#39;refn&#39;vc" expl="VC for set_next&#39;refn" proved="true">
  <proof prover="9"><result status="valid" time="0.100000" steps="206"/></proof>
- <proof prover="10"><result status="valid" time="0.160000" steps="40703"/></proof>
+ <proof prover="10"><result status="valid" time="0.160000" steps="41566"/></proof>
  </goal>
  <goal name="EulerSieve.get_next&#39;refn&#39;vc" expl="VC for get_next&#39;refn" proved="true">
  <proof prover="9"><result status="valid" time="0.020000" steps="26"/></proof>
@@ -2452,8 +2452,7 @@
  </goal>
  <goal name="EulerSieve.set_mark&#39;refn&#39;vc" expl="VC for set_mark&#39;refn" proved="true">
  <proof prover="9"><result status="valid" time="0.030000" steps="40"/></proof>
- <proof prover="10"><result status="valid" time="0.180000" steps="37691"/></proof>
- <proof prover="11"><result status="valid" time="0.060000" steps="133973"/></proof>
+ <proof prover="10"><result status="valid" time="0.180000" steps="38487"/></proof>
  </goal>
  <goal name="EulerSieve.get_mark&#39;refn&#39;vc" expl="VC for get_mark&#39;refn" proved="true">
  <proof prover="9"><result status="valid" time="0.020000" steps="26"/></proof>
@@ -2973,7 +2972,7 @@
   </goal>
   <goal name="euler_sieve&#39;vc.43" expl="loop invariant init" proved="true">
   <proof prover="9"><result status="valid" time="0.050000" steps="156"/></proof>
-  <proof prover="10"><result status="valid" time="0.331504" steps="43308"/></proof>
+  <proof prover="10"><result status="valid" time="0.196760" steps="43308"/></proof>
   <proof prover="11"><result status="valid" time="0.080000" steps="190628"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.44" expl="loop invariant init" proved="true">
@@ -3052,7 +3051,7 @@
   </goal>
   <goal name="euler_sieve&#39;vc.60" expl="precondition" proved="true">
   <proof prover="9"><result status="valid" time="0.720000" steps="1019"/></proof>
-  <proof prover="10"><result status="valid" time="0.361929" steps="56728"/></proof>
+  <proof prover="10"><result status="valid" time="0.361929" steps="57672"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.61" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
@@ -3227,7 +3226,7 @@
   </transf>
   </goal>
   <goal name="euler_sieve&#39;vc.77" expl="loop invariant preservation" proved="true">
-  <proof prover="10"><result status="valid" time="0.610857" steps="74582"/></proof>
+  <proof prover="10"><result status="valid" time="0.443368" steps="74582"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.78" expl="loop invariant preservation" proved="true">
   <proof prover="10"><result status="valid" time="0.495098" steps="72746"/></proof>
@@ -3497,7 +3496,7 @@
   </goal>
   <goal name="euler_sieve&#39;vc.104" expl="precondition" proved="true">
   <proof prover="9"><result status="valid" time="0.030000" steps="91"/></proof>
-  <proof prover="10"><result status="valid" time="0.310000" steps="52806"/></proof>
+  <proof prover="10"><result status="valid" time="0.310000" steps="53723"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.105" expl="integer overflow" proved="true">
   <proof prover="9"><result status="valid" time="0.060000" steps="92"/></proof>
@@ -3904,8 +3903,8 @@
   <proof prover="11"><result status="valid" time="0.100000" steps="243692"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.150" expl="precondition" proved="true">
-  <proof prover="9"><result status="valid" time="0.643201" steps="995"/></proof>
-  <proof prover="10"><result status="valid" time="0.320000" steps="53332"/></proof>
+  <proof prover="9"><result status="valid" time="0.813792" steps="995"/></proof>
+  <proof prover="10"><result status="valid" time="0.320000" steps="54369"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.151" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
@@ -3950,11 +3949,11 @@
   <proof prover="11"><result status="valid" time="0.080000" steps="188767"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.154" expl="precondition" proved="true">
-  <proof prover="10"><result status="valid" time="3.307129" steps="322514"/></proof>
+  <proof prover="10"><result status="valid" time="4.143942" steps="322514"/></proof>
   <proof prover="11"><result status="valid" time="0.140000" steps="352536"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.155" expl="precondition" proved="true">
-  <proof prover="9"><result status="valid" time="1.055861" steps="422"/></proof>
+  <proof prover="9"><result status="valid" time="1.312104" steps="422"/></proof>
   <proof prover="10"><result status="valid" time="0.418946" steps="64870"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.156" expl="precondition" proved="true">
@@ -4014,7 +4013,7 @@
      <proof prover="10"><result status="valid" time="0.299468" steps="54189"/></proof>
      </goal>
      <goal name="euler_sieve&#39;vc.166.0.0.1" expl="false case (loop invariant preservation)" proved="true">
-     <proof prover="9"><result status="valid" time="1.311597" steps="368"/></proof>
+     <proof prover="9"><result status="valid" time="1.552237" steps="368"/></proof>
      <proof prover="10"><result status="valid" time="0.269660" steps="53470"/></proof>
      <proof prover="11"><result status="valid" time="0.510000" steps="1068448"/></proof>
      </goal>
@@ -4035,7 +4034,7 @@
     </transf>
     </goal>
     <goal name="euler_sieve&#39;vc.166.0.2" expl="loop invariant preservation" proved="true">
-    <proof prover="9"><result status="valid" time="1.215433" steps="1154"/></proof>
+    <proof prover="9"><result status="valid" time="1.497045" steps="1154"/></proof>
     <proof prover="10"><result status="valid" time="0.279124" steps="54475"/></proof>
     </goal>
     <goal name="euler_sieve&#39;vc.166.0.3" expl="loop invariant preservation" proved="true">
@@ -4050,7 +4049,7 @@
     <goal name="euler_sieve&#39;vc.166.0.5" expl="loop invariant preservation" proved="true">
     <transf name="case" proved="true" arg1="(i &lt;&gt; p)">
      <goal name="euler_sieve&#39;vc.166.0.5.0" expl="true case (loop invariant preservation)" proved="true">
-     <proof prover="9" timelimit="20"><result status="valid" time="7.925868" steps="5009"/></proof>
+     <proof prover="9" timelimit="20"><result status="valid" time="10.706676" steps="5009"/></proof>
      </goal>
      <goal name="euler_sieve&#39;vc.166.0.5.1" expl="false case (loop invariant preservation)" proved="true">
      <proof prover="9"><result status="valid" time="1.338191" steps="1288"/></proof>
@@ -4066,7 +4065,7 @@
   <proof prover="10"><result status="valid" time="0.343709" steps="58635"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.168" expl="loop invariant preservation" proved="true">
-  <proof prover="9"><result status="valid" time="1.814574" steps="2022"/></proof>
+  <proof prover="9"><result status="valid" time="2.397739" steps="2022"/></proof>
   <proof prover="10"><result status="valid" time="0.439557" steps="67403"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.169" expl="loop invariant preservation" proved="true">
@@ -4078,7 +4077,7 @@
   <proof prover="10"><result status="valid" time="0.300000" steps="55871"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.171" expl="loop invariant preservation" proved="true">
-  <proof prover="10"><result status="valid" time="0.975435" steps="138763"/></proof>
+  <proof prover="10"><result status="valid" time="1.193994" steps="138763"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.172" expl="integer overflow" proved="true">
   <proof prover="9"><result status="valid" time="0.050000" steps="78"/></proof>
@@ -4148,7 +4147,7 @@
     <proof prover="11"><result status="valid" time="0.140000" steps="328937"/></proof>
     </goal>
     <goal name="euler_sieve&#39;vc.184.0.1" expl="loop invariant preservation" proved="true">
-    <proof prover="9"><result status="valid" time="3.528033" steps="1880"/></proof>
+    <proof prover="9"><result status="valid" time="4.070914" steps="1880"/></proof>
     <proof prover="10"><result status="valid" time="0.290000" steps="53856"/></proof>
     <proof prover="11"><result status="valid" time="0.120000" steps="326323"/></proof>
     </goal>
@@ -4181,7 +4180,7 @@
          <proof prover="11"><result status="valid" time="0.120000" steps="306365"/></proof>
          </goal>
          <goal name="euler_sieve&#39;vc.184.0.4.0.0.1.0.1" expl="loop invariant preservation" proved="true">
-         <proof prover="9"><result status="valid" time="5.128159" steps="3495"/></proof>
+         <proof prover="9"><result status="valid" time="6.207769" steps="3495"/></proof>
          </goal>
         </transf>
         </goal>
@@ -4261,7 +4260,7 @@
   <goal name="euler_sieve&#39;vc.188" expl="loop invariant preservation" proved="true">
   <transf name="instantiate" proved="true" arg1="LoopInvariant9" arg2="i">
    <goal name="euler_sieve&#39;vc.188.0" expl="loop invariant preservation" proved="true">
-   <proof prover="9"><result status="valid" time="1.687141" steps="1727"/></proof>
+   <proof prover="9"><result status="valid" time="2.026795" steps="1727"/></proof>
    </goal>
   </transf>
   </goal>
@@ -4282,7 +4281,7 @@
     <proof prover="11"><result status="valid" time="0.290000" steps="680879"/></proof>
     </goal>
     <goal name="euler_sieve&#39;vc.189.1.1" expl="false case (loop invariant preservation)" proved="true">
-    <proof prover="9"><result status="valid" time="2.026177" steps="1184"/></proof>
+    <proof prover="9"><result status="valid" time="2.440741" steps="1184"/></proof>
     </goal>
    </transf>
    </goal>
@@ -4310,7 +4309,7 @@
   </goal>
   <goal name="euler_sieve&#39;vc.194" expl="precondition" proved="true">
   <proof prover="9"><result status="valid" time="0.030000" steps="79"/></proof>
-  <proof prover="10"><result status="valid" time="0.280000" steps="50345"/></proof>
+  <proof prover="10"><result status="valid" time="0.280000" steps="51280"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.195" expl="integer overflow" proved="true">
   <proof prover="9"><result status="valid" time="0.050000" steps="80"/></proof>
@@ -4434,7 +4433,7 @@
        <goal name="euler_sieve&#39;vc.204.0.0.0.0.0" expl="loop invariant preservation" proved="true">
        <transf name="case" proved="true" arg1="(j = cnt1)">
         <goal name="euler_sieve&#39;vc.204.0.0.0.0.0.0" expl="true case (loop invariant preservation)" proved="true">
-        <proof prover="9"><result status="valid" time="1.793397" steps="2134"/></proof>
+        <proof prover="9"><result status="valid" time="2.142777" steps="2134"/></proof>
         <proof prover="10"><result status="valid" time="0.312530" steps="55585"/></proof>
         </goal>
         <goal name="euler_sieve&#39;vc.204.0.0.0.0.0.1" expl="false case (loop invariant preservation)" proved="true">
@@ -4523,8 +4522,8 @@
   <proof prover="10"><result status="valid" time="0.648695" steps="105243"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.211" expl="postcondition" proved="true">
-  <proof prover="9"><result status="valid" time="1.222760" steps="1562"/></proof>
-  <proof prover="10"><result status="valid" time="0.822461" steps="113686"/></proof>
+  <proof prover="9"><result status="valid" time="1.529685" steps="1562"/></proof>
+  <proof prover="10"><result status="valid" time="1.098813" steps="113686"/></proof>
   </goal>
   <goal name="euler_sieve&#39;vc.212" expl="postcondition" proved="true">
   <proof prover="9"><result status="valid" time="0.220000" steps="261"/></proof>

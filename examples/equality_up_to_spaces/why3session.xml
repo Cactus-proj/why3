@@ -26,8 +26,8 @@
   <proof prover="4"><result status="valid" time="0.000000" steps="5"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.2" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.350000" steps="324512"/></proof>
-  <proof prover="2"><result status="valid" time="1.023493" steps="135014"/></proof>
+  <proof prover="1"><result status="valid" time="0.350000" steps="520844"/></proof>
+  <proof prover="2"><result status="valid" time="2.380380" steps="270853"/></proof>
   <proof prover="4"><result status="valid" time="0.030000" steps="128"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.3" expl="assertion" proved="true">
@@ -50,7 +50,7 @@
   <proof prover="4"><result status="valid" time="0.010000" steps="24"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.7" expl="loop invariant preservation" proved="true">
-  <proof prover="2"><result status="valid" time="0.070000" steps="7620"/></proof>
+  <proof prover="2"><result status="valid" time="0.070000" steps="8739"/></proof>
   <proof prover="4"><result status="valid" time="0.010000" steps="37"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.8" expl="assertion" proved="true">
@@ -73,14 +73,14 @@
   <proof prover="4"><result status="valid" time="0.010000" steps="24"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.12" expl="loop invariant preservation" proved="true">
-  <proof prover="2"><result status="valid" time="0.060000" steps="7727"/></proof>
+  <proof prover="2"><result status="valid" time="0.060000" steps="8869"/></proof>
   <proof prover="4"><result status="valid" time="0.010000" steps="42"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.13" expl="assertion" proved="true">
   <proof prover="1"><result status="valid" time="1.377538" steps="1372545"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.14" expl="assertion" proved="true">
-  <proof prover="1"><result status="valid" time="1.313257" steps="1372251"/></proof>
+  <proof prover="1"><result status="valid" time="1.561511" steps="1372251"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.15" expl="postcondition" proved="true">
   <proof prover="1"><result status="timeout" time="5.000000"/></proof>
@@ -107,12 +107,12 @@
   <proof prover="4"><result status="valid" time="0.010000" steps="28"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.20" expl="loop invariant preservation" proved="true">
-  <proof prover="2"><result status="valid" time="0.090000" steps="9505"/></proof>
+  <proof prover="2"><result status="valid" time="0.090000" steps="9777"/></proof>
   <proof prover="4"><result status="valid" time="0.020000" steps="80"/></proof>
   </goal>
   <goal name="compare_up_to_spaces&#39;vc.21" expl="postcondition" proved="true">
-  <proof prover="1"><result status="valid" time="0.020000" steps="60407"/></proof>
-  <proof prover="2"><result status="valid" time="0.255787" steps="37777"/></proof>
+  <proof prover="1"><result status="valid" time="0.020000" steps="71187"/></proof>
+  <proof prover="2"><result status="valid" time="0.255787" steps="41455"/></proof>
   <proof prover="4"><result status="valid" time="0.010000" steps="57"/></proof>
   </goal>
  </transf>

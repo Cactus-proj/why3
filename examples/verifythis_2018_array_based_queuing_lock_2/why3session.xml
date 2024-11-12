@@ -195,13 +195,13 @@
    <proof prover="4"><result status="valid" time="0.071856" steps="206447"/></proof>
    </goal>
    <goal name="main&#39;vc.25.1" expl="liveness" proved="true">
-   <proof prover="4"><result status="valid" time="0.013758" steps="13124"/></proof>
+   <proof prover="4"><result status="valid" time="0.013758" steps="157224"/></proof>
    </goal>
    <goal name="main&#39;vc.25.2" expl="liveness" proved="true">
    <proof prover="2"><result status="valid" time="0.105832" steps="27590"/></proof>
    </goal>
    <goal name="main&#39;vc.25.3" expl="liveness" proved="true">
-   <proof prover="5"><result status="valid" time="0.039882" steps="99"/></proof>
+   <proof prover="5"><result status="valid" time="0.039882" steps="160"/></proof>
    </goal>
   </transf>
   </goal>
@@ -269,7 +269,7 @@
   <proof prover="2"><result status="valid" time="0.069169" steps="20279"/></proof>
   </goal>
   <goal name="main&#39;vc.47" expl="liveness" proved="true">
-  <proof prover="4"><result status="valid" time="0.057449" steps="156028"/></proof>
+  <proof prover="3"><result status="valid" time="0.183560" steps="43933"/></proof>
   </goal>
   <goal name="main&#39;vc.48" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
@@ -378,7 +378,7 @@
   <goal name="main&#39;vc.57" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="main&#39;vc.57.0" expl="assertion" proved="true">
-   <proof prover="4"><result status="valid" time="0.065230" steps="165197"/></proof>
+   <proof prover="4"><result status="valid" time="0.065230" steps="181305"/></proof>
    </goal>
    <goal name="main&#39;vc.57.1" expl="assertion" proved="true">
    <transf name="rewrite" proved="true" arg1="H">
@@ -515,7 +515,7 @@
   <proof prover="4"><result status="valid" time="0.079969" steps="206684"/></proof>
   </goal>
   <goal name="main&#39;vc.80" expl="liveness" proved="true">
-  <proof prover="4"><result status="valid" time="0.014809" steps="21827"/></proof>
+  <proof prover="4"><result status="valid" time="0.014809" steps="22107"/></proof>
   </goal>
   <goal name="main&#39;vc.81" expl="index in array bounds" proved="true">
   <proof prover="4"><result status="valid" time="0.027378" steps="66473"/></proof>
@@ -557,7 +557,7 @@
   <goal name="main&#39;vc.89" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="main&#39;vc.89.0" expl="assertion" proved="true">
-   <proof prover="4"><result status="valid" time="0.050859" steps="153898"/></proof>
+   <proof prover="4"><result status="valid" time="0.050859" steps="200857"/></proof>
    </goal>
    <goal name="main&#39;vc.89.1" expl="assertion" proved="true">
    <proof prover="3"><result status="valid" time="0.123953" steps="33656"/></proof>
@@ -693,7 +693,7 @@
   <proof prover="5"><result status="valid" time="0.086645" steps="715"/></proof>
   </goal>
   <goal name="main&#39;vc.114" expl="liveness" proved="true">
-  <proof prover="5"><result status="valid" time="0.065248" steps="303"/></proof>
+  <proof prover="5"><result status="valid" time="0.065248" steps="302"/></proof>
   </goal>
   <goal name="main&#39;vc.115" expl="safety" proved="true">
   <proof prover="4"><result status="valid" time="0.043804" steps="138280"/></proof>
@@ -753,7 +753,7 @@
   <proof prover="5"><result status="valid" time="0.047715" steps="177"/></proof>
   </goal>
   <goal name="main&#39;vc.134" expl="liveness" proved="true">
-  <proof prover="2"><result status="valid" time="0.099971" steps="23667"/></proof>
+  <proof prover="2"><result status="valid" time="0.099971" steps="29334"/></proof>
   </goal>
   <goal name="main&#39;vc.135" expl="index in array bounds" proved="true">
   <proof prover="5"><result status="valid" time="0.040428" steps="157"/></proof>
@@ -816,7 +816,7 @@
   <proof prover="4"><result status="valid" time="0.009293" steps="18859"/></proof>
   </goal>
   <goal name="main&#39;vc.155" expl="liveness" proved="true">
-  <proof prover="2"><result status="valid" time="0.089685" steps="24397"/></proof>
+  <proof prover="2"><result status="valid" time="0.089685" steps="30080"/></proof>
   </goal>
   <goal name="main&#39;vc.156" expl="index in array bounds" proved="true">
   <proof prover="4"><result status="valid" time="0.023513" steps="66473"/></proof>
@@ -879,7 +879,7 @@
   <proof prover="2"><result status="valid" time="0.071047" steps="20279"/></proof>
   </goal>
   <goal name="main&#39;vc.176" expl="liveness" proved="true">
-  <proof prover="3"><result status="valid" time="0.168148" steps="40446"/></proof>
+  <proof prover="3"><result status="valid" time="0.168148" steps="43884"/></proof>
   </goal>
   <goal name="main&#39;vc.177" expl="index in array bounds" proved="true">
   <proof prover="2"><result status="valid" time="0.097949" steps="21409"/></proof>
@@ -954,7 +954,7 @@
   <proof prover="4"><result status="valid" time="0.018267" steps="19226"/></proof>
   </goal>
   <goal name="main&#39;vc.201" expl="liveness" proved="true">
-  <proof prover="4"><result status="valid" time="0.054462" steps="162375"/></proof>
+  <proof prover="4"><result status="valid" time="0.054462" steps="166129"/></proof>
   </goal>
   <goal name="main&#39;vc.202" expl="index in array bounds" proved="true">
   <proof prover="4"><result status="valid" time="0.026546" steps="66473"/></proof>
@@ -1154,7 +1154,7 @@
   <proof prover="3"><result status="valid" time="0.121452" steps="39799"/></proof>
   </goal>
   <goal name="main&#39;vc.234" expl="liveness" proved="true">
-  <proof prover="5"><result status="valid" time="0.132820" steps="1728"/></proof>
+  <proof prover="5"><result status="valid" time="0.275841" steps="3974"/></proof>
   </goal>
  </transf>
  </goal>

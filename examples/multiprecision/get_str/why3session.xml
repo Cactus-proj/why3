@@ -440,7 +440,7 @@
    <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="0.140000" steps="31741"/></proof>
    </goal>
    <goal name="wmpn_get_str_bits&#39;vc.40.1" expl="assertion" proved="true">
-   <proof prover="2"><result status="valid" time="4.749154"/></proof>
+   <proof prover="2"><result status="valid" time="3.913420"/></proof>
    </goal>
    <goal name="wmpn_get_str_bits&#39;vc.40.2" expl="assertion" proved="true">
    <proof prover="0"><result status="valid" time="0.090000" steps="131441"/></proof>
@@ -1920,7 +1920,7 @@
    <goal name="wmpn_limb_get_str&#39;vc.34.2" expl="VC for wmpn_limb_get_str" proved="true">
    <transf name="remove_unused_keep_constants" proved="true" >
     <goal name="wmpn_limb_get_str&#39;vc.34.2.0" expl="VC for wmpn_limb_get_str" proved="true">
-    <proof prover="2" timelimit="30" memlimit="1000"><result status="valid" time="13.865469"/></proof>
+    <proof prover="2" timelimit="30" memlimit="1000"><result status="valid" time="11.890824"/></proof>
     </goal>
    </transf>
    </goal>
@@ -1988,7 +1988,7 @@
    <proof prover="5"><result status="valid" time="0.140000" steps="34517"/></proof>
    </goal>
    <goal name="wmpn_limb_get_str&#39;vc.37.1" expl="assertion" proved="true">
-   <proof prover="2"><result status="valid" time="2.949565"/></proof>
+   <proof prover="2"><result status="valid" time="2.513506"/></proof>
    </goal>
    <goal name="wmpn_limb_get_str&#39;vc.37.2" expl="VC for wmpn_limb_get_str" proved="true">
    <proof prover="5"><result status="valid" time="0.240000" steps="34665"/></proof>

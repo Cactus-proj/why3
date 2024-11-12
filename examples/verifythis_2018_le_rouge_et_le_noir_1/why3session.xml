@@ -4,6 +4,8 @@
 <why3session shape_version="6">
 <prover id="0" name="CVC5" version="1.0.5" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="1" name="Z3" version="4.12.2" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="2" name="CVC5" version="1.1.2" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Alt-Ergo" version="2.6.0" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="5" name="Alt-Ergo" version="2.3.3" timelimit="5" steplimit="0" memlimit="1000"/>
 <file format="whyml" proved="true">
 <path name=".."/><path name="verifythis_2018_le_rouge_et_le_noir_1.mlw"/>
@@ -252,12 +254,12 @@
   <proof prover="5"><result status="valid" time="0.010000" steps="12"/></proof>
   </goal>
   <goal name="addleft_result&#39;vc.5" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.100000" steps="14356"/></proof>
+  <proof prover="0"><result status="valid" time="0.100000" steps="16391"/></proof>
   </goal>
   <goal name="addleft_result&#39;vc.6" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="addleft_result&#39;vc.6.0" expl="assertion" proved="true">
-   <proof prover="5"><result status="valid" time="2.000000" steps="3195"/></proof>
+   <proof prover="5"><result status="valid" time="2.336036" steps="3195"/></proof>
    </goal>
    <goal name="addleft_result&#39;vc.6.1" expl="VC for addleft_result" proved="true">
    <proof prover="5"><result status="valid" time="0.020000" steps="20"/></proof>
@@ -268,7 +270,14 @@
   <proof prover="5"><result status="valid" time="0.040000" steps="98"/></proof>
   </goal>
   <goal name="addleft_result&#39;vc.8" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.045869" steps="14488"/></proof>
+  <transf name="split_vc" proved="true" >
+   <goal name="addleft_result&#39;vc.8.0" expl="postcondition" proved="true">
+   <proof prover="3"><result status="valid" time="0.049083" steps="175"/></proof>
+   </goal>
+   <goal name="addleft_result&#39;vc.8.1" expl="postcondition" proved="true">
+   <proof prover="2"><result status="valid" time="0.106021" steps="16936"/></proof>
+   </goal>
+  </transf>
   </goal>
  </transf>
  </goal>
@@ -304,7 +313,7 @@
   <proof prover="5"><result status="valid" time="0.010000" steps="4"/></proof>
   </goal>
   <goal name="addleft_valid&#39;vc.1" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="3.238663" steps="373220"/></proof>
+  <proof prover="0"><result status="valid" time="4.082699" steps="373220"/></proof>
   </goal>
   <goal name="addleft_valid&#39;vc.2" expl="precondition" proved="true">
   <proof prover="5"><result status="valid" time="0.020000" steps="12"/></proof>
@@ -442,7 +451,7 @@
   <proof prover="5"><result status="valid" time="0.020000" steps="46"/></proof>
   </goal>
   <goal name="enum&#39;vc.13" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.190000" steps="25348"/></proof>
+  <proof prover="0"><result status="valid" time="0.190000" steps="38393"/></proof>
   </goal>
   <goal name="enum&#39;vc.14" expl="assertion" proved="true">
   <transf name="case" proved="true" arg1="i=3">
@@ -496,7 +505,7 @@
   </transf>
   </goal>
   <goal name="enum&#39;vc.15" expl="assertion" proved="true">
-  <proof prover="5"><result status="valid" time="0.700000" steps="1927"/></proof>
+  <proof prover="5"><result status="valid" time="0.899447" steps="1927"/></proof>
   </goal>
   <goal name="enum&#39;vc.16" expl="loop invariant init" proved="true">
   <proof prover="5"><result status="valid" time="0.040000" steps="67"/></proof>
@@ -536,7 +545,7 @@
         </transf>
         </goal>
         <goal name="enum&#39;vc.18.1.0.3.0.0.1" expl="equality hypothesis" proved="true">
-        <proof prover="0"><result status="valid" time="0.200000" steps="38507"/></proof>
+        <proof prover="0"><result status="valid" time="0.351034" steps="46586"/></proof>
         </goal>
        </transf>
        </goal>

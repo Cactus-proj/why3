@@ -6673,7 +6673,7 @@
    </transf>
    </goal>
    <goal name="div_sb_qr&#39;vc.272.1" expl="VC for div_sb_qr" proved="true">
-   <proof prover="4" timelimit="20"><result status="valid" time="15.379530"/></proof>
+   <proof prover="4" timelimit="20"><result status="valid" time="17.655185"/></proof>
    </goal>
   </transf>
   </goal>
