@@ -159,7 +159,7 @@
       <goal name="encode_unique&#39;vc.1.1.0.0.0" expl="assertion" proved="true">
       <transf name="instantiate" proved="true" arg1="H13" arg2="i">
        <goal name="encode_unique&#39;vc.1.1.0.0.0.0" expl="assertion" proved="true">
-       <proof prover="2" timelimit="20"><result status="valid" time="19.390287" steps="20988"/></proof>
+       <proof prover="2" timelimit="20"><result status="valid" time="17.133591" steps="20914"/></proof>
        </goal>
       </transf>
       </goal>
@@ -328,7 +328,7 @@
       <goal name="encode_unique&#39;vc.2.2.0.0.0" expl="assertion" proved="true">
       <transf name="instantiate" proved="true" arg1="H14" arg2="i">
        <goal name="encode_unique&#39;vc.2.2.0.0.0.0" expl="assertion" proved="true">
-       <proof prover="2" timelimit="60"><result status="valid" time="33.210465" steps="33492"/></proof>
+       <proof prover="2" timelimit="60"><result status="valid" time="34.272606" steps="33885"/></proof>
        </goal>
       </transf>
       </goal>
@@ -345,7 +345,7 @@
      <goal name="encode_unique&#39;vc.2.3.0.0" expl="assertion" proved="true">
      <transf name="instantiate" proved="true" arg1="H14" arg2="i">
       <goal name="encode_unique&#39;vc.2.3.0.0.0" expl="assertion" proved="true">
-      <proof prover="2" timelimit="15"><result status="valid" time="4.893734" steps="3305"/></proof>
+      <proof prover="2" timelimit="15"><result status="valid" time="4.326889" steps="3305"/></proof>
       </goal>
      </transf>
      </goal>
@@ -475,7 +475,7 @@
   </goal>
   <goal name="encode_unique&#39;vc.6" expl="postcondition" proved="true">
   <proof prover="2"><result status="valid" time="0.010000" steps="20"/></proof>
-  <proof prover="4"><result status="valid" time="0.027004" steps="32"/></proof>
+  <proof prover="4"><result status="valid" time="0.027004" steps="18"/></proof>
   </goal>
  </transf>
  </goal>
@@ -773,7 +773,7 @@
       <goal name="encode&#39;vc.44.0.3.0.0" expl="VC for encode" proved="true">
       <transf name="remove" proved="true" arg1="Assert">
        <goal name="encode&#39;vc.44.0.3.0.0.0" expl="VC for encode" proved="true">
-       <proof prover="2" timelimit="20"><result status="valid" time="16.699453" steps="11455"/></proof>
+       <proof prover="2" timelimit="20"><result status="valid" time="16.678145" steps="11455"/></proof>
        </goal>
       </transf>
       </goal>
@@ -1069,7 +1069,7 @@
   </goal>
   <goal name="decode&#39;vc.26" expl="precondition" proved="true">
   <proof prover="2"><result status="valid" time="0.410000" steps="734"/></proof>
-  <proof prover="4"><result status="valid" time="0.766509" steps="7055"/></proof>
+  <proof prover="4"><result status="valid" time="0.395820" steps="3469"/></proof>
   </goal>
   <goal name="decode&#39;vc.27" expl="division by zero" proved="true">
   <proof prover="2"><result status="valid" time="0.020000" steps="59"/></proof>
@@ -1095,11 +1095,11 @@
   <proof prover="2" timelimit="10"><result status="valid" time="6.391923" steps="5047"/></proof>
   </goal>
   <goal name="decode&#39;vc.33" expl="precondition" proved="true">
-  <proof prover="2" timelimit="15"><result status="valid" time="13.458603" steps="9152"/></proof>
+  <proof prover="2" timelimit="15"><result status="valid" time="13.458603" steps="9207"/></proof>
   </goal>
   <goal name="decode&#39;vc.34" expl="integer overflow" proved="true">
   <proof prover="2" timelimit="1"><result status="valid" time="0.470000" steps="478"/></proof>
-  <proof prover="4"><result status="valid" time="0.253450" steps="1825"/></proof>
+  <proof prover="4"><result status="valid" time="0.253450" steps="1826"/></proof>
   </goal>
   <goal name="decode&#39;vc.35" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
@@ -1107,7 +1107,7 @@
    <proof prover="2" timelimit="20"><result status="valid" time="6.706771" steps="4012"/></proof>
    </goal>
    <goal name="decode&#39;vc.35.1" expl="assertion" proved="true">
-   <proof prover="2" timelimit="20"><result status="valid" time="14.080933" steps="8291"/></proof>
+   <proof prover="2" timelimit="20"><result status="valid" time="12.444349" steps="8291"/></proof>
    </goal>
    <goal name="decode&#39;vc.35.2" expl="assertion" proved="true">
    <proof prover="2"><result status="valid" time="2.914729" steps="3682"/></proof>
@@ -1179,7 +1179,7 @@
  </goal>
  <goal name="decode_encode&#39;vc" expl="VC for decode_encode" proved="true">
  <proof prover="2"><result status="valid" time="0.090000" steps="45"/></proof>
- <proof prover="4"><result status="valid" time="0.020206" steps="77"/></proof>
+ <proof prover="4"><result status="valid" time="0.020206" steps="275"/></proof>
  </goal>
 </theory>
 </file>

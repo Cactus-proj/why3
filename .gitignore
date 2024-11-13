@@ -71,8 +71,6 @@ why3.conf
 
 
 /examples/tests/*.out
-/bench/java/Makefile
-/bench/java/generated
 
 # /bin/
 /bin/why3.byte
@@ -92,7 +90,6 @@ why3.conf
 /doc/stdlibdoc/
 /doc/_build
 /doc/.doctrees/
-/doc/javaexamples/Makefile
 
 /public/
 

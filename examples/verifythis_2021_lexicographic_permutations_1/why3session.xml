@@ -8,6 +8,7 @@
 <prover id="3" name="Alt-Ergo" version="2.4.1" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="4" name="Z3" version="4.11.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="5" name="Alt-Ergo" version="2.4.3" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="6" name="Alt-Ergo" version="2.6.0" timelimit="5" steplimit="0" memlimit="1000"/>
 <file format="whyml" proved="true">
 <path name=".."/><path name="verifythis_2021_lexicographic_permutations_1.mlw"/>
 <theory name="Top" proved="true">
@@ -26,7 +27,7 @@
   <proof prover="0"><result status="valid" time="0.060000" steps="5579"/></proof>
   </goal>
   <goal name="lt_total&#39;vc.2" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.060000" steps="5721"/></proof>
+  <proof prover="0"><result status="valid" time="0.060000" steps="6766"/></proof>
   </goal>
   <goal name="lt_total&#39;vc.3" expl="loop invariant preservation" proved="true">
   <proof prover="0"><result status="valid" time="0.080000" steps="5261"/></proof>
@@ -35,7 +36,7 @@
   <proof prover="1"><result status="valid" time="0.050000" steps="349"/></proof>
   </goal>
   <goal name="lt_total&#39;vc.5" expl="VC for lt_total" proved="true">
-  <proof prover="0"><result status="valid" time="0.060000" steps="5029"/></proof>
+  <proof prover="0"><result status="valid" time="0.060000" steps="5605"/></proof>
   </goal>
  </transf>
  </goal>
@@ -134,13 +135,13 @@
  <goal name="swap&#39;vc" expl="VC for swap" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="swap&#39;vc.0" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.050000" steps="7989"/></proof>
+  <proof prover="0"><result status="valid" time="0.030000" steps="7989"/></proof>
   </goal>
   <goal name="swap&#39;vc.1" expl="index in array bounds" proved="true">
   <proof prover="0"><result status="valid" time="0.040000" steps="7989"/></proof>
   </goal>
   <goal name="swap&#39;vc.2" expl="index in array bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.030000" steps="7989"/></proof>
+  <proof prover="0"><result status="valid" time="0.050000" steps="7989"/></proof>
   </goal>
   <goal name="swap&#39;vc.3" expl="index in array bounds" proved="true">
   <proof prover="0"><result status="valid" time="0.040000" steps="8628"/></proof>
@@ -447,7 +448,7 @@
   <proof prover="0"><result status="valid" time="0.520000" steps="77508"/></proof>
   </goal>
   <goal name="next&#39;vc.55" expl="postcondition" proved="true">
-  <proof prover="1" timelimit="5"><result status="valid" time="1.542385" steps="3755"/></proof>
+  <proof prover="1" timelimit="5"><result status="valid" time="1.833695" steps="3755"/></proof>
   </goal>
   <goal name="next&#39;vc.56" expl="loop invariant preservation" proved="true">
   <proof prover="0" timelimit="5"><result status="valid" time="0.100000" steps="14845"/></proof>
@@ -585,7 +586,7 @@
     <goal name="all_permutations&#39;vc.4.0.0" expl="true case (loop invariant preservation)" proved="true">
     <transf name="assert" proved="true" arg1="(mem p[1..] now)">
      <goal name="all_permutations&#39;vc.4.0.0.0" expl="asserted formula" proved="true">
-     <proof prover="3"><result status="valid" time="0.521325" steps="3065"/></proof>
+     <proof prover="3"><result status="valid" time="0.521325" steps="3071"/></proof>
      </goal>
      <goal name="all_permutations&#39;vc.4.0.0.1" expl="true case (loop invariant preservation)" proved="true">
      <transf name="assert" proved="true" arg1="(p ==&#39; cons s[j] p[1..])">
@@ -648,7 +649,7 @@
   <proof prover="0"><result status="valid" time="0.070000" steps="20793"/></proof>
   </goal>
   <goal name="permut&#39;vc.3" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.080000" steps="20901"/></proof>
+  <proof prover="0"><result status="valid" time="0.080000" steps="23176"/></proof>
   </goal>
   <goal name="permut&#39;vc.4" expl="loop invariant init" proved="true">
   <proof prover="0"><result status="valid" time="0.040000" steps="20472"/></proof>
@@ -660,7 +661,7 @@
   <proof prover="1"><result status="valid" time="0.090000" steps="561"/></proof>
   </goal>
   <goal name="permut&#39;vc.7" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.130000" steps="23838"/></proof>
+  <proof prover="0"><result status="valid" time="0.130000" steps="27517"/></proof>
   </goal>
   <goal name="permut&#39;vc.8" expl="loop invariant init" proved="true">
   <proof prover="0"><result status="valid" time="0.100000" steps="24383"/></proof>
@@ -691,7 +692,7 @@
   <proof prover="0"><result status="valid" time="1.227756" steps="144008"/></proof>
   </goal>
   <goal name="permut&#39;vc.15" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.080000" steps="22910"/></proof>
+  <proof prover="0"><result status="valid" time="0.080000" steps="26294"/></proof>
   </goal>
   <goal name="permut&#39;vc.16" expl="loop invariant preservation" proved="true">
   <proof prover="0"><result status="valid" time="0.150000" steps="22875"/></proof>
@@ -700,7 +701,7 @@
   <proof prover="1"><result status="valid" time="0.330000" steps="1862"/></proof>
   </goal>
   <goal name="permut&#39;vc.18" expl="loop invariant preservation" proved="true">
-  <proof prover="0" timelimit="5"><result status="valid" time="0.540000" steps="71696"/></proof>
+  <proof prover="6"><result status="valid" time="2.480619" steps="12120"/></proof>
   </goal>
   <goal name="permut&#39;vc.19" expl="loop invariant preservation" proved="true">
   <proof prover="1" timelimit="5"><result status="valid" time="1.582441" steps="7703"/></proof>
@@ -727,7 +728,7 @@
      <proof prover="0"><result status="valid" time="0.070000" steps="22145"/></proof>
      </goal>
      <goal name="permut&#39;vc.23.0.0.2" proved="true">
-     <proof prover="5"><result status="valid" time="3.443720" steps="20614"/></proof>
+     <proof prover="5"><result status="valid" time="0.119077" steps="746"/></proof>
      </goal>
     </transf>
     </goal>
@@ -741,12 +742,12 @@
      <proof prover="0"><result status="valid" time="0.212125" steps="39982"/></proof>
      </goal>
      <goal name="permut&#39;vc.23.1.0.1" expl="false case (true case. postcondition)" proved="true">
-     <proof prover="0"><result status="valid" time="0.130000" steps="29648"/></proof>
+     <proof prover="0"><result status="valid" time="0.130000" steps="39044"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="permut&#39;vc.23.1.1" expl="false case (postcondition)" proved="true">
-    <proof prover="0"><result status="valid" time="0.200000" steps="25206"/></proof>
+    <proof prover="0"><result status="valid" time="0.200000" steps="25879"/></proof>
     </goal>
    </transf>
    </goal>

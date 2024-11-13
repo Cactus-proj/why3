@@ -7,6 +7,7 @@
 <prover id="2" name="Alt-Ergo" version="2.3.0" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="3" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="4" name="CVC3" version="2.4.1" timelimit="5" steplimit="0" memlimit="2000"/>
+<prover id="5" name="Z3" version="4.13.2" timelimit="5" steplimit="0" memlimit="1000"/>
 <prover id="6" name="CVC5" version="1.0.5" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="7" name="CVC4" version="1.8" alternative="strings" timelimit="5" steplimit="0" memlimit="2000"/>
 <file format="whyml" proved="true">
@@ -255,39 +256,39 @@
 </theory>
 <theory name="Conversions" proved="true">
  <goal name="lowconcat" proved="true">
- <proof prover="7"><result status="valid" time="0.080000" steps="13211"/></proof>
+ <proof prover="5"><result status="valid" time="0.029452" steps="66780"/></proof>
  </goal>
  <goal name="upconcat" proved="true">
- <proof prover="7"><result status="valid" time="0.090000" steps="13230"/></proof>
+ <proof prover="5"><result status="valid" time="0.035941" steps="66825"/></proof>
  </goal>
  <goal name="digitsublow" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13251"/></proof>
+ <proof prover="5"><result status="valid" time="0.031542" steps="65180"/></proof>
  </goal>
  <goal name="digitsubup" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13272"/></proof>
+ <proof prover="5"><result status="valid" time="0.022834" steps="65189"/></proof>
  </goal>
  <goal name="lowsub" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13293"/></proof>
+ <proof prover="5"><result status="valid" time="0.033753" steps="66358"/></proof>
  </goal>
  <goal name="upsub" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13314"/></proof>
+ <proof prover="5"><result status="valid" time="0.025823" steps="66471"/></proof>
  </goal>
  <goal name="lowupconcat" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13333"/></proof>
+ <proof prover="5"><result status="valid" time="0.027481" steps="68964"/></proof>
  </goal>
  <goal name="digitsublowup" proved="true">
  <proof prover="2"><result status="valid" time="0.110000" steps="337"/></proof>
  </goal>
  <goal name="upsublowup" proved="true">
- <proof prover="7"><result status="valid" time="0.100000" steps="13375"/></proof>
+ <proof prover="5"><result status="valid" time="0.019340" steps="66688"/></proof>
  </goal>
  <goal name="lowsublowup" proved="true">
- <proof prover="7"><result status="valid" time="0.080000" steps="13397"/></proof>
+ <proof prover="5"><result status="valid" time="0.023167" steps="66697"/></proof>
  </goal>
  <goal name="digits&#39;vc" expl="VC for digits" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="digits&#39;vc.0" expl="assertion" proved="true">
-  <proof prover="7"><result status="valid" time="0.080000" steps="13420"/></proof>
+  <proof prover="5"><result status="valid" time="0.031916" steps="65102"/></proof>
   </goal>
   <goal name="digits&#39;vc.1" expl="assertion" proved="true">
   <transf name="rewrite" proved="true" arg1="Assert">
@@ -322,7 +323,7 @@
  <goal name="lower&#39;vc" expl="VC for lower" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="lower&#39;vc.0" expl="assertion" proved="true">
-  <proof prover="7"><result status="valid" time="0.100000" steps="13460"/></proof>
+  <proof prover="5"><result status="valid" time="0.031401" steps="65390"/></proof>
   </goal>
   <goal name="lower&#39;vc.1" expl="assertion" proved="true">
   <transf name="rewrite" proved="true" arg1="Assert">
@@ -358,7 +359,7 @@
   <goal name="upper&#39;vc.0" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="upper&#39;vc.0.0" expl="assertion" proved="true">
-   <proof prover="7"><result status="valid" time="0.080000" steps="13499"/></proof>
+   <proof prover="5"><result status="valid" time="0.032194" steps="65676"/></proof>
    </goal>
   </transf>
   </goal>

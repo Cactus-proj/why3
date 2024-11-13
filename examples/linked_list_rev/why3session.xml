@@ -384,7 +384,7 @@
       </goal>
       <goal name="list_seg_sublistl&#39;vc.6.1.1.0.1" expl="asserted formula" proved="true">
       <proof prover="3"><result status="valid" time="0.020000" steps="47"/></proof>
-      <proof prover="8"><result status="valid" time="0.027923" steps="80"/></proof>
+      <proof prover="8"><result status="valid" time="0.027923" steps="19"/></proof>
       </goal>
      </transf>
      </goal>
@@ -599,7 +599,7 @@
   <proof prover="8"><result status="valid" time="0.100249" steps="667"/></proof>
   </goal>
   <goal name="in_place_reverse&#39;vc.10" expl="loop invariant preservation" proved="true">
-  <proof prover="8"><result status="valid" time="2.765528" steps="34128"/></proof>
+  <proof prover="8"><result status="valid" time="2.758525" steps="34128"/></proof>
   </goal>
   <goal name="in_place_reverse&#39;vc.11" expl="loop invariant preservation" proved="true">
   <proof prover="7"><result status="valid" time="0.550000" steps="76920"/></proof>

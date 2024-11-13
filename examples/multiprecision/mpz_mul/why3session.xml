@@ -268,7 +268,7 @@
   <proof prover="2"><result status="valid" time="0.180000" steps="23604"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.70" expl="precondition" proved="true">
-  <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.200000" steps="22258"/></proof>
+  <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.078742" steps="22258"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.71" expl="precondition" proved="true">
   <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.120000" steps="23765"/></proof>
@@ -1730,7 +1730,7 @@
   <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="0.140000" steps="195"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.357" expl="precondition" proved="true">
-  <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="2.009907" steps="1175"/></proof>
+  <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="3.351049" steps="3797"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.358" expl="precondition" proved="true">
   <proof prover="2" timelimit="5" memlimit="2000"><result status="valid" time="0.110000" steps="22027"/></proof>
@@ -2899,7 +2899,7 @@
            </transf>
            </goal>
            <goal name="wmpz_mul&#39;vc.551.1.1.1.1.0.0.0.0.1" expl="apply premises" proved="true">
-           <proof prover="7"><result status="valid" time="0.120000"/></proof>
+           <proof prover="7"><result status="valid" time="0.007789"/></proof>
            </goal>
           </transf>
           </goal>
@@ -3149,7 +3149,7 @@
    <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="0.270000" steps="380"/></proof>
    </goal>
    <goal name="wmpz_mul&#39;vc.591.2" expl="assertion" proved="true">
-   <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.500000" steps="72282"/></proof>
+   <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.444783" steps="72282"/></proof>
    </goal>
    <goal name="wmpz_mul&#39;vc.591.3" expl="VC for wmpz_mul" proved="true">
    <proof prover="6" timelimit="5" memlimit="2000"><result status="valid" time="0.220000" steps="28853"/></proof>
@@ -5975,7 +5975,7 @@
   <proof prover="2"><result status="valid" time="0.160000" steps="21693"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.1031" expl="precondition" proved="true">
-  <proof prover="2"><result status="valid" time="0.170000" steps="20446"/></proof>
+  <proof prover="2"><result status="valid" time="0.044255" steps="20446"/></proof>
   </goal>
   <goal name="wmpz_mul&#39;vc.1032" expl="precondition" proved="true">
   <proof prover="2" timelimit="5" memlimit="2000"><result status="valid" time="0.180000" steps="22362"/></proof>
@@ -7074,7 +7074,7 @@
   <proof prover="5" timelimit="5" memlimit="2000"><result status="valid" time="0.330000" steps="808"/></proof>
   </goal>
   <goal name="wmpz_mul_ui&#39;vc.41" expl="precondition" proved="true">
-  <proof prover="2"><result status="valid" time="0.240000" steps="24452"/></proof>
+  <proof prover="2"><result status="valid" time="0.102180" steps="24452"/></proof>
   </goal>
   <goal name="wmpz_mul_ui&#39;vc.42" expl="precondition" proved="true">
   <proof prover="2"><result status="valid" time="0.070000" steps="17826"/></proof>

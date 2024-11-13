@@ -215,7 +215,7 @@
    <proof prover="5"><result status="valid" time="0.160000" steps="32588"/></proof>
    </goal>
    <goal name="wmpz_tdiv_qr&#39;vc.41.1" expl="postcondition" proved="true">
-   <proof prover="4"><result status="valid" time="3.330273"/></proof>
+   <proof prover="4"><result status="valid" time="2.656440"/></proof>
    </goal>
   </transf>
   </goal>
@@ -544,7 +544,7 @@
   <proof prover="5"><result status="valid" time="0.100000" steps="17887"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr&#39;vc.100" expl="assertion" proved="true">
-  <proof prover="1"><result status="valid" time="4.936065" steps="9171"/></proof>
+  <proof prover="1"><result status="valid" time="4.323687" steps="9171"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr&#39;vc.101" expl="precondition" proved="true">
   <proof prover="4"><result status="valid" time="0.030000"/></proof>
@@ -999,7 +999,7 @@
    <proof prover="1"><result status="valid" time="0.380000" steps="614"/></proof>
    </goal>
    <goal name="wmpz_tdiv_qr&#39;vc.163.2" expl="assertion" proved="true">
-   <proof prover="5"><result status="valid" time="1.857559" steps="120956"/></proof>
+   <proof prover="5"><result status="valid" time="1.542907" steps="120956"/></proof>
    </goal>
    <goal name="wmpz_tdiv_qr&#39;vc.163.3" expl="assertion" proved="true">
    <proof prover="3"><result status="valid" time="0.460000"/></proof>
@@ -1209,7 +1209,7 @@
   <proof prover="5"><result status="valid" time="0.240000" steps="34374"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr&#39;vc.201" expl="precondition" proved="true">
-  <proof prover="5"><result status="valid" time="0.250000" steps="30535"/></proof>
+  <proof prover="5"><result status="valid" time="0.123524" steps="30535"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr&#39;vc.202" expl="assertion" proved="true">
   <proof prover="1"><result status="valid" time="2.740000" steps="733"/></proof>
@@ -1351,7 +1351,7 @@
    <proof prover="5" timelimit="1" memlimit="1000"><result status="valid" time="0.200000" steps="33708"/></proof>
    </goal>
    <goal name="wmpz_tdiv_qr&#39;vc.220.1" expl="equality hypothesis" proved="true">
-   <proof prover="4"><result status="valid" time="2.634927"/></proof>
+   <proof prover="4"><result status="valid" time="2.071663"/></proof>
    </goal>
   </transf>
   </goal>
@@ -4329,7 +4329,7 @@
   <proof prover="4"><result status="valid" time="0.020000"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr_ui&#39;vc.59" expl="assertion" proved="true">
-  <proof prover="4"><result status="valid" time="1.486679"/></proof>
+  <proof prover="4"><result status="valid" time="1.189987"/></proof>
   </goal>
   <goal name="wmpz_tdiv_qr_ui&#39;vc.60" expl="precondition" proved="true">
   <proof prover="5"><result status="valid" time="0.090000" steps="16903"/></proof>

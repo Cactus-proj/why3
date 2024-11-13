@@ -1,6 +1,0 @@
-module ErrorMissingConstructor
-   type t = {
-     a : bool;
-     b : bool;
-   }
-end

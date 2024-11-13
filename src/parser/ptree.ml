@@ -432,9 +432,9 @@ type decl =
   | Dprop of Decl.prop_kind * ident * term
   (** Propositions: "lemma" or "goal" or "axiom" *)
   | Dlet of ident * ghost * Expr.rs_kind * expr
-  (** Global program variable or function *)
+  (** Global program variable *)
   | Drec of fundef list
-  (** set of program functions, defined mutually recursively *)
+  (** Program functions, mutually recursively defined *)
   | Dexn of ident * pty * Ity.mask
   (** Declaration of global exceptions *)
   | Dmeta of ident * metarg list

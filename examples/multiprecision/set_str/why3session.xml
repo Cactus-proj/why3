@@ -634,7 +634,7 @@
    <proof prover="2"><result status="valid" time="0.030000"/></proof>
    </goal>
    <goal name="wmpn_set_str_bits&#39;vc.81.6" expl="assertion" proved="true">
-   <proof prover="2"><result status="valid" time="0.445404"/></proof>
+   <proof prover="2"><result status="valid" time="0.144205"/></proof>
    </goal>
    <goal name="wmpn_set_str_bits&#39;vc.81.7" expl="VC for wmpn_set_str_bits" proved="true">
    <proof prover="4"><result status="valid" time="0.190000" steps="36369"/></proof>
@@ -879,7 +879,7 @@
    <proof prover="4"><result status="valid" time="0.120000" steps="31240"/></proof>
    </goal>
    <goal name="wmpn_set_str_other&#39;vc.19.1" expl="assertion" proved="true">
-   <proof prover="4"><result status="valid" time="0.660000" steps="83761"/></proof>
+   <proof prover="4"><result status="valid" time="0.493648" steps="83761"/></proof>
    </goal>
    <goal name="wmpn_set_str_other&#39;vc.19.2" expl="VC for wmpn_set_str_other" proved="true">
    <proof prover="4"><result status="valid" time="0.120000" steps="30407"/></proof>

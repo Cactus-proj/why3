@@ -11,7 +11,7 @@
 <path name=".."/><path name="dijkstra.mlw"/>
 <theory name="DijkstraShortestPath" proved="true">
  <goal name="relax&#39;vc" expl="VC for relax" proved="true">
- <proof prover="2"><result status="valid" time="0.050000" steps="11729"/></proof>
+ <proof prover="2"><result status="valid" time="0.050000" steps="13283"/></proof>
  </goal>
  <goal name="Length_nonneg" proved="true">
  <transf name="induction_pr" proved="true" >

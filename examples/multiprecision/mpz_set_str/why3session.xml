@@ -1215,7 +1215,7 @@
     <proof prover="4"><result status="valid" time="0.190000" steps="277"/></proof>
     </goal>
     <goal name="wmpz_set_str&#39;vc.212.6.1" expl="apply premises" proved="true">
-    <proof prover="0" memlimit="1000"><result status="valid" time="3.619247" steps="231789"/></proof>
+    <proof prover="0" memlimit="1000"><result status="valid" time="3.079192" steps="231789"/></proof>
     </goal>
     <goal name="wmpz_set_str&#39;vc.212.6.2" expl="apply premises" proved="true">
     <proof prover="4"><result status="valid" time="0.200000" steps="277"/></proof>

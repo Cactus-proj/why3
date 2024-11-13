@@ -301,7 +301,7 @@
   <goal name="wmpz_add&#39;vc.84" expl="postcondition" proved="true">
   <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz4">
    <goal name="wmpz_add&#39;vc.84.0" expl="apply premises" proved="true">
-   <proof prover="0"><result status="valid" time="0.923861" steps="73520"/></proof>
+   <proof prover="0"><result status="valid" time="0.729579" steps="73520"/></proof>
    </goal>
    <goal name="wmpz_add&#39;vc.84.1" expl="apply premises" proved="true">
    <proof prover="0"><result status="valid" time="0.150000" steps="12106"/></proof>
@@ -533,7 +533,7 @@
   <goal name="wmpz_add&#39;vc.128" expl="postcondition" proved="true">
   <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz2">
    <goal name="wmpz_add&#39;vc.128.0" expl="apply premises" proved="true">
-   <proof prover="0"><result status="valid" time="0.733129" steps="58525"/></proof>
+   <proof prover="0"><result status="valid" time="0.544922" steps="58525"/></proof>
    </goal>
    <goal name="wmpz_add&#39;vc.128.1" expl="apply premises" proved="true">
    <proof prover="0"><result status="valid" time="0.150000" steps="11907"/></proof>
@@ -1010,7 +1010,7 @@
   <proof prover="0"><result status="valid" time="0.130000" steps="11466"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.264" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="1.701695" steps="144991"/></proof>
+  <proof prover="0"><result status="valid" time="1.417248" steps="144991"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.265" expl="precondition" proved="true">
   <proof prover="4"><result status="valid" time="0.130000"/></proof>
@@ -1170,7 +1170,7 @@
   <goal name="wmpz_add&#39;vc.312" expl="postcondition" proved="true">
   <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz4">
    <goal name="wmpz_add&#39;vc.312.0" expl="apply premises" proved="true">
-   <proof prover="0"><result status="valid" time="1.062058" steps="80310"/></proof>
+   <proof prover="0"><result status="valid" time="0.835570" steps="80310"/></proof>
    </goal>
    <goal name="wmpz_add&#39;vc.312.1" expl="apply premises" proved="true">
    <proof prover="0"><result status="valid" time="0.180000" steps="12476"/></proof>
@@ -1178,7 +1178,7 @@
   </transf>
   </goal>
   <goal name="wmpz_add&#39;vc.313" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.798105" steps="63775"/></proof>
+  <proof prover="0"><result status="valid" time="0.608716" steps="63775"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.314" expl="postcondition" proved="true">
   <proof prover="0"><result status="valid" time="0.303861" steps="26167"/></proof>
@@ -1619,7 +1619,7 @@
   <goal name="wmpz_add&#39;vc.400" expl="postcondition" proved="true">
   <transf name="apply" proved="true" arg1="unchanged_transitive" arg2="with" arg3="mpz2">
    <goal name="wmpz_add&#39;vc.400.0" expl="apply premises" proved="true">
-   <proof prover="0"><result status="valid" time="0.874570" steps="67903"/></proof>
+   <proof prover="0"><result status="valid" time="0.680293" steps="67903"/></proof>
    </goal>
    <goal name="wmpz_add&#39;vc.400.1" expl="apply premises" proved="true">
    <proof prover="0"><result status="valid" time="0.150000" steps="12161"/></proof>
@@ -1778,7 +1778,7 @@
   <goal name="wmpz_add&#39;vc.427" expl="postcondition" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="wmpz_add&#39;vc.427.0" expl="postcondition" proved="true">
-   <proof prover="0"><result status="valid" time="0.625954" steps="54942"/></proof>
+   <proof prover="0"><result status="valid" time="0.461898" steps="54942"/></proof>
    </goal>
   </transf>
   </goal>
@@ -1822,7 +1822,7 @@
    <goal name="wmpz_add&#39;vc.434.0" expl="precondition" proved="true">
    <transf name="replace" proved="true" arg1="(abs (value_of u mpz))" arg2="(abs_value_of mpz u)">
     <goal name="wmpz_add&#39;vc.434.0.0" expl="precondition" proved="true">
-    <proof prover="0"><result status="valid" time="0.279730" steps="16785"/></proof>
+    <proof prover="0"><result status="valid" time="0.147818" steps="16785"/></proof>
     </goal>
     <goal name="wmpz_add&#39;vc.434.0.1" expl="equality hypothesis" proved="true">
     <proof prover="1"><result status="valid" time="0.340000"/></proof>
@@ -1933,7 +1933,7 @@
   <proof prover="5" timelimit="1" memlimit="1000"><result status="valid" time="0.130000" steps="259"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.458" expl="postcondition" proved="true">
-  <proof prover="0" timelimit="5" memlimit="2000"><result status="valid" time="2.639686" steps="176942"/></proof>
+  <proof prover="0" timelimit="5" memlimit="2000"><result status="valid" time="2.629999" steps="176942"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.459" expl="assertion" proved="true">
   <transf name="split_vc" proved="true" >
@@ -1970,7 +1970,7 @@
   <proof prover="5"><result status="valid" time="1.780000" steps="571"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.461" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.988869" steps="95111"/></proof>
+  <proof prover="0"><result status="valid" time="0.785241" steps="95111"/></proof>
   </goal>
   <goal name="wmpz_add&#39;vc.462" expl="postcondition" proved="true">
   <proof prover="1"><result status="valid" time="0.120000"/></proof>
@@ -2714,7 +2714,7 @@
   <proof prover="0" timelimit="5" memlimit="2000"><result status="valid" time="0.150000" steps="16080"/></proof>
   </goal>
   <goal name="wmpz_add_ui&#39;vc.103" expl="integer overflow" proved="true">
-  <proof prover="1"><result status="valid" time="8.964437"/></proof>
+  <proof prover="1"><result status="valid" time="7.566782"/></proof>
   </goal>
   <goal name="wmpz_add_ui&#39;vc.104" expl="assertion" proved="true">
   <proof prover="5"><result status="valid" time="2.980000" steps="936"/></proof>

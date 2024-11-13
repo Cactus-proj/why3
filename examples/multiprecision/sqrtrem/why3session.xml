@@ -827,7 +827,7 @@
   <proof prover="7"><result status="valid" time="0.358873" steps="39348"/></proof>
   </goal>
   <goal name="wmpn_dc_sqrtrem&#39;vc.24" expl="integer overflow" proved="true">
-  <proof prover="7"><result status="valid" time="0.336715" steps="22431"/></proof>
+  <proof prover="7"><result status="valid" time="0.199242" steps="22431"/></proof>
   </goal>
   <goal name="wmpn_dc_sqrtrem&#39;vc.25" expl="integer overflow" proved="true">
   <proof prover="7"><result status="valid" time="0.200863" steps="22585"/></proof>
@@ -1392,7 +1392,7 @@
    <proof prover="6"><result status="valid" time="0.080000" steps="23640"/></proof>
    </goal>
    <goal name="wmpn_dc_sqrtrem&#39;vc.113.1" expl="VC for wmpn_dc_sqrtrem" proved="true">
-   <proof prover="6"><result status="valid" time="0.420000" steps="43075"/></proof>
+   <proof prover="6"><result status="valid" time="0.260944" steps="43075"/></proof>
    </goal>
    <goal name="wmpn_dc_sqrtrem&#39;vc.113.2" expl="VC for wmpn_dc_sqrtrem" proved="true">
    <proof prover="6"><result status="valid" time="0.160000" steps="26609"/></proof>
@@ -2259,7 +2259,7 @@
     <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.680000" steps="63059"/></proof>
     </goal>
     <goal name="wmpn_dc_sqrtrem&#39;vc.217.3.1" expl="apply premises" proved="true">
-    <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.720962" steps="63059"/></proof>
+    <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.544899" steps="63059"/></proof>
     </goal>
    </transf>
    </goal>
@@ -2673,7 +2673,7 @@
   <goal name="wmpn_dc_sqrtrem&#39;vc.281" expl="postcondition" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="wmpn_dc_sqrtrem&#39;vc.281.0" expl="postcondition" proved="true">
-   <proof prover="6"><result status="valid" time="0.550000" steps="38036"/></proof>
+   <proof prover="6"><result status="valid" time="0.392281" steps="38036"/></proof>
    </goal>
   </transf>
   </goal>
@@ -3181,7 +3181,7 @@
   <proof prover="2"><result status="valid" time="1.159120"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.19" expl="precondition" proved="true">
-  <proof prover="6"><result status="valid" time="0.260000" steps="29377"/></proof>
+  <proof prover="6"><result status="valid" time="0.130320" steps="29377"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.20" expl="precondition" proved="true">
   <proof prover="2"><result status="valid" time="0.030000"/></proof>
@@ -3329,7 +3329,7 @@
   </transf>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.63" expl="precondition" proved="true">
-  <proof prover="6"><result status="valid" time="0.180000" steps="21760"/></proof>
+  <proof prover="6"><result status="valid" time="0.061608" steps="21760"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.64" expl="assertion" proved="true">
   <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.275542" steps="45807"/></proof>
@@ -3366,7 +3366,7 @@
   <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.170000" steps="24848"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.75" expl="postcondition" proved="true">
-  <proof prover="6"><result status="valid" time="0.230000" steps="25320"/></proof>
+  <proof prover="6"><result status="valid" time="0.104346" steps="25320"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.76" expl="postcondition" proved="true">
   <proof prover="4" memlimit="2000"><result status="valid" time="0.010000" steps="4246"/></proof>
@@ -3385,7 +3385,7 @@
   </transf>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.79" expl="integer overflow" proved="true">
-  <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.240000" steps="26079"/></proof>
+  <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.114911" steps="26079"/></proof>
   </goal>
   <goal name="wmpn_sqrtrem&#39;vc.80" expl="division by zero" proved="true">
   <proof prover="6" timelimit="1" memlimit="1000"><result status="valid" time="0.100000" steps="20350"/></proof>

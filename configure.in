@@ -41,6 +41,12 @@ AC_ARG_ENABLE(why3-lib,
     AS_HELP_STRING([--disable-why3-lib], [use an already installed Why3]),,
     enable_why3_lib=yes)
 
+# Zarith
+
+AC_ARG_ENABLE(zarith,
+    AS_HELP_STRING([--disable-zarith], [use Nums instead of Zarith for computations]),,
+    enable_zarith=check)
+
 # ocamlfind
 
 AC_ARG_ENABLE(ocamlfind,
@@ -162,13 +168,6 @@ AC_ARG_ENABLE(emacs-compilation,
 # default editor
 
 AC_ARG_VAR(EDITOR, [default editor])
-
-# Java look-up
-AC_ARG_ENABLE(java,
-    AS_HELP_STRING([--disable-java], [do not use java in bench]),
-    [enable_java=${enableval}],
-    [enable_java=yes])
-
 
 # either relocation or local, not both
 if test "$enable_relocation" = yes -a "$enable_local" = yes ; then
@@ -421,29 +420,76 @@ if test "$enable_emacs_compilation" = yes ; then
    fi
 fi
 
-# checking for Zarith
-DIR=
-found_zarith=yes
+# checking for Num
+# (ocamlfind cannot be trusted here, since the default installation path is $OCAMLLIB)
+found_num=no
 if test "$enable_ocamlfind" = yes; then
-   AC_MSG_CHECKING([for zarith using ocamlfind])
-   DIR=$($OCAMLFIND query zarith 2> /dev/null | tr -d '\r')
-   if test -n "$DIR"; then
-      AC_MSG_RESULT([yes])
-      BIGINTINCLUDE="-I $DIR"
-   else
+   AC_MSG_CHECKING([for num using ocamlfind])
+   DIR=$($OCAMLFIND query num 2> /dev/null | tr -d '\r')
+   if test -z "$DIR"; then
       AC_MSG_RESULT([no])
-      found_zarith=no
+      AC_MSG_ERROR([cannot find library Num using ocamlfind.])
    fi
+   AC_MSG_RESULT([yes])
+   NUMPKG=num
+   NUMINCLUDE="-I $DIR"
+   found_num=yes
+   AC_CHECK_FILE($DIR/nums.cma,,found_num=no)
+   AC_CHECK_FILE($DIR/num.cmi,,found_num=no)
+fi
+if test "$found_num" = no; then
+   DIR="$OCAMLLIB"
+   NUMINCLUDE=
+   found_num=yes
+   AC_CHECK_FILE($DIR/nums.cma,,found_num=no)
+   AC_CHECK_FILE($DIR/num.cmi,,found_num=no)
+fi
+if test "$found_num" = no; then
+   AC_MSG_ERROR([cannot find library Num.])
+fi
+
+# checking for Zarith
+if test "$enable_zarith" = no; then
+   reason_zarith=" (disabled by user)"
 else
-   BIGINTINCLUDE="-I +zarith"
-   DIR="$OCAMLLIB/zarith"
-   AC_CHECK_FILE($DIR/zarith.cma,,found_zarith=no)
+   DIR=
+   found_zarith=yes
+   if test "$enable_ocamlfind" = yes; then
+      AC_MSG_CHECKING([for zarith using ocamlfind])
+      DIR=$($OCAMLFIND query zarith 2> /dev/null | tr -d '\r')
+      if test -n "$DIR"; then
+         AC_MSG_RESULT([yes])
+         BIGINTINCLUDE="-I $DIR"
+      else
+         AC_MSG_RESULT([no])
+         found_zarith=no
+      fi
+   else
+      BIGINTINCLUDE="-I +zarith"
+      DIR="$OCAMLLIB/zarith"
+      AC_CHECK_FILE($DIR/zarith.cma,,found_zarith=no)
+   fi
+   if test -n "$DIR"; then
+      AC_CHECK_FILE($DIR/z.cmi,,found_zarith=no)
+   fi
+   if test "$found_zarith" = no; then
+      if test "$enable_zarith" = yes; then
+         AC_MSG_ERROR([cannot find library zarith.])
+      fi
+      AC_MSG_WARN([cannot find library zarith, using Nums instead.])
+      enable_zarith=no
+      reason_zarith=" (zarith not found)"
+   fi
 fi
-if test -n "$DIR"; then
-   AC_CHECK_FILE($DIR/z.cmi,,found_zarith=no)
-fi
-if test "$found_zarith" = no; then
-   AC_MSG_ERROR([cannot find library zarith.])
+
+if test "$enable_zarith" != no; then
+   BIGINTLIB=zarith
+   BIGINTPKG=zarith
+   enable_zarith=yes
+else
+   BIGINTLIB=nums
+   BIGINTPKG=num
+   BIGINTINCLUDE="$NUMINCLUDE"
 fi
 
 # checking for apron for bddinfer
@@ -800,7 +846,7 @@ elif test "$enable_ocamlfind" != yes; then
    reason_js_of_ocaml=" (ocamlfind not available)"
 else
    found_js_of_ocaml=yes
-   for p in js_of_ocaml js_of_ocaml-ppx zarith_stubs_js; do
+   for p in js_of_ocaml js_of_ocaml-ppx; do
       AC_MSG_CHECKING([for $p])
       DIR=$($OCAMLFIND query $p 2> /dev/null | tr -d '\r')
       if test -z "$DIR"; then
@@ -896,7 +942,7 @@ else
     fi
     if test "$enable_sexp" = yes; then
         SEXPLIBPPX="ppx_sexp_conv"
-        SEXPLIB="sexplib"
+        SEXPLIB="sexplib sexplib.num"
     fi
 fi
 
@@ -1119,15 +1165,6 @@ if test -z "$EDITOR"; then
    esac
 fi
 
-# Check presence of java and javac used by whyml2java bench
-if test "$enable_java" = yes; then
-   AC_CHECK_PROG(JAVAC,javac,javac,no)
-   AC_CHECK_PROG(JAVA,java,java,no)
-else
-   JAVAC=no
-   JAVA=no
-fi
-
 # substitutions to perform
 AC_SUBST(VERSION)
 
@@ -1170,11 +1207,15 @@ AC_SUBST(enable_sexp)
 AC_SUBST(SEXPLIB)
 AC_SUBST(SEXPLIBPPX)
 
+AC_SUBST(NUMINCLUDE)
 AC_SUBST(MLMPFR)
 AC_SUBST(enable_mpfr)
 AC_SUBST(old_mpfr)
 
+AC_SUBST(enable_zarith)
 AC_SUBST(BIGINTINCLUDE)
+AC_SUBST(BIGINTLIB)
+AC_SUBST(BIGINTPKG)
 
 AC_SUBST(enable_infer)
 AC_SUBST(enable_bddinfer)
@@ -1239,9 +1280,6 @@ AC_SUBST(WHY3INCLUDE)
 
 AC_SUBST(enable_relocation)
 
-AC_SUBST(JAVAC)
-AC_SUBST(JAVA)
-
 # Finally create the Makefile from Makefile.in
 AC_CONFIG_FILES(Makefile)
 AC_CONFIG_FILES(src/config.sh)
@@ -1250,8 +1288,6 @@ AC_CONFIG_FILES(.merlin)
 AC_CONFIG_FILES(src/jessie/Makefile)
 AC_CONFIG_FILES(src/jessie/.merlin)
 AC_CONFIG_FILES(lib/coq/version lib/pvs/version)
-AC_CONFIG_FILES(bench/java/Makefile)
-AC_CONFIG_FILES(doc/javaexamples/Makefile)
 AC_CONFIG_COMMANDS([chmod],
 chmod a-w Makefile src/jessie/Makefile;
 chmod a-w src/config.sh;
@@ -1286,6 +1322,7 @@ echo "Components"
 echo "    Why3 library            : $enable_why3_lib"
 echo "    GTK IDE                 : $enable_ide$reason_ide"
 echo "    Web IDE                 : $enable_web_ide$reason_web_ide"
+echo "    GMP arithmetic          : $enable_zarith$reason_zarith"
 echo "    Compressed sessions     : $enable_zip$reason_zip"
 echo "    Hypothesis selection    : $enable_hypothesis_selection$reason_hypothesis_selection"
 echo "    Stackify                : $enable_stackify$reason_stackify"

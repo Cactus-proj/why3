@@ -10,7 +10,7 @@
 (********************************************************************)
 
 open Mysexplib.Std_big_int [@@warning "-33"]
-open Big_int_Z
+open Big_int
 
 type t = big_int
 [@@deriving sexp]
