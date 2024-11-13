@@ -329,9 +329,8 @@ unfold mem.
 intuition.
 - apply (MapExt.extensionality _ s1). unfold MapExt.infix_eqeq.
   intro x.
-  destruct (H x).
-  destruct (s1 x); intuition.
-  destruct (s2 x); intuition.
+  generalize (H x); clear H; intro H.
+  destruct (s1 x); destruct (s2 x); intuition.
 - rewrite <- H.
   rewrite Bool.andb_true_iff.
   destruct (s2 x); intuition.
