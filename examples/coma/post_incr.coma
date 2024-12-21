@@ -15,3 +15,11 @@ let postIncrPro [@coma:extspec]
       (&r: int) [v: int = r] {} (return (p: int) {r = v + 1} {p = v})
 = [ &r <- r+1 ] return {v}
 
+let postIncrPP (&r: int) [v: int = r] (return (&r2 p: int) {r2 = v + 1} {p = v})
+= [ &r <- r+1 ] return &r {v}
+
+predicate pre_o (r: int)
+
+let client {} (o (&r: int) { pre_o r })
+= postIncrPP &r (fun (&rr r0:int) -> o &rr)
+  [ &r : int = 1 ]

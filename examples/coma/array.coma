@@ -1,0 +1,253 @@
+(*
+    Author: Paul Patault (LMF)
+*)
+
+module Array
+
+  use int.Int
+  use bool.Bool
+  use map.Map
+  use coma.Std
+
+  function any_l (a: 'a): 'b
+
+  type array 'a = {
+      elts : int -> 'a;
+    length : int
+  } invariant { 0 <= length }
+
+  function ([]) (a: array 'a) (i: int) : 'a = a.elts i
+
+  let get < 'a > (a: array 'a) (i: int) (o (r: 'a)) = o {a[i]}
+
+  let set < 'a > (a: array 'a) (i: int) (v: 'a)
+    (o (r: array 'a)
+      { r.length = a.length }
+      { r.elts = a.elts[i<-v] })
+  = any
+
+  let set_mut < 'a > (&a: array 'a) (i: int) (v: 'a)
+      { [@expl:index in array bounds] 0 <= i < a.length  }
+      [ old_a: array 'a = a ]
+      (o { a.elts = old_a.elts[i<-v] }
+         { a.length = old_a.length } )
+  = set < 'a > {a} {i} {v} (fun (r: array 'a) ->
+      [ &a <- r ] o)
+
+  let defensive_get < 'a > (a: array 'a) (i: int)
+    (o (result: 'a) { 0 <= i < a.length /\ result = a[i] })
+    (out_of_bounds  { i < 0 \/ i >= a.length })
+  = if {i < 0 || i >= a.length} out_of_bounds .
+    o {a[i]}
+
+  let defensive_set < 'a > (&a: array 'a) (i: int) (v: 'a)
+      [ old_a: array 'a = a ]
+      (o { 0 <= i < a.length }
+         { a.elts = Map.set old_a.elts i v })
+      (out_of_bounds  { i < 0 \/ i >= a.length } { a = old_a })
+  = if {i < 0 || i >= a.length} out_of_bounds .
+    set_mut < 'a > &a {i} {v} o
+
+  let test < 'a > (&a: array 'a) (b: bool) (v w: 'a) { a.length > 0 }
+         (ov {a.elts 1 = v})
+         (ow {a.elts 0 = w})
+  = if {b && a.length > 1}
+      (-> defensive_set < 'a > &a {1} {v} ov fail)
+      (-> set_mut       < 'a > &a {0} {w} ow)
+
+  let make < 'a > (n: int) (v: 'a) {n >= 0}
+       (o (result: array 'a)
+         { forall i:int. 0 <= i < n -> result[i] = v }
+         { result.length = n })
+  = any
+
+  let empty < 'a > (o (result: array 'a) { result.length = 0 }) = any
+
+  let copy < 'a > (a: array 'a) -- -{ length a >= 0 }-
+        (o (result: array 'a)
+          { result.length = a.length }
+          { forall i:int. 0 <= i < length result -> result[i] = a[i] })
+  = if {len = 0} (-> empty < 'a > o) .
+      make < 'a > {len} {a[0]} . (fun (bb: array 'a) -> [ &b <- bb ]
+      for {1} {len}
+      [ for (lo hi: int) {0 <= lo <= hi = len}
+            { forall k. 0 <= k < lo -> b[k] = a[k] }
+            { b.length = bb.length = len }
+        = if {lo = hi} (-> o {b}) .
+          set_mut < 'a > &b {lo} {a[lo]} (-> for {lo+1} {hi}) ])
+    [ &b:  array 'a = any_l ()
+    | len: int      = a.length ]
+
+  let swap < 'a > (&a: array 'a) (i j: int)
+       [ tmp: 'a = a[i]
+       | old_a: array 'a = a ]
+       {0 <= i < a.length}
+       {0 <= j < a.length}
+       (o {old_a[i] = a[j]}
+          {old_a[j] = a[i]}
+          {forall k. k <> i -> k <> j -> old_a[k] = a[k]})
+  = set_mut < 'a > &a {i} {a[j]} .
+    set_mut < 'a > &a {j} {tmp} o
+
+  let sub < 'a > (a: array 'a) (ofs len: int)
+        { 0 <= ofs /\ 0 <= len /\ ofs + len <= a.length }
+        (o (result: array 'a)
+          { length result = len }
+          { forall i:int. 0 <= i < len -> result[i] = a[ofs + i] })
+  = if {a.length = 0 || len = 0} (-> empty < 'a > o) .
+      make < 'a > {len} {a[0]} . (fun (bb: array 'a) -> [ &b <- bb ]
+      for {0} {len-1}
+      [ for (lo hi: int) {0 <= lo <= hi = len-1}
+            { forall k. 0 <= k < lo -> b[k] = a[ofs+k] }
+            { b.length = len }
+        = set_mut < 'a > &b {lo} {a[ofs+lo]} .
+          if {lo = hi} (o {b}) .
+          for {lo+1} {hi} ])
+    [ &b:  array 'a = any_l () ]
+
+  let fill < 'a > (&a: array 'a) (ofs len: int) (v: 'a)
+      { 0 <= ofs /\ 0 <= len /\ ofs + len <= length a }
+      [ old_a: array 'a = a ]
+      (o { forall i:int. (0 <= i < ofs \/ ofs + len <= i < length a) ->
+                          a[i] = old_a[i] }
+          { a.length = old_a.length }
+         { forall i:int. ofs <= i < ofs + len -> a[i] = v })
+  = if {len=0} o . for {0}
+    [ for (lo: int) {0 <= lo <= len-1}
+          { forall i:int. (0 <= i < ofs \/ ofs + len <= i < length a) ->
+                           a[i] = old_a[i] }
+          { forall i:int. ofs <= i < ofs + lo -> a[i] = v }
+          { a.length = old_a.length }
+      = set_mut < 'a > &a {ofs+lo} {v} .
+        if {lo = len-1} o .
+        for {lo+1} ]
+
+  let blit < 'a >
+      ( a1: array 'a) (ofs1: int)
+      (&a2: array 'a) (ofs2: int) (len: int)
+      { 0 <= ofs1 /\ 0 <= len /\ ofs1 + len <= length a1 }
+      { 0 <= ofs2 /\             ofs2 + len <= length a2 }
+      [ old_a2: array 'a = a2 ]
+      (o [a2]
+         { forall i:int. (0 <= i < ofs2 \/ ofs2 + len <= i < length a2) ->
+                         a2[i] = old_a2[i] }
+         { forall i:int. ofs2 <= i < ofs2 + len ->
+                         a2[i] = a1[ofs1 + i - ofs2] }
+          { a2.length = old_a2.length })
+  = if {len=0} o . for {0}
+    [ for (i: int) {0 <= i <= len-1}
+          { forall k. not (0 <= k < i) -> a2[ofs2 + k] = old_a2[ofs2 + k] }
+          { forall k. 0 <= k < i -> a2[ofs2 + k] = a1[ofs1 + k] }
+          { a2.length = old_a2.length }
+      = set_mut < 'a > &a2 {ofs2+i} {a1[ofs1+i]} .
+        { a2.length = old_a2.length }
+        if {i = len-1} o . for {i+1} ]
+
+  let append (a1 a2: array 'a) {}
+      (o (result: array 'a)
+            { length result = length a1 + length a2 }
+            { forall i. 0 <= i < length a1 -> result[i] = a1[i] }
+            { forall i. 0 <= i < length a2 -> result[length a1 + i] = a2[i] })
+  = if {length a1 = 0} (copy < 'a > {a2} o) .
+    make < 'a > {length a1 + length a2} {a1[0]} . fun (a': array 'a) ->
+    [ &a <- a' ]
+      blit < 'a > {a1} {0} &a {0} {length a1} .
+      blit < 'a > {a2} {0} &a {length a1} {length a2} .
+      o {a}
+    [ &a: array 'a = any_l () ]
+end
+
+module IntArrayPermut
+
+  use int.Int
+  use Array
+  use map.MapPermut as M
+  use map.MapEq
+
+  use map.MapExchange as M
+
+  predicate exchange (a1 a2: array int) (i j: int) =
+    a1.length = a2.length /\
+    M.exchange a1.elts a2.elts 0 a1.length i j
+
+  predicate permut (a1 a2: array int) (l u: int) =
+    a1.length = a2.length /\ 0 <= l <= a1.length /\ 0 <= u <= a1.length /\
+    M.permut a1.elts a2.elts l u
+
+  predicate permut_sub (a1 a2: array int) (l u: int) =
+    map_eq_sub a1.elts a2.elts 0 l /\
+    permut a1 a2 l u /\
+    map_eq_sub a1.elts a2.elts u (length a1)
+
+  predicate permut_all (a1 a2: array int) =
+    a1.length = a2.length /\ M.permut a1.elts a2.elts 0 a1.length
+
+  lemma exchange_permut_sub:
+    forall a1 a2: array int, i j l u: int.
+    exchange a1 a2 i j -> l <= i < u -> l <= j < u ->
+    0 <= l -> u <= length a1 -> permut_sub a1 a2 l u
+
+  lemma permut_sub_trans:
+    forall a1 a2 a3: array int, l u: int.
+    0 <= l -> u <= length a1 -> permut_sub a1 a2 l u ->
+    permut_sub a2 a3 l u -> permut_sub a1 a3 l u
+
+  lemma permut_sub_weakening:
+    forall a1 a2: array int, l1 u1 l2 u2: int.
+    permut_sub a1 a2 l1 u1 -> 0 <= l2 <= l1 -> u1 <= u2 <= length a1 ->
+    permut_sub a1 a2 l2 u2
+
+  lemma exchange_permut_all:
+    forall a1 a2: array int, i j: int.
+    exchange a1 a2 i j -> permut_all a1 a2
+
+end
+
+module IntArraySorted
+
+  use int.Int
+  use Array
+
+  predicate sorted_sub (a: array int) (l u : int) =
+    forall i1 i2 : int. l <= i1 <= i2 < u -> a[i1] <= a[i2]
+
+  predicate sorted (a: array int) =
+    forall i1 i2 : int. 0 <= i1 <= i2 < a.length -> a[i1] <= a[i2]
+    -- sorted_sub a 0 a.length
+
+end
+
+-- examples/fill.mlw
+-- examples/selection_sort.mlw
+
+module SelectionSort
+
+  use coma.Std
+  use Array
+
+  use int.Int
+  use IntArraySorted
+  use IntArrayPermut
+
+
+  let selection_sort (&a: array int) [ old_a: array int = a ]
+     {true}
+     (o { sorted a /\ permut_all old_a a })
+  = if {len = 0} o . for {0}
+    [ for (i: int) [hi: int = len-1] { 0 <= i <= hi }
+        { sorted_sub a 0 i /\ permut_all old_a a /\
+          forall k1 k2: int. 0 <= k1 < i <= k2 < a.length -> a[k1] <= a[k2] }
+      = if {i = hi} o .
+        [ &min <- i ] for2 {i+1}
+        [ for2 (j: int) {i+1 <= j <= hi}
+               { i <= min < j && forall k: int. i <= k < j -> a[min] <= a[k] }
+          = if {j = hi} o2 .
+            if {a[j] < a[min]} ([&min <- j] for2 {j+1}) (for2 {j+1})
+        | o2 [ here_a: array int = a ] =
+            if {min <> i}
+               (swap <int> &a {min} {i} ({ permut_all here_a a } for {i+1}))
+               (for {i+1}) ] ]
+    [ &min: int = 0
+    |  len: int = a.length ]
+
+end
