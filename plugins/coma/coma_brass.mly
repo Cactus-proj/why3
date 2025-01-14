@@ -43,20 +43,20 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RIGHTPAR_QUOTE (* )'spec *)
 %token <string> RIGHTPAR_USCORE (* )_spec *)
 
-%token  AND DO ELSE END
+%token  AND AS DO ELSE END
         FALSE FUN IF IN LET
         MODULE NOT OUT
-        REC THEN TRUE WHILE (*WITH*)
+        REC THEN TRY TRUE WHILE WITH
 
 %token  (*AMP*) AMPAMP (*AT*)
         BAR BARBAR
         COLON COMMA
         DOT
         EQUAL
-        (*LEFTARROW*) LEFTPAR
+        (*LEFTARROW*) LEFTBRC LEFTPAR
         MINUS
         (*QSIGN*)
-        RIGHTARROW RIGHTPAR
+        RIGHTARROW RIGHTBRC RIGHTPAR
         SEMICOLON
         UNDERSCORE
 
@@ -104,7 +104,7 @@ fun_defn:
   { () }
 
 fun_defn_single:
-| fun_prototype EQUAL expr_match
+| fun_prototype EQUAL expr_seq
   { () }
 
 fun_decl:
@@ -112,9 +112,9 @@ fun_decl:
   { () }
 
 fun_prototype:
-| attrs(lident_rich) proto_clause* COLON BAR? outcome
+| attrs(lident_rich_nq) proto_clause* COLON BAR? outcome
   { () }
-| attrs(lident_rich) proto_clause*
+| attrs(lident_rich_nq) proto_clause*
   { () }
 
 outcome:
@@ -122,13 +122,13 @@ outcome:
   { () }
 
 outcome_single:
-| UNDERSCORE /* pattern + spec */
+| proto_clause+
   { () }
 | OUT attrs(ident_nq) proto_clause*
   { () }
 
 proto_clause:
-| UNDERSCORE
+| pat_arg
   { () }
 
 let_defn:
@@ -136,19 +136,7 @@ let_defn:
   { () }
 
 let_defn_single:
-| outcome EQUAL expr_match
-  { () }
-
-expr_match:
-| expr_match COLON BAR? outcome
-  { () }
-| expr_match COLON BAR? separated_nonempty_list(BAR, match_single)
-  { () }
-| expr_seq
-  { () }
-
-match_single:
-| outcome RIGHTARROW expr_seq
+| outcome EQUAL expr_seq
   { () }
 
 expr_seq:
@@ -172,17 +160,19 @@ expr_tuple:
 expr_single:
 | RIGHTARROW expr_seq
   { () }
+| LEFTBRC expr_seq RIGHTBRC
+  { () }
 | IF expr_cond THEN expr_tuple ELSE expr_tuple
   { () }
 | IF expr_cond THEN expr_tuple %prec below_ELSE
   { () }
 | WHILE expr_cond DO expr_tuple
   { () }
-| OUT qualid expr_arg*
+| TRY expr_seq WITH LEFTBRC BAR? separated_list(BAR, expr_branch) RIGHTBRC
   { () }
-| expr_head
+| OUT ident expr_arg*
   { () }
-| expr_head expr_arg+
+| expr_head expr_arg*
   { () }
 | expr_single AMPAMP expr_single
   { () }
@@ -201,8 +191,12 @@ expr_single:
 | minus_numeral
   { () }
 
+expr_branch:
+| outcome RIGHTARROW expr_seq
+  { () }
+
 expr_cond:
-| expr_match
+| expr_seq
   { () }
 | let_defn
   { () }
@@ -216,7 +210,7 @@ expr_arg:
   { () }
 
 expr_head:
-| qualid
+| qualid_rich
   { () }
 | literal
   { () }
@@ -238,17 +232,101 @@ expr_dot:
   { () }
 
 expr_sub:
-| expr_block
+| expr_dot DOT lqualid
   { () }
 | uqualid DOT expr_block
   { () }
-| expr_dot DOT lqualid_rich
+| expr_block
   { () }
 
 expr_block:
-| LEFTPAR expr_match RIGHTPAR
+| LEFTPAR expr_seq COLON outcome RIGHTPAR
+  { () }
+| LEFTPAR expr_seq RIGHTPAR
   { () }
 | LEFTPAR RIGHTPAR
+  { () }
+| LEFTBRC expr_fields RIGHTBRC
+  { () }
+| LEFTBRC expr_single WITH expr_fields RIGHTBRC
+  { () }
+
+expr_fields:
+| expr_field SEMICOLON expr_fields
+  { () }
+| expr_field SEMICOLON?
+  { () }
+
+expr_field:
+| lqualid COLON expr_tuple
+  { () }
+
+pat_alt:
+| BAR? separated_nonempty_list(BAR, pat_line)
+  { () }
+
+pat_line:
+| pat_tuple pat_extra*
+  { () }
+
+pat_extra:
+| AS var_binder
+  { () }
+(* TODO: "when", "with", "requires", "ensures" *)
+
+pat_tuple:
+| pat_single COMMA pat_tuple
+  { () }
+| pat_single COMMA
+  { () }
+| pat_single (*%prec below_COMMA*)
+  { () }
+
+pat_single:
+| uqualid pat_arg+
+  { () }
+| pat_arg
+  { () }
+
+pat_arg:
+| UNDERSCORE
+  { () }
+| var_binder
+  { () }
+| uqualid
+  { () }
+| uqualid DOT pat_block
+  { () }
+| pat_block
+  { () }
+
+pat_block:
+| LEFTPAR pat_alt COLON data_type RIGHTPAR
+  { () }
+| LEFTPAR pat_alt RIGHTPAR
+  { () }
+| LEFTPAR RIGHTPAR
+  { () }
+| LEFTBRC pat_fields RIGHTBRC
+  { () }
+
+pat_fields:
+| pat_field SEMICOLON pat_fields
+  { () }
+| pat_field SEMICOLON?
+  { () }
+
+pat_field:
+| lqualid COLON pat_tuple
+  { () }
+
+var_binder:
+| attrs(lident_nq)
+  { () }
+(* TODO: ref, ghost, null? *)
+
+data_type:
+| UNDERSCORE  (* TODO *)
   { () }
 
 (* Literals *)
@@ -264,23 +342,29 @@ literal:
 
 (* Qualified idents *)
 
+(*
 qualid:
 | ident                   { Qident $1 }
 | uqualid DOT ident       { Qdot ($1, $3) }
+*)
 
-uqualid:
-| uident                  { Qident $1 }
-| uqualid DOT uident      { Qdot ($1, $3) }
+qualid_rich:
+| ident_rich              { Qident $1 }
+| uqualid DOT ident_rich  { Qdot ($1, $3) }
+
+(*
+lqualid_rich:
+| lident_rich             { Qident $1 }
+| uqualid DOT lident_rich { Qdot ($1, $3) }
+*)
 
 lqualid:
 | lident                  { Qident $1 }
 | uqualid DOT lident      { Qdot ($1, $3) }
 
-lqualid_rich:
-| lident                  { Qident $1 }
-| lident_op               { Qident $1 }
-| uqualid DOT lident      { Qdot ($1, $3) }
-| uqualid DOT lident_op   { Qdot ($1, $3) }
+uqualid:
+| uident                  { Qident $1 }
+| uqualid DOT uident      { Qdot ($1, $3) }
 
 (*
 tqualid:
@@ -294,42 +378,49 @@ squalid:
 
 (* Idents *)
 
-(*
-ident_attrs:  attrs(ident_nq)   { $1 }
-lident_attrs: attrs(lident_nq)  { $1 }
-uident_attrs: attrs(uident_nq)  { $1 }
-*)
-
 ident:
 | uident          { $1 }
 | lident          { $1 }
-| lident_op       { $1 }
 
-ident_nq:
-| uident_nq       { $1 }
-| lident_nq       { $1 }
-| lident_op_nq    { $1 }
+ident_rich:
+| uident          { $1 }
+| lident_rich     { $1 }
 
 lident_rich:
-| lident_nq       { $1 }
-| lident_op_nq    { $1 }
-
-uident:
-| UIDENT          { mk_id $1 $startpos $endpos }
-| CORE_UIDENT     { mk_id $1 $startpos $endpos }
-
-uident_nq:
-| UIDENT          { mk_id $1 $startpos $endpos }
-| CORE_UIDENT     { let loc = floc $startpos $endpos in
-                    Loc.errorm ~loc core_ident_error $1 }
+| lident          { $1 }
+| lident_op       { $1 }
 
 lident:
 | LIDENT          { mk_id $1 $startpos $endpos }
 | CORE_LIDENT     { mk_id $1 $startpos $endpos }
 
+uident:
+| UIDENT          { mk_id $1 $startpos $endpos }
+| CORE_UIDENT     { mk_id $1 $startpos $endpos }
+
+(* User-defined idents *)
+
+ident_nq:
+| uident_nq       { $1 }
+| lident_nq       { $1 }
+
+(*
+ident_rich_nq:
+| uident_nq       { $1 }
+| lident_rich_nq  { $1 }
+*)
+
+lident_rich_nq:
+| lident_nq       { $1 }
+| lident_op_nq    { $1 }
+
 lident_nq:
 | LIDENT          { mk_id $1 $startpos $endpos }
 | CORE_LIDENT     { let loc = floc $startpos $endpos in
+                    Loc.errorm ~loc core_ident_error $1 }
+uident_nq:
+| UIDENT          { mk_id $1 $startpos $endpos }
+| CORE_UIDENT     { let loc = floc $startpos $endpos in
                     Loc.errorm ~loc core_ident_error $1 }
 
 (* Symbolic operation names *)
