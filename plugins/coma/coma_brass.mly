@@ -43,10 +43,13 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RIGHTPAR_QUOTE (* )'spec *)
 %token <string> RIGHTPAR_USCORE (* )_spec *)
 
-%token  AND AS DO ELSE END
+%token  AND AS DO ELSE END ENSURES
         FALSE FUN IF IN LET
-        MODULE NOT OUT
-        REC THEN TRY TRUE WHILE WITH
+        MODULE NOT OR OUT
+        REC REQUIRES THEN TRY TRUE
+        WHEN WHILE WITH
+
+%token  FOO
 
 %token  (*AMP*) AMPAMP (*AT*)
         BAR BARBAR
@@ -67,6 +70,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 (*%nonassoc COLON*)
 %nonassoc below_COMMA
 %nonassoc COMMA
+%right RIGHTARROW
 %right BARBAR
 %right AMPAMP
 %nonassoc NOT
@@ -98,46 +102,20 @@ top_level_decl:
 | fun_decl { () }
 
 fun_defn:
-| FUN separated_nonempty_list(AND, fun_defn_single)
+| FUN separated_nonempty_list(AND, separated_pair(prototype, EQUAL, expr_seq))
   { () }
-| REC separated_nonempty_list(AND, fun_defn_single)
-  { () }
-
-fun_defn_single:
-| fun_prototype EQUAL expr_seq
+| REC separated_nonempty_list(AND, separated_pair(prototype, EQUAL, expr_seq))
   { () }
 
 fun_decl:
-| FUN fun_prototype
-  { () }
-
-fun_prototype:
-| attrs(lident_rich_nq) proto_clause* COLON BAR? outcome
-  { () }
-| attrs(lident_rich_nq) proto_clause*
-  { () }
-
-outcome:
-| separated_nonempty_list(BAR, outcome_single)
-  { () }
-
-outcome_single:
-| proto_clause+
-  { () }
-| OUT attrs(ident_nq) proto_clause*
-  { () }
-
-proto_clause:
-| pat_arg
+| FUN prototype
   { () }
 
 let_defn:
-| LET separated_nonempty_list(AND, let_defn_single)
+| LET separated_nonempty_list(AND, separated_pair(outcomes, EQUAL, expr_seq))
   { () }
 
-let_defn_single:
-| outcome EQUAL expr_seq
-  { () }
+(* Expressions *)
 
 expr_seq:
 | fun_defn IN expr_seq
@@ -162,17 +140,21 @@ expr_single:
   { () }
 | LEFTBRC expr_seq RIGHTBRC
   { () }
-| IF expr_cond THEN expr_tuple ELSE expr_tuple
+| LEFTBRC RIGHTBRC
   { () }
-| IF expr_cond THEN expr_tuple %prec below_ELSE
+| IF condition THEN expr_tuple ELSE expr_tuple
   { () }
-| WHILE expr_cond DO expr_tuple
+| IF condition THEN expr_tuple %prec below_ELSE
+  { () }
+| WHILE condition DO expr_tuple
   { () }
 | TRY expr_seq WITH LEFTBRC BAR? separated_list(BAR, expr_branch) RIGHTBRC
   { () }
 | OUT ident expr_arg*
   { () }
-| expr_head expr_arg*
+| expr_head expr_arg+
+  { () }
+| expr_head
   { () }
 | expr_single AMPAMP expr_single
   { () }
@@ -192,13 +174,7 @@ expr_single:
   { () }
 
 expr_branch:
-| outcome RIGHTARROW expr_seq
-  { () }
-
-expr_cond:
-| expr_seq
-  { () }
-| let_defn
+| outcomes RIGHTARROW expr_seq
   { () }
 
 expr_arg:
@@ -261,8 +237,76 @@ expr_field:
 | lqualid COLON expr_tuple
   { () }
 
-pat_alt:
-| BAR? separated_nonempty_list(BAR, pat_line)
+(* Conditions for "if", "while", "when" *)
+
+condition:
+| condition_and OR condition
+  { () }
+| condition_and
+  { () }
+
+condition_and:
+| condition_single AND condition_and
+  { () }
+| condition_single
+  { () }
+
+condition_single:
+| expr_seq
+  { () }
+| condition_single_no_expr
+  { () }
+
+condition_single_no_expr:
+| FOO outcomes EQUAL expr_seq (* FIXME *)
+  { () }
+| LEFTPAR condition_no_expr RIGHTPAR
+  { () }
+| LEFTBRC condition_no_expr RIGHTBRC
+  { () }
+
+condition_no_expr:
+| condition_and OR condition
+  { () }
+| condition_single AND condition_and
+  { () }
+| condition_single_no_expr
+  { () }
+
+(* Prototypes, outcomes, and patterns *)
+
+prototype:
+| attrs(lident_rich_nq) proto_param* proto_spec* COLON BAR? outcomes
+  { () }
+| attrs(lident_rich_nq) proto_param* proto_spec*
+  { () }
+
+proto_param:
+| pat_arg
+  { () }
+| LEFTPAR var_binder var_binder+ COLON data_type RIGHTPAR
+  { () }
+
+proto_spec:
+| WHEN condition
+  { () }
+| WITH separated_nonempty_list(AND, separated_pair(outcomes, EQUAL, expr_seq))
+  { () }
+| REQUIRES separated_nonempty_list(AND, expr_seq)
+  { () }
+| ENSURES separated_nonempty_list(AND, expr_seq)
+  { () }
+
+outcomes:
+| outcome BAR outcomes
+  { () }
+| outcome ioption(BAR)
+  { () }
+
+outcome:
+| pat_line
+  { () }
+| OUT attrs(ident_nq) proto_param* proto_spec*
   { () }
 
 pat_line:
@@ -272,14 +316,15 @@ pat_line:
 pat_extra:
 | AS var_binder
   { () }
-(* TODO: "when", "with", "requires", "ensures" *)
+| proto_spec
+  { () }
 
 pat_tuple:
 | pat_single COMMA pat_tuple
   { () }
 | pat_single COMMA
   { () }
-| pat_single (*%prec below_COMMA*)
+| pat_single
   { () }
 
 pat_single:
@@ -301,9 +346,9 @@ pat_arg:
   { () }
 
 pat_block:
-| LEFTPAR pat_alt COLON data_type RIGHTPAR
+| LEFTPAR separated_nonempty_list(BAR, pat_line) COLON data_type RIGHTPAR
   { () }
-| LEFTPAR pat_alt RIGHTPAR
+| LEFTPAR separated_nonempty_list(BAR, pat_line) RIGHTPAR
   { () }
 | LEFTPAR RIGHTPAR
   { () }
