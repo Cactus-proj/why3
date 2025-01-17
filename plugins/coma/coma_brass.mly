@@ -40,12 +40,12 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> STRING
 %token <string> ATTRIBUTE
 %token <Why3.Loc.position> POSITION
-%token <string> RIGHTPAR_QUOTE (* )'spec *)
-%token <string> RIGHTPAR_USCORE (* )_spec *)
+%token <string> RPAR_QUOTE (* )'spec *)
+%token <string> RPAR_USCORE (* )_spec *)
 
 %token  AND AS DO ELSE END ENSURES
         FALSE FUN IF IN LET
-        MODULE NOT OR OUT
+        MODULE NOT (*OR*) OUT
         REC REQUIRES THEN TRY TRUE
         WHEN WHILE WITH
 
@@ -56,10 +56,10 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         COLON COMMA
         DOT
         EQUAL
-        (*LEFTARROW*) LEFTBRC LEFTPAR
+        (*LARROW*) LCBR LPAR LRARROW
         MINUS
         (*QSIGN*)
-        RIGHTARROW RIGHTBRC RIGHTPAR
+        RARROW RCBR RDARROW RPAR
         SEMICOLON
         UNDERSCORE
 
@@ -70,17 +70,17 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 (*%nonassoc COLON*)
 %nonassoc below_COMMA
 %nonassoc COMMA
-%right RIGHTARROW
+%right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
 %nonassoc NOT
-%right EQUAL (* LTGT LT GT *) OP4
+%right (* EQUAL LTGT LT GT *) OP4
 %left OP3 MINUS
 %left OP2
 %left OP1
 %nonassoc above_infix
 %nonassoc INTEGER REAL (* stronger than MINUS *)
-(* %nonassoc LEFTSQ *)
+(* %nonassoc LSQB *)
 %nonassoc OP0
 
 %start <unit> top_level
@@ -136,25 +136,29 @@ expr_tuple:
   { () }
 
 expr_single:
-| RIGHTARROW expr_seq
+| FOO expr_seq
   { () }
-| LEFTBRC expr_seq RIGHTBRC
+| LCBR expr_seq RCBR
   { () }
-| LEFTBRC RIGHTBRC
+| LCBR RCBR
   { () }
-| IF condition THEN expr_tuple ELSE expr_tuple
+| IF conditions THEN expr_tuple ELSE expr_tuple
   { () }
-| IF condition THEN expr_tuple %prec below_ELSE
+| IF conditions THEN expr_tuple %prec below_ELSE
   { () }
-| WHILE condition DO expr_tuple
+| WHILE conditions DO expr_tuple
   { () }
-| TRY expr_seq WITH LEFTBRC BAR? separated_list(BAR, expr_branch) RIGHTBRC
+| TRY expr_seq WITH LCBR BAR? separated_list(BAR, expr_branch) RCBR
   { () }
 | OUT ident expr_arg*
   { () }
 | expr_head expr_arg+
   { () }
 | expr_head
+  { () }
+| expr_single LRARROW expr_single
+  { () }
+| expr_single RARROW expr_single
   { () }
 | expr_single AMPAMP expr_single
   { () }
@@ -174,15 +178,15 @@ expr_single:
   { () }
 
 expr_branch:
-| outcomes RIGHTARROW expr_seq
+| outcomes RDARROW expr_seq
   { () }
 
 expr_arg:
 | expr_head
   { () }
-| LEFTPAR fun_defn RIGHTPAR
+| LPAR fun_defn RPAR
   { () }
-| LEFTPAR let_defn RIGHTPAR
+| LPAR let_defn RPAR
   { () }
 
 expr_head:
@@ -216,15 +220,15 @@ expr_sub:
   { () }
 
 expr_block:
-| LEFTPAR expr_seq COLON outcome RIGHTPAR
+| LPAR expr_seq COLON BAR? outcomes RPAR
   { () }
-| LEFTPAR expr_seq RIGHTPAR
+| LPAR expr_seq RPAR
   { () }
-| LEFTPAR RIGHTPAR
+| LPAR RPAR
   { () }
-| LEFTBRC expr_fields RIGHTBRC
+| LCBR expr_fields RCBR
   { () }
-| LEFTBRC expr_single WITH expr_fields RIGHTBRC
+| LCBR expr_single WITH expr_fields RCBR
   { () }
 
 expr_fields:
@@ -239,38 +243,20 @@ expr_field:
 
 (* Conditions for "if", "while", "when" *)
 
-condition:
-| condition_and OR condition
-  { () }
-| condition_and
-  { () }
-
-condition_and:
-| condition_single AND condition_and
+conditions:
+| condition_single AND conditions
   { () }
 | condition_single
   { () }
 
 condition_single:
-| expr_seq
+| expr_tuple
   { () }
-| condition_single_no_expr
+| LET outcomes EQUAL expr_seq
   { () }
-
-condition_single_no_expr:
-| FOO outcomes EQUAL expr_seq (* FIXME *)
+| LCBR let_defn RCBR
   { () }
-| LEFTPAR condition_no_expr RIGHTPAR
-  { () }
-| LEFTBRC condition_no_expr RIGHTBRC
-  { () }
-
-condition_no_expr:
-| condition_and OR condition
-  { () }
-| condition_single AND condition_and
-  { () }
-| condition_single_no_expr
+| LPAR let_defn RPAR
   { () }
 
 (* Prototypes, outcomes, and patterns *)
@@ -284,11 +270,11 @@ prototype:
 proto_param:
 | pat_arg
   { () }
-| LEFTPAR var_binder var_binder+ COLON data_type RIGHTPAR
+| LPAR var_binder var_binder+ COLON data_type RPAR
   { () }
 
 proto_spec:
-| WHEN condition
+| WHEN conditions
   { () }
 | WITH separated_nonempty_list(AND, separated_pair(outcomes, EQUAL, expr_seq))
   { () }
@@ -298,12 +284,12 @@ proto_spec:
   { () }
 
 outcomes:
-| outcome BAR outcomes
+| outcome_single BAR outcomes
   { () }
-| outcome ioption(BAR)
+| outcome_single ioption(BAR)
   { () }
 
-outcome:
+outcome_single:
 | pat_line
   { () }
 | OUT attrs(ident_nq) proto_param* proto_spec*
@@ -346,13 +332,13 @@ pat_arg:
   { () }
 
 pat_block:
-| LEFTPAR separated_nonempty_list(BAR, pat_line) COLON data_type RIGHTPAR
+| LPAR separated_nonempty_list(BAR, pat_line) COLON data_type RPAR
   { () }
-| LEFTPAR separated_nonempty_list(BAR, pat_line) RIGHTPAR
+| LPAR separated_nonempty_list(BAR, pat_line) RPAR
   { () }
-| LEFTPAR RIGHTPAR
+| LPAR RPAR
   { () }
-| LEFTBRC pat_fields RIGHTBRC
+| LCBR pat_fields RCBR
   { () }
 
 pat_fields:
@@ -362,7 +348,7 @@ pat_fields:
   { () }
 
 pat_field:
-| lqualid COLON pat_tuple
+| lqualid EQUAL pat_tuple
   { () }
 
 var_binder:
@@ -471,34 +457,36 @@ uident_nq:
 (* Symbolic operation names *)
 
 lident_op:
-| LEFTPAR lident_op_str RIGHTPAR          { mk_id $2 $startpos $endpos }
-| LEFTPAR lident_op_str RIGHTPAR_USCORE   { mk_id ($2^$3) $startpos $endpos }
-| LEFTPAR lident_op_str RIGHTPAR_QUOTE    { mk_id ($2^$3) $startpos $endpos }
+| LPAR lident_op_str RPAR         { mk_id $2 $startpos $endpos }
+| LPAR lident_op_str RPAR_USCORE  { mk_id ($2^$3) $startpos $endpos }
+| LPAR lident_op_str RPAR_QUOTE   { mk_id ($2^$3) $startpos $endpos }
 
 lident_op_nq:
-| LEFTPAR lident_op_str RIGHTPAR          { mk_id $2 $startpos $endpos }
-| LEFTPAR lident_op_str RIGHTPAR_USCORE   { mk_id ($2^$3) $startpos $endpos }
-| LEFTPAR lident_op_str RIGHTPAR_QUOTE    { let loc = floc $startpos $endpos in
+| LPAR lident_op_str RPAR         { mk_id $2 $startpos $endpos }
+| LPAR lident_op_str RPAR_USCORE  { mk_id ($2^$3) $startpos $endpos }
+| LPAR lident_op_str RPAR_QUOTE   { let loc = floc $startpos $endpos in
                 Loc.errorm ~loc core_ident_error ("(" ^ $2 ^ ")" ^ $3) }
 
 lident_op_str:
-| op_symbol                         { Ident.op_infix $1 }
-| op_symbol UNDERSCORE              { Ident.op_prefix $1 }
-| MINUS     UNDERSCORE              { Ident.op_prefix "-" }
-| EQUAL                             { Ident.op_infix "=" }
-| MINUS                             { Ident.op_infix "-" }
-| OP0 UNDERSCORE?                   { Ident.op_prefix $1 }
+| op_symbol                     { Ident.op_infix $1 }
+| op_symbol UNDERSCORE          { Ident.op_prefix $1 }
+| MINUS     UNDERSCORE          { Ident.op_prefix "-" }
 (*
-| LEFTSQ rightsq                    { Ident.op_get $2 }
-| LEFTSQ rightsq LARROW             { Ident.op_set $2 }
-| LEFTSQ LARROW rightsq             { Ident.op_update $3 }
-| LEFTSQ DOTDOT rightsq             { Ident.op_cut $3 }
-| LEFTSQ UNDERSCORE DOTDOT rightsq  { Ident.op_rcut $4 }
-| LEFTSQ DOTDOT UNDERSCORE rightsq  { Ident.op_lcut $4 }
+| EQUAL                         { Ident.op_infix "=" }
+*)
+| MINUS                         { Ident.op_infix "-" }
+| OP0 UNDERSCORE?               { Ident.op_prefix $1 }
+(*
+| LSQB rsqb                     { Ident.op_get $2 }
+| LSQB rsqb LARROW              { Ident.op_set $2 }
+| LSQB LARROW rsqb              { Ident.op_update $3 }
+| LSQB DOTDOT rsqb              { Ident.op_cut $3 }
+| LSQB UNDERSCORE DOTDOT rsqb   { Ident.op_rcut $4 }
+| LSQB DOTDOT UNDERSCORE rsqb   { Ident.op_lcut $4 }
 
-rightsq:
-| RIGHTSQ         { "" }
-| RIGHTSQ_QUOTE   { $1 }
+rsqb:
+| RSQB        { "" }
+| RSQB_QUOTE  { $1 }
 *)
 
 op_symbol:  OP1 | OP2 | OP3 | OP4   { $1 }
@@ -518,7 +506,9 @@ prefix_op:
 
 %inline infix_op_4:
 | OP4       { mk_id (Ident.op_infix $1)   $startpos $endpos }
+(*
 | EQUAL     { mk_id (Ident.op_infix "=")  $startpos $endpos }
+*)
 
 (* Attributes and position markers *)
 
