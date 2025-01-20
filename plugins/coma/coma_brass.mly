@@ -49,14 +49,13 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         REC REQUIRES THEN TRY TRUE
         WHEN WHILE WITH
 
-%token  FOO
-
 %token  (*AMP*) AMPAMP (*AT*)
         BAR BARBAR
         COLON COMMA
         DOT
         EQUAL
-        (*LARROW*) LCBR LPAR LRARROW
+        GTGT
+        (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
         (*QSIGN*)
         RARROW RCBR RDARROW RPAR
@@ -74,7 +73,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right BARBAR
 %right AMPAMP
 %nonassoc NOT
-%right (* EQUAL LTGT LT GT *) OP4
+%left GTGT
+%left (* EQUAL LTGT LT GT *) OP4
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -122,39 +122,39 @@ expr_seq:
   { () }
 | let_defn IN expr_seq
   { () }
-| expr_tuple SEMICOLON expr_seq
+| expr_line SEMICOLON expr_seq
   { () }
-| expr_tuple %prec below_SEMI
+| expr_line %prec below_SEMI
   { () }
 
-expr_tuple:
-| expr_single COMMA expr_tuple
+expr_line:
+| expr_single COMMA expr_line
   { () }
 | expr_single COMMA
   { () }
 | expr_single %prec below_COMMA
   { () }
+(*
+| qualifier LCBR expr_seq RCBR
+  { () }
+| qualifier LCBR RCBR
+  { () }
+*)
 
 expr_single:
-| FOO expr_seq
+| IF conditions THEN expr_line ELSE expr_line
   { () }
-| LCBR expr_seq RCBR
+| IF conditions THEN expr_line %prec below_ELSE
   { () }
-| LCBR RCBR
-  { () }
-| IF conditions THEN expr_tuple ELSE expr_tuple
-  { () }
-| IF conditions THEN expr_tuple %prec below_ELSE
-  { () }
-| WHILE conditions DO expr_tuple
+| WHILE conditions DO expr_line
   { () }
 | TRY expr_seq WITH LCBR BAR? separated_list(BAR, expr_branch) RCBR
   { () }
-| OUT ident expr_arg*
+| OUT ident expr_args
   { () }
-| expr_head expr_arg+
+| expr_head expr_args
   { () }
-| expr_head
+| expr_right
   { () }
 | expr_single LRARROW expr_single
   { () }
@@ -165,6 +165,10 @@ expr_single:
 | expr_single BARBAR expr_single
   { () }
 | NOT expr_single
+  { () }
+| expr_single GTGT expr_single
+  { () }
+| expr_single GTGT NOT
   { () }
 | expr_single infix_op_4 expr_single
   { () }
@@ -181,12 +185,26 @@ expr_branch:
 | outcomes RDARROW expr_seq
   { () }
 
+expr_right:
+| prefix_op_0 expr_right
+  { () }
+| qualifier LTLT expr_seq
+  { () }
+
+expr_args:
+| expr_arg expr_args
+  { () }
+| expr_right
+  { () }
+| (* epsilon *)
+  { () }
+
 expr_arg:
 | expr_head
   { () }
-| LPAR fun_defn RPAR
+| qualifier LPAR fun_defn RPAR
   { () }
-| LPAR let_defn RPAR
+| qualifier LPAR let_defn RPAR
   { () }
 
 expr_head:
@@ -214,9 +232,7 @@ expr_dot:
 expr_sub:
 | expr_dot DOT lqualid
   { () }
-| uqualid DOT expr_block
-  { () }
-| expr_block
+| qualifier expr_block
   { () }
 
 expr_block:
@@ -230,6 +246,10 @@ expr_block:
   { () }
 | LCBR expr_single WITH expr_fields RCBR
   { () }
+| LCBR expr_seq RCBR
+  { () }
+| LCBR RCBR
+  { () }
 
 expr_fields:
 | expr_field SEMICOLON expr_fields
@@ -238,7 +258,7 @@ expr_fields:
   { () }
 
 expr_field:
-| lqualid COLON expr_tuple
+| lqualid EQUAL expr_line
   { () }
 
 (* Conditions for "if", "while", "when" *)
@@ -250,13 +270,13 @@ conditions:
   { () }
 
 condition_single:
-| expr_tuple
+| expr_line
   { () }
 | LET outcomes EQUAL expr_seq
   { () }
-| LCBR let_defn RCBR
+| qualifier LCBR let_defn RCBR
   { () }
-| LPAR let_defn RPAR
+| qualifier LPAR let_defn RPAR
   { () }
 
 (* Prototypes, outcomes, and patterns *)
@@ -326,9 +346,7 @@ pat_arg:
   { () }
 | uqualid
   { () }
-| uqualid DOT pat_block
-  { () }
-| pat_block
+| qualifier pat_block
   { () }
 
 pat_block:
@@ -406,6 +424,12 @@ squalid:
 | sident                  { Qident $1 }
 | squalid DOT sident      { Qdot ($1, $3) }
 *)
+
+%inline qualifier:
+| uqualid DOT
+  { () }
+| (* epsilon *)
+  { () }
 
 (* Idents *)
 
