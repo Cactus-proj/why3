@@ -28,7 +28,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %}
 
-%token <string> LIDENT CORE_LIDENT UIDENT CORE_UIDENT
+%token <string> LIDENT CORE_LIDENT QUOTE_LIDENT UIDENT CORE_UIDENT
 %token <string> OP0 OP1 OP2 OP3 OP4
 %token <Why3.Number.int_constant> INTEGER
 %token <Why3.Number.real_constant> REAL
@@ -44,7 +44,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         REC REQUIRES THEN TRY TRUE
         WHEN WHILE WITH
 
-%token  (*AMP*) AMPAMP (*AT*)
+%token  AMP AMPAMP AT
         BAR BARBAR
         COLON COMMA
         DOT
@@ -52,7 +52,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         GTGT
         (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
-        (*QSIGN*)
+        QSIGN
         RARROW RCBR RDARROW RPAR
         SEMICOLON
         UNDERSCORE
@@ -128,12 +128,6 @@ expr_line:
   { () }
 | expr_single %prec below_COMMA
   { () }
-(*
-| qualifier LCBR expr_seq RCBR
-  { () }
-| qualifier LCBR RCBR
-  { () }
-*)
 
 expr_single:
 | IF conditions THEN expr_line ELSE expr_line
@@ -189,6 +183,7 @@ expr_args:
 | (* epsilon *)
   { () }
 
+(* TODO/FIXME: named arguments, including OUT *)
 expr_arg:
 | expr_head
   { () }
@@ -226,7 +221,7 @@ expr_sub:
   { () }
 
 expr_block:
-| LPAR expr_single COLON data_type RPAR
+| LPAR expr_single COLON ty RPAR
   { () }
 | LPAR expr_seq AS BAR? outcomes RPAR
   { () }
@@ -278,7 +273,7 @@ prototype:
 proto_param:
 | pat_arg
   { () }
-| LPAR var_binder var_binder+ COLON data_type RPAR
+| LPAR var_binder var_binder+ COLON ty RPAR
   { () }
 
 proto_spec:
@@ -306,7 +301,7 @@ pat_line:
   { () }
 
 pat_extra:
-| AS var_binder COLON data_type
+| AS var_binder COLON ty
   { () }
 | AS var_binder
   { () }
@@ -314,15 +309,13 @@ pat_extra:
   { () }
 
 pat_tuple:
-| pat_single COMMA pat_tuple
-  { () }
-| pat_single COMMA
+| pat_single COMMA separated_list(COMMA, pat_single)
   { () }
 | pat_single
   { () }
 
 pat_single:
-| pat_app COLON data_type
+| pat_app COLON ty
   { () }
 | pat_app
   { () }
@@ -356,12 +349,49 @@ pat_fields:
   { () }
 
 var_binder:
-| attrs(lident_nq)
+| binder_flags attrs(lident_nq)
   { () }
-(* TODO: ref, ghost, null? *)
 
-data_type:
-| UNDERSCORE  (* TODO *)
+binder_flags:
+| AMP AT QSIGN | AMP QSIGN AT | QSIGN AMP AT
+| AT AMP QSIGN | AT QSIGN AMP | QSIGN AT AMP    { () }
+| AMP AT | AT AMP                               { () }
+| AMP QSIGN | QSIGN AMP                         { () }
+| AT QSIGN | QSIGN AT                           { () }
+| AMP                                           { () }
+| AT                                            { () }
+| QSIGN                                         { () }
+| (* epsilon *)                                 { () }
+
+
+(* Data types *)
+
+ty:
+| binder_flags ty_single
+  { () }
+
+ty_single:
+| ty_single RARROW ty_single
+  { () }
+| lqualid ty_arg+
+  { () }
+| ty_arg
+  { () }
+
+ty_arg:
+| lqualid
+  { () }
+| quote_lident
+  { () }
+| qualifier ty_block
+  { () }
+
+ty_block:
+| LPAR ty COMMA separated_list(COMMA, ty) RPAR
+  { () }
+| LPAR ty RPAR
+  { () }
+| LPAR RPAR
   { () }
 
 (* Literals *)
@@ -438,6 +468,9 @@ lident:
 uident:
 | UIDENT          { mk_id $1 $startpos $endpos }
 | CORE_UIDENT     { mk_id $1 $startpos $endpos }
+
+quote_lident:
+| QUOTE_LIDENT    { mk_id $1 $startpos $endpos }
 
 (* User-defined idents *)
 
