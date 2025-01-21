@@ -22,11 +22,6 @@ let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
     before a letter. You can only use ' followed by _ or a number."
 
-(*
-let colon_tail_error = format_of_string
-  "This ':'-expression must be put between parentheses."
-*)
-
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
   | _ -> raise exn)
@@ -53,7 +48,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         BAR BARBAR
         COLON COMMA
         DOT
-        EQUAL
+        EQDEF
         GTGT
         (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
@@ -64,9 +59,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token EOF
 
-%nonassoc (*below_BAR*) below_SEMI below_ELSE
-%nonassoc (*BAR*) DOT ELSE SEMICOLON
-(*%nonassoc COLON*)
+%nonassoc below_SEMI below_ELSE
+%nonassoc DOT ELSE SEMICOLON
 %nonassoc below_COMMA
 %nonassoc COMMA
 %right LRARROW RARROW
@@ -74,7 +68,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right AMPAMP
 %nonassoc NOT
 %left GTGT
-%left (* EQUAL LTGT LT GT *) OP4
+%left OP4 (* EQUAL LTGT LT GT *)
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -102,9 +96,9 @@ top_level_decl:
 | fun_decl { () }
 
 fun_defn:
-| FUN separated_nonempty_list(AND, separated_pair(prototype, EQUAL, expr_seq))
+| FUN pair_list(AND, prototype, EQDEF, expr_seq)
   { () }
-| REC separated_nonempty_list(AND, separated_pair(prototype, EQUAL, expr_seq))
+| REC pair_list(AND, prototype, EQDEF, expr_seq)
   { () }
 
 fun_decl:
@@ -112,7 +106,7 @@ fun_decl:
   { () }
 
 let_defn:
-| LET separated_nonempty_list(AND, separated_pair(outcomes, EQUAL, expr_seq))
+| LET pair_list(AND, outcomes, EQDEF, expr_seq)
   { () }
 
 (* Expressions *)
@@ -148,7 +142,7 @@ expr_single:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_seq WITH LCBR BAR? separated_list(BAR, expr_branch) RCBR
+| TRY expr_seq WITH LCBR BAR? pair_list(BAR, outcomes, RDARROW, expr_seq) RCBR
   { () }
 | OUT ident expr_args
   { () }
@@ -179,10 +173,6 @@ expr_single:
 | attr expr_single %prec above_infix
   { () }
 | minus_numeral
-  { () }
-
-expr_branch:
-| outcomes RDARROW expr_seq
   { () }
 
 expr_right:
@@ -236,29 +226,27 @@ expr_sub:
   { () }
 
 expr_block:
-| LPAR expr_seq COLON BAR? outcomes RPAR
+| LPAR expr_single COLON data_type RPAR
+  { () }
+| LPAR expr_seq AS BAR? outcomes RPAR
   { () }
 | LPAR expr_seq RPAR
   { () }
 | LPAR RPAR
   { () }
-| LCBR expr_fields RCBR
-  { () }
-| LCBR expr_single WITH expr_fields RCBR
+| LCBR expr_seq AS BAR? outcomes RCBR
   { () }
 | LCBR expr_seq RCBR
   { () }
 | LCBR RCBR
   { () }
+| LCBR expr_fields RCBR
+  { () }
+| LCBR expr_single WITH expr_fields RCBR
+  { () }
 
 expr_fields:
-| expr_field SEMICOLON expr_fields
-  { () }
-| expr_field SEMICOLON?
-  { () }
-
-expr_field:
-| lqualid EQUAL expr_line
+| pair_list_(SEMICOLON, lqualid, EQDEF, expr_line)
   { () }
 
 (* Conditions for "if", "while", "when" *)
@@ -272,7 +260,7 @@ conditions:
 condition_single:
 | expr_line
   { () }
-| LET outcomes EQUAL expr_seq
+| LET outcomes EQDEF expr_seq
   { () }
 | qualifier LCBR let_defn RCBR
   { () }
@@ -296,7 +284,7 @@ proto_param:
 proto_spec:
 | WHEN conditions
   { () }
-| WITH separated_nonempty_list(AND, separated_pair(outcomes, EQUAL, expr_seq))
+| WITH pair_list(AND, outcomes, EQDEF, expr_seq)
   { () }
 | REQUIRES separated_nonempty_list(AND, expr_seq)
   { () }
@@ -304,9 +292,7 @@ proto_spec:
   { () }
 
 outcomes:
-| outcome_single BAR outcomes
-  { () }
-| outcome_single ioption(BAR)
+| separated_nonempty_list(BAR, outcome_single)
   { () }
 
 outcome_single:
@@ -320,6 +306,8 @@ pat_line:
   { () }
 
 pat_extra:
+| AS var_binder COLON data_type
+  { () }
 | AS var_binder
   { () }
 | proto_spec
@@ -334,6 +322,12 @@ pat_tuple:
   { () }
 
 pat_single:
+| pat_app COLON data_type
+  { () }
+| pat_app
+  { () }
+
+pat_app:
 | uqualid pat_arg+
   { () }
 | pat_arg
@@ -350,8 +344,6 @@ pat_arg:
   { () }
 
 pat_block:
-| LPAR separated_nonempty_list(BAR, pat_line) COLON data_type RPAR
-  { () }
 | LPAR separated_nonempty_list(BAR, pat_line) RPAR
   { () }
 | LPAR RPAR
@@ -360,13 +352,7 @@ pat_block:
   { () }
 
 pat_fields:
-| pat_field SEMICOLON pat_fields
-  { () }
-| pat_field SEMICOLON?
-  { () }
-
-pat_field:
-| lqualid EQUAL pat_tuple
+| pair_list_(SEMICOLON, lqualid, COLON, pat_tuple)
   { () }
 
 var_binder:
@@ -495,9 +481,6 @@ lident_op_str:
 | op_symbol                     { Ident.op_infix $1 }
 | op_symbol UNDERSCORE          { Ident.op_prefix $1 }
 | MINUS     UNDERSCORE          { Ident.op_prefix "-" }
-(*
-| EQUAL                         { Ident.op_infix "=" }
-*)
 | MINUS                         { Ident.op_infix "-" }
 | OP0 UNDERSCORE?               { Ident.op_prefix $1 }
 (*
@@ -530,9 +513,6 @@ prefix_op:
 
 %inline infix_op_4:
 | OP4       { mk_id (Ident.op_infix $1)   $startpos $endpos }
-(*
-| EQUAL     { mk_id (Ident.op_infix "=")  $startpos $endpos }
-*)
 
 (* Attributes and position markers *)
 
@@ -541,3 +521,12 @@ attrs(X):   X attr* { add_attr $1 $2 }
 attr:
 | ATTRIBUTE { ATstr (Ident.create_attribute $1) }
 | POSITION  { ATpos $1 }
+
+(* Lists and options *)
+
+pair_list(A,L,E,R):
+| separated_nonempty_list(A,separated_pair(L,E,R))  { $1 }
+
+pair_list_(A,L,E,R):
+| L E R ioption(A)              { [$1, $3] }
+| L E R A pair_list_(A,L,E,R)   { ($1, $3) :: $5 }
