@@ -52,7 +52,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         GTGT
         (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
-        QSIGN
+        (*QSIGN*)
         RARROW RCBR RDARROW RPAR
         SEMICOLON
         UNDERSCORE
@@ -273,7 +273,7 @@ prototype:
 proto_param:
 | pat_arg
   { () }
-| LPAR var_binder var_binder+ COLON ty RPAR
+| LPAR pat_var pat_var+ COLON ty RPAR
   { () }
 
 proto_spec:
@@ -291,9 +291,9 @@ outcomes:
   { () }
 
 outcome_single:
-| pat_line
+| out_pat_line
   { () }
-| OUT attrs(ident_nq) proto_param* proto_spec*
+| OUT attrs(ident_nq) out_proto_param* proto_spec*
   { () }
 
 pat_line:
@@ -301,9 +301,9 @@ pat_line:
   { () }
 
 pat_extra:
-| AS var_binder COLON ty
+| AS pat_var COLON ty
   { () }
-| AS var_binder
+| AS pat_var
   { () }
 | proto_spec
   { () }
@@ -329,11 +329,15 @@ pat_app:
 pat_arg:
 | UNDERSCORE
   { () }
-| var_binder
+| pat_var
   { () }
 | uqualid
   { () }
 | qualifier pat_block
+  { () }
+
+pat_var:
+| binder_flags attrs(lident_nq)
   { () }
 
 pat_block:
@@ -348,30 +352,20 @@ pat_fields:
 | pair_list_(SEMICOLON, lqualid, COLON, pat_tuple)
   { () }
 
-var_binder:
-| binder_flags attrs(lident_nq)
+(* TODO: Patterns || Type annotations *)
+
+out_pat_line:
+| pat_line
   { () }
 
-binder_flags:
-| AMP AT QSIGN | AMP QSIGN AT | QSIGN AMP AT
-| AT AMP QSIGN | AT QSIGN AMP | QSIGN AT AMP    { () }
-| AMP AT | AT AMP                               { () }
-| AMP QSIGN | QSIGN AMP                         { () }
-| AT QSIGN | QSIGN AT                           { () }
-| AMP                                           { () }
-| AT                                            { () }
-| QSIGN                                         { () }
-| (* epsilon *)                                 { () }
+out_proto_param:
+| proto_param
+  { () }
 
-
-(* Data types *)
+(* Type annotations *)
 
 ty:
-| binder_flags ty_single
-  { () }
-
-ty_single:
-| ty_single RARROW ty_single
+| ty RARROW ty
   { () }
 | lqualid ty_arg+
   { () }
@@ -387,12 +381,35 @@ ty_arg:
   { () }
 
 ty_block:
-| LPAR ty COMMA separated_list(COMMA, ty) RPAR
+| LPAR ty_single COMMA separated_list(COMMA, ty_single) RPAR
   { () }
-| LPAR ty RPAR
+| LPAR ty_single RPAR
   { () }
 | LPAR RPAR
   { () }
+
+ty_single:
+| binder_flags ty
+  { () }
+
+binder_flags:
+| AMP AT | AT AMP   { () }
+| AMP               { () }
+| AT                { () }
+| (* epsilon *)     { () }
+
+(* TODO: with nullable
+binder_flags:
+| AMP AT QSIGN | AMP QSIGN AT | QSIGN AMP AT
+| AT AMP QSIGN | AT QSIGN AMP | QSIGN AT AMP    { () }
+| AMP AT | AT AMP                               { () }
+| AMP QSIGN | QSIGN AMP                         { () }
+| AT QSIGN | QSIGN AT                           { () }
+| AMP                                           { () }
+| AT                                            { () }
+| QSIGN                                         { () }
+| (* epsilon *)                                 { () }
+*)
 
 (* Literals *)
 
