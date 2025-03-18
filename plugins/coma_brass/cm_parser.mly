@@ -142,13 +142,7 @@ expr_line:
   { () }
 | expr_single %prec below_COMMA
   { () }
-| expr_ltt_seq
-  { () }
-
-expr_ltt_seq:
-| attr expr_ltt_seq
-  { () }
-| qualifier LTLT expr_seq
+| expr_ltt(expr_seq)
   { () }
 
 expr_single:
@@ -175,14 +169,6 @@ expr_single:
   { () }
 | NOT expr_right
   { () }
-| expr_single GTGT expr_right
-  { () }
-| expr_single GTGT NOT
-  { () }
-| expr_single GTGT prefix_op
-  { () }
-| expr_single GTGT prefix_op_0
-  { () }
 | expr_single infix_op_4 expr_right
   { () }
 | expr_single infix_op_123 expr_right
@@ -191,21 +177,31 @@ expr_single:
   { () }
 | prefix_op_0 expr_ltt_arg
   { () }
+| minus_numeral
+  { () }
 | attr expr_single %prec above_infix
   { () }
-| minus_numeral
+| expr_single GTGT attr* OUT ident expr_args
+  { () }
+| expr_single GTGT attr* expr_head expr_args
+  { () }
+| expr_single GTGT attr* NOT
+  { () }
+| expr_single GTGT attr* prefix_op
+  { () }
+| expr_single GTGT attr* prefix_op_0
   { () }
 
 %inline expr_right:
 | expr_single
   { () }
-| expr_ltt_line
+| expr_ltt(expr_line)
   { () }
 
-expr_ltt_line:
-| attr expr_ltt_line
+expr_ltt(E):
+| attr expr_ltt(E)
   { () }
-| qualifier LTLT expr_line
+| qualifier LTLT E
   { () }
 
 expr_args:
@@ -224,8 +220,6 @@ expr_ltt_arg:
 
 (* TODO/FIXME: named arguments, including OUT *)
 expr_arg:
-| attr expr_arg
-  { () }
 | expr_head
   { () }
 | qualifier LPAR fun_defn RPAR
