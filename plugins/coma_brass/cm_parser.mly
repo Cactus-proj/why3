@@ -48,7 +48,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         BAR BARBAR
         COLON COMMA
         DOT
-        EQDEF
+        EQDEF EQUAL
         GTGT
         (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
@@ -68,7 +68,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right AMPAMP
 %nonassoc NOT
 %left GTGT
-%left OP4 (* EQUAL LTGT LT GT *)
+%left OP4 EQUAL (* LTGT LT GT *)
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -96,7 +96,7 @@ top_level_decl:
 | fun_decl { () }
 
 fun_defn:
-| fun_rec defns(prototype)
+| fun_rec defns(prototype_eqdef)
   { () }
 
 %inline fun_rec:
@@ -108,13 +108,13 @@ fun_decl:
   { () }
 
 let_defn:
-| LET defns(outcomes)
+| LET defns(outcome_eqdef)
   { () }
 
 defns(X):
-| X EQDEF expr_seq_where
+| X expr_seq AND defns(X)
   { () }
-| X EQDEF expr_seq AND defns(X)
+| X expr_seq_where
   { () }
 
 (* Expressions *)
@@ -122,7 +122,7 @@ defns(X):
 expr_seq_where:
 | expr_seq
   { () }
-| expr_seq WHERE defns(prototype)
+| expr_seq WHERE defns(prototype_eqdef)
   { () }
 
 expr_seq:
@@ -153,7 +153,7 @@ expr_single:
 | WHILE conditions DO expr_line
   { () }
 | TRY expr_seq_where WITH
-  LCBR BAR? pair_list(BAR, outcomes, RDARROW, expr_seq_where) RCBR
+  LCBR BAR? pair_list(BAR, outcome, RDARROW, expr_seq_where) RCBR
   { () }
 | OUT ident expr_args
   { () }
@@ -258,13 +258,13 @@ expr_sub:
 expr_block:
 | LPAR expr_single COLON ty RPAR
   { () }
-| LPAR expr_seq_where AS BAR? outcomes RPAR
+| LPAR expr_seq_where AS BAR? outcome RPAR
   { () }
 | LPAR expr_seq_where RPAR
   { () }
 | LPAR RPAR
   { () }
-| LCBR expr_seq_where AS BAR? outcomes RCBR
+| LCBR expr_seq_where AS BAR? outcome RCBR
   { () }
 | LCBR expr_seq_where RCBR
   { () }
@@ -276,7 +276,7 @@ expr_block:
   { () }
 
 expr_fields:
-| pair_list(SEMICOLON, lqualid, EQDEF, expr_line)
+| pair_list(SEMICOLON, lqualid, COLON, expr_line)
   { () }
 
 (* Conditions for "if", "while", "when" *)
@@ -290,17 +290,25 @@ conditions:
 condition_single:
 | expr_line
   { () }
-| LET outcomes EQDEF expr_line
+| LET outcome_eqdef expr_seq
   { () }
 | qualifier LCBR let_defn RCBR
   { () }
 | qualifier LPAR let_defn RPAR
   { () }
 
-(* Prototypes, outcomes, and patterns *)
+(* Prototypes, outcome, and patterns *)
+
+prototype_eqdef:
+| attrs(lident_rich_nq) proto_param* proto_spec* COLON BAR? outcome_eqdef
+  { () }
+| attrs(lident_rich_nq) proto_param* proto_spec* EQDEF
+  { () }
+| attrs(lident_rich_nq) proto_param* EQUAL
+  { () }
 
 prototype:
-| attrs(lident_rich_nq) proto_param* proto_spec* COLON BAR? outcomes
+| attrs(lident_rich_nq) proto_param* proto_spec* COLON BAR? outcome
   { () }
 | attrs(lident_rich_nq) proto_param* proto_spec*
   { () }
@@ -314,33 +322,45 @@ proto_param:
 proto_spec:
 | WHEN conditions
   { () }
-| WITH defns(outcomes)
+| WITH defns(outcome_eqdef)
   { () }
 | REQUIRES separated_nonempty_list(AND, expr_seq)
   { () }
 | ENSURES separated_nonempty_list(AND, expr_seq)
   { () }
 
-outcomes:
-| separated_nonempty_list(BAR, outcome_single)
+outcome_eqdef:
+| outcome_single BAR outcome_eqdef
+  { () }
+| outcome_single EQDEF
+  { () }
+| OUT attrs(ident_nq) proto_param* EQUAL
+  { () }
+| pat_as EQUAL
+  { () }
+
+outcome:
+| outcome_single BAR outcome
+  { () }
+| outcome_single
   { () }
 
 outcome_single:
-| out_pat_line
+| OUT attrs(ident_nq) proto_param* proto_spec*
   { () }
-| OUT attrs(ident_nq) out_proto_param* proto_spec*
+| pat_line
   { () }
 
 pat_line:
-| pat_tuple pat_extra*
+| pat_as proto_spec*
   { () }
 
-pat_extra:
-| AS pat_var COLON ty
+pat_as:
+| pat_tuple AS pat_var COLON ty
   { () }
-| AS pat_var
+| pat_tuple AS pat_var
   { () }
-| proto_spec
+| pat_tuple
   { () }
 
 pat_tuple:
@@ -385,16 +405,6 @@ pat_block:
 
 pat_fields:
 | pair_list(SEMICOLON, lqualid, COLON, pat_tuple)
-  { () }
-
-(* TODO: Patterns || Type annotations *)
-
-out_pat_line:
-| pat_line
-  { () }
-
-out_proto_param:
-| proto_param
   { () }
 
 (* Type annotations *)
@@ -598,6 +608,7 @@ prefix_op:
 
 %inline infix_op_4:
 | OP4       { mk_id (Ident.op_infix $1)   $startpos $endpos }
+| EQUAL     { mk_id (Ident.op_infix "=")  $startpos $endpos }
 
 (* Attributes and position markers *)
 
