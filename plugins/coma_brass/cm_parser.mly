@@ -119,6 +119,14 @@ defns(X):
 
 (* Expressions *)
 
+expr_block:
+| expr_seq_where AS BAR? outcome
+  { () }
+| expr_seq_where
+  { () }
+| (* epsilon *)
+  { () }
+
 expr_seq_where:
 | expr_seq
   { () }
@@ -261,14 +269,6 @@ expr_sub:
 | qualifier LCBR expr WITH expr_fields RCBR
   { () }
 
-expr_block:
-| expr_seq_where AS BAR? outcome
-  { () }
-| expr_seq_where
-  { () }
-| (* epsilon *)
-  { () }
-
 expr_fields:
 | pair_list(lqualid, COLON, expr_line, SEMI)
   { () }
@@ -293,20 +293,22 @@ condition_single:
 
 (* Prototypes, outcome, and patterns *)
 
-prototype_eqdef:
-| attrs(lident_rich_nq) proto_param* proto_spec* proto_tail_eqdef
-  { () }
-| attrs(lident_rich_nq) proto_param* EQUAL
+prototype:
+| attrs(lident_rich_nq) proto_param* ty_cast? proto_spec* proto_tail?
   { () }
 
-prototype:
-| attrs(lident_rich_nq) proto_param* proto_spec* proto_tail
+prototype_eqdef:
+| attrs(lident_rich_nq) proto_param* ty_cast? proto_spec* proto_tail_eqdef
+  { () }
+| attrs(lident_rich_nq) proto_param* ty_cast EQUAL
+  { () }
+| attrs(lident_rich_nq) proto_param* EQUAL
   { () }
 
 proto_param:
 | pat_arg
   { () }
-| LPAR pat_var pat_var+ COLON ty RPAR
+| LPAR pat_var pat_var+ ty_cast RPAR
   { () }
 | LPAR pat_var EQDEF expr_seq_where RPAR
   { () }
@@ -325,53 +327,29 @@ proto_spec:
 | ENSURES separated_nonempty_list(AND, expr_seq)
   { () }
 
-proto_tail_eqdef:
-| COLON ty_line proto_spec* AS BAR? outcome_eqdef
-  { () }
-| COLON ty_line proto_spec* BAR outcome_eqdef
-  { () }
-| COLON ty_line proto_spec* EQDEF
-  { () }
-| COLON ty_line EQUAL
-  { () }
-| AS BAR? outcome_eqdef
-  { () }
-| BAR outcome_eqdef
-  { () }
-| EQDEF
-  { () }
-
 proto_tail:
-| COLON ty_line proto_spec* AS BAR? outcome
-  { () }
-| COLON ty_line proto_spec* BAR outcome
-  { () }
-| COLON ty_line proto_spec*
-  { () }
-| AS BAR? outcome
-  { () }
-| BAR outcome
-  { () }
-| (* epsilon *)
-  { () }
+| AS BAR? outcome         { $3 }
+| BAR outcome             { $2 }
+
+proto_tail_eqdef:
+| AS BAR? outcome_eqdef   { $3 }
+| BAR outcome_eqdef       { $2 }
+| EQDEF                   { () }
+
+outcome:
+| separated_nonempty_list(BAR, outcome_line)  { $1 }
 
 outcome_eqdef:
-| outcome_single BAR outcome_eqdef
+| outcome_line BAR outcome_eqdef
   { () }
-| outcome_single EQDEF
+| outcome_line EQDEF
   { () }
 | OUT attrs(ident_nq) proto_param* EQUAL
   { () }
 | pattern EQUAL
   { () }
 
-outcome:
-| outcome_single BAR outcome
-  { () }
-| outcome_single
-  { () }
-
-outcome_single:
+outcome_line:
 | OUT attrs(ident_nq) proto_param* proto_spec*
   { () }
 | pat_line
@@ -382,23 +360,11 @@ pat_line:
   { () }
 
 pattern:
-| pat_tuple pat_cast? pat_as?
-  { () }
-
-pat_cast:
-| COLON ty_line
+| comma_list(pat_single) ty_cast? pat_as?
   { () }
 
 pat_as:
-| AS pat_var pat_cast?
-  { () }
-
-pat_tuple:
-| pat_single COMMA pat_tuple
-  { () }
-| pat_single COMMA
-  { () }
-| pat_single
+| AS pat_var ty_cast?
   { () }
 
 pat_single:
@@ -428,17 +394,26 @@ pat_block:
   { () }
 | LCBR pat_fields RCBR
   { () }
-| LCBR ty_line RCBR
+| LCBR ty RCBR
   { () }
 
 pat_fields:
-| pair_list(lqualid, COLON, pat_tuple, SEMI)
+| pair_list(lqualid, COLON, pattern, SEMI)
   { () }
 
 (* Type annotations *)
 
+ty_cast:
+| COLON ty                { $1 }
+
 ty:
-| ty RARROW ty
+| comma_list(ty_single)   { $1 }
+
+ty_single:
+| binder_flags ty_uni     { () }
+
+ty_uni:
+| ty_uni RARROW ty_uni
   { () }
 | lqualid ty_arg+
   { () }
@@ -450,21 +425,9 @@ ty_arg:
   { () }
 | quote_lident
   { () }
-| qualifier LPAR ty_line RPAR
+| qualifier LPAR ty RPAR
   { () }
 | qualifier LPAR RPAR
-  { () }
-
-ty_line:
-| ty_single COMMA ty_line
-  { () }
-| ty_single COMMA
-  { () }
-| ty_single
-  { () }
-
-ty_single:
-| binder_flags ty
   { () }
 
 %inline binder_flags:
@@ -534,10 +497,8 @@ squalid:
 *)
 
 %inline qualifier:
-| uqualid DOT
-  { () }
-| (* epsilon *)
-  { () }
+| uqualid DOT             { () }
+| (* epsilon *)           { () }
 
 (* Idents *)
 
@@ -649,6 +610,10 @@ attr:
 | POSITION  { ATpos $1 }
 
 (* Lists and options *)
+
+comma_list(X):
+| X ioption(COMMA)            { [$1] }
+| X COMMA comma_list(X)       { ($1) :: $3 }
 
 pair_list(L,E,R,A):
 | L E R ioption(A)            { [$1, $3] }
