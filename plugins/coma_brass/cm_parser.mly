@@ -53,7 +53,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         (*LARROW*) LCBR LPAR LRARROW LTLT
         MINUS
         (*QSIGN*)
-        RARROW RCBR RDARROW RPAR
+        RARROW RCBR RDARROW RET RPAR
         SEMI
         UNDERSCORE
 
@@ -61,8 +61,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
-%nonassoc below_COMMA
-%nonassoc COMMA
+%nonassoc below_COMMA below_COLON
+%nonassoc COMMA COLON
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -119,18 +119,10 @@ defns(X):
 
 (* Expressions *)
 
-expr_block:
-| expr_seq_where AS BAR? outcome
-  { () }
-| expr_seq_where
-  { () }
-| (* epsilon *)
-  { () }
-
 expr_seq_where:
 | expr_seq
   { () }
-| expr_seq SEMI? WHERE defns(prototype_eqdef)
+| expr_seq WHERE defns(prototype_eqdef)
   { () }
 
 expr_seq:
@@ -172,8 +164,7 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_seq_where WITH
-  LCBR BAR? pair_list(outcome, RDARROW, expr_seq_where, BAR) RCBR
+| TRY expr_seq_where WITH LCBR BAR? expr_branches RCBR
   { () }
 | OUT ident expr_args
   { () }
@@ -212,6 +203,10 @@ expr:
 | expr GTGT attr* prefix_op_0
   { () }
 
+expr_branches:
+| pair_list(outcome, RDARROW, expr_seq_where, BAR)
+  { () }
+
 expr_args:
 | expr_arg expr_args
   { () }
@@ -236,7 +231,11 @@ expr_arg:
   { () }
 
 expr_head:
-| qualid_rich
+| qualid(uident)
+  { () }
+| qualid(lident) %prec below_COLON
+  { () }
+| qualid(lident_op)
   { () }
 | literal
   { () }
@@ -250,7 +249,7 @@ expr_head:
   { () }
 
 expr_dot:
-| lqualid
+| qualid(lident)
   { () }
 | prefix_op_0 expr_dot
   { () }
@@ -258,9 +257,7 @@ expr_dot:
   { () }
 
 expr_sub:
-| expr_dot DOT lqualid
-  { () }
-| qualifier LPAR expr COLON ty RPAR
+| expr_dot DOT qualid(lident)
   { () }
 | qualifier LPAR expr_block RPAR
   { () }
@@ -270,7 +267,25 @@ expr_sub:
   { () }
 
 expr_fields:
-| pair_list(lqualid, COLON, expr_line, SEMI)
+| pair_list(qualid(lident), COLON, expr_line, SEMI)
+  { () }
+
+expr_block:
+| expr_seq_where proto_cast proto_spec* proto_tail?
+  RDARROW expr_seq_where BAR expr_branches
+  { () }
+| expr_seq_where proto_cast proto_spec* proto_tail?
+  RDARROW expr_seq_where
+  { () }
+| expr_seq_where proto_cast proto_spec* proto_tail?
+  { () }
+| expr_seq_where RET expr_branches
+  { () }
+| expr_seq_where RET outcome
+  { () }
+| expr_seq_where
+  { () }
+| (* epsilon *)
   { () }
 
 (* Conditions for "if", "while", "when" *)
@@ -294,13 +309,13 @@ condition_single:
 (* Prototypes, outcome, and patterns *)
 
 prototype:
-| attrs(lident_rich_nq) proto_param* ty_cast? proto_spec* proto_tail?
+| attrs(lident_rich_nq) proto_param* proto_cast? proto_spec* proto_tail?
   { () }
 
 prototype_eqdef:
-| attrs(lident_rich_nq) proto_param* ty_cast? proto_spec* proto_tail_eqdef
+| attrs(lident_rich_nq) proto_param* proto_cast? proto_spec* proto_tail_eqdef
   { () }
-| attrs(lident_rich_nq) proto_param* ty_cast EQUAL
+| attrs(lident_rich_nq) proto_param* proto_cast EQUAL
   { () }
 | attrs(lident_rich_nq) proto_param* EQUAL
   { () }
@@ -308,13 +323,25 @@ prototype_eqdef:
 proto_param:
 | pat_arg
   { () }
-| LPAR pat_var pat_var+ ty_cast RPAR
+| LPAR proto_var proto_var+ ty_cast_long RPAR
   { () }
-| LPAR pat_var EQDEF expr_seq_where RPAR
+| LPAR proto_var EQDEF expr_seq_where RPAR
   { () }
-| LPAR pat_var EQUAL expr_seq_where RPAR
+| LPAR proto_var EQUAL expr_seq_where RPAR
   { () }
 | LPAR FUN prototype RPAR
+  { () }
+
+proto_cast:
+| ty_cast_long
+  { () }
+| COLON pair_list(proto_var, COLON, ty_uni, COMMA)
+  { () }
+
+proto_var:
+| pat_var
+  { () }
+| binder_flags UNDERSCORE
   { () }
 
 proto_spec:
@@ -328,13 +355,13 @@ proto_spec:
   { () }
 
 proto_tail:
-| AS BAR? outcome         { $3 }
-| BAR outcome             { $2 }
+| RET outcome         { () }
+| BAR outcome         { () }
 
 proto_tail_eqdef:
-| AS BAR? outcome_eqdef   { $3 }
-| BAR outcome_eqdef       { $2 }
-| EQDEF                   { () }
+| RET outcome_eqdef   { () }
+| BAR outcome_eqdef   { () }
+| EQDEF               { () }
 
 outcome:
 | separated_nonempty_list(BAR, outcome_line)  { $1 }
@@ -360,17 +387,17 @@ pat_line:
   { () }
 
 pattern:
-| comma_list(pat_single) ty_cast? pat_as?
+| comma_list(pat_single) pat_as?
   { () }
 
 pat_as:
-| AS pat_var ty_cast?
+| AS pat_var ty_cast_long?
   { () }
 
 pat_single:
-| uqualid pat_arg+
+| qualid(uident) pat_arg+ ty_cast_short?
   { () }
-| pat_arg
+| pat_arg ty_cast_short?
   { () }
 
 pat_arg:
@@ -378,7 +405,7 @@ pat_arg:
   { () }
 | pat_var
   { () }
-| uqualid
+| qualid(uident)
   { () }
 | qualifier pat_block
   { () }
@@ -398,13 +425,16 @@ pat_block:
   { () }
 
 pat_fields:
-| pair_list(lqualid, COLON, pattern, SEMI)
+| pair_list(qualid(lident), COLON, pattern, SEMI)
   { () }
 
 (* Type annotations *)
 
-ty_cast:
+ty_cast_long:
 | COLON ty                { $1 }
+
+ty_cast_short:
+| COLON ty_uni            { $1 }
 
 ty:
 | comma_list(ty_single)   { $1 }
@@ -415,13 +445,13 @@ ty_single:
 ty_uni:
 | ty_uni RARROW ty_uni
   { () }
-| lqualid ty_arg+
+| qualid(lident) ty_arg+
   { () }
 | ty_arg
   { () }
 
 ty_arg:
-| lqualid
+| qualid(lident)
   { () }
 | quote_lident
   { () }
@@ -462,42 +492,12 @@ literal:
 
 (* Qualified idents *)
 
-(*
-qualid:
-| ident                   { Qident $1 }
-| uqualid DOT ident       { Qdot ($1, $3) }
-*)
-
-qualid_rich:
-| ident_rich              { Qident $1 }
-| uqualid DOT ident_rich  { Qdot ($1, $3) }
-
-(*
-lqualid_rich:
-| lident_rich             { Qident $1 }
-| uqualid DOT lident_rich { Qdot ($1, $3) }
-*)
-
-lqualid:
-| lident                  { Qident $1 }
-| uqualid DOT lident      { Qdot ($1, $3) }
-
-uqualid:
-| uident                  { Qident $1 }
-| uqualid DOT uident      { Qdot ($1, $3) }
-
-(*
-tqualid:
-| uident                  { Qident $1 }
-| squalid DOT uident      { Qdot ($1, $3) }
-
-squalid:
-| sident                  { Qident $1 }
-| squalid DOT sident      { Qdot ($1, $3) }
-*)
+qualid(I):
+| I                       { Qident $1 }
+| qualid(uident) DOT I    { Qdot ($1, $3) }
 
 %inline qualifier:
-| uqualid DOT             { () }
+| qualid(uident) DOT      { () }
 | (* epsilon *)           { () }
 
 (* Idents *)
@@ -506,21 +506,13 @@ ident:
 | uident          { $1 }
 | lident          { $1 }
 
-ident_rich:
-| uident          { $1 }
-| lident_rich     { $1 }
-
-lident_rich:
-| lident          { $1 }
-| lident_op       { $1 }
+uident:
+| UIDENT          { mk_id $1 $startpos $endpos }
+| CORE_UIDENT     { mk_id $1 $startpos $endpos }
 
 lident:
 | LIDENT          { mk_id $1 $startpos $endpos }
 | CORE_LIDENT     { mk_id $1 $startpos $endpos }
-
-uident:
-| UIDENT          { mk_id $1 $startpos $endpos }
-| CORE_UIDENT     { mk_id $1 $startpos $endpos }
 
 quote_lident:
 | QUOTE_LIDENT    { mk_id $1 $startpos $endpos }
