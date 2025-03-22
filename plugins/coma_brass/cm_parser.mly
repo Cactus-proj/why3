@@ -323,7 +323,7 @@ prototype_eqdef:
 proto_param:
 | pat_arg
   { () }
-| LPAR proto_var proto_var+ ty_cast_long RPAR
+| LPAR proto_var proto_var+ COLON ty RPAR
   { () }
 | LPAR proto_var EQDEF expr_seq_where RPAR
   { () }
@@ -333,15 +333,13 @@ proto_param:
   { () }
 
 proto_cast:
-| ty_cast_long
+| COLON ty_tuple
   { () }
-| COLON pair_list(proto_var, COLON, ty_uni, COMMA)
+| COLON pair_list(proto_var, COLON, ty, COMMA)
   { () }
 
 proto_var:
-| pat_var
-  { () }
-| binder_flags UNDERSCORE
+| binder_flags pat_var
   { () }
 
 proto_spec:
@@ -373,7 +371,7 @@ outcome_eqdef:
   { () }
 | OUT attrs(ident_nq) proto_param* EQUAL
   { () }
-| pattern EQUAL
+| pat_tuple EQUAL
   { () }
 
 outcome_line:
@@ -383,26 +381,30 @@ outcome_line:
   { () }
 
 pat_line:
-| pattern proto_spec*
+| pat_tuple proto_spec*
+  { () }
+
+pat_tuple:
+| comma_list(pattern) AS proto_var ty_cast
+  { () }
+| comma_list(pattern)
   { () }
 
 pattern:
-| comma_list(pat_single) pat_as?
+| binder_flags pat_app ty_cast
   { () }
 
-pat_as:
-| AS pat_var ty_cast_long?
+pat_app:
+| qualid(uident) pat_arg+
   { () }
-
-pat_single:
-| qualid(uident) pat_arg+ ty_cast_short?
-  { () }
-| pat_arg ty_cast_short?
+| pat_head
   { () }
 
 pat_arg:
-| UNDERSCORE
+| binder_flags pat_head
   { () }
+
+pat_head:
 | pat_var
   { () }
 | qualid(uident)
@@ -411,39 +413,29 @@ pat_arg:
   { () }
 
 pat_var:
-| binder_flags attrs(lident_nq)
+| attrs(lident_nq)
+  { () }
+| UNDERSCORE
   { () }
 
 pat_block:
-| LPAR separated_nonempty_list(BAR, pat_line) RPAR
+| LPAR separated_list(BAR, pat_line) RPAR
   { () }
-| LPAR RPAR
+| LCBR pair_list(qualid(lident), COLON, pat_tuple, SEMI) RCBR
   { () }
-| LCBR pat_fields RCBR
-  { () }
-| LCBR ty RCBR
-  { () }
-
-pat_fields:
-| pair_list(qualid(lident), COLON, pattern, SEMI)
+| LCBR ty_tuple RCBR
   { () }
 
 (* Type annotations *)
 
-ty_cast_long:
-| COLON ty                { $1 }
-
-ty_cast_short:
-| COLON ty_uni            { $1 }
+ty_cast:
+| COLON ty
+  { () }
+| (* epsilon *)
+  { () }
 
 ty:
-| comma_list(ty_single)   { $1 }
-
-ty_single:
-| binder_flags ty_uni     { () }
-
-ty_uni:
-| ty_uni RARROW ty_uni
+| ty RARROW ty
   { () }
 | qualid(lident) ty_arg+
   { () }
@@ -455,9 +447,17 @@ ty_arg:
   { () }
 | quote_lident
   { () }
-| qualifier LPAR ty RPAR
+| qualifier LPAR ty_tuple RPAR
   { () }
 | qualifier LPAR RPAR
+  { () }
+
+ty_tuple:
+| comma_list(ty_single)
+  { () }
+
+ty_single:
+| binder_flags ty
   { () }
 
 %inline binder_flags:
