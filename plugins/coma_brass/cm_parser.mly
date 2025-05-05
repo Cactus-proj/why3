@@ -41,7 +41,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token  AND AS DO ELSE END ENSURES
         FALSE FUN IF IN LET
         MODULE NOT (*OR*) OUT
-        REC REQUIRES THEN TRY TRUE
+        REC REQUIRES RETURN
+        THEN TRY TRUE
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
@@ -168,6 +169,8 @@ expr:
   { () }
 | OUT ident expr_args
   { () }
+| RETURN expr_args
+  { () }
 | expr_head expr_args
   { () }
 | expr LRARROW expr_or(LTLT, expr_line, none)
@@ -225,9 +228,7 @@ expr_ltt_arg:
 expr_arg:
 | expr_head
   { () }
-| qualifier LPAR fun_defn RPAR
-  { () }
-| qualifier LPAR let_defn RPAR
+| qualifier LPAR OUT attrs(ident_nq) EQDEF ident RPAR
   { () }
 
 expr_head:
@@ -260,6 +261,8 @@ expr_sub:
 | expr_dot DOT qualid(lident)
   { () }
 | qualifier LPAR expr_block RPAR
+  { () }
+| qualifier LPAR fun_defn RPAR
   { () }
 | qualifier LCBR expr_fields RCBR
   { () }
