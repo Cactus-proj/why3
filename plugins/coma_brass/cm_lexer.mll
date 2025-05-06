@@ -106,6 +106,8 @@
 
   let resolve_file lb fn = Lexlib.resolve_file lb.lex_curr_p.pos_fname fn
 
+  let remove_usc = Lexlib.remove_underscores
+
 }
 
 let space = [' ' '\t' '\r']
@@ -144,12 +146,12 @@ let op_char_1234 = op_char_123 | op_char_4
 
 let attr_char = ['\033'-'\090' '\094'-'\126']
 
-rule token = parse
+rule token st = parse
   | "[##" space* ("\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*)?
     (dec+ as line) space* (dec+ as char) space* "]"
       { let file = Option.map (resolve_file lexbuf) file in
         Lexlib.update_loc lexbuf file (int_of_string line) (int_of_string char);
-        token lexbuf }
+        token st lexbuf }
   | "[#" space* "\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*
     (dec+ as bline) space* (dec+ as bchar) space*
     (dec+ as eline) space* (dec+ as echar) space* "]"
@@ -157,7 +159,7 @@ rule token = parse
         POSITION (Loc.user_position file
                     (int_of_string bline) (int_of_string bchar)
                     (int_of_string eline) (int_of_string echar)) }
-  | "[#=" space* (lident as lid) space*
+  | "[#=" space* (lident as id) space*
     "\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*
     (dec+ as bline) space* (dec+ as bchar) space*
     (dec+ as eline) space* (dec+ as echar) space* "]"
@@ -165,44 +167,139 @@ rule token = parse
         let pos = Loc.user_position file
                     (int_of_string bline) (int_of_string bchar)
                     (int_of_string eline) (int_of_string echar) in
-        Hstr.replace span_alias lid pos;
-        token lexbuf }
-  | "[#%" space* (lident as lid) space* "]"
-      { try POSITION (Hstr.find span_alias lid)
+        Hstr.replace span_alias id pos;
+        token st lexbuf }
+  | "[#%" space* (lident as id) space* "]"
+      { try POSITION (Hstr.find span_alias id)
         with Not_found -> Loc.errorm "unknown span alias" }
 (*
-  | "[@=" space* (lident as lid) space*
+  | "[@=" space* (lident as id) space*
     (attr_char+ (' '+ attr_char+)* as s) space* "]"
-      { Hstr.replace attr_alias lid s;
-        token lexbuf }
-  | "[@%" space* (lident as lid) space* "]"
-      { try ATTRIBUTE (Hstr.find attr_alias lid)
+      { Hstr.replace attr_alias id s;
+        token st lexbuf }
+  | "[@%" space* (lident as id) space* "]"
+      { try ATTRIBUTE (Hstr.find attr_alias id)
         with Not_found -> Loc.errorm "unknown attribute alias" }
 *)
   | "[@" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE s }
   | '\n'
-      { Lexing.new_line lexbuf; token lexbuf }
+      { Lexing.new_line lexbuf; token st lexbuf }
   | space+
-      { token lexbuf }
+      { token st lexbuf }
+  | lident as id
+      { try Hstr.find keywords id with Not_found -> LIDENT id }
+  | core_lident as id
+      { CORE_LIDENT id }
+  | uident as id
+      { UIDENT id }
+  | core_uident as id
+      { CORE_UIDENT id }
+  | dec dec_sep* as s
+      { INTEGER (Number.(int_literal ILitDec ~neg:false (remove_usc s))) }
+  | '0' ['x' 'X'] (hex hex_sep* as s)
+      { INTEGER (Number.(int_literal ILitHex ~neg:false (remove_usc s))) }
+  | '0' ['o' 'O'] (oct oct_sep* as s)
+      { INTEGER (Number.(int_literal ILitOct ~neg:false (remove_usc s))) }
+  | '0' ['b' 'B'] (bin bin_sep* as s)
+      { INTEGER (Number.(int_literal ILitBin ~neg:false (remove_usc s))) }
+  | (dec+ as s) ".."
+      { Stack.push DOTDOT st;
+        INTEGER (Number.(int_literal ILitDec ~neg:false s)) }
+  | '0' ['x' 'X'] (hex+ as s) ".."
+      { Stack.push DOTDOT st;
+        INTEGER (Number.(int_literal ILitHex ~neg:false s)) }
+  | (dec+ as i)     ("" as f)    ['e' 'E'] (['-' '+']? dec+ as e)
+  | (dec+ as i) '.' (dec* as f) (['e' 'E'] (['-' '+']? dec+ as e))?
+  | (dec* as i) '.' (dec+ as f) (['e' 'E'] (['-' '+']? dec+ as e))?
+      { let e = Option.map Lexlib.remove_leading_plus e in
+        REAL (Number.real_literal ~radix:10 ~neg:false ~int:i ~frac:f ~exp:e) }
+  | '0' ['x' 'X'] (hex+ as i) ("" as f) ['p' 'P'] (['-' '+']? dec+ as e)
+  | '0' ['x' 'X'] (hex+ as i) '.' (hex* as f) (['p' 'P'] (['-' '+']? dec+ as e))?
+  | '0' ['x' 'X'] (hex* as i) '.' (hex+ as f) (['p' 'P'] (['-' '+']? dec+ as e))?
+      { let e = Option.map Lexlib.remove_leading_plus e in
+        REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e) }
+  | quote (lalpha suffix as id)
+      { QUOTE_LIDENT id }
+  | "_"
+      { UNDERSCORE }
+  | ","
+      { COMMA }
+  | "("
+      { LPAR }
+  | ")"
+      { RPAR }
+  | "{"
+      { LCBR }
+  | "}"
+      { RCBR }
+  | ":"
+      { COLON }
+  | ";"
+      { SEMI }
+  | "->"
+      { RARROW }
+  | "->'" (lalpha suffix as id)
+      { Stack.push (QUOTE_LIDENT id) st;
+        RARROW }
+  | "<-"
+      { LARROW }
+  | "<->"
+      { LRARROW }
+  | "&&"
+      { AMPAMP }
+  | "||"
+      { BARBAR }
+  | "."
+      { DOT }
+  | ".."
+      { DOTDOT }
+  | "&"
+      { AMP }
+  | "|"
+      { BAR }
+  | ":|"
+      { RET }
+  | "="
+      { EQUAL }
+  | ":="
+      { EQDEF }
+  | "-"
+      { MINUS }
+(*
+  | "<"
+      { LT }
+  | ">"
+      { GT }
+  | "<>"
+      { LTGT }
+*)
+
   | eof
       { EOF }
   | _ as c
       { Lexlib.illegal_character c lexbuf }
 
 {
+  let next st lb =
+    if Stack.is_empty st then token st lb else Stack.pop st
+
+  let next st lb =
+    let tk = next st lb in
+    if tk <> COLON then tk else
+    match next st lb with
+    | EQUAL -> EQDEF
+    | BAR -> RET
+    | tk -> Stack.push tk st; COLON
+
+  let parse_channel file c =
+    let st = Stack.create () in
+    let lb = Lexing.from_channel c in
+    Loc.set_file file lb;
+    try Cm_parser.top_level (next st) lb with Cm_parser.Error as e ->
+      raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
     | Cm_parser.Error -> Format.pp_print_string fmt "syntax error"
     | _ -> raise exn)
-
-  let parse_channel file c =
-    let lb = Lexing.from_channel c in
-    Loc.set_file file lb;
-    try
-      Cm_parser.top_level token lb
-    with
-      Coma_parser.Error as e ->
-      raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
-
 }

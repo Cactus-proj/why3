@@ -48,13 +48,13 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token  AMP AMPAMP AT
         BAR BARBAR
         COLON COMMA
-        DOT
+        DOT DOTDOT
         EQDEF EQUAL
         GTGT
-        (*LARROW*) LCBR LPAR LRARROW LTLT
+        LARROW LCBR LPAR LRARROW LSQB LTLT
         MINUS
         (*QSIGN*)
-        RARROW RCBR RDARROW RET RPAR
+        RARROW RCBR RDARROW RET RPAR RSQB
         SEMI
         UNDERSCORE
 
@@ -563,18 +563,12 @@ lident_op_str:
 | MINUS     UNDERSCORE          { Ident.op_prefix "-" }
 | MINUS                         { Ident.op_infix "-" }
 | OP0 UNDERSCORE?               { Ident.op_prefix $1 }
-(*
-| LSQB rsqb                     { Ident.op_get $2 }
-| LSQB rsqb LARROW              { Ident.op_set $2 }
-| LSQB LARROW rsqb              { Ident.op_update $3 }
-| LSQB DOTDOT rsqb              { Ident.op_cut $3 }
-| LSQB UNDERSCORE DOTDOT rsqb   { Ident.op_rcut $4 }
-| LSQB DOTDOT UNDERSCORE rsqb   { Ident.op_lcut $4 }
-
-rsqb:
-| RSQB        { "" }
-| RSQB_QUOTE  { $1 }
-*)
+| LSQB RSQB                     { Ident.op_get "" }
+| LSQB RSQB LARROW              { Ident.op_set "" }
+| LSQB LARROW RSQB              { Ident.op_update "" }
+| LSQB DOTDOT RSQB              { Ident.op_cut "" }
+| LSQB UNDERSCORE DOTDOT RSQB   { Ident.op_rcut "" }
+| LSQB DOTDOT UNDERSCORE RSQB   { Ident.op_lcut "" }
 
 op_symbol:  OP1 | OP2 | OP3 | OP4   { $1 }
 
