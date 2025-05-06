@@ -1,7 +1,7 @@
 (********************************************************************)
 (*                                                                  *)
 (*  The Why3 Verification Platform   /   The Why3 Development Team  *)
-(*  Copyright 2010-2024 --  Inria - CNRS - Paris-Saclay University  *)
+(*  Copyright 2010-2025 --  Inria - CNRS - Paris-Saclay University  *)
 (*                                                                  *)
 (*  This software is distributed under the terms of the GNU Lesser  *)
 (*  General Public License version 2.1, with the special exception  *)
@@ -40,9 +40,9 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token  AND AS DO ELSE END ENSURES
         FALSE FUN IF IN LET
-        MODULE NOT (*OR*) OUT
+        MODULE NOT OUT
         REC REQUIRES RETURN
-        THEN TRY TRUE
+        THEN TRUE TRY
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
@@ -224,7 +224,6 @@ expr_ltt_arg:
 | qualifier LTLT expr_line
   { () }
 
-(* TODO/FIXME: named arguments, including OUT *)
 expr_arg:
 | expr_head
   { () }
