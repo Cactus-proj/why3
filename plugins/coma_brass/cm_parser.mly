@@ -35,8 +35,9 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> STRING
 %token <string> ATTRIBUTE
 %token <Why3.Loc.position> POSITION
-%token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RPAR_USCORE (* )_spec *)
+%token <string> RPAR_QUOTE (* )'spec *)
+%token <string> RSQB_QUOTE (* ]' *)
 
 %token  AND AS DO ELSE END ENSURES
         FALSE FUN IF IN LET
@@ -75,7 +76,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %left OP1
 %nonassoc above_infix
 %nonassoc INTEGER REAL (* stronger than MINUS *)
-(* %nonassoc LSQB *)
+%nonassoc LSQB
 %nonassoc OP0
 
 %start <unit> top_level
@@ -266,6 +267,16 @@ expr_sub:
 | qualifier LCBR expr_fields RCBR
   { () }
 | qualifier LCBR expr WITH expr_fields RCBR
+  { () }
+| expr_head LSQB expr rsqb
+  { () }
+| expr_head LSQB expr LARROW expr rsqb
+  { () }
+| expr_head LSQB expr DOTDOT expr rsqb
+  { () }
+| expr_head LSQB expr DOTDOT rsqb
+  { () }
+| expr_head LSQB DOTDOT expr rsqb
   { () }
 
 expr_fields:
@@ -563,12 +574,16 @@ lident_op_str:
 | MINUS     UNDERSCORE          { Ident.op_prefix "-" }
 | MINUS                         { Ident.op_infix "-" }
 | OP0 UNDERSCORE?               { Ident.op_prefix $1 }
-| LSQB RSQB                     { Ident.op_get "" }
-| LSQB RSQB LARROW              { Ident.op_set "" }
-| LSQB LARROW RSQB              { Ident.op_update "" }
-| LSQB DOTDOT RSQB              { Ident.op_cut "" }
-| LSQB UNDERSCORE DOTDOT RSQB   { Ident.op_rcut "" }
-| LSQB DOTDOT UNDERSCORE RSQB   { Ident.op_lcut "" }
+| LSQB rsqb                     { Ident.op_get $2 }
+| LSQB rsqb LARROW              { Ident.op_set $2 }
+| LSQB LARROW rsqb              { Ident.op_update $3 }
+| LSQB DOTDOT rsqb              { Ident.op_cut $3 }
+| LSQB UNDERSCORE DOTDOT rsqb   { Ident.op_rcut $4 }
+| LSQB DOTDOT UNDERSCORE rsqb   { Ident.op_lcut $4 }
+
+rsqb:
+| RSQB        { "" }
+| RSQB_QUOTE  { $1 }
 
 op_symbol:  OP1 | OP2 | OP3 | OP4   { $1 }
 

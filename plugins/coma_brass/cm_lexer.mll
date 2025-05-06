@@ -254,6 +254,8 @@ rule token st = parse
       { DOT }
   | ".."
       { DOTDOT }
+  | "@"
+      { AT }
   | "&"
       { AMP }
   | "|"
@@ -266,14 +268,30 @@ rule token st = parse
       { EQDEF }
   | "-"
       { MINUS }
-(*
-  | "<"
-      { LT }
-  | ">"
-      { GT }
-  | "<>"
-      { LTGT }
-*)
+  | "<<"
+      { LTLT }
+  | ">>"
+      { GTGT }
+  | "["
+      { LSQB }
+  | "]"
+      { RSQB }
+  | "]" (quote+ as s)
+      { RSQB_QUOTE s }
+  | ")" (quote alpha suffix core_suffix* as s)
+      { RPAR_QUOTE s }
+  | ")" ('_' alpha suffix core_suffix* as s)
+      { RPAR_USCORE s }
+  | op_char_0 op_char_1* quote* as s
+      { OP0 s }
+  | op_char_1+ quote* as s
+      { OP1 s }
+  | op_char_1* op_char_2 op_char_12* quote* as s
+      { OP2 s }
+  | op_char_12* op_char_3 op_char_123* quote* as s
+      { OP3 s }
+  | op_char_123* op_char_4 op_char_1234* quote* as s
+      { OP4 s }
 
   | eof
       { EOF }
@@ -281,13 +299,13 @@ rule token st = parse
       { Lexlib.illegal_character c lexbuf }
 
 {
-  let next st lb =
+  let token st lb =
     if Stack.is_empty st then token st lb else Stack.pop st
 
-  let next st lb =
-    let tk = next st lb in
+  let token st lb =
+    let tk = token st lb in
     if tk <> COLON then tk else
-    match next st lb with
+    match token st lb with
     | EQUAL -> EQDEF
     | BAR -> RET
     | tk -> Stack.push tk st; COLON
@@ -296,7 +314,7 @@ rule token st = parse
     let st = Stack.create () in
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    try Cm_parser.top_level (next st) lb with Cm_parser.Error as e ->
+    try Cm_parser.top_level (token st) lb with Cm_parser.Error as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
