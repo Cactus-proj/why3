@@ -108,6 +108,7 @@
 
   let remove_usc = Lexlib.remove_underscores
 
+  exception UnterminatedComment
 }
 
 let space = [' ' '\t' '\r']
@@ -146,12 +147,12 @@ let op_char_1234 = op_char_123 | op_char_4
 
 let attr_char = ['\033'-'\090' '\094'-'\126']
 
-rule token st = parse
+rule token = parse
   | "[##" space* ("\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*)?
     (dec+ as line) space* (dec+ as char) space* "]"
       { let file = Option.map (resolve_file lexbuf) file in
         Lexlib.update_loc lexbuf file (int_of_string line) (int_of_string char);
-        token st lexbuf }
+        token lexbuf }
   | "[#" space* "\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*
     (dec+ as bline) space* (dec+ as bchar) space*
     (dec+ as eline) space* (dec+ as echar) space* "]"
@@ -168,7 +169,7 @@ rule token st = parse
                     (int_of_string bline) (int_of_string bchar)
                     (int_of_string eline) (int_of_string echar) in
         Hstr.replace span_alias id pos;
-        token st lexbuf }
+        token lexbuf }
   | "[#%" space* (lident as id) space* "]"
       { try POSITION (Hstr.find span_alias id)
         with Not_found -> Loc.errorm "unknown span alias" }
@@ -176,7 +177,7 @@ rule token st = parse
   | "[@=" space* (lident as id) space*
     (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { Hstr.replace attr_alias id s;
-        token st lexbuf }
+        token lexbuf }
   | "[@%" space* (lident as id) space* "]"
       { try ATTRIBUTE (Hstr.find attr_alias id)
         with Not_found -> Loc.errorm "unknown attribute alias" }
@@ -184,9 +185,9 @@ rule token st = parse
   | "[@" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE s }
   | '\n'
-      { Lexing.new_line lexbuf; token st lexbuf }
+      { Lexing.new_line lexbuf; token lexbuf }
   | space+
-      { token st lexbuf }
+      { token lexbuf }
   | lident as id
       { try Hstr.find keywords id with Not_found -> LIDENT id }
   | core_lident as id
@@ -204,10 +205,10 @@ rule token st = parse
   | '0' ['b' 'B'] (bin bin_sep* as s)
       { INTEGER (Number.(int_literal ILitBin ~neg:false (remove_usc s))) }
   | (dec+ as s) ".."
-      { Stack.push DOTDOT st;
+      { Lexlib.backjump lexbuf 2;
         INTEGER (Number.(int_literal ILitDec ~neg:false s)) }
   | '0' ['x' 'X'] (hex+ as s) ".."
-      { Stack.push DOTDOT st;
+      { Lexlib.backjump lexbuf 2;
         INTEGER (Number.(int_literal ILitHex ~neg:false s)) }
   | (dec+ as i)     ("" as f)    ['e' 'E'] (['-' '+']? dec+ as e)
   | (dec+ as i) '.' (dec* as f) (['e' 'E'] (['-' '+']? dec+ as e))?
@@ -239,9 +240,8 @@ rule token st = parse
       { SEMI }
   | "->"
       { RARROW }
-  | "->'" (lalpha suffix as id)
-      { Stack.push (QUOTE_LIDENT id) st;
-        RARROW }
+  | "->'"
+      { Lexlib.backjump lexbuf 1; RARROW }
   | "<-"
       { LARROW }
   | "<->"
@@ -292,15 +292,34 @@ rule token st = parse
       { OP3 s }
   | op_char_123* op_char_4 op_char_1234* quote* as s
       { OP4 s }
-
+  | "\""
+      { STRING (Lexlib.string lexbuf) }
+  | "--" [^ '\n' ]*
+      { token lexbuf }
+  | "[="
+      { comment lexbuf; token lexbuf }
   | eof
       { EOF }
   | _ as c
       { Lexlib.illegal_character c lexbuf }
 
+and comment = parse
+  | "=]"
+      { () }
+  | "[="
+      { comment lexbuf; comment lexbuf }
+  | '\n'
+      { Lexing.new_line lexbuf; comment lexbuf }
+  | eof
+      { raise UnterminatedComment }
+  | _ as c
+      { let n = Lexlib.utf8_extra_bytes c in
+        if n > 0 then Lexlib.adjust_pos lexbuf n;
+        comment lexbuf }
+
 {
   let token st lb =
-    if Stack.is_empty st then token st lb else Stack.pop st
+    if Stack.is_empty st then token lb else Stack.pop st
 
   let token st lb =
     let tk = token st lb in
@@ -319,5 +338,6 @@ rule token st = parse
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
     | Cm_parser.Error -> Format.pp_print_string fmt "syntax error"
+    | UnterminatedComment -> Format.pp_print_string fmt "unterminated comment"
     | _ -> raise exn)
 }
