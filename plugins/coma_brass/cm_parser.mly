@@ -166,7 +166,7 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_seq_where WITH LCBR BAR? expr_branches RCBR
+| TRY expr_seq_where WITH LSQB BAR? expr_branches RSQB
   { () }
 | OUT ident expr_args
   { () }
@@ -268,6 +268,10 @@ expr_sub:
   { () }
 | qualifier LCBR expr WITH expr_fields RCBR
   { () }
+(*
+| qualifier LCBR proto_var RDARROW expr_lambda RCBR
+  { () }
+*)
 | expr_head LSQB expr rsqb
   { () }
 | expr_head LSQB expr LARROW expr rsqb
@@ -282,6 +286,14 @@ expr_sub:
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line, SEMI)
   { () }
+
+(*
+expr_lambda:
+| proto_var ty_cast RDARROW expr_lambda
+  { () }
+| expr_line
+  { () }
+*)
 
 expr_block:
 | expr_seq_where proto_cast proto_spec* proto_tail?
@@ -348,7 +360,7 @@ proto_param:
 proto_cast:
 | COLON ty_tuple
   { () }
-| COLON pair_list(proto_var, COLON, ty, COMMA)
+| COLON LPAR pair_list(proto_var, COLON, ty, COMMA) RPAR
   { () }
 
 proto_var:

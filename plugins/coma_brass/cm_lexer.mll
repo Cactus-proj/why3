@@ -23,6 +23,7 @@
     "do", DO;
     "else", ELSE;
     "end", END;
+    "ensu", ENSURES;
     "ensures", ENSURES;
     "false", FALSE;
     "fun", FUN;
@@ -33,6 +34,7 @@
     "not", NOT;
     "out", OUT;
     "rec", REC;
+    "requ", REQUIRES;
     "requires", REQUIRES;
     "return", RETURN;
     "true", TRUE;
@@ -102,7 +104,6 @@
   ]
 
   let span_alias = Hstr.create 16
-(*   let attr_alias = Hstr.create 16 *)
 
   let resolve_file lb fn = Lexlib.resolve_file lb.lex_curr_p.pos_fname fn
 
@@ -160,7 +161,7 @@ rule token = parse
         POSITION (Loc.user_position file
                     (int_of_string bline) (int_of_string bchar)
                     (int_of_string eline) (int_of_string echar)) }
-  | "[#=" space* (lident as id) space*
+  | "[#" space* (lident as id) space*
     "\"" ([^ '\010' '\013' '"' ]* as file) "\"" space*
     (dec+ as bline) space* (dec+ as bchar) space*
     (dec+ as eline) space* (dec+ as echar) space* "]"
@@ -170,18 +171,9 @@ rule token = parse
                     (int_of_string eline) (int_of_string echar) in
         Hstr.replace span_alias id pos;
         token lexbuf }
-  | "[#%" space* (lident as id) space* "]"
+  | "[#" space* (lident as id) space* "]"
       { try POSITION (Hstr.find span_alias id)
         with Not_found -> Loc.errorm "unknown span alias" }
-(*
-  | "[@=" space* (lident as id) space*
-    (attr_char+ (' '+ attr_char+)* as s) space* "]"
-      { Hstr.replace attr_alias id s;
-        token lexbuf }
-  | "[@%" space* (lident as id) space* "]"
-      { try ATTRIBUTE (Hstr.find attr_alias id)
-        with Not_found -> Loc.errorm "unknown attribute alias" }
-*)
   | "[@" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE s }
   | '\n'
@@ -318,22 +310,19 @@ and comment = parse
         comment lexbuf }
 
 {
-  let token st lb =
-    if Stack.is_empty st then token lb else Stack.pop st
-
-  let token st lb =
-    let tk = token st lb in
-    if tk <> COLON then tk else
-    match token st lb with
-    | EQUAL -> EQDEF
-    | BAR -> RET
-    | tk -> Stack.push tk st; COLON
+  let token ll li lb =
+    let tk = token lb in
+    let sp = lb.lex_start_p in
+    if sp.pos_lnum = !ll then tk else
+    let ni = sp.pos_cnum - sp.pos_bol in
+    let tk = if tk = EQUAL && ni < !li then EQDEF else tk in
+    ll := sp.pos_lnum; li := ni; tk
 
   let parse_channel file c =
-    let st = Stack.create () in
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    try Cm_parser.top_level (token st) lb with Cm_parser.Error as e ->
+    let token = token (ref (-1)) (ref (-1)) in
+    try Cm_parser.top_level token lb with Cm_parser.Error as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
