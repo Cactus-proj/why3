@@ -40,7 +40,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RSQB_QUOTE (* ]' *)
 
 %token  AND AS DO ELSE END ENSURES
-        FALSE FUN IF IN LET
+        FALSE FUN IF IN LAMBDA LET
         MODULE NOT OUT
         REC REQUIRES RETURN
         THEN TRUE TRY
@@ -55,7 +55,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         LARROW LCBR LPAR LRARROW LSQB LTLT
         MINUS
         (*QSIGN*)
-        RARROW RCBR RDARROW RET RPAR RSQB
+        RARROW RCBR RDARROW RPAR RSQB
         SEMI
         UNDERSCORE
 
@@ -63,8 +63,10 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
-%nonassoc below_COMMA below_COLON
-%nonassoc COMMA COLON
+%nonassoc below_COLON
+%nonassoc COLON
+%nonassoc below_COMMA
+%nonassoc COMMA
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -122,9 +124,9 @@ defns(X):
 (* Expressions *)
 
 expr_seq_where:
-| expr_seq
-  { () }
 | expr_seq WHERE defns(prototype_eqdef)
+  { () }
+| expr_seq
   { () }
 
 expr_seq:
@@ -144,7 +146,7 @@ expr_line:
   { () }
 | expr_or(LCBR, expr_block, RCBR) %prec below_COMMA
   { () }
-| expr_alt(LTLT, expr_seq, none)
+| expr_alt(COLON, expr_seq, none)
   { () }
 
 %inline expr_or(L,E,R):
@@ -264,17 +266,15 @@ expr_sub:
   { () }
 | qualifier LPAR fun_defn RPAR
   { () }
+| qualifier LPAR expr_lambda RPAR
+  { () }
 | qualifier LCBR expr_fields RCBR
   { () }
-| qualifier LCBR expr WITH expr_fields RCBR
+| expr_head LSQB expr_fields RSQB
   { () }
-(*
-| qualifier LCBR proto_var RDARROW expr_lambda RCBR
+| expr_head LSQB expr_updates rsqb
   { () }
-*)
 | expr_head LSQB expr rsqb
-  { () }
-| expr_head LSQB expr LARROW expr rsqb
   { () }
 | expr_head LSQB expr DOTDOT expr rsqb
   { () }
@@ -283,32 +283,24 @@ expr_sub:
 | expr_head LSQB DOTDOT expr rsqb
   { () }
 
+expr_lambda:
+| LAMBDA proto_param* proto_tail RDARROW expr_seq_where
+  { () }
+
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line, SEMI)
   { () }
 
-(*
-expr_lambda:
-| proto_var ty_cast RDARROW expr_lambda
+expr_updates:
+| pair_list(expr, LARROW, expr_line, SEMI)
   { () }
-| expr_line
-  { () }
-*)
 
 expr_block:
-| expr_seq_where proto_cast proto_spec* proto_tail?
-  RDARROW expr_seq_where BAR expr_branches
+| expr_seq_where proto_spec* proto_cast proto_spec* BAR expr_branches
   { () }
-| expr_seq_where proto_cast proto_spec* proto_tail?
-  RDARROW expr_seq_where
+| expr_seq_where proto_spec* BAR expr_branches
   { () }
-| expr_seq_where proto_cast proto_spec* proto_tail?
-  { () }
-| expr_seq_where RET expr_branches
-  { () }
-| expr_seq_where RET outcome
-  { () }
-| expr_seq_where
+| expr_seq_where proto_tail
   { () }
 | (* epsilon *)
   { () }
@@ -334,15 +326,11 @@ condition_single:
 (* Prototypes, outcome, and patterns *)
 
 prototype:
-| attrs(lident_rich_nq) proto_param* proto_cast? proto_spec* proto_tail?
+| attrs(lident_rich_nq) proto_param* proto_tail
   { () }
 
 prototype_eqdef:
-| attrs(lident_rich_nq) proto_param* proto_cast? proto_spec* proto_tail_eqdef
-  { () }
-| attrs(lident_rich_nq) proto_param* proto_cast EQUAL
-  { () }
-| attrs(lident_rich_nq) proto_param* EQUAL
+| attrs(lident_rich_nq) proto_param* proto_tail_eqdef
   { () }
 
 proto_param:
@@ -355,6 +343,22 @@ proto_param:
 | LPAR proto_var EQUAL expr_seq_where RPAR
   { () }
 | LPAR FUN prototype RPAR
+  { () }
+
+proto_tail:
+| proto_spec* proto_cast proto_outcome
+  { () }
+| proto_outcome
+  { () }
+
+proto_tail_eqdef:
+| proto_spec* proto_cast proto_outcome_eqdef
+  { () }
+| proto_outcome_eqdef
+  { () }
+| proto_spec* proto_cast EQUAL
+  { () }
+| EQUAL
   { () }
 
 proto_cast:
@@ -377,17 +381,21 @@ proto_spec:
 | ENSURES separated_nonempty_list(AND, expr_seq)
   { () }
 
-proto_tail:
-| RET outcome         { () }
-| BAR outcome         { () }
+proto_outcome:
+| proto_spec* BAR outcome
+  { () }
+| proto_spec*
+  { () }
 
-proto_tail_eqdef:
-| RET outcome_eqdef   { () }
-| BAR outcome_eqdef   { () }
-| EQDEF               { () }
+proto_outcome_eqdef:
+| proto_spec* BAR outcome_eqdef
+  { () }
+| proto_spec* EQDEF
+  { () }
 
 outcome:
-| separated_nonempty_list(BAR, outcome_line)  { $1 }
+| separated_nonempty_list(BAR, outcome_line)
+  { $1 }
 
 outcome_eqdef:
 | outcome_line BAR outcome_eqdef

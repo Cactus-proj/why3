@@ -29,6 +29,7 @@
     "fun", FUN;
     "if", IF;
     "in", IN;
+    "lambda", LAMBDA;
     "let", LET;
     "module", MODULE;
     "not", NOT;
@@ -230,6 +231,8 @@ rule token = parse
       { COLON }
   | ";"
       { SEMI }
+  | "=>"
+      { RDARROW }
   | "->"
       { RARROW }
   | "->'"
@@ -252,8 +255,6 @@ rule token = parse
       { AMP }
   | "|"
       { BAR }
-  | ":|"
-      { RET }
   | "="
       { EQUAL }
   | ":="
@@ -310,18 +311,27 @@ and comment = parse
         comment lexbuf }
 
 {
-  let token ll li lb =
+  let token ll st lb =
     let tk = token lb in
     let sp = lb.lex_start_p in
     if sp.pos_lnum = !ll then tk else
-    let ni = sp.pos_cnum - sp.pos_bol in
-    let tk = if tk = EQUAL && ni < !li then EQDEF else tk in
-    ll := sp.pos_lnum; li := ni; tk
+    let nc = sp.pos_cnum - sp.pos_bol in
+    let rec drop nc a b =
+      try if Stack.top st < nc then a else
+          if Stack.pop st = nc then b else
+          drop nc a b
+      with Stack.Empty -> a in
+    ll := sp.pos_lnum;
+    match tk with
+    | LET | FUN | REC | WHERE | AND -> drop nc () (); Stack.push nc st; tk
+    | COLON | BAR -> drop (nc + 1) tk tk
+    | EQUAL -> drop nc tk EQDEF
+    | _ -> drop nc tk tk
 
   let parse_channel file c =
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    let token = token (ref (-1)) (ref (-1)) in
+    let token = token (ref (-1)) (Stack.create ()) in
     try Cm_parser.top_level token lb with Cm_parser.Error as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
