@@ -38,6 +38,7 @@
     "requ", REQUIRES;
     "requires", REQUIRES;
     "return", RETURN;
+    "then", THEN;
     "true", TRUE;
     "try", TRY;
     "when", WHEN;
@@ -93,7 +94,6 @@
     "returns", RETURNS;
     "scope", SCOPE;
     "so", SO;
-    "then", THEN;
     "theory", THEORY;
     "to", TO;
     "type", TYPE;
