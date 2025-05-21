@@ -22,6 +22,14 @@ let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
     before a letter. You can only use ' followed by _ or a number."
 
+let naked_try_error = format_of_string
+  "Multi-branch `try-with' instructions must use brackets after `with'."
+
+(*
+let bad_semi_error = format_of_string
+  "This instruction cannot be followed by a semi-colon."
+*)
+
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
   | _ -> raise exn)
@@ -61,6 +69,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token EOF
 
+%nonassoc below_BAR
+%nonassoc BAR
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
 %nonassoc below_COLON
@@ -140,13 +150,13 @@ expr_seq:
   { () }
 
 expr_line:
-| expr_or(LCBR, expr_block, RCBR) COMMA expr_line
-  { () }
-| expr_or(LCBR, expr_block, RCBR) COMMA
-  { () }
-| expr_or(LCBR, expr_block, RCBR) %prec below_COMMA
+| expr_tuple
   { () }
 | expr_alt(COLON, expr_seq, none)
+  { () }
+
+expr_tuple:
+| comma_list(expr_or(LCBR, expr_block, RCBR))
   { () }
 
 %inline expr_or(L,E,R):
@@ -162,6 +172,16 @@ expr_alt(L,E,R):
   { () }
 
 expr:
+(*
+| fun_defn IN expr_line %prec below_SEMI
+  { () }
+| let_defn IN expr_line %prec below_SEMI
+  { () }
+| fun_defn IN expr_line SEMI
+  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+| let_defn IN expr_line SEMI
+  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+*)
 | IF conditions THEN expr_line ELSE expr_line
   { () }
 | IF conditions THEN expr_line %prec below_ELSE
@@ -169,6 +189,12 @@ expr:
 | WHILE conditions DO expr_line
   { () }
 | TRY expr_seq_where WITH LSQB BAR? expr_branches RSQB
+  { () }
+| TRY expr_seq_where WITH BAR? outcome RDARROW expr_seq %prec below_BAR
+  { () }
+| TRY expr_seq_where WITH BAR? outcome RDARROW expr_seq BAR
+  { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
+| LAMBDA proto_param* proto_tail RDARROW expr_seq
   { () }
 | OUT ident expr_args
   { () }
@@ -210,8 +236,8 @@ expr:
   { () }
 
 expr_branches:
-| pair_list(outcome, RDARROW, expr_seq_where, BAR)
-  { () }
+| pair_list(outcome, RDARROW, expr_seq, BAR)
+  { $1 }
 
 expr_args:
 | expr_arg expr_args
@@ -266,8 +292,6 @@ expr_sub:
   { () }
 | qualifier LPAR fun_defn RPAR
   { () }
-| qualifier LPAR expr_lambda RPAR
-  { () }
 | qualifier LCBR expr_fields RCBR
   { () }
 | expr_head LSQB expr_fields RSQB
@@ -283,10 +307,6 @@ expr_sub:
 | expr_head LSQB DOTDOT expr rsqb
   { () }
 
-expr_lambda:
-| LAMBDA proto_param* proto_tail RDARROW expr_seq_where
-  { () }
-
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line, SEMI)
   { () }
@@ -296,11 +316,15 @@ expr_updates:
   { () }
 
 expr_block:
+| expr_seq proto_cast
+  { () }
+(*
 | expr_seq_where proto_spec* proto_cast proto_spec* BAR expr_branches
   { () }
 | expr_seq_where proto_spec* BAR expr_branches
   { () }
-| expr_seq_where proto_tail
+*)
+| expr_seq_where (*proto_tail*)
   { () }
 | (* epsilon *)
   { () }
@@ -635,7 +659,8 @@ attr:
 (* Lists and options *)
 
 comma_list(X):
-| X ioption(COMMA)            { [$1] }
+| X %prec below_COMMA         { [$1] } (* FIXME *)
+| X COMMA                     { [$1] } (* FIXME *)
 | X COMMA comma_list(X)       { ($1) :: $3 }
 
 pair_list(L,E,R,A):
