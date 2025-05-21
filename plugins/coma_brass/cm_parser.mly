@@ -25,10 +25,8 @@ let core_ident_error = format_of_string
 let naked_try_error = format_of_string
   "Multi-branch `try-with' instructions must use brackets after `with'."
 
-(*
 let bad_semi_error = format_of_string
   "This instruction cannot be followed by a semi-colon."
-*)
 
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
@@ -77,6 +75,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc COLON
 %nonassoc below_COMMA
 %nonassoc COMMA
+%nonassoc FUN REC (*LET*)  (* disambiguate xx,fun on top-level *)
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -144,19 +143,31 @@ expr_seq:
   { () }
 | let_defn IN expr_seq
   { () }
-| expr_line SEMI expr_seq
+| expr_tuple SEMI expr_seq
   { () }
-| expr_line %prec below_SEMI
+| expr_tuple %prec below_SEMI
   { () }
 
 expr_line:
-| expr_tuple
+| fun_defn IN expr_line %prec below_SEMI
   { () }
-| expr_alt(COLON, expr_seq, none)
+| let_defn IN expr_line %prec below_SEMI
+  { () }
+| fun_defn IN expr_line SEMI
+  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+| let_defn IN expr_line SEMI
+  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+| expr_tuple
   { () }
 
 expr_tuple:
-| comma_list(expr_or(LCBR, expr_block, RCBR))
+| expr_or(LCBR, expr_block, RCBR) COMMA expr_line
+  { () }
+| expr_or(LCBR, expr_block, RCBR) COMMA
+  { () }
+| expr_or(LCBR, expr_block, RCBR) %prec below_COMMA
+  { () }
+| expr_alt(COLON, expr_seq, none)
   { () }
 
 %inline expr_or(L,E,R):
@@ -172,16 +183,6 @@ expr_alt(L,E,R):
   { () }
 
 expr:
-(*
-| fun_defn IN expr_line %prec below_SEMI
-  { () }
-| let_defn IN expr_line %prec below_SEMI
-  { () }
-| fun_defn IN expr_line SEMI
-  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
-| let_defn IN expr_line SEMI
-  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
-*)
 | IF conditions THEN expr_line ELSE expr_line
   { () }
 | IF conditions THEN expr_line %prec below_ELSE
@@ -659,7 +660,7 @@ attr:
 (* Lists and options *)
 
 comma_list(X):
-| X %prec below_COMMA         { [$1] } (* FIXME *)
+| X (*%prec below_COMMA*)     { [$1] } (* FIXME *)
 | X COMMA                     { [$1] } (* FIXME *)
 | X COMMA comma_list(X)       { ($1) :: $3 }
 
