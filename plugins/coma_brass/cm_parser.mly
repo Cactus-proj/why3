@@ -139,16 +139,28 @@ expr_seq_where:
   { () }
 
 expr_seq:
-| fun_defn IN expr_seq
-  { () }
-| let_defn IN expr_seq
+| expr_def_seq
   { () }
 | expr_tuple SEMI expr_seq
   { () }
 | expr_tuple %prec below_SEMI
   { () }
 
+expr_def_seq:
+| fun_defn IN expr_seq
+  { () }
+| let_defn IN expr_seq
+  { () }
+| attr expr_def_seq
+  { () }
+
 expr_line:
+| expr_def_line
+  { () }
+| expr_tuple
+  { () }
+
+expr_def_line:
 | fun_defn IN expr_line %prec below_SEMI
   { () }
 | let_defn IN expr_line %prec below_SEMI
@@ -157,29 +169,29 @@ expr_line:
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
 | let_defn IN expr_line SEMI
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
-| expr_tuple
+| attr expr_def_line
   { () }
 
 expr_tuple:
-| expr_or(LCBR, expr_block, RCBR) COMMA expr_line
+| expr_or_block COMMA expr_line
   { () }
-| expr_or(LCBR, expr_block, RCBR) COMMA
+| expr_or_block COMMA
   { () }
-| expr_or(LCBR, expr_block, RCBR) %prec below_COMMA
+| expr_or_block %prec below_COMMA
   { () }
-| expr_alt(COLON, expr_seq, none)
+| expr_qualify(COLON, expr_seq, none)
   { () }
 
-%inline expr_or(L,E,R):
+%inline expr_or_block:
 | expr
   { () }
-| expr_alt(L,E,R)
+| expr_qualify(LCBR, expr_block, RCBR)
   { () }
 
-expr_alt(L,E,R):
-| attr expr_alt(L,E,R)
-  { () }
+expr_qualify(L,E,R):
 | qualifier L E R
+  { () }
+| attr expr_qualify(L,E,R)
   { () }
 
 expr:
@@ -203,21 +215,21 @@ expr:
   { () }
 | expr_head expr_args
   { () }
-| expr LRARROW expr_or(LTLT, expr_line, none)
+| expr LRARROW expr_right
   { () }
-| expr RARROW expr_or(LTLT, expr_line, none)
+| expr RARROW expr_right
   { () }
-| expr AMPAMP expr_or(LTLT, expr_line, none)
+| expr AMPAMP expr_right
   { () }
-| expr BARBAR expr_or(LTLT, expr_line, none)
+| expr BARBAR expr_right
   { () }
-| NOT expr_or(LTLT, expr_line, none)
+| NOT expr_right
   { () }
-| expr infix_op_4 expr_or(LTLT, expr_line, none)
+| expr infix_op_4 expr_right
   { () }
-| expr infix_op_123 expr_or(LTLT, expr_line, none)
+| expr infix_op_123 expr_right
   { () }
-| prefix_op expr_or(LTLT, expr_line, none) %prec above_infix
+| prefix_op expr_right %prec above_infix
   { () }
 | prefix_op_0 expr_ltt_arg
   { () }
@@ -246,6 +258,14 @@ expr_args:
 | expr_ltt_arg
   { () }
 | (* epsilon *)
+  { () }
+
+%inline expr_right:
+| expr
+  { () }
+| expr_def_line
+  { () }
+| expr_qualify(LTLT, expr_line, none)
   { () }
 
 expr_ltt_arg:
@@ -339,7 +359,7 @@ conditions:
   { () }
 
 condition_single:
-| expr_line
+| expr_tuple
   { () }
 | LET outcome_eqdef expr_seq
   { () }
