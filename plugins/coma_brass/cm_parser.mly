@@ -71,11 +71,11 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc BAR
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
-%nonassoc below_COLON
-%nonassoc COLON
 %nonassoc below_COMMA
 %nonassoc COMMA
 %nonassoc FUN REC (*LET*)  (* disambiguate xx,fun on top-level *)
+%nonassoc below_COLON
+%nonassoc COLON
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -106,7 +106,9 @@ coma_module:
 
 top_level_decl:
 | fun_defn { () }
+(*
 | fun_decl { () }
+*)
 
 fun_defn:
 | fun_rec defns(prototype_eqdef)
@@ -116,9 +118,11 @@ fun_defn:
 | FUN   { false }
 | REC   { true  }
 
+(*
 fun_decl:
 | FUN prototype
   { () }
+*)
 
 let_defn:
 | LET defns(outcome_eqdef)
@@ -173,13 +177,17 @@ expr_def_line:
   { () }
 
 expr_tuple:
-| expr_or_block COMMA expr_line
+| expr_cast COMMA expr_line
   { () }
-| expr_or_block COMMA
+| expr_cast COMMA
   { () }
-| expr_or_block %prec below_COMMA
+| expr_cast %prec below_COMMA
   { () }
 | expr_qualify(COLON, expr_seq, none)
+  { () }
+
+%inline expr_cast:
+| expr_or_block ty_cast
   { () }
 
 %inline expr_or_block:
@@ -209,9 +217,9 @@ expr:
   { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
 | LAMBDA proto_param* proto_tail RDARROW expr_seq
   { () }
-| OUT ident expr_args
-  { () }
 | RETURN expr_args
+  { () }
+| OUT ident expr_args
   { () }
 | expr_head expr_args
   { () }
@@ -236,6 +244,8 @@ expr:
 | minus_numeral
   { () }
 | attr expr %prec above_infix
+  { () }
+| expr GTGT attr* RETURN expr_args
   { () }
 | expr GTGT attr* OUT ident expr_args
   { () }
@@ -277,7 +287,7 @@ expr_ltt_arg:
 expr_arg:
 | expr_head
   { () }
-| qualifier LPAR OUT attrs(ident_nq) EQDEF ident RPAR
+| qualifier LCBR expr_outs RCBR
   { () }
 
 expr_head:
@@ -328,6 +338,10 @@ expr_sub:
 | expr_head LSQB DOTDOT expr rsqb
   { () }
 
+expr_outs:
+| pair_list(preceded(OUT,attrs(ident_nq)), COLON, ident, SEMI)
+  { () }
+
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line, SEMI)
   { () }
@@ -337,9 +351,9 @@ expr_updates:
   { () }
 
 expr_block:
+(*
 | expr_seq proto_cast
   { () }
-(*
 | expr_seq_where proto_spec* proto_cast proto_spec* BAR expr_branches
   { () }
 | expr_seq_where proto_spec* BAR expr_branches
@@ -506,7 +520,7 @@ pat_block:
 
 (* Type annotations *)
 
-ty_cast:
+%inline ty_cast:
 | COLON ty
   { () }
 | (* epsilon *)
