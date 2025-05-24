@@ -23,7 +23,7 @@ let core_ident_error = format_of_string
     before a letter. You can only use ' followed by _ or a number."
 
 let naked_try_error = format_of_string
-  "Multi-branch `try-with' instructions must use brackets after `with'."
+  "Multi-branch `try-with' must use brackets or a colon after `with'."
 
 let bad_semi_error = format_of_string
   "This instruction cannot be followed by a semi-colon."
@@ -209,12 +209,8 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_seq_where WITH LSQB BAR? expr_branches RSQB
+| TRY expr_seq_where WITH expr_with
   { () }
-| TRY expr_seq_where WITH BAR? outcome RDARROW expr_seq %prec below_BAR
-  { () }
-| TRY expr_seq_where WITH BAR? outcome RDARROW expr_seq BAR
-  { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
 | LAMBDA proto_param* proto_tail RDARROW expr_seq
   { () }
 | RETURN expr_args
@@ -258,9 +254,21 @@ expr:
 | expr GTGT attr* prefix_op_0
   { () }
 
+expr_with:
+| LSQB BAR? expr_branches BAR? RSQB
+  { () }
+| COLON BAR? expr_branches
+  { () }
+| BAR? outcome RDARROW expr_seq %prec below_BAR
+  { () }
+| BAR? outcome RDARROW expr_seq BAR
+  { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
+
 expr_branches:
-| pair_list(outcome, RDARROW, expr_seq, BAR)
-  { $1 }
+| outcome RDARROW expr_seq BAR expr_branches
+  { }
+| outcome RDARROW expr_seq %prec below_BAR
+  { }
 
 expr_args:
 | expr_arg expr_args
@@ -351,15 +359,9 @@ expr_updates:
   { () }
 
 expr_block:
-(*
-| expr_seq proto_cast
+| expr_seq_where
   { () }
-| expr_seq_where proto_spec* proto_cast proto_spec* BAR expr_branches
-  { () }
-| expr_seq_where proto_spec* BAR expr_branches
-  { () }
-*)
-| expr_seq_where (*proto_tail*)
+| expr_seq AS BAR? outcome
   { () }
 | (* epsilon *)
   { () }
@@ -405,25 +407,21 @@ proto_param:
   { () }
 
 proto_tail:
-| proto_spec* proto_cast proto_outcome
-  { () }
-| proto_outcome
+| proto_cast proto_outcome
   { () }
 
 proto_tail_eqdef:
-| proto_spec* proto_cast proto_outcome_eqdef
+| proto_cast proto_outcome_eqdef
   { () }
-| proto_outcome_eqdef
-  { () }
-| proto_spec* proto_cast EQUAL
-  { () }
-| EQUAL
+| proto_cast EQUAL
   { () }
 
 proto_cast:
 | COLON ty_tuple
   { () }
 | COLON LPAR pair_list(proto_var, COLON, ty, COMMA) RPAR
+  { () }
+| (* epsilon *)
   { () }
 
 proto_var:
