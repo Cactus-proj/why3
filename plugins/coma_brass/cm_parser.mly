@@ -255,13 +255,13 @@ expr:
   { () }
 
 expr_with:
-| LSQB BAR? expr_branches BAR? RSQB
+| qualifier LSQB BAR? expr_branches BAR? RSQB
   { () }
-| COLON BAR? expr_branches
+| qualifier COLON BAR? expr_branches
   { () }
-| BAR? outcome RDARROW expr_seq %prec below_BAR
+| ioption(BAR) outcome RDARROW expr_seq %prec below_BAR
   { () }
-| BAR? outcome RDARROW expr_seq BAR
+| ioption(BAR) outcome RDARROW expr_seq BAR
   { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
 
 expr_branches:
@@ -361,7 +361,9 @@ expr_updates:
 expr_block:
 | expr_seq_where
   { () }
-| expr_seq AS BAR? outcome
+| expr_seq_where AS qualifier COLON BAR? outcome
+  { () }
+| expr_seq_where AS ioption(BAR) outcome
   { () }
 | (* epsilon *)
   { () }
