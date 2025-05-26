@@ -46,21 +46,114 @@ Lemma size_pos : (0%Z < size)%Z.
   rewrite size_int_S; lia.
 Qed.
 
-Require Import Bool.Bvector.
+Definition bv n := { l : list bool | length l = n }.
+
+Lemma bv_inj : forall {n} (x y : bv n),
+  proj1_sig x = proj1_sig y -> x = y.
+Proof.
+intros n [x Hx] [y Hy] H.
+simpl in H.
+revert Hy.
+rewrite <- H.
+intros Hy.
+apply f_equal.
+apply UIP_nat.
+Qed.
 
 (* Why3 goal *)
 Definition t : Type.
-  exact (Bvector size_nat).
+  exact (bv size_nat).
 Defined.
 
-Fixpoint nth_aux {l} (v : Vector.t bool l) (m : Z) : bool :=
-  match v with
-    | Vector.nil _ => false
-    | Vector.cons _ b _ tl => if Z.eq_dec m 0 then b else nth_aux tl (Z.pred m)
+Definition bv_nth {n} (v : bv n) (k : Z) :=
+  if Z.ltb k 0 then false
+  else List.nth (Z.to_nat k) (proj1_sig v) false.
+
+Definition bv_map {n} (f : bool -> bool) (v : bv n) : bv n.
+Proof.
+exists (List.map f (proj1_sig v)).
+destruct v as [v Hv].
+simpl.
+elim Hv.
+apply List.length_map.
+Defined.
+
+Lemma bv_nth_map {n} (v : bv n) f :
+  forall k, (0 <= k < Z.of_nat n)%Z ->
+  bv_nth (bv_map f v) k = f (bv_nth v k).
+Proof.
+intros k Hk.
+unfold bv_nth.
+case Z.ltb_spec. lia.
+intros _.
+destruct v as [v Hv].
+simpl.
+rewrite <- (List.map_nth f).
+apply List.nth_indep.
+rewrite List.length_map.
+lia.
+Qed.
+
+Fixpoint map2 (f : bool -> bool -> bool) (v : list bool) (w : list bool) { struct v } :=
+  match v, w with
+  | nil, _ => nil
+  | cons vh vt, nil => nil
+  | cons vh vt, cons wh wt => cons (f vh wh) (map2 f vt wt)
   end.
+
+Lemma length_map2 f :
+  forall v w,
+  length w = length v -> length (map2 f v w) = length v.
+Proof.
+induction v as [|vh vt IH]. easy.
+intros [|wh wt]. easy.
+intros [= H].
+simpl.
+now apply f_equal, IH.
+Qed.
+
+Definition bv_map2 {n} (f : bool -> bool -> bool) (v w : bv n) : bv n.
+Proof.
+exists (map2 f (proj1_sig v) (proj1_sig w)).
+destruct v as [v Hv].
+revert w.
+simpl.
+elim Hv.
+intros [w Hw].
+now apply length_map2.
+Defined.
+
+Lemma bv_nth_map2 {n} (v w : bv n) f :
+  forall k, (0 <= k < Z.of_nat n)%Z ->
+  bv_nth (bv_map2 f v w) k = f (bv_nth v k) (bv_nth w k).
+Proof.
+intros k Hk.
+unfold bv_nth.
+case Z.ltb_spec. lia.
+intros _.
+assert (Hk': Z.to_nat k < n).
+{ apply Nat2Z.inj_lt.
+  now rewrite Z2Nat.id. }
+destruct v as [v Hv].
+simpl.
+revert w Hk'.
+rewrite <- Hv.
+intros [w Hw].
+generalize (Z.to_nat k).
+clear.
+simpl.
+revert w Hw.
+induction v as [|vh vt IH]. easy.
+intros [|wh wt]. easy.
+intros [= Hw] [|k] Hk. easy.
+simpl.
+apply IH with (1 := Hw).
+now apply PeanoNat.lt_S_n.
+Qed.
 
 (* nth helper lemmas *)
 
+(*
 Lemma nth_cons {l} (v : Vector.t bool l) (m : Z) b : (m <> -1)%Z ->
   nth_aux (Vector.cons bool b l v) (Z.succ m) = nth_aux v m.
   intro; simpl.
@@ -190,44 +283,40 @@ Lemma nth_aux_shiftin_high : forall {l} (v : Vector.t bool l) b, nth_aux (Vector
   intro; rewrite nth_cons by lia.
   apply IHv.
 Qed.
+*)
 
 (* end of nth helpers *)
 
 (* Why3 goal *)
 Definition nth : t -> Numbers.BinNums.Z -> Init.Datatypes.bool.
-  exact nth_aux.
+  exact bv_nth.
 Defined.
 
-Lemma nth_aux_out_of_bound : forall {l} (v : Vector.t bool l) (n : Z), ((n < 0%Z)%Z \/
-  (Z.of_nat l <= n)%Z) -> ((nth_aux v n) = false).
-induction v.
-simpl; auto.
-simpl.
-intros.
-case Z.eq_dec.
-intros; exfalso; destruct H.
-lia.
-subst n0.
-auto with zarith.
-intro; rewrite IHv;auto.
-destruct H.
-left; auto with zarith.
-right.
-rewrite Zpos_P_of_succ_nat in H.
-lia.
+Lemma bv_nth_out_of_bound : forall {n} (v : bv n) (k : Z),
+  (k < 0 \/ Z.of_nat n <= k)%Z -> bv_nth v k = false.
+Proof.
+intros n [v Hv] k Hk.
+unfold bv_nth.
+case Z.ltb_spec. easy.
+intros Hk'.
+destruct Hk. lia.
+apply List.nth_overflow.
+simpl. lia.
 Qed.
 
 (* Why3 goal *)
 Lemma nth_out_of_bound :
   forall (x:t) (n:Numbers.BinNums.Z), (n < 0%Z)%Z \/ (size <= n)%Z ->
   ((nth x n) = Init.Datatypes.false).
+Proof.
 intros.
-unfold nth.
-rewrite nth_aux_out_of_bound; auto with zarith.
+now apply bv_nth_out_of_bound.
 Qed.
 
-Definition zeros_aux {l} : Vector.t bool l.
-  exact (Vector.const false l).
+Definition zeros_aux {n} : bv n.
+Proof.
+exists (List.repeat false n).
+apply List.repeat_length.
 Defined.
 
 Global Instance t_WhyType : WhyType t.
@@ -235,8 +324,12 @@ Proof.
 split.
 exact zeros_aux.
 intros x y.
-eapply (VectorEq.eq_dec _ eqb).
-apply eqb_true_iff.
+destruct (List.list_eq_dec Bool.bool_dec (proj1_sig x) (proj1_sig y)) as [H|H].
+- left.
+  now apply bv_inj.
+- right.
+  contradict H.
+  now apply f_equal.
 Qed.
 
 (* Why3 goal *)
@@ -244,115 +337,161 @@ Definition zeros : t.
   exact zeros_aux.
 Defined.
 
-Lemma Nth_zeros_aux : forall {l} (n:Z), ((@nth_aux l zeros_aux n) = false).
-  induction l.
-  easy.
-  simpl.
-  intro n; case (Z.eq_dec n 0); easy.
+Lemma Nth_zeros_aux : forall {n} k, bv_nth (@zeros_aux n) k = false.
+Proof.
+intros n k.
+unfold zeros_aux, bv_nth.
+case Z.ltb. easy.
+apply List.nth_repeat.
 Qed.
 
 (* Why3 goal *)
 Lemma Nth_zeros :
   forall (n:Numbers.BinNums.Z), ((nth zeros n) = Init.Datatypes.false).
-intros n; apply Nth_zeros_aux.
+Proof.
+apply Nth_zeros_aux.
 Qed.
 
-Definition one_aux l : Vector.t bool (S l).
-  exact (Vector.cons bool true l (Vector.const false l)).
+Definition one_aux {n} : bv (S n).
+Proof.
+exists (List.app (List.repeat false n) (cons true nil)).
+rewrite List.length_app, Nat.add_comm.
+apply f_equal, List.repeat_length.
 Defined.
 
 (* Why3 goal *)
 Definition one : t.
-  exact (one_aux last_bit).
+  exact (@one_aux last_bit).
 Defined.
 
-Definition ones_aux l : Vector.t bool l.
-  exact (Vector.const true l).
+Definition ones_aux {n} : bv n.
+Proof.
+exists (List.repeat true n).
+apply List.repeat_length.
 Defined.
 
 (* Why3 goal *)
 Definition ones : t.
-  exact (ones_aux size_nat).
+  exact (@ones_aux size_nat).
 Defined.
 
 (* Why3 goal *)
 Lemma Nth_ones :
   forall (n:Numbers.BinNums.Z), (0%Z <= n)%Z /\ (n < size)%Z ->
   ((nth ones n) = Init.Datatypes.true).
-  intros; apply nth_const; easy.
+Proof.
+intros k Hk.
+unfold nth, bv_nth, ones, ones_aux.
+case Z.ltb_spec. lia.
+intros _.
+apply List.nth_repeat_lt.
+unfold size in Hk.
+lia.
 Qed.
 
 (* Why3 goal *)
 Definition bw_and : t -> t -> t.
-  exact (Vector.map2 (fun x y => x && y)).
+exact (bv_map2 andb).
 Defined.
 
 (* Why3 goal *)
 Lemma Nth_bw_and :
   forall (v1:t) (v2:t) (n:Numbers.BinNums.Z), (0%Z <= n)%Z /\ (n < size)%Z ->
   ((nth (bw_and v1 v2) n) = (Init.Datatypes.andb (nth v1 n) (nth v2 n))).
-  symmetry.
-  apply nth_aux_map2 with (f := fun x y => x && y); easy.
+Proof.
+intros v w k Hk.
+now apply bv_nth_map2.
 Qed.
 
 (* Why3 goal *)
 Definition bw_or : t -> t -> t.
-  exact (Vector.map2 (fun x y => x || y)).
+exact (bv_map2 orb).
 Defined.
 
 (* Why3 goal *)
 Lemma Nth_bw_or :
   forall (v1:t) (v2:t) (n:Numbers.BinNums.Z), (0%Z <= n)%Z /\ (n < size)%Z ->
   ((nth (bw_or v1 v2) n) = (Init.Datatypes.orb (nth v1 n) (nth v2 n))).
-  symmetry.
-  apply nth_aux_map2; easy.
+Proof.
+intros v w k Hk.
+now apply bv_nth_map2.
 Qed.
 
 (* Why3 goal *)
 Definition bw_xor : t -> t -> t.
-  exact (Vector.map2 (fun x y => xorb x y)).
+exact (bv_map2 xorb).
 Defined.
 
 (* Why3 goal *)
 Lemma Nth_bw_xor :
   forall (v1:t) (v2:t) (n:Numbers.BinNums.Z), (0%Z <= n)%Z /\ (n < size)%Z ->
   ((nth (bw_xor v1 v2) n) = (Init.Datatypes.xorb (nth v1 n) (nth v2 n))).
-  symmetry.
-  apply nth_aux_map2; easy.
+Proof.
+intros v w k Hk.
+now apply bv_nth_map2.
 Qed.
 
 (* Why3 goal *)
 Definition bw_not : t -> t.
-  exact (Vector.map (fun x => negb x)).
+  exact (bv_map negb).
 Defined.
 
 (* Why3 goal *)
 Lemma Nth_bw_not :
   forall (v:t) (n:Numbers.BinNums.Z), (0%Z <= n)%Z /\ (n < size)%Z ->
   ((nth (bw_not v) n) = (Init.Datatypes.negb (nth v n))).
-  symmetry.
-  apply nth_aux_map; easy.
+Proof.
+intros v k Hk.
+now apply bv_nth_map.
 Qed.
+
+Lemma bv_lsr_proof {n} (v : bv n) (k : nat) :
+  length (List.app (List.skipn k (proj1_sig v)) (List.repeat false (min n k))) = n.
+Proof.
+destruct v as [v Hv].
+simpl.
+rewrite List.length_app.
+rewrite List.length_skipn, List.repeat_length, Hv.
+lia.
+Qed.
+
+Definition bv_lsr {n} (v : bv n) (k : nat) : bv n.
+Proof.
+exists (List.app (List.skipn k (proj1_sig v)) (List.repeat false (min n k))).
+apply bv_lsr_proof.
+Defined.
 
 (* Why3 goal *)
 Definition lsr : t -> Numbers.BinNums.Z -> t.
-  exact (fun v m => BshiftRl_iter last_bit v (Z.to_nat m)).
+Proof.
+intros v k.
+apply (bv_lsr v (Z.to_nat k)).
 Defined.
 
-Lemma bshiftRl_iter_nth : forall b s m,
-                                (0 <= Z.of_nat s)%Z ->
-                                (0 <= m)%Z ->
-   nth_aux (BshiftRl_iter last_bit b s) m = nth_aux b (m + Z.of_nat s).
-  induction s.
-  simpl.
-  intros; rewrite <- Zplus_0_r_reverse; easy.
-  rewrite Nat2Z.inj_succ; intros.
-  simpl BshiftRl_iter.
-  unfold BshiftRl, Bhigh.
-  rewrite nth_aux_tl by lia.
-  rewrite nth_aux_shiftin_false.
-  rewrite <- Zplus_succ_r_reverse, <- Z.add_succ_l.
-  apply IHs; lia.
+Lemma bv_nth_lsr {n} (v : bv n) m k :
+  (0 <= k)%Z ->
+  bv_nth (bv_lsr v m) k = bv_nth v (k + Z.of_nat m).
+Proof.
+intros Hk.
+unfold bv_lsr, bv_nth.
+destruct v as [v Hv].
+simpl.
+case Z.ltb_spec. lia.
+intros _.
+case Z.ltb_spec. lia.
+intros _.
+rewrite Z2Nat.inj_add by lia.
+rewrite Nat2Z.id.
+generalize (Z.to_nat k).
+clear k Hk. intros k.
+destruct (le_lt_dec (List.length (List.skipn m v)) k) as [Hk|Hk].
+- rewrite List.app_nth2 by lia.
+  rewrite List.nth_repeat.
+  apply sym_eq, List.nth_overflow.
+  rewrite List.length_skipn in Hk.
+  lia.
+- rewrite List.app_nth1, Nat.add_comm by lia.
+  apply List.nth_skipn.
 Qed.
 
 (* Why3 goal *)
@@ -360,9 +499,11 @@ Lemma Lsr_nth_low :
   forall (b:t) (n:Numbers.BinNums.Z) (s:Numbers.BinNums.Z), (0%Z <= s)%Z ->
   (0%Z <= n)%Z -> ((n + s)%Z < size)%Z ->
   ((nth (lsr b s) n) = (nth b (n + s)%Z)).
-intros b n s h1 h2 h3.
-rewrite <-Z2Nat.id with (n := s) at 2; auto.
-apply bshiftRl_iter_nth; lia.
+Proof.
+intros v k m Hm Hk _.
+unfold nth, lsr.
+rewrite bv_nth_lsr by easy.
+now rewrite Z2Nat.id.
 Qed.
 
 (* Why3 goal *)
@@ -370,19 +511,22 @@ Lemma Lsr_nth_high :
   forall (b:t) (n:Numbers.BinNums.Z) (s:Numbers.BinNums.Z), (0%Z <= s)%Z ->
   (0%Z <= n)%Z -> (size <= (n + s)%Z)%Z ->
   ((nth (lsr b s) n) = Init.Datatypes.false).
-  intros b n s h1 h2 h3.
-  unfold nth,lsr.
-  cut (nth_aux b (n + Z.of_nat (Z.to_nat s)) = false).
-  intro.
-  rewrite <-H.
-  apply bshiftRl_iter_nth; lia.
-  rewrite Z2Nat.id by lia.
-  apply nth_out_of_bound; lia.
+Proof.
+intros v k m Hm Hk Hkm.
+unfold nth, lsr.
+rewrite bv_nth_lsr by easy.
+apply bv_nth_out_of_bound.
+right.
+now rewrite Z2Nat.id.
 Qed.
 
 (* Why3 goal *)
 Lemma lsr_zeros : forall (x:t), ((lsr x 0%Z) = x).
-auto.
+Proof.
+intros [v Hv].
+apply bv_inj.
+simpl.
+apply List.app_nil_r.
 Qed.
 
 (* Why3 goal *)
