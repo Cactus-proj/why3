@@ -23,7 +23,6 @@
     "do", DO;
     "else", ELSE;
     "end", END;
-    "ensu", ENSURES;
     "ensures", ENSURES;
     "false", FALSE;
     "fun", FUN;
@@ -35,7 +34,6 @@
     "not", NOT;
     "out", OUT;
     "rec", REC;
-    "requ", REQUIRES;
     "requires", REQUIRES;
     "return", RETURN;
     "then", THEN;
@@ -174,7 +172,9 @@ rule token = parse
         token lexbuf }
   | "[#" space* (lident as id) space* "]"
       { try POSITION (Hstr.find span_alias id)
-        with Not_found -> Loc.errorm "unknown span alias" }
+        with Not_found -> Loc.errorm "unknown span alias: %s" id }
+  | "[@#" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
+      { ATTRIBUTE (" " ^ s) (* lexer-level attribute *) }
   | "[@" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE s }
   | '\n'
@@ -311,28 +311,25 @@ and comment = parse
         comment lexbuf }
 
 {
-  let token ll st lb =
+  (*  - lexer-level tags [##...] and [@#...] are treated as whitespace
+      - leading COLON becomes EQDEF (this can be turned off with a tag) *)
+  let rec next_token lc ll lb =
     let tk = token lb in
-    let sp = lb.lex_start_p in
-    if sp.pos_lnum = !ll then tk else
-    let nc = sp.pos_cnum - sp.pos_bol in
-    let rec drop nc a b =
-      try if Stack.top st < nc then a else
-          if Stack.pop st = nc then b else
-          drop nc a b
-      with Stack.Empty -> a in
-    ll := sp.pos_lnum;
+    let ln = lb.lex_start_p.pos_lnum in
     match tk with
-    | LET | FUN | REC | WHERE | AND -> drop nc () (); Stack.push nc st; tk
-    | COLON | BAR -> drop (nc + 1) tk tk
-    | EQUAL -> drop nc tk EQDEF
-    | _ -> drop nc tk tk
+    | ATTRIBUTE " coma_lexer:leading_colon:on"  -> lc := true;  next_token lc ll lb
+    | ATTRIBUTE " coma_lexer:leading_colon:off" -> lc := false; next_token lc ll lb
+    | ATTRIBUTE s when String.get s 0 = ' '     -> Loc.errorm "unknown attribute%s" s
+    | COLON when !lc && !ll <> ln               -> ll := ln;    EQDEF
+    | _     when        !ll <> ln               -> ll := ln;    tk
+    | _                                         ->              tk
 
   let parse_channel file c =
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    let token = token (ref (-1)) (Stack.create ()) in
-    try Cm_parser.top_level token lb with Cm_parser.Error as e ->
+    let next_token = next_token (ref true) (ref (-1)) in
+    try Cm_parser.top_level next_token lb with
+    | ( Cm_parser.Error | Loc.Message _ ) as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
   let () = Exn_printer.register (fun fmt exn -> match exn with

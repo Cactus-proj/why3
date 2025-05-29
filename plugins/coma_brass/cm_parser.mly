@@ -22,9 +22,6 @@ let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
     before a letter. You can only use ' followed by _ or a number."
 
-let naked_try_error = format_of_string
-  "Multi-branch `try-with' must use brackets or a colon after `with'."
-
 let bad_semi_error = format_of_string
   "This instruction cannot be followed by a semi-colon."
 
@@ -75,7 +72,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc COMMA
 %nonassoc FUN REC (*LET*)  (* disambiguate xx,fun on top-level *)
 %nonassoc below_COLON
-%nonassoc COLON
+%nonassoc COLON EQDEF      (* disambiguate { f : s } *)
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -131,40 +128,38 @@ let_defn:
 defns(X):
 | X expr_seq AND defns(X)
   { () }
-| X expr_seq_where
+| X expr_where
   { () }
 
 (* Expressions *)
 
-expr_seq_where:
+expr_where:
 | expr_seq WHERE defns(prototype_eqdef)
   { () }
 | expr_seq
   { () }
 
 expr_seq:
-| expr_def_seq
+| preattrs(expr_let_seq)
   { () }
 | expr_tuple SEMI expr_seq
   { () }
 | expr_tuple %prec below_SEMI
   { () }
 
-expr_def_seq:
-| fun_defn IN expr_seq
-  { () }
-| let_defn IN expr_seq
-  { () }
-| attr expr_def_seq
-  { () }
-
 expr_line:
-| expr_def_line
+| preattrs(expr_let_line)
   { () }
 | expr_tuple
   { () }
 
-expr_def_line:
+expr_let_seq:
+| fun_defn IN expr_seq
+  { () }
+| let_defn IN expr_seq
+  { () }
+
+expr_let_line:
 | fun_defn IN expr_line %prec below_SEMI
   { () }
 | let_defn IN expr_line %prec below_SEMI
@@ -173,8 +168,6 @@ expr_def_line:
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
 | let_defn IN expr_line SEMI
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
-| attr expr_def_line
-  { () }
 
 expr_tuple:
 | expr_cast COMMA expr_line
@@ -183,23 +176,25 @@ expr_tuple:
   { () }
 | expr_cast %prec below_COMMA
   { () }
-| expr_qualify(COLON, expr_seq, none)
+| preattrs(preceded(colon_or_eqdef, expr_seq))
   { () }
 
 %inline expr_cast:
-| expr_or_block ty_cast
+| preattrs(expr_block) ty_cast
+  { () }
+| expr ty_cast
   { () }
 
-%inline expr_or_block:
-| expr
-  { () }
-| expr_qualify(LCBR, expr_block, RCBR)
+expr_block:
+| qualifier LCBR expr_inner RCBR
   { () }
 
-expr_qualify(L,E,R):
-| qualifier L E R
+expr_inner:
+| expr_where AS BAR? outcome
   { () }
-| attr expr_qualify(L,E,R)
+| expr_where
+  { () }
+| (* epsilon *)
   { () }
 
 expr:
@@ -209,15 +204,19 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_seq_where WITH expr_with
+| TRY expr_where WITH expr_with
   { () }
-| LAMBDA proto_param* proto_tail RDARROW expr_seq
+| LAMBDA proto_signature RDARROW expr_seq
   { () }
 | RETURN expr_args
   { () }
 | OUT ident expr_args
   { () }
 | expr_head expr_args
+  { () }
+| expr_ltt
+  { () }
+| expr GTGT attr* expr_gtt
   { () }
 | expr LRARROW expr_right
   { () }
@@ -235,34 +234,20 @@ expr:
   { () }
 | prefix_op expr_right %prec above_infix
   { () }
-| prefix_op_0 expr_ltt_arg
-  { () }
 | minus_numeral
   { () }
 | attr expr %prec above_infix
   { () }
-| expr GTGT attr* RETURN expr_args
-  { () }
-| expr GTGT attr* OUT ident expr_args
-  { () }
-| expr GTGT attr* expr_head expr_args
-  { () }
-| expr GTGT attr* NOT
-  { () }
-| expr GTGT attr* prefix_op
-  { () }
-| expr GTGT attr* prefix_op_0
-  { () }
 
 expr_with:
-| qualifier LSQB BAR? expr_branches BAR? RSQB
+| LPAR BAR? expr_branches BAR? RPAR
   { () }
-| qualifier COLON BAR? expr_branches
+| LCBR BAR? expr_branches BAR? RCBR
   { () }
-| ioption(BAR) outcome RDARROW expr_seq %prec below_BAR
+| LSQB BAR? expr_branches BAR? RSQB
   { () }
-| ioption(BAR) outcome RDARROW expr_seq BAR
-  { Loc.errorm ~loc:(floc $startpos $endpos) naked_try_error }
+| colon_or_eqdef BAR? expr_branches
+  { () }
 
 expr_branches:
 | outcome RDARROW expr_seq BAR expr_branches
@@ -270,26 +255,38 @@ expr_branches:
 | outcome RDARROW expr_seq %prec below_BAR
   { }
 
+%inline expr_right:
+| preattrs(expr_let_line)
+  { () }
+| expr
+  { () }
+
 expr_args:
 | expr_arg expr_args
   { () }
-| expr_ltt_arg
+| expr_ltt
   { () }
 | (* epsilon *)
   { () }
 
-%inline expr_right:
-| expr
+expr_ltt:
+| prefix_op_0 expr_ltt
   { () }
-| expr_def_line
-  { () }
-| expr_qualify(LTLT, expr_line, none)
+| LTLT expr_line
   { () }
 
-expr_ltt_arg:
-| prefix_op_0 expr_ltt_arg
+expr_gtt:
+| RETURN expr_args
   { () }
-| qualifier LTLT expr_line
+| OUT ident expr_args
+  { () }
+| expr_head expr_args
+  { () }
+| NOT
+  { () }
+| prefix_op
+  { () }
+| prefix_op_0
   { () }
 
 expr_arg:
@@ -327,7 +324,7 @@ expr_dot:
 expr_sub:
 | expr_dot DOT qualid(lident)
   { () }
-| qualifier LPAR expr_block RPAR
+| qualifier LPAR expr_inner RPAR
   { () }
 | qualifier LPAR fun_defn RPAR
   { () }
@@ -347,33 +344,25 @@ expr_sub:
   { () }
 
 expr_outs:
-| pair_list(preceded(OUT,attrs(ident_nq)), COLON, ident, SEMI)
+| pair_list(named_out, colon_or_eqdef, ident)
   { () }
 
 expr_fields:
-| pair_list(qualid(lident), COLON, expr_line, SEMI)
+| pair_list(qualid(lident), colon_or_eqdef, expr_line)
   { () }
 
 expr_updates:
-| pair_list(expr, LARROW, expr_line, SEMI)
+| pair_list(expr, LARROW, expr_line)
   { () }
 
-expr_block:
-| expr_seq_where
-  { () }
-| expr_seq_where AS qualifier COLON BAR? outcome
-  { () }
-| expr_seq_where AS ioption(BAR) outcome
-  { () }
-| (* epsilon *)
-  { () }
+colon_or_eqdef:
+| COLON { () }
+| EQDEF { () }
 
 (* Conditions for "if", "while", "when" *)
 
 conditions:
-| condition_single AND conditions
-  { () }
-| condition_single
+| separated_nonempty_list(AND, condition_single)
   { () }
 
 condition_single:
@@ -389,11 +378,15 @@ condition_single:
 (* Prototypes, outcome, and patterns *)
 
 prototype:
-| attrs(lident_rich_nq) proto_param* proto_tail
+| attrs(lident_rich_nq) proto_signature
   { () }
 
 prototype_eqdef:
-| attrs(lident_rich_nq) proto_param* proto_tail_eqdef
+| prototype EQDEF
+  { () }
+
+proto_signature:
+| proto_param* proto_cast proto_outcome
   { () }
 
 proto_param:
@@ -401,29 +394,21 @@ proto_param:
   { () }
 | LPAR proto_var proto_var+ COLON ty RPAR
   { () }
-| LPAR proto_var EQDEF expr_seq_where RPAR
-  { () }
-| LPAR proto_var EQUAL expr_seq_where RPAR
+| LPAR defns(outcome_eqdef) RPAR
   { () }
 | LPAR FUN prototype RPAR
-  { () }
-
-proto_tail:
-| proto_cast proto_outcome
-  { () }
-
-proto_tail_eqdef:
-| proto_cast proto_outcome_eqdef
-  { () }
-| proto_cast EQUAL
   { () }
 
 proto_cast:
 | COLON ty_tuple
   { () }
-| COLON LPAR pair_list(proto_var, COLON, ty, COMMA) RPAR
+| COLON qualifier LPAR comma_list(proto_var_cast) RPAR
   { () }
 | (* epsilon *)
+  { () }
+
+proto_var_cast:
+| proto_var COLON ty
   { () }
 
 proto_var:
@@ -446,12 +431,6 @@ proto_outcome:
 | proto_spec*
   { () }
 
-proto_outcome_eqdef:
-| proto_spec* BAR outcome_eqdef
-  { () }
-| proto_spec* EQDEF
-  { () }
-
 outcome:
 | separated_nonempty_list(BAR, outcome_line)
   { $1 }
@@ -461,15 +440,19 @@ outcome_eqdef:
   { () }
 | outcome_line EQDEF
   { () }
-| OUT attrs(ident_nq) proto_param* EQUAL
+| named_out proto_param* EQUAL
   { () }
 | pat_tuple EQUAL
   { () }
 
-outcome_line:
-| OUT attrs(ident_nq) proto_param* proto_spec*
+%inline outcome_line:
+| named_out proto_param* proto_spec*
   { () }
 | pat_line
+  { () }
+
+named_out:
+| OUT attrs(ident_nq)
   { () }
 
 pat_line:
@@ -511,9 +494,11 @@ pat_var:
   { () }
 
 pat_block:
-| LPAR separated_list(BAR, pat_line) RPAR
+| LPAR RPAR
   { () }
-| LCBR pair_list(qualid(lident), COLON, pat_tuple, SEMI) RCBR
+| LPAR separated_nonempty_list(BAR, pat_line) RPAR
+  { () }
+| LCBR pair_list(qualid(lident), colon_or_eqdef, pat_tuple) RCBR
   { () }
 | LCBR ty_tuple RCBR
   { () }
@@ -685,6 +670,12 @@ prefix_op:
 
 (* Attributes and position markers *)
 
+preattrs(E):
+| attr preattrs(E)
+  { () }
+| E
+  { () }
+
 attrs(X):   X attr* { add_attr $1 $2 }
 
 attr:
@@ -698,8 +689,6 @@ comma_list(X):
 | X COMMA                     { [$1] } (* FIXME *)
 | X COMMA comma_list(X)       { ($1) :: $3 }
 
-pair_list(L,E,R,A):
-| L E R ioption(A)            { [$1, $3] }
-| L E R A pair_list(L,E,R,A)  { ($1, $3) :: $5 }
-
-none: { () }
+pair_list(L,E,R):
+| L E R ioption(SEMI)         { [$1, $3] }
+| L E R SEMI pair_list(L,E,R) { ($1, $3) :: $5 }
