@@ -176,7 +176,11 @@ expr_tuple:
   { () }
 | expr_cast %prec below_COMMA
   { () }
-| preattrs(preceded(colon_or_eqdef, expr_seq))
+| preattrs(expr_open)
+  { () }
+
+expr_open:
+| qualifier colon_or_eqdef expr_seq
   { () }
 
 %inline expr_cast:
@@ -204,7 +208,7 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_where WITH expr_with
+| TRY expr_where WITH qualifier expr_with
   { () }
 | LAMBDA proto_signature RDARROW expr_seq
   { () }
@@ -272,7 +276,7 @@ expr_args:
 expr_ltt:
 | prefix_op_0 expr_ltt
   { () }
-| LTLT expr_line
+| qualifier LTLT expr_line
   { () }
 
 expr_gtt:
@@ -392,11 +396,11 @@ proto_signature:
 proto_param:
 | pat_arg
   { () }
-| LPAR proto_var proto_var+ COLON ty RPAR
+| qualifier LPAR proto_var proto_var+ COLON ty RPAR
   { () }
-| LPAR defns(outcome_eqdef) RPAR
+| qualifier LPAR defns(outcome_eqdef) RPAR
   { () }
-| LPAR FUN prototype RPAR
+| qualifier LPAR FUN prototype RPAR
   { () }
 
 proto_cast:
