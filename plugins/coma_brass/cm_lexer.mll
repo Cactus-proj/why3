@@ -18,6 +18,7 @@
   let keywords = Hstr.create 97
 
   let () = List.iter (fun (x,y) -> Hstr.add keywords x y) [
+    "abstract", ABSTRACT;
     "and", AND;
     "as", AS;
     "do", DO;
@@ -312,7 +313,7 @@ and comment = parse
 
 {
   (*  - lexer-level tags [##...] and [@#...] are treated as whitespace
-      - leading COLON becomes EQDEF (this can be turned off with a tag) *)
+      - leading COLON becomes LEADING_COLON (can be turned off with a tag) *)
   let rec next_token lc ll lb =
     let tk = token lb in
     let ln = lb.lex_start_p.pos_lnum in
@@ -320,7 +321,7 @@ and comment = parse
     | ATTRIBUTE " coma_lexer:leading_colon:on"  -> lc := true;  next_token lc ll lb
     | ATTRIBUTE " coma_lexer:leading_colon:off" -> lc := false; next_token lc ll lb
     | ATTRIBUTE s when String.get s 0 = ' '     -> Loc.errorm "unknown attribute%s" s
-    | COLON when !lc && !ll <> ln               -> ll := ln;    EQDEF
+    | COLON when !lc && !ll <> ln               -> ll := ln;    LEADING_COLON
     | _     when        !ll <> ln               -> ll := ln;    tk
     | _                                         ->              tk
 
