@@ -21,7 +21,7 @@
     "abstract", ABSTRACT;
     "and", AND;
     "as", AS;
-(*     "assert", ASSERT; *)
+    "assert", ASSERT;
 (*     "assume", ASSUME; *)
     "do", DO;
     "else", ELSE;
@@ -34,7 +34,7 @@
     "fun", FUN;
     "if", IF;
     "in", IN;
-(*     "invariant", INVARIANT; *)
+    "invariant", INVARIANT;
     "lambda", LAMBDA;
     "let", LET;
     "module", MODULE;
@@ -219,16 +219,6 @@ rule token = parse
         REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e) }
   | quote (lalpha suffix as id)
       { QUOTE_LIDENT id }
-  | "[<"
-      { LSQB_REQUIRES }
-  | "[>"
-      { LSQB_ENSURES }
-(*
-  | "[~"
-      { LSQB_INVARIANT }
-  | "[^"
-      { LSQB_VARIANT }
-*)
   | "_"
       { UNDERSCORE }
   | ","
@@ -271,14 +261,18 @@ rule token = parse
       { BAR }
   | "="
       { EQUAL }
-  | ":="
-      { EQDEF }
-  | "-"
-      { MINUS }
+  | "~"
+      { TILDE }
+  | "<"
+      { LT }
+  | ">"
+      { GT }
   | "<<"
       { LTLT }
   | ">>"
       { GTGT }
+  | "-"
+      { MINUS }
   | "["
       { LSQB }
   | "]"

@@ -42,9 +42,9 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
 
-%token  ABSTRACT AND AS (*ASSERT ASSUME*)
+%token  ABSTRACT AND AS ASSERT (*ASSUME*)
         DO ELSE END ENSURES
-        FALSE FUN IF IN (*INVARIANT*)
+        FALSE FUN IF IN INVARIANT
         LAMBDA LET
         MODULE NOT OUT
         REC REQUIRES RETURN RETURNS
@@ -55,16 +55,14 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         BAR BARBAR
         COLON COMMA
         DOT DOTDOT
-        EQDEF EQUAL
-        GTGT
+        EQUAL
+        GT GTGT
         LARROW LCBR LPAR LRARROW
-        LSQB LSQB_ENSURES
-        (*LSQB_INVARIANT*) LSQB_REQUIRES
-        LTLT
+        LSQB LT LTLT
         MINUS
         (*QSIGN*)
         RARROW RCBR RDARROW RPAR RSQB
-        SEMI
+        SEMI TILDE
         UNDERSCORE
 
 %token EOF
@@ -83,7 +81,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right AMPAMP
 %nonassoc NOT
 %left GTGT
-%left OP4 EQUAL (* LTGT LT GT *)
+%left OP4 EQUAL TILDE LT GT
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -145,6 +143,8 @@ expr_seq:
   { () }
 | expr_tuple %prec below_SEMI
   { () }
+| DOTDOT
+  { () }
 
 expr_line:
 | preattrs(expr_let_line)
@@ -153,20 +153,20 @@ expr_line:
   { () }
 
 expr_let_seq:
-| fun_defn IN expr_seq
-  { () }
-| let_defn IN expr_seq
+| expr_prefix expr_seq
   { () }
 
 expr_let_line:
-| fun_defn IN expr_line %prec below_SEMI
+| expr_prefix expr_line %prec below_SEMI
   { () }
-| let_defn IN expr_line %prec below_SEMI
+| expr_prefix expr_line SEMI
+  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+
+expr_prefix:
+| fun_defn IN
   { () }
-| fun_defn IN expr_line SEMI
-  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
-| let_defn IN expr_line SEMI
-  { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
+| let_defn IN
+  { () }
 
 expr_tuple:
 | expr_cast COMMA expr_line
@@ -193,12 +193,11 @@ expr_block:
   { () }
 
 expr_inner:
-| expr_where AS BAR? outcome
-  { () }
 | expr_where
   { () }
 | (* epsilon *)
   { () }
+(* TODO: black box *)
 
 expr:
 | IF conditions THEN expr_line ELSE expr_line
@@ -207,9 +206,9 @@ expr:
   { () }
 | WHILE conditions DO expr_line
   { () }
-| TRY expr_where WITH qualifier expr_with
+| TRY expr_where WITH expr_with
   { () }
-| LAMBDA proto_param* proto_cast proto_spec* RDARROW expr_seq
+| LAMBDA proto_signature RDARROW expr_seq
   { () }
 | RETURN expr_args
   { () }
@@ -240,6 +239,22 @@ expr:
 | minus_numeral
   { () }
 | attr expr %prec above_infix
+  { () }
+| expr_spec expr_line
+  { () }
+
+expr_spec:
+| LSQB COLON defns(none) RSQB
+  { () }
+| LSQB TILDE defns(none) RSQB
+  { () }
+| LSQB expr_spec_inner+ RSQB
+  { () }
+
+expr_spec_inner:
+| ASSERT defns(none)
+  { () }
+| INVARIANT defns(none)
   { () }
 
 expr_with:
@@ -375,11 +390,14 @@ condition_single:
 (* Prototypes, outcome, and patterns *)
 
 prototype:
-| attrs(lident_rich_nq) proto_param* proto_cast proto_spec*
+| attrs(lident_rich_nq) proto_signature
+  { () }
+
+proto_signature:
+| proto_param* proto_cast? proto_spec*
   { () }
 
 prototype_eqdef:
-| prototype EQDEF  { $1 }
 | prototype EQUAL  { $1 }
 
 proto_param:
@@ -399,8 +417,6 @@ proto_cast:
   { () }
 | COLON qualifier LPAR comma_list(proto_var_cast) pat_as RPAR
   { () }
-| (* epsilon *)
-  { () }
 
 proto_var_cast:
 | proto_var COLON ty
@@ -411,13 +427,13 @@ proto_var:
   { () }
 
 proto_spec:
-| LSQB_REQUIRES defns(none) RSQB
+| LSQB LT defns(none) RSQB
   { () }
-| LSQB_ENSURES defns(none) RSQB
+| LSQB GT defns(none) RSQB
   { () }
 | LSQB BAR? proto_outcome RSQB
   { () }
-| LSQB proto_spec_inner* RSQB
+| LSQB proto_spec_inner+ RSQB
   { () }
 
 proto_spec_inner:
@@ -442,8 +458,6 @@ outcome:
 
 outcome_eqdef:
 | outcome_line BAR outcome_eqdef
-  { () }
-| outcome_line EQDEF
   { () }
 | named_out proto_param* EQUAL
   { () }
@@ -652,6 +666,7 @@ lident_op_str:
 | op_symbol UNDERSCORE          { Ident.op_prefix $1 }
 | MINUS     UNDERSCORE          { Ident.op_prefix "-" }
 | MINUS                         { Ident.op_infix "-" }
+| EQUAL                         { Ident.op_infix "=" }
 | OP0 UNDERSCORE?               { Ident.op_prefix $1 }
 | LSQB rsqb                     { Ident.op_get $2 }
 | LSQB rsqb LARROW              { Ident.op_set $2 }
@@ -664,7 +679,11 @@ rsqb:
 | RSQB        { "" }
 | RSQB_QUOTE  { $1 }
 
-op_symbol:  OP1 | OP2 | OP3 | OP4   { $1 }
+op_symbol:
+| OP1 | OP2 | OP3 | OP4   { $1 }
+| TILDE                   { "~" }
+| LT                      { "<" }
+| GT                      { ">" }
 
 %inline prefix_op_0:
 | OP0       { mk_id (Ident.op_prefix $1)  $startpos $endpos }
@@ -682,6 +701,9 @@ prefix_op:
 %inline infix_op_4:
 | OP4       { mk_id (Ident.op_infix $1)   $startpos $endpos }
 | EQUAL     { mk_id (Ident.op_infix "=")  $startpos $endpos }
+| TILDE     { mk_id (Ident.op_infix "~")  $startpos $endpos }
+| LT        { mk_id (Ident.op_infix "<")  $startpos $endpos }
+| GT        { mk_id (Ident.op_infix ">")  $startpos $endpos }
 
 (* Attributes and position markers *)
 
