@@ -21,14 +21,20 @@
     "abstract", ABSTRACT;
     "and", AND;
     "as", AS;
+(*     "assert", ASSERT; *)
+(*     "assume", ASSUME; *)
     "do", DO;
     "else", ELSE;
     "end", END;
     "ensures", ENSURES;
+(*     "exists", EXISTS; *)
     "false", FALSE;
+(*     "for", FOR; *)
+(*     "forall", FORALL; *)
     "fun", FUN;
     "if", IF;
     "in", IN;
+(*     "invariant", INVARIANT; *)
     "lambda", LAMBDA;
     "let", LET;
     "module", MODULE;
@@ -37,9 +43,11 @@
     "rec", REC;
     "requires", REQUIRES;
     "return", RETURN;
+    "returns", RETURNS;
     "then", THEN;
     "true", TRUE;
     "try", TRY;
+(*     "variant", VARIANT; *)
     "when", WHEN;
     "where", WHERE;
     "while", WHILE;
@@ -47,8 +55,6 @@
 (*
     "alias", ALIAS;
     "any", ANY;
-    "assert", ASSERT;
-    "assume", ASSUME;
     "at", AT;
     "axiom", AXIOM;
     "begin", BEGIN;
@@ -64,17 +70,14 @@
     "downto", DOWNTO;
     "epsilon", EPSILON;
     "exception", EXCEPTION;
-    "exists", EXISTS;
     "export", EXPORT;
     "float", FLOAT; (* contextual *)
     "for", FOR;
-    "forall", FORALL;
     "function", FUNCTION;
     "ghost", GHOST;
     "goal", GOAL;
     "import", IMPORT;
     "inductive", INDUCTIVE;
-    "invariant", INVARIANT;
     "label", LABEL;
     "lemma", LEMMA;
     "match", MATCH;
@@ -90,7 +93,6 @@
     "range", RANGE; (* contextual *)
     "reads", READS;
     "ref", REF; (* contextual *)
-    "returns", RETURNS;
     "scope", SCOPE;
     "so", SO;
     "theory", THEORY;
@@ -98,7 +100,6 @@
     "type", TYPE;
     "use", USE;
     "val", VAL;
-    "variant", VARIANT;
     "writes", WRITES;
 *)
   ]
@@ -174,8 +175,10 @@ rule token = parse
   | "[#" space* (lident as id) space* "]"
       { try POSITION (Hstr.find span_alias id)
         with Not_found -> Loc.errorm "unknown span alias: %s" id }
+(*
   | "[@#" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE (" " ^ s) (* lexer-level attribute *) }
+*)
   | "[@" space* (attr_char+ (' '+ attr_char+)* as s) space* "]"
       { ATTRIBUTE s }
   | '\n'
@@ -216,6 +219,16 @@ rule token = parse
         REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e) }
   | quote (lalpha suffix as id)
       { QUOTE_LIDENT id }
+  | "[<"
+      { LSQB_REQUIRES }
+  | "[>"
+      { LSQB_ENSURES }
+(*
+  | "[~"
+      { LSQB_INVARIANT }
+  | "[^"
+      { LSQB_VARIANT }
+*)
   | "_"
       { UNDERSCORE }
   | ","
@@ -312,6 +325,7 @@ and comment = parse
         comment lexbuf }
 
 {
+(*
   (*  - lexer-level tags [##...] and [@#...] are treated as whitespace
       - leading COLON becomes LEADING_COLON (can be turned off with a tag) *)
   let rec next_token lc ll lb =
@@ -324,12 +338,13 @@ and comment = parse
     | COLON when !lc && !ll <> ln               -> ll := ln;    LEADING_COLON
     | _     when        !ll <> ln               -> ll := ln;    tk
     | _                                         ->              tk
+*)
 
   let parse_channel file c =
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-    let next_token = next_token (ref true) (ref (-1)) in
-    try Cm_parser.top_level next_token lb with
+(*     let next_token = next_token (ref true) (ref (-1)) in *)
+    try Cm_parser.top_level token lb with
     | ( Cm_parser.Error | Loc.Message _ ) as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 

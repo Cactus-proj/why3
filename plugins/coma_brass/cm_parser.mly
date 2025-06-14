@@ -42,10 +42,12 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
 
-%token  ABSTRACT AND AS DO ELSE END ENSURES
-        FALSE FUN IF IN LAMBDA LET
+%token  ABSTRACT AND AS (*ASSERT ASSUME*)
+        DO ELSE END ENSURES
+        FALSE FUN IF IN (*INVARIANT*)
+        LAMBDA LET
         MODULE NOT OUT
-        REC REQUIRES RETURN
+        REC REQUIRES RETURN RETURNS
         THEN TRUE TRY
         WHEN WHERE WHILE WITH
 
@@ -55,8 +57,10 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         DOT DOTDOT
         EQDEF EQUAL
         GTGT
-        LARROW LCBR LEADING_COLON
-        LPAR LRARROW LSQB LTLT
+        LARROW LCBR LPAR LRARROW
+        LSQB LSQB_ENSURES
+        (*LSQB_INVARIANT*) LSQB_REQUIRES
+        LTLT
         MINUS
         (*QSIGN*)
         RARROW RCBR RDARROW RPAR RSQB
@@ -73,7 +77,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc COMMA
 %nonassoc FUN REC (*LET*)  (* disambiguate xx,fun on top-level *)
 %nonassoc below_COLON
-%nonassoc COLON LEADING_COLON  (* disambiguate { f : s } *)
+%nonassoc COLON            (* disambiguate { f : s } *)
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -175,7 +179,7 @@ expr_tuple:
   { () }
 
 expr_open:
-| qualifier colon expr_seq
+| qualifier COLON expr_seq
   { () }
 
 %inline expr_cast:
@@ -205,7 +209,7 @@ expr:
   { () }
 | TRY expr_where WITH qualifier expr_with
   { () }
-| LAMBDA proto_signature RDARROW expr_seq
+| LAMBDA proto_param* proto_cast proto_spec* RDARROW expr_seq
   { () }
 | RETURN expr_args
   { () }
@@ -239,13 +243,9 @@ expr:
   { () }
 
 expr_with:
-| LPAR BAR? expr_branches BAR? RPAR
+| LSQB BAR? expr_branches RSQB
   { () }
-| LCBR BAR? expr_branches BAR? RCBR
-  { () }
-| LSQB BAR? expr_branches BAR? RSQB
-  { () }
-| colon BAR? expr_branches
+| COLON BAR? expr_branches
   { () }
 
 expr_branches:
@@ -345,11 +345,11 @@ expr_sub:
   { () }
 
 expr_outs:
-| pair_list(named_out, colon_or_eqdef, ident)
+| pair_list(named_out, COLON, ident)
   { () }
 
 expr_fields:
-| pair_list(qualid(lident), colon_or_eqdef, expr_line)
+| pair_list(qualid(lident), COLON, expr_line)
   { () }
 
 expr_updates:
@@ -375,23 +375,21 @@ condition_single:
 (* Prototypes, outcome, and patterns *)
 
 prototype:
-| attrs(lident_rich_nq) proto_signature
+| attrs(lident_rich_nq) proto_param* proto_cast proto_spec*
   { () }
 
 prototype_eqdef:
-| prototype eqdef
-  { () }
-
-proto_signature:
-| proto_param* proto_cast proto_outcome
-  { () }
+| prototype EQDEF  { $1 }
+| prototype EQUAL  { $1 }
 
 proto_param:
 | pat_arg
   { () }
-| qualifier LPAR proto_var proto_var+ COLON ty RPAR
+| qualifier LPAR proto_var proto_var+ COLON ty pat_spec* RPAR
   { () }
-| qualifier LPAR defns(outcome_eqdef) RPAR
+| qualifier LPAR pat_spec RPAR
+  { () }
+| qualifier LPAR defns(outcome_eqdef) RPAR (* FIXME: redundant? *)
   { () }
 | qualifier LPAR FUN prototype RPAR
   { () }
@@ -399,7 +397,7 @@ proto_param:
 proto_cast:
 | COLON ty_tuple
   { () }
-| COLON qualifier LPAR comma_list(proto_var_cast) RPAR
+| COLON qualifier LPAR comma_list(proto_var_cast) pat_as RPAR
   { () }
 | (* epsilon *)
   { () }
@@ -413,29 +411,39 @@ proto_var:
   { () }
 
 proto_spec:
-| WHEN conditions
+| LSQB_REQUIRES defns(none) RSQB
   { () }
-| WITH defns(outcome_eqdef)
+| LSQB_ENSURES defns(none) RSQB
   { () }
-| REQUIRES separated_nonempty_list(AND, expr_seq)
+| LSQB BAR? proto_outcome RSQB
   { () }
-| ENSURES separated_nonempty_list(AND, expr_seq)
+| LSQB proto_spec_inner* RSQB
+  { () }
+
+proto_spec_inner:
+| REQUIRES defns(none)
+  { () }
+| ENSURES defns(none)
+  { () }
+| RETURNS BAR? proto_outcome
   { () }
 
 proto_outcome:
-| proto_spec* BAR outcome
+| outcome (*effect*) RDARROW expr_seq BAR proto_outcome
   { () }
-| proto_spec*
+| outcome (*effect*) RDARROW expr_seq
+  { () }
+| outcome (*effect*)
   { () }
 
 outcome:
 | separated_nonempty_list(BAR, outcome_line)
-  { $1 }
+  { () }
 
 outcome_eqdef:
 | outcome_line BAR outcome_eqdef
   { () }
-| outcome_line eqdef
+| outcome_line EQDEF
   { () }
 | named_out proto_param* EQUAL
   { () }
@@ -443,7 +451,7 @@ outcome_eqdef:
   { () }
 
 %inline outcome_line:
-| named_out proto_param* proto_spec*
+| named_out proto_param* pat_spec*
   { () }
 | pat_line
   { () }
@@ -453,13 +461,23 @@ named_out:
   { () }
 
 pat_line:
-| pat_tuple proto_spec*
+| pat_tuple pat_spec*
+  { () }
+
+pat_spec:
+| WHEN conditions
+  { () }
+| WITH defns(outcome_eqdef)
   { () }
 
 pat_tuple:
-| comma_list(pattern) AS proto_var ty_cast
+| comma_list(pattern) pat_as
   { () }
-| comma_list(pattern)
+
+pat_as:
+| AS proto_var ty_cast
+  { () }
+| (* epsilon *)
   { () }
 
 pattern:
@@ -495,7 +513,7 @@ pat_block:
   { () }
 | LPAR separated_nonempty_list(BAR, pat_line) RPAR
   { () }
-| LCBR pair_list(qualid(lident), colon, pat_tuple) RCBR
+| LCBR pair_list(qualid(lident), COLON, pat_tuple) RCBR
   { () }
 | LCBR ty_tuple RCBR
   { () }
@@ -552,21 +570,6 @@ ty_single:
 | QSIGN                                         { () }
 | (* epsilon *)                                 { () }
 *)
-
-(* Colon shenanigans *)
-
-colon:
-| COLON         { () }
-| LEADING_COLON { () }
-
-eqdef:
-| EQDEF         { () }
-| LEADING_COLON { () }
-
-colon_or_eqdef:
-| EQDEF         { () }
-| COLON         { () }
-| LEADING_COLON { () }
 
 (* Literals *)
 
@@ -704,3 +707,6 @@ comma_list(X):
 pair_list(L,E,R):
 | L E R ioption(SEMI)         { [$1, $3] }
 | L E R SEMI pair_list(L,E,R) { ($1, $3) :: $5 }
+
+none:
+| (* epsilon *) { () }
