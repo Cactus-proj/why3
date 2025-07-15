@@ -42,27 +42,28 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
 
-%token  ABSTRACT AND AS ASSERT (*ASSUME*)
+%token  ABSTRACT AND ANY AS ASSERT (*ASSUME*)
         DO ELSE END ENSURES
-        FALSE FUN IF IN INVARIANT
+        FALSE FUN IF IN (*INVARIANT*)
         LAMBDA LET
         MODULE NOT OUT
         REC REQUIRES RETURN RETURNS
         THEN TRUE TRY
+        VERIFIES
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
         BAR BARBAR
         COLON COMMA
         DOT DOTDOT
-        EQUAL
-        GT GTGT
+        EQDEF EQUAL
+        (*GT*) GTGT
         LARROW LCBR LPAR LRARROW
-        LSQB LT LTLT
+        LSQB (*LT*) LTLT
         MINUS
         (*QSIGN*)
         RARROW RCBR RDARROW RPAR RSQB
-        SEMI TILDE
+        SEMI (*TILDE*)
         UNDERSCORE
 
 %token EOF
@@ -81,7 +82,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right AMPAMP
 %nonassoc NOT
 %left GTGT
-%left OP4 EQUAL TILDE LT GT
+%left OP4 EQUAL (*TILDE LT GT*)
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -105,55 +106,59 @@ coma_module:
   { () }
 
 top_level_decl:
-| fun_defn { () }
-| fun_decl { () }
-
-fun_defn:
-| FUN defns(prototype_eqdef)
+| fun_decl
   { () }
-| REC defns(prototype_eqdef)
+| fun_defn
   { () }
 
 fun_decl:
 | ABSTRACT FUN prototype
   { () }
 
-let_defn:
-| LET defns(outcome_eqdef)
+fun_defn:
+| FUN fun_defn_list
+  { () }
+| REC fun_defn_list
   { () }
 
-defns(X):
-| X expr_seq AND defns(X)
+fun_defn_list:
+| prototype eqdef expr_seq AND fun_defn_list
   { () }
-| X expr_where
+| prototype eqdef expr_seq where_defn_list
   { () }
+
+let_defn:
+| LET let_defn_list
+  { () }
+
+let_defn_list:
+| outcome eqdef expr_seq AND let_defn_list
+  { () }
+| outcome eqdef expr_seq where_defn_list
+  { () }
+
+where_defn_list:
+| WHERE fun_defn_list
+  { () }
+| (* epsilon *)
+  { () }
+
+eqdef: EQDEF | EQUAL { () }
 
 (* Expressions *)
 
-expr_where:
-| expr_seq WHERE defns(prototype_eqdef)
-  { () }
-| expr_seq
-  { () }
-
 expr_seq:
-| preattrs(expr_let_seq)
+| expr_prefix expr_seq
   { () }
 | expr_tuple SEMI expr_seq
   { () }
 | expr_tuple %prec below_SEMI
   { () }
-| DOTDOT
-  { () }
 
 expr_line:
-| preattrs(expr_let_line)
+| expr_let_line
   { () }
 | expr_tuple
-  { () }
-
-expr_let_seq:
-| expr_prefix expr_seq
   { () }
 
 expr_let_line:
@@ -163,9 +168,9 @@ expr_let_line:
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
 
 expr_prefix:
-| fun_defn IN
+| preattrs(fun_defn) IN
   { () }
-| let_defn IN
+| preattrs(let_defn) IN
   { () }
 
 expr_tuple:
@@ -193,22 +198,24 @@ expr_block:
   { () }
 
 expr_inner:
-| expr_where
+| expr_seq where_defn_list
   { () }
 | (* epsilon *)
   { () }
 (* TODO: black box *)
 
 expr:
-| IF conditions THEN expr_line ELSE expr_line
+| ASSERT expr_line
   { () }
-| IF conditions THEN expr_line %prec below_ELSE
+| IF condition THEN expr_line ELSE expr_line
   { () }
-| WHILE conditions DO expr_line
+| IF condition THEN expr_line %prec below_ELSE
   { () }
-| TRY expr_where WITH expr_with
+| WHILE condition DO expr_line
   { () }
-| LAMBDA proto_signature RDARROW expr_seq
+| TRY expr_seq where_defn_list WITH expr_with
+  { () }
+| LAMBDA proto_signature EQDEF expr_seq
   { () }
 | RETURN expr_args
   { () }
@@ -240,22 +247,14 @@ expr:
   { () }
 | attr expr %prec above_infix
   { () }
+(*
 | expr_spec expr_line
   { () }
 
 expr_spec:
-| LSQB COLON defns(none) RSQB
+| INVARIANT prop_seq
   { () }
-| LSQB TILDE defns(none) RSQB
-  { () }
-| LSQB expr_spec_inner+ RSQB
-  { () }
-
-expr_spec_inner:
-| ASSERT defns(none)
-  { () }
-| INVARIANT defns(none)
-  { () }
+*)
 
 expr_with:
 | LSQB BAR? expr_branches RSQB
@@ -270,7 +269,7 @@ expr_branches:
   { }
 
 %inline expr_right:
-| preattrs(expr_let_line)
+| expr_let_line
   { () }
 | expr
   { () }
@@ -373,21 +372,25 @@ expr_updates:
 
 (* Conditions for "if", "while", "when" *)
 
-conditions:
-| separated_nonempty_list(AND, condition_single)
+condition:
+| expr_prefix condition
+  { () }
+| expr_tuple SEMI condition
+  { () }
+| condition_single AND condition
+  { () }
+| condition_single where_defn_list
+  { () }
+| DOTDOT where_defn_list
   { () }
 
 condition_single:
 | expr_tuple
   { () }
-| LET outcome_eqdef expr_seq
-  { () }
-| qualifier LCBR let_defn RCBR
-  { () }
-| qualifier LPAR let_defn RPAR
+| preattrs(ANY) outcome eqdef expr_seq
   { () }
 
-(* Prototypes, outcome, and patterns *)
+(* Prototypes *)
 
 prototype:
 | attrs(lident_rich_nq) proto_signature
@@ -397,9 +400,6 @@ proto_signature:
 | proto_param* proto_cast? proto_spec*
   { () }
 
-prototype_eqdef:
-| prototype EQUAL  { $1 }
-
 proto_param:
 | pat_arg
   { () }
@@ -407,7 +407,7 @@ proto_param:
   { () }
 | qualifier LPAR pat_spec RPAR
   { () }
-| qualifier LPAR defns(outcome_eqdef) RPAR (* FIXME: redundant? *)
+| qualifier LPAR let_defn_list RPAR (* FIXME: redundant? *)
   { () }
 | qualifier LPAR FUN prototype RPAR
   { () }
@@ -427,41 +427,35 @@ proto_var:
   { () }
 
 proto_spec:
-| LSQB LT defns(none) RSQB
+| REQUIRES condition
   { () }
-| LSQB GT defns(none) RSQB
+| ENSURES condition
+  { () }
+| VERIFIES condition (* AND's are ambiguous *)
+  { () }
+| RETURNS returns
+  { () }
+
+returns:
+| LSQB BAR? proto_outcome RSQB AND returns
   { () }
 | LSQB BAR? proto_outcome RSQB
   { () }
-| LSQB proto_spec_inner+ RSQB
-  { () }
-
-proto_spec_inner:
-| REQUIRES defns(none)
-  { () }
-| ENSURES defns(none)
-  { () }
-| RETURNS BAR? proto_outcome
+| BAR? proto_outcome
   { () }
 
 proto_outcome:
-| outcome (*effect*) RDARROW expr_seq BAR proto_outcome
+| outcome RDARROW condition BAR proto_outcome
   { () }
-| outcome (*effect*) RDARROW expr_seq
+| outcome RDARROW condition
   { () }
-| outcome (*effect*)
+| outcome
   { () }
+
+(* Outcomes and patterns *)
 
 outcome:
 | separated_nonempty_list(BAR, outcome_line)
-  { () }
-
-outcome_eqdef:
-| outcome_line BAR outcome_eqdef
-  { () }
-| named_out proto_param* EQUAL
-  { () }
-| pat_tuple EQUAL
   { () }
 
 %inline outcome_line:
@@ -479,10 +473,13 @@ pat_line:
   { () }
 
 pat_spec:
-| WHEN conditions
+| WHEN condition
   { () }
-| WITH defns(outcome_eqdef)
+| WITH let_defn_list
   { () }
+(*
+| WRITES ...
+*)
 
 pat_tuple:
 | comma_list(pattern) pat_as
@@ -681,9 +678,11 @@ rsqb:
 
 op_symbol:
 | OP1 | OP2 | OP3 | OP4   { $1 }
+(*
 | TILDE                   { "~" }
 | LT                      { "<" }
 | GT                      { ">" }
+*)
 
 %inline prefix_op_0:
 | OP0       { mk_id (Ident.op_prefix $1)  $startpos $endpos }
@@ -701,9 +700,11 @@ prefix_op:
 %inline infix_op_4:
 | OP4       { mk_id (Ident.op_infix $1)   $startpos $endpos }
 | EQUAL     { mk_id (Ident.op_infix "=")  $startpos $endpos }
+(*
 | TILDE     { mk_id (Ident.op_infix "~")  $startpos $endpos }
 | LT        { mk_id (Ident.op_infix "<")  $startpos $endpos }
 | GT        { mk_id (Ident.op_infix ">")  $startpos $endpos }
+*)
 
 (* Attributes and position markers *)
 
@@ -729,6 +730,3 @@ comma_list(X):
 pair_list(L,E,R):
 | L E R ioption(SEMI)         { [$1, $3] }
 | L E R SEMI pair_list(L,E,R) { ($1, $3) :: $5 }
-
-none:
-| (* epsilon *) { () }

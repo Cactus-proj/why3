@@ -20,6 +20,7 @@
   let () = List.iter (fun (x,y) -> Hstr.add keywords x y) [
     "abstract", ABSTRACT;
     "and", AND;
+    "any", ANY;
     "as", AS;
     "assert", ASSERT;
 (*     "assume", ASSUME; *)
@@ -34,7 +35,7 @@
     "fun", FUN;
     "if", IF;
     "in", IN;
-    "invariant", INVARIANT;
+(*     "invariant", INVARIANT; *)
     "lambda", LAMBDA;
     "let", LET;
     "module", MODULE;
@@ -48,13 +49,13 @@
     "true", TRUE;
     "try", TRY;
 (*     "variant", VARIANT; *)
+    "verifies", VERIFIES;
     "when", WHEN;
     "where", WHERE;
     "while", WHILE;
     "with", WITH;
 (*
     "alias", ALIAS;
-    "any", ANY;
     "at", AT;
     "axiom", AXIOM;
     "begin", BEGIN;
@@ -261,12 +262,16 @@ rule token = parse
       { BAR }
   | "="
       { EQUAL }
+  | ":="
+      { EQDEF }
+(*
   | "~"
       { TILDE }
   | "<"
       { LT }
   | ">"
       { GT }
+*)
   | "<<"
       { LTLT }
   | ">>"
