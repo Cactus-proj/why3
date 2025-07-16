@@ -49,7 +49,6 @@
     "true", TRUE;
     "try", TRY;
 (*     "variant", VARIANT; *)
-    "verifies", VERIFIES;
     "when", WHEN;
     "where", WHERE;
     "while", WHILE;
@@ -302,7 +301,7 @@ rule token = parse
       { STRING (Lexlib.string lexbuf) }
   | "--" [^ '\n' ]*
       { token lexbuf }
-  | "[="
+  | "[*"
       { comment lexbuf; token lexbuf }
   | eof
       { EOF }
@@ -310,9 +309,9 @@ rule token = parse
       { Lexlib.illegal_character c lexbuf }
 
 and comment = parse
-  | "=]"
+  | "*]"
       { () }
-  | "[="
+  | "[*"
       { comment lexbuf; comment lexbuf }
   | '\n'
       { Lexing.new_line lexbuf; comment lexbuf }

@@ -49,7 +49,6 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         MODULE NOT OUT
         REC REQUIRES RETURN RETURNS
         THEN TRUE TRY
-        VERIFIES
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
@@ -389,6 +388,8 @@ condition_single:
   { () }
 | preattrs(ANY) outcome eqdef expr_seq
   { () }
+| preattrs(ANY) outcome RDARROW expr_seq
+  { () }
 
 (* Prototypes *)
 
@@ -431,17 +432,9 @@ proto_spec:
   { () }
 | ENSURES condition
   { () }
-| VERIFIES condition (* AND's are ambiguous *)
+| RETURNS LSQB BAR? proto_outcome RSQB
   { () }
-| RETURNS returns
-  { () }
-
-returns:
-| LSQB BAR? proto_outcome RSQB AND returns
-  { () }
-| LSQB BAR? proto_outcome RSQB
-  { () }
-| BAR? proto_outcome
+| RETURNS COLON? BAR? proto_outcome
   { () }
 
 proto_outcome:
