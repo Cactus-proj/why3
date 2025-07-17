@@ -23,15 +23,15 @@
     "any", ANY;
     "as", AS;
     "assert", ASSERT;
-(*     "assume", ASSUME; *)
+    "assume", ASSUME;
     "do", DO;
     "else", ELSE;
     "end", END;
     "ensures", ENSURES;
-(*     "exists", EXISTS; *)
+    "exists", EXISTS;
     "false", FALSE;
 (*     "for", FOR; *)
-(*     "forall", FORALL; *)
+    "forall", FORALL;
     "fun", FUN;
     "if", IF;
     "in", IN;
