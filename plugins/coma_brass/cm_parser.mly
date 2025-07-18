@@ -42,13 +42,13 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
 
-%token  ABSTRACT AND ANY AS ASSERT ASSUME
+%token  ABSTRACT AND ANSWERS ANY AS ASSERT ASSUME
         DO ELSE END ENSURES EXISTS
         FALSE FUN FORALL IF IN (*INVARIANT*)
-        LAMBDA LET
+        LET
         MODULE NOT OUT
-        REC REQUIRES RETURN RETURNS
-        THEN TRUE TRY
+        REQUIRES RETURN RETURNS
+        SUB THEN TRUE TRY
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
@@ -73,9 +73,9 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc DOT ELSE SEMI
 %nonassoc below_COMMA
 %nonassoc COMMA
-%nonassoc FUN REC (*LET*)  (* disambiguate xx,fun on top-level *)
+%nonassoc FUN (*LET*)   (* disambiguate xx,fun on top-level *)
 %nonassoc below_COLON
-%nonassoc COLON            (* disambiguate { f : s } *)
+%nonassoc COLON         (* disambiguate { f : s } *)
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
@@ -116,8 +116,6 @@ fun_decl:
 
 fun_defn:
 | FUN fun_defn_list
-  { () }
-| REC fun_defn_list
   { () }
 
 fun_defn_list:
@@ -167,18 +165,10 @@ expr_let_line:
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
 
 expr_prefix:
-| defn_prefix
-  { () }
-| spec_prefix
-  { () }
-
-defn_prefix:
 | preattrs(fun_defn) IN
   { () }
 | preattrs(let_defn) IN
   { () }
-
-spec_prefix:
 | preattrs(ASSERT) condition IN
   { () }
 | preattrs(ASSUME) condition IN
@@ -224,11 +214,11 @@ expr:
   { () }
 | TRY expr_seq where_defn_list WITH expr_with
   { () }
-| LAMBDA lambda_signature expr_seq
+| SUB proto_signature eqdef expr_seq
   { () }
-| FORALL quant_vars expr_seq
+| FORALL quantified
   { () }
-| EXISTS quant_vars expr_seq
+| EXISTS quantified
   { () }
 | RETURN expr_args
   { () }
@@ -269,11 +259,12 @@ expr_spec:
   { () }
 *)
 
-quant_vars:
-| pat_line RDARROW
+quantified:
+| pat_line RDARROW expr_seq
   { () }
-| pat_tuple DOT
+| pat_tuple DOT expr_line
   { () }
+(* TODO: triggers *)
 
 expr_with:
 | LSQB BAR? expr_branches RSQB
@@ -392,7 +383,7 @@ expr_updates:
 (* Conditions for "if", "while", "when" *)
 
 condition:
-| defn_prefix condition
+| expr_prefix condition
   { () }
 | expr_tuple SEMI condition
   { () }
@@ -408,27 +399,17 @@ condition_single:
   { () }
 | preattrs(ANY) outcome eqdef expr_seq
   { () }
-| preattrs(ANY) quant_vars expr_seq
+| preattrs(ANY) quantified
   { () }
 
 (* Prototypes *)
 
 prototype:
-| attrs(lident_rich_nq) proto_param* proto_cast? proto_spec*
+| attrs(lident_rich_nq) proto_signature
   { () }
 
-lambda_signature:
-| proto_param* lambda_spec_list RDARROW
-  { () }
-| proto_param* RDARROW
-  { () }
-| proto_param* DOT
-  { () }
-
-lambda_spec_list:
-| proto_spec lambda_spec_list
-  { () }
-| lambda_spec
+proto_signature:
+| proto_param* proto_cast? proto_spec*
   { () }
 
 proto_param:
@@ -460,17 +441,15 @@ proto_var:
   { () }
 
 proto_spec:
-| lambda_spec
-  { () }
-| RETURNS COLON? BAR? proto_outcome
-  { () }
-
-lambda_spec:
 | REQUIRES condition
   { () }
 | ENSURES condition
   { () }
-| RETURNS LSQB BAR? proto_outcome RSQB
+| RETURNS expr_seq where_defn_list
+  { () }
+| ANSWERS LSQB BAR? proto_outcome RSQB
+  { () }
+| ANSWERS COLON? BAR? proto_outcome
   { () }
 
 proto_outcome:
@@ -506,7 +485,7 @@ pat_spec:
   { () }
 | WITH let_defn_list
   { () }
-(*
+(* TODO:
 | WRITES ...
 *)
 
@@ -523,13 +502,13 @@ pat_as:
 pattern:
 | binder_flags pat_app ty_cast
   { () }
+| proto_var proto_var+ ty_cast
+  { () }
 
 pat_app:
 | qualid(uident) pat_arg+
   { () }
 | pat_head
-  { () }
-| pat_var proto_var+
   { () }
 
 pat_arg:

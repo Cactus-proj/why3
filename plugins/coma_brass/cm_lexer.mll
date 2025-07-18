@@ -20,6 +20,7 @@
   let () = List.iter (fun (x,y) -> Hstr.add keywords x y) [
     "abstract", ABSTRACT;
     "and", AND;
+    "answers", ANSWERS;
     "any", ANY;
     "as", AS;
     "assert", ASSERT;
@@ -36,15 +37,14 @@
     "if", IF;
     "in", IN;
 (*     "invariant", INVARIANT; *)
-    "lambda", LAMBDA;
     "let", LET;
     "module", MODULE;
     "not", NOT;
     "out", OUT;
-    "rec", REC;
     "requires", REQUIRES;
     "return", RETURN;
     "returns", RETURNS;
+    "sub", SUB;
     "then", THEN;
     "true", TRUE;
     "try", TRY;
