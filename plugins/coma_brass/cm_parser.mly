@@ -42,12 +42,12 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
 
-%token  ABSTRACT AND ANSWERS ANY AS ASSERT ASSUME
+%token  ABSTRACT AND ANY AS ASSERT ASSUME
         DO ELSE END ENSURES EXISTS
         FALSE FUN FORALL IF IN (*INVARIANT*)
         LET
         MODULE NOT OUT
-        REQUIRES RETURN RETURNS
+        REPLIES REQUIRES RETURN RETURNS
         SUB THEN TRUE TRY
         WHEN WHERE WHILE WITH
 
@@ -67,9 +67,12 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token EOF
 
+%nonassoc below_WHERE
+%nonassoc WHERE
+%nonassoc AND
 %nonassoc below_BAR
 %nonassoc BAR
-%nonassoc below_DOT below_SEMI below_ELSE
+%nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
 %nonassoc below_COMMA
 %nonassoc COMMA
@@ -121,7 +124,7 @@ fun_defn:
 fun_defn_list:
 | prototype eqdef expr_seq AND fun_defn_list
   { () }
-| prototype eqdef expr_seq where_defn_list
+| prototype eqdef expr_where
   { () }
 
 let_defn:
@@ -131,18 +134,22 @@ let_defn:
 let_defn_list:
 | outcome eqdef expr_seq AND let_defn_list
   { () }
-| outcome eqdef expr_seq where_defn_list
-  { () }
-
-where_defn_list:
-| WHERE fun_defn_list
-  { () }
-| (* epsilon *)
+| outcome eqdef expr_where
   { () }
 
 eqdef: EQDEF | EQUAL { () }
 
 (* Expressions *)
+
+expr_where:
+| expr_seq where_defn
+  { () }
+
+where_defn:
+| WHERE fun_defn_list
+  { () }
+| %prec below_WHERE
+  { () }
 
 expr_seq:
 | expr_prefix expr_seq
@@ -198,13 +205,6 @@ expr_block:
 | qualifier LCBR expr_inner RCBR
   { () }
 
-expr_inner:
-| expr_seq where_defn_list
-  { () }
-| (* epsilon *)
-  { () }
-(* TODO: black box *)
-
 expr:
 | IF condition THEN expr_line ELSE expr_line
   { () }
@@ -212,13 +212,13 @@ expr:
   { () }
 | WHILE condition DO expr_line
   { () }
-| TRY expr_seq where_defn_list WITH expr_with
+| TRY expr_where WITH expr_with
   { () }
-| SUB proto_signature eqdef expr_seq
+| SUB proto_signature eqdef expr_where
   { () }
-| FORALL quantified
+| FORALL quant_vars DOT expr_line
   { () }
-| EXISTS quantified
+| EXISTS quant_vars DOT expr_line
   { () }
 | RETURN expr_args
   { () }
@@ -250,21 +250,6 @@ expr:
   { () }
 | attr expr %prec above_infix
   { () }
-(*
-| expr_spec expr_line
-  { () }
-
-expr_spec:
-| INVARIANT prop_seq
-  { () }
-*)
-
-quantified:
-| pat_line RDARROW expr_seq
-  { () }
-| pat_tuple DOT expr_line
-  { () }
-(* TODO: triggers *)
 
 expr_with:
 | LSQB BAR? expr_branches RSQB
@@ -349,8 +334,6 @@ expr_sub:
   { () }
 | qualifier LPAR expr_inner RPAR
   { () }
-| qualifier LPAR fun_defn RPAR
-  { () }
 | qualifier LCBR expr_fields RCBR
   { () }
 | qualifier LCBR expr WITH expr_fields RCBR
@@ -367,6 +350,16 @@ expr_sub:
   { () }
 | expr_head LSQB DOTDOT expr rsqb
   { () }
+
+expr_inner:
+| expr_where
+  { () }
+| (* epsilon *)
+  { () }
+(*
+| fun_defn (* FIXME: redundant? *)
+  { () }
+*)
 
 expr_outs:
 | pair_list(named_out, COLON, ident)
@@ -389,9 +382,9 @@ condition:
   { () }
 | condition_single AND condition
   { () }
-| condition_single where_defn_list
+| condition_single where_defn
   { () }
-| DOTDOT where_defn_list
+| DOTDOT where_defn
   { () }
 
 condition_single:
@@ -399,7 +392,7 @@ condition_single:
   { () }
 | preattrs(ANY) outcome eqdef expr_seq
   { () }
-| preattrs(ANY) quantified
+| preattrs(ANY) quant_vars DOT expr_line
   { () }
 
 (* Prototypes *)
@@ -415,10 +408,8 @@ proto_signature:
 proto_param:
 | pat_arg
   { () }
-(*
 | qualifier LPAR proto_var proto_var+ COLON ty pat_spec* RPAR
   { () }
-*)
 | qualifier LPAR pat_spec RPAR
   { () }
 | qualifier LPAR let_defn_list RPAR (* FIXME: redundant? *)
@@ -445,11 +436,11 @@ proto_spec:
   { () }
 | ENSURES condition
   { () }
-| RETURNS expr_seq where_defn_list
+| RETURNS expr_where
   { () }
-| ANSWERS LSQB BAR? proto_outcome RSQB
+| REPLIES LSQB BAR? proto_outcome RSQB
   { () }
-| ANSWERS COLON? BAR? proto_outcome
+| REPLIES COLON? BAR? proto_outcome
   { () }
 
 proto_outcome:
@@ -485,9 +476,19 @@ pat_spec:
   { () }
 | WITH let_defn_list
   { () }
-(* TODO:
-| WRITES ...
-*)
+(* TODO: writes *)
+
+quant_vars:
+| binder_flags pat_var ty_cast COMMA quant_vars
+  { () }
+| proto_var proto_var+ ty_cast COMMA quant_vars
+  { () }
+| binder_flags pat_var ty_cast
+  { () }
+| proto_var proto_var+ ty_cast
+  { () }
+(* TODO: triggers *)
+
 
 pat_tuple:
 | comma_list(pattern) pat_as
@@ -499,13 +500,11 @@ pat_as:
 | (* epsilon *)
   { () }
 
-pattern:
+%inline pattern:
 | binder_flags pat_app ty_cast
   { () }
-| proto_var proto_var+ ty_cast
-  { () }
 
-pat_app:
+%inline pat_app:
 | qualid(uident) pat_arg+
   { () }
 | pat_head
@@ -515,10 +514,10 @@ pat_arg:
 | binder_flags pat_head
   { () }
 
-pat_head:
+%inline pat_head:
 | pat_var
   { () }
-| qualid(uident) %prec below_DOT
+| qualid(uident)
   { () }
 | qualifier pat_block
   { () }
