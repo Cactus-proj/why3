@@ -44,11 +44,11 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token  ABSTRACT AND ANY AS ASSERT ASSUME
         DO ELSE END ENSURES EXISTS
-        FALSE FUN FORALL IF IN (*INVARIANT*)
+        FALSE FUN FORALL IF IN INVARIANT
         LET
         MODULE NOT OUT
         REPLIES REQUIRES RETURN RETURNS
-        SUB THEN TRUE TRY
+        SUB THEN TRUE TRY VARIANT
         WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
@@ -122,9 +122,9 @@ fun_defn:
   { () }
 
 fun_defn_list:
-| prototype eqdef expr_seq AND fun_defn_list
+| prototype EQDEF expr_seq AND fun_defn_list
   { () }
-| prototype eqdef expr_where
+| prototype EQDEF expr_where
   { () }
 
 let_defn:
@@ -132,12 +132,10 @@ let_defn:
   { () }
 
 let_defn_list:
-| outcome eqdef expr_seq AND let_defn_list
+| outcome_eqdef expr_seq AND let_defn_list
   { () }
-| outcome eqdef expr_where
+| outcome_eqdef expr_where
   { () }
-
-eqdef: EQDEF | EQUAL { () }
 
 (* Expressions *)
 
@@ -182,27 +180,29 @@ expr_prefix:
   { () }
 
 expr_tuple:
-| expr_cast COMMA expr_line
+| expr_single COMMA expr_line
   { () }
-| expr_cast COMMA
+| expr_single COMMA
   { () }
-| expr_cast %prec below_COMMA
+| expr_single %prec below_COMMA
   { () }
-| preattrs(expr_open)
+| preattrs(separated_pair(qualifier, COLON, expr_seq))
   { () }
 
-expr_open:
-| qualifier COLON expr_seq
+%inline expr_single:
+| expr_cast
+  { () }
+| preattrs(expr_block) ty_cast
   { () }
 
 %inline expr_cast:
-| preattrs(expr_block) ty_cast
-  { () }
 | expr ty_cast
   { () }
 
 expr_block:
-| qualifier LCBR expr_inner RCBR
+| qualifier LCBR RCBR
+  { () }
+| qualifier LCBR expr_where RCBR
   { () }
 
 expr:
@@ -210,11 +210,11 @@ expr:
   { () }
 | IF condition THEN expr_line %prec below_ELSE
   { () }
-| WHILE condition DO expr_line
+| WHILE condition loop_spec* DO expr_line
   { () }
 | TRY expr_where WITH expr_with
   { () }
-| SUB proto_signature eqdef expr_where
+| SUB proto_signature EQDEF expr_where
   { () }
 | FORALL quant_vars DOT expr_line
   { () }
@@ -249,23 +249,6 @@ expr:
 | minus_numeral
   { () }
 | attr expr %prec above_infix
-  { () }
-
-quant_vars:
-| binder_flags pat_var ty_cast COMMA quant_vars
-  { () }
-| proto_var proto_var+ ty_cast COMMA quant_vars
-  { () }
-| binder_flags pat_var ty_cast triggers
-  { () }
-| proto_var proto_var+ ty_cast triggers
-  { () }
-
-triggers:
-| LSQB BAR? separated_nonempty_list(BAR,
-            separated_nonempty_list(COMMA, expr_cast)) RSQB
-  { () }
-| (* epsilon *)
   { () }
 
 expr_with:
@@ -349,7 +332,9 @@ expr_dot:
 expr_sub:
 | expr_dot DOT qualid(lident)
   { () }
-| qualifier LPAR expr_inner RPAR
+| qualifier LPAR RPAR
+  { () }
+| qualifier LPAR expr_where RPAR
   { () }
 | qualifier LCBR expr_fields RCBR
   { () }
@@ -368,22 +353,6 @@ expr_sub:
 | expr_head LSQB DOTDOT expr rsqb
   { () }
 
-expr_inner:
-| expr_where
-  { () }
-| (* epsilon *)
-  { () }
-(*
-| fun_defn (* FIXME: redundant? *)
-  { () }
-*)
-
-expr_outs:
-| pair_list(named_out, COLON, ident)
-  { () }
-(* FIXME: EQDEF or RDARROW instead of COLON?
-          Admit inside LPAR-RPAR? *)
-
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line)
   { () }
@@ -391,6 +360,29 @@ expr_fields:
 expr_updates:
 | pair_list(expr, LARROW, expr_line)
   { () }
+
+expr_outs:
+| pair_list(named_out, COLON, ident)
+  { () }
+(* FIXME: EQDEF or RDARROW instead of COLON?
+          Admit inside LPAR-RPAR? *)
+
+(* Quantified variables *)
+
+quant_vars:
+| binder_flags pat_var ty_cast COMMA quant_vars
+  { () }
+| proto_var proto_var+ ty_cast COMMA quant_vars
+  { () }
+| binder_flags pat_var ty_cast loption(triggers)
+  { () }
+| proto_var proto_var+ ty_cast loption(triggers)
+  { () }
+
+triggers:
+| LSQB separated_list(BAR,
+       separated_nonempty_list(COMMA, expr_cast)) RSQB
+  { $2 }
 
 (* Conditions for "if", "while", "when" *)
 
@@ -409,9 +401,31 @@ condition:
 condition_single:
 | expr_tuple
   { () }
-| preattrs(ANY) outcome eqdef expr_seq
+| preattrs(ANY) outcome_eqdef expr_seq
   { () }
 | preattrs(ANY) quant_vars DOT expr_line
+  { () }
+
+(* Loop invariants and variants *)
+
+loop_spec:
+| INVARIANT condition
+  { () }
+| VARIANT variant
+  { () }
+
+variant:
+| separated_nonempty_list(COMMA, variant_single)
+  { () }
+| LCBR separated_nonempty_list(COMMA, variant_single) RCBR
+  { () }
+
+variant_single:
+| expr_cast
+  { () }
+| expr_cast WITH qualid(lident)
+  { () }
+| expr_cast WITH qualid(lident_op)
   { () }
 
 (* Prototypes *)
@@ -429,9 +443,7 @@ proto_param:
   { () }
 | qualifier LPAR proto_var proto_var+ COLON ty pat_spec* RPAR
   { () }
-| qualifier LPAR pat_spec RPAR
-  { () }
-| qualifier LPAR let_defn_list RPAR (* FIXME: redundant? *)
+| qualifier LPAR let_defn_list RPAR
   { () }
 | qualifier LPAR FUN prototype RPAR
   { () }
@@ -461,6 +473,8 @@ proto_spec:
   { () }
 | REPLIES COLON? BAR? proto_outcome
   { () }
+| VARIANT variant
+  { () }
 
 proto_outcome:
 | outcome RDARROW condition BAR proto_outcome
@@ -474,6 +488,16 @@ proto_outcome:
 
 outcome:
 | separated_nonempty_list(BAR, outcome_line)
+  { () }
+
+outcome_eqdef:
+| outcome_line BAR outcome_eqdef
+  { () }
+| outcome_line EQDEF
+  { () }
+| named_out proto_param* EQUAL
+  { () }
+| pat_tuple EQUAL
   { () }
 
 %inline outcome_line:

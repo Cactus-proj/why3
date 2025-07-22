@@ -35,7 +35,7 @@
     "fun", FUN;
     "if", IF;
     "in", IN;
-(*     "invariant", INVARIANT; *)
+    "invariant", INVARIANT;
     "let", LET;
     "module", MODULE;
     "not", NOT;
@@ -48,7 +48,7 @@
     "then", THEN;
     "true", TRUE;
     "try", TRY;
-(*     "variant", VARIANT; *)
+    "variant", VARIANT;
     "when", WHEN;
     "where", WHERE;
     "while", WHILE;
