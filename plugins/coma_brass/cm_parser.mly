@@ -220,7 +220,7 @@ expr:
   { () }
 | EXISTS quant_vars DOT expr_line
   { () }
-| RETURN expr_args
+| RETURN expr_line
   { () }
 | OUT ident expr_args
   { () }
@@ -249,6 +249,23 @@ expr:
 | minus_numeral
   { () }
 | attr expr %prec above_infix
+  { () }
+
+quant_vars:
+| binder_flags pat_var ty_cast COMMA quant_vars
+  { () }
+| proto_var proto_var+ ty_cast COMMA quant_vars
+  { () }
+| binder_flags pat_var ty_cast triggers
+  { () }
+| proto_var proto_var+ ty_cast triggers
+  { () }
+
+triggers:
+| LSQB BAR? separated_nonempty_list(BAR,
+            separated_nonempty_list(COMMA, expr_cast)) RSQB
+  { () }
+| (* epsilon *)
   { () }
 
 expr_with:
@@ -364,6 +381,8 @@ expr_inner:
 expr_outs:
 | pair_list(named_out, COLON, ident)
   { () }
+(* FIXME: EQDEF or RDARROW instead of COLON?
+          Admit inside LPAR-RPAR? *)
 
 expr_fields:
 | pair_list(qualid(lident), COLON, expr_line)
@@ -477,18 +496,6 @@ pat_spec:
 | WITH let_defn_list
   { () }
 (* TODO: writes *)
-
-quant_vars:
-| binder_flags pat_var ty_cast COMMA quant_vars
-  { () }
-| proto_var proto_var+ ty_cast COMMA quant_vars
-  { () }
-| binder_flags pat_var ty_cast
-  { () }
-| proto_var proto_var+ ty_cast
-  { () }
-(* TODO: triggers *)
-
 
 pat_tuple:
 | comma_list(pattern) pat_as
