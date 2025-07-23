@@ -60,7 +60,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         LARROW LCBR LPAR LRARROW
         LSQB (*LT*) LTLT
         MINUS
-        (*QSIGN*)
+        (*QM*)
         RARROW RCBR RDARROW RPAR RSQB
         SEMI (*TILDE*)
         UNDERSCORE
@@ -192,11 +192,11 @@ expr_tuple:
 %inline expr_single:
 | expr_cast
   { () }
-| preattrs(expr_block) ty_cast
+| preattrs(expr_block) expr_ty_cast
   { () }
 
 %inline expr_cast:
-| expr ty_cast
+| expr expr_ty_cast
   { () }
 
 expr_block:
@@ -571,6 +571,12 @@ pat_block:
 
 (* Type annotations *)
 
+%inline expr_ty_cast:
+| COLON binder_flags ty
+  { () }
+| (* epsilon *)
+  { () }
+
 %inline ty_cast:
 | COLON ty
   { () }
@@ -609,17 +615,17 @@ ty_single:
 | AT                { () }
 | (* epsilon *)     { () }
 
-(* TODO: with nullable
+(* TODO: with nullable (question mark)
 %inline binder_flags:
-| AMP AT QSIGN | AMP QSIGN AT | QSIGN AMP AT
-| AT AMP QSIGN | AT QSIGN AMP | QSIGN AT AMP    { () }
-| AMP AT | AT AMP                               { () }
-| AMP QSIGN | QSIGN AMP                         { () }
-| AT QSIGN | QSIGN AT                           { () }
-| AMP                                           { () }
-| AT                                            { () }
-| QSIGN                                         { () }
-| (* epsilon *)                                 { () }
+| AMP AT QM | AMP QM AT | QM AMP AT
+| AT AMP QM | AT QM AMP | QM AT AMP   { () }
+| AMP AT | AT AMP                     { () }
+| AMP QM | QM AMP                     { () }
+| AT  QM | QM AT                      { () }
+| AMP                                 { () }
+| AT                                  { () }
+| QM                                  { () }
+| (* epsilon *)                       { () }
 *)
 
 (* Literals *)
