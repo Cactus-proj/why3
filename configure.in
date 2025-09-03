@@ -414,11 +414,11 @@ fi
 
 # checking for rubber or latexmk or pdflatex
 if test "$enable_pdf_doc" = yes; then
-   AC_CHECK_PROGS(LATEX,latexmk rubber pdflatex,no)
-   if test "$LATEX" = no; then
+   AC_CHECK_PROG(LATEXMK,latexmk,latexmk,no)
+   if test "$LATEXMK" = no; then
       enable_pdf_doc=no
-      reason_pdf_doc=" ((rubber|latexmk|pdflatex) not found)"
-      AC_MSG_WARN([cannot find any latex compiler, PDF documentation disabled.])
+      reason_pdf_doc=" (latexmk not found)"
+      AC_MSG_WARN([cannot find latexmk, PDF documentation disabled.])
    fi
 fi
 

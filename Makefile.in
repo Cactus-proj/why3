@@ -91,21 +91,6 @@ else
 SHAREDBEST=cma
 endif
 
-ifeq (@LATEX@,rubber)
-   LATEXCOMP=rubber --warn all --pdf
-   LATEXCLEAN=rubber --pdf --clean
-endif
-
-ifeq (@LATEX@,latexmk)
-   LATEXCOMP=LATEXOPTS= latexmk --pdf
-   LATEXCLEAN=LATEXOPTS= latexmk --pdf -C
-endif
-
-ifeq (@LATEX@,pdflatex)
-   LATEXCOMP=pdflatex
-   LATEXCLEAN=true
-endif
-
 SPHINX = @SPHINX@
 
 EMACS = @EMACS@
@@ -1926,18 +1911,7 @@ doc: doc/latex/manual.pdf
 
 doc/latex/manual.pdf: doc/latex/manual.tex
 	@echo "running LaTeX compilation..."
-	cd doc/latex; $(LATEXCOMP) manual.tex >/dev/null
-ifeq (@LATEX@,pdflatex)
-	@cd doc/latex; if grep 'may have changed. Rerun to get' manual.log; then \
-	  makeindex manual; \
-	  echo "running LaTeX again to try to fix references..."; \
-	  pdflatex manual >/dev/null; \
-	fi
-	@cd doc/latex; if grep 'may have changed. Rerun to get' manual.log; then \
-	  echo "running LaTeX again to try to fix references..."; \
-	  pdflatex manual >/dev/null; \
-	fi
-endif
+	cd doc/latex; make LATEXOPTS= manual.pdf
 
 endif
 
