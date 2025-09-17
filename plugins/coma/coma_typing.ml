@@ -228,9 +228,11 @@ let rec qloc = function
 
 let hs_db = Wid.create 256
 
-let hs_of_xs xs = Wid.find hs_db xs.Ity.xs_name
+let hs_of_xs xs =
+  let hs, pl, wr, _ = Wid.find hs_db xs.Ity.xs_name in
+  hs, pl, wr
 
-let hs_register (hs,_,_ as reg) =
+let hs_register (hs,_,_,_ as reg) =
   let xs = Ity.create_xsymbol (id_clone hs.hs_name) Ity.ity_unit in
   Wid.set hs_db xs.Ity.xs_name reg;
   Pdecl.create_exn_decl xs
@@ -380,8 +382,8 @@ and type_defn_list muc ctx flat dl =
 
 let type_defn_list muc flat dl =
   let _, dl = type_defn_list muc ctx0 flat dl in
-  let add_hs muc (h,wr,pl,_) =
-    Pmodule.add_pdecl ~vc:false muc (hs_register (h,wr,pl)) in
+  let add_hs muc reg =
+    Pmodule.add_pdecl ~vc:false muc (hs_register reg) in
   let uc = List.fold_left add_hs muc dl in
   let add_def dll (r,dl) = (not r, dl) :: dll in
   uc, List.fold_left add_def [] (dl_split flat dl)

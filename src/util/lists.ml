@@ -144,3 +144,13 @@ let init n f =
     if i >= n then List.rev acc
     else loop (f i :: acc) (i + 1) in
   loop [] 0
+
+let[@tail_mod_cons] rec filter_mapi f i = function
+  | [] -> []
+  | x :: l ->
+      let i' = i + 1 in
+      match f i x with
+      | None -> filter_mapi f i' l
+      | Some v -> v :: filter_mapi f i' l
+
+let filter_mapi p l = filter_mapi p 0 l

@@ -20,6 +20,8 @@ open Pmodule
 open Wstdlib
 open Printer
 open Pdriver
+open Mltree
+open Coma_logic
 
 type info = {
   info_syn          : syntax_map;
@@ -155,7 +157,255 @@ let rec print_list2 sep sep_m print1 print2 fmt (l1, l2) =
 let complex_syntax s =
   String.contains s '%' || String.contains s ' ' || String.contains s '('
 
+module OCOMAL = struct
+  type param2 =
+    | Pv of vsymbol
+    | Pr of vsymbol
+    | Pc of hsymbol * (param2 * bool) list
+    | Pu
+
+  type expr2 =
+    | Esym of hsymbol
+    | Elam of (param2 * bool) list * expr2
+    | Eapp of expr2 * argument2 list
+    | Edef of expr2 * bool * defn2 list
+    | Eset of expr2 * (vsymbol * term) list
+    | Elet of expr2 * (vsymbol * term * bool) list
+    | Eany
+
+  and argument2 =
+    | Av of term
+    | Ar of vsymbol
+    | Ac of expr2
+    | Au
+
+  and defn2 = hsymbol * (param2 * bool) list * expr2
+
+  let h_ghost = Hashtbl.create 10
+
+  module PP (M: sig val pp_term : formatter -> term -> unit end) = struct
+    let rec param2 i fmt (p,g) = match p with
+      | Pv v when g -> fprintf fmt "r@%i}%s" i v.vs_name.id_string
+      | Pv v -> fprintf fmt "%s" v.vs_name.id_string
+      | Pr v when g -> fprintf fmt "@%s" v.vs_name.id_string
+      | Pr v -> fprintf fmt "%s" v.vs_name.id_string
+      | Pc (h,pl) ->
+          let i = ref ~-1 in
+          let ppv fmt = fprintf fmt "%s%a" (if g then "@" else "") (incr i; param2 !i) in
+          fprintf fmt "(%s : %a)" h.hs_name.id_string
+            (pp_print_list ~pp_sep:space ppv) pl
+      | Pu -> fprintf fmt "()"
+
+    let rec expr2 fmt = function
+      | Esym h -> fprintf fmt "%s" h.hs_name.id_string
+      | Eapp (e,al) ->
+          fprintf fmt "%a @@ (@[%a@])"
+            expr2 e
+            (pp_print_list ~pp_sep:(fun fmt () -> fprintf fmt ",@\n") argument2) al
+      | Edef (e, nrec, dl) ->
+          fprintf fmt "%a@\n%a"
+            (pp_print_list ~pp_sep:newline defn2) dl
+            expr2 e
+      | Elam ([], e) ->
+          fprintf fmt "(-> @[%a@])" expr2 e
+      | Elam (pl, e) ->
+          let i = ref 0 in
+          fprintf fmt "(fun %a ->@ @[<hov 2>%a@])"
+            (pp_print_list ~pp_sep:space (fun fmt p -> param2 !i fmt p; incr i)) pl
+            expr2 e
+      | Eany -> fprintf fmt "any"
+      | Eset (e, _) -> fprintf fmt "{set}@\n%a" expr2 e
+      | Elet (e, _) -> fprintf fmt "{let}@\n%a" expr2 e
+
+    and argument2 fmt = function
+      | Av t -> fprintf fmt "%a" M.pp_term t
+      | Ar v -> fprintf fmt "%s" v.vs_name.id_string
+      | Ac e -> fprintf fmt "(@[%a@])" expr2 e
+      | Au   -> fprintf fmt "()"
+
+  and defn2 fmt (h, pl, e) =
+    let i = ref 0 in
+    fprintf fmt "@[<hov 2>let %s @[%a@] =@ @[%a@]@]"
+        h.hs_name.id_string
+        (pp_print_list ~pp_sep:space (fun fmt p -> param2 !i fmt p; incr i)) pl
+        expr2 e
+  end
+
+  let rec transl_arg (e: expr) (acc: argument2 list) = match e with
+    | Eapp (e, Av a) -> transl_arg e ((Av a)::acc)
+    | Eapp (e, Ar a) -> transl_arg e ((Ar a)::acc)
+    | Eapp (e, Ac a) -> transl_arg e ((Ac (transl a))::acc)
+    | _ -> Eapp (transl e, acc)
+
+  and transl_param (p: param): param2 * bool = match p with
+    | Pv v -> Pv v, is_ocaml_remove ~attrs:v.vs_name.id_attrs
+    | Pr r -> Pr r, is_ocaml_remove ~attrs:r.vs_name.id_attrs
+    | Pc (h,[],p) -> Pc (h, List.map transl_param p), false
+    | _ -> assert false
+
+  (* almost morphism : uncurry applications and remove 0-ary functions *)
+  and transl (e: expr): expr2 = begin match e with
+    | Eapp _         -> transl_arg e []
+    | Esym h         -> Esym h
+    | Elam ([], e)   -> transl e
+    | Elam (pi, e)   -> Elam (List.map transl_param pi, transl e)
+    | Edef (e, r, l) -> Edef (transl e, r, List.map transl_defn l)
+    | Eset (e, l)    -> Eset (transl e, l)
+    | Elet (e, l)    -> Elet (transl e, l)
+    | Ecut (_, _, e)
+    | Ebox e
+    | Ewox e -> transl e
+    | Eany -> Eany
+    end
+
+  and transl_defn ((h,vl,pl,e): defn): defn2 =
+    let pl = List.map transl_param pl in
+    List.iteri (fun i (_,b) -> if b then Hashtbl.add h_ghost (h.hs_name,i) ()) pl;
+    h, pl, transl e
+
+
+  (* `sanitize` operation adds `fun () ->`
+     where it is required to freeze the computation of the continuations *)
+
+  let rec sanitize_args ~arg =
+    List.map (function
+      | Ar _ | Av _ | Au as a -> a
+      | Ac e -> Ac (sanitize ~arg e))
+
+  (* identity *)
+  and sanitize ?(arg=false) (e: expr2) : expr2 = begin match e with
+
+    | Eapp _ when arg ->
+        Elam ([], sanitize ~arg:false e)
+
+    | Eapp (Esym h, a) when h.hs_name.id_string = "if" ->
+        assert (List.length a = 3);
+        let a = sanitize_args ~arg:false a in
+        Eapp (Esym h, a)
+
+    | Eapp (Esym h, a) ->
+        assert (a <> [] && arg = false);
+        let a = sanitize_args ~arg:true a in
+        Eapp (Esym h, a)
+
+    | Eapp (e, a) ->
+        assert (a <> [] && arg = false);
+        let a = sanitize_args ~arg:true a in
+        let e = sanitize ~arg e in
+        Eapp (e, a)
+
+    | Esym h when arg -> Esym h
+    | Esym h          ->  Eapp (Esym h, [Au])
+
+    (* morphism *)
+    | Elam (pi, e)   ->
+        assert (pi <> []);
+        Elam (pi, sanitize ~arg:false e)
+    | Edef (e, r, l) -> Edef (sanitize ~arg e, r, List.map sanitize_defn l)
+    | Eset (e, l)    -> Eset (sanitize ~arg e, l)
+    | Elet (e, l)    -> Elet (sanitize ~arg e, l)
+    | Eany -> Eany
+    end
+
+  and sanitize_defn ((h,pl,e): defn2): defn2 =
+    h, pl, sanitize e
+
+
+  (* Second sanitizer : removes ghosts parameters and corresponding arguments *)
+
+  module Mmap = Map.Make(struct
+      type t = ident * int
+      let compare (id1,n1) (id2,n2) =
+        let idc = id_compare id1 id2 in
+        if idc = 0 then Int.compare n1 n2
+        else idc
+    end)
+
+  let m_init () =
+    Hashtbl.fold (fun k () acc -> Mmap.add k () acc) h_ghost Mmap.empty
+
+  let rec sanitize2_arg m = function
+    | Au | Ar _ | Av _ as a -> a
+    | Ac e -> Ac (sanitize2 m e)
+
+  and sanitize2_param (p,g) = begin match p with
+    | Pu | Pv _ | Pr _ -> p
+    | Pc (h,p) -> Pc (h, List.map sanitize2_param p)
+    end, g
+
+  and sanitize2 m = function
+    | Eapp (Esym h, args) ->
+        let l = Lists.filter_mapi
+          (fun i a ->
+            if not (Mmap.mem (h.hs_name,i) m)
+            then Some (sanitize2_arg m a)
+            else None)
+          args in
+        Eapp (Esym h, l)
+    | Eapp (e, args) -> Eapp (sanitize2 m e, List.map (sanitize2_arg m) args)
+    | Elam (pi, e)   -> Elam (pi, sanitize2 m e)
+    | Edef (e, r, l) ->
+        let mm = List.fold_left (fun acc (h,pl,_) ->
+          let _, m2 = List.fold_left
+            (fun (i,m) (p,b) ->
+              if b then i+1, Mmap.add (h.hs_name,i) () m
+              else i+1, m) (0,m) pl in
+          m2) m l in
+        Edef (sanitize2 mm e, r, List.map (sanitize2_defn ~m:mm) l)
+    | Eset (e, l)    -> Eset (sanitize2 m e, l)
+    | Elet (e, l)    -> Elet (sanitize2 m e, l)
+    | Esym h -> Esym h
+    | Eany -> Eany
+
+  and sanitize2_defn ?(m=m_init ()) ((h,pl,e): defn2): defn2 =
+    let _, pl, m2 = List.fold_left
+      (fun (i,pl,m) (p,b) ->
+        if b then i+1, pl, Mmap.add (h.hs_name,i) () m
+        else i+1, (p,b)::pl, m) (0,[],m) pl in
+    (h, List.rev pl, sanitize2 m2 e)
+
+end
+
 (** Types *)
+
+let rec print_ty' ?(use_quote=true) ?(paren=false) info fmt ty =
+  match ty with
+  | Tvar tv ->
+      print_tv ~use_quote fmt tv
+  | Ttuple [] ->
+      pp_print_string fmt "unit"
+  | Ttuple [t] ->
+      print_ty'  ~use_quote ~paren info fmt t
+  | Ttuple tl ->
+      fprintf fmt (protect_on paren "@[%a@]")
+        (print_list star (print_ty' ~use_quote ~paren:true info)) tl
+  | Tarrow (t1, t2) ->
+      fprintf fmt (protect_on paren "%a -> %a")
+        (print_ty' ~use_quote ~paren info) t1
+        (print_ty'
+        ~use_quote ~paren info) t2
+  | Tapp (ts, tl) ->
+      match query_syntax info.info_syn ts with
+      | Some s when complex_syntax s ->
+          fprintf fmt (protect_on paren "%a")
+            (syntax_arguments s (print_ty' ~use_quote ~paren:true info)) tl
+      | Some s ->
+         fprintf fmt (protect_on paren "%a%s")
+           (print_list_suf space (print_ty' ~use_quote ~paren:true info)) tl
+           s
+      | None   ->
+          match tl with
+          | [] ->
+              (print_lident info) fmt ts
+          | [ty] ->
+              fprintf fmt (protect_on paren "%a@ %a")
+                (print_ty' ~use_quote ~paren:true info) ty (print_lident info)
+                ts
+          | tl ->
+              fprintf fmt (protect_on paren "(%a)@ %a")
+                (print_list comma (print_ty' ~use_quote ~paren:false info)) tl
+                (print_lident info) ts
+
 
 let rec print_ty ?(use_quote=true) ?(paren=false) info fmt ty =
   match ty.ty_node with
@@ -183,32 +433,312 @@ let rec print_ty ?(use_quote=true) ?(paren=false) info fmt ty =
                 (print_list comma (print_ty ~use_quote ~paren:false info)) tl
                 (print_lident info) ts.ts_name
 
-open Mltree
-open Coma_logic
+let print_var info fmt vs =
+  fprintf fmt "(%a:%a)" (print_lident info) vs.vs_name
+    (print_ty info) vs.vs_ty
 
-let rec print_expr info fmt e =
-  assert false (*TODO*)
+let print_binop fmt (o: Term.binop) =
+  match o with
+  | Tand -> fprintf fmt "&&"
+  | Tor ->  fprintf fmt "||"
+  | Timplies -> assert false
+  | Tiff -> fprintf fmt "&& (*erasable*)"
 
-let rec print_defn info fmt (hs, vsl, pl, e) =
-  let print_var fmt vs =
-    fprintf fmt "%a:%a" (print_lident info) vs.vs_name
-      (print_ty info) vs.vs_ty in
-  pp_print_list ~pp_sep:comma print_var
+let is_tvar t =
+  match t.t_node with
+  | Tvar _ -> true
+  | _ -> false
+
+let is_ttrue info t =
+  match t.t_node with
+  | Ttrue -> true
+  | Tapp (l, []) ->
+      begin match query_syntax info.info_syn l.ls_name with
+      | Some "true" -> true
+      | _   -> false
+      end
+  | _ -> false
+
+let is_tfalse info t =
+  match t.t_node with
+  | Ttrue -> true
+  | Tapp (l, []) ->
+      begin match query_syntax info.info_syn l.ls_name with
+      | Some "false" -> true
+      | _   -> false
+      end
+  | _ -> false
+
+let non_par_req t =
+  match t.t_node with
+  | Tvar _
+  | Tconst _
+  | Tapp (_, []) -> true
+  | _ -> false
+
+let rec print_term info fmt (tt: term) =
+  match tt.t_node with
+  | Tvar v ->
+      print_lident info fmt v.vs_name
+  | Tconst c ->
+      Constant.print_def fmt c
+  | Tapp (l, []) ->
+      begin match query_syntax info.info_syn l.ls_name with
+      | Some s -> fprintf fmt "%s" s
+      | None   -> print_lident info fmt l.ls_name
+      end
+  | Tapp (f, args) ->
+      let protected_term fmt a =
+        fprintf fmt
+          (if non_par_req a then "%a" else "(%a)")
+          (print_term info) a in
+      begin match query_syntax info.info_syn f.ls_name with
+      | Some s when complex_syntax s ->
+          fprintf fmt "%a"
+            (syntax_arguments s (print_term info)) args
+      | Some s ->
+          fprintf fmt "%s %a" s
+            (pp_print_list ~pp_sep:space protected_term) args
+      | None ->
+          fprintf fmt "%a %a"
+            (print_lident info) f.ls_name (pp_print_list ~pp_sep:space protected_term) args
+      end
+  | Tif (t1, t2, t3) ->
+      if is_ttrue info t2 then
+        if is_tfalse info t3 then
+          fprintf fmt "%a" (print_term info) t1
+        else
+          fprintf fmt "%a || %a"
+            (print_term info) t1
+            (print_term info) t2
+      else
+        fprintf fmt "(if %a then %a else %a)"
+          (print_term info) t1
+          (print_term info) t2
+          (print_term info) t3
+  | Tlet (t1, t2) -> (*TODO*) ()
+      (* print_term info fmt (t_let t1 t2) *)
+  | Tcase (_, _) -> (*TODO*) ()
+  | Teps t -> (*TODO*)
+      (* let () = assert false in *)
+      let _, t = t_open_bound t in
+      (* eprintf "--%a@." (print_term info) t; *)
+      print_term info fmt t
+  | Tquant (q, t) -> (*TODO*)
+      let _,_, t = t_open_quant t in
+      (* eprintf "--%a@." (print_term info) t; *)
+      print_term info fmt t
+  | Tbinop (o, t1, t2) ->
+      fprintf fmt "(%a) %a (%a)"
+        (print_term info) t1
+         print_binop o
+        (print_term info) t2
+  | Tnot t -> fprintf fmt "not (%a)" (print_term info) t
+  | Ttrue -> fprintf fmt "true"
+  | Tfalse -> fprintf fmt "false"
+
+and print_letin info fmt (vs, t, mut) =
+  if mut then
+    fprintf fmt "let %a : (%a) ref = ref (%a) in"
+      (print_lident info) vs.vs_name
+      (print_ty info) vs.vs_ty
+      (print_term info) t
+  else
+    fprintf fmt "let %a : %a = %a in"
+      (print_lident info) vs.vs_name
+      (print_ty info) vs.vs_ty
+      (print_term info) t
+
+let rec print_param ?(names=true) info fmt (p, ghost:OCOMAL.param2 * bool) =
+  if not ghost then match p with
+  | Pv vs when names ->
+      fprintf fmt "(%a: %a)"
+        (print_lident info) vs.vs_name
+        (print_ty info) vs.vs_ty
+  | Pv vs  ->
+      fprintf fmt "(%a)"
+        (print_ty info) vs.vs_ty
+  | Pr vs when names ->
+      fprintf fmt "(%a:%a)"
+        (print_lident info) vs.vs_name
+        (print_ty info) vs.vs_ty
+  | Pr vs ->
+      fprintf fmt "(%a)"
+        (print_ty info) vs.vs_ty
+  | Pc (hs, []) when names ->
+      fprintf fmt "(%a: unit -> 'a)"
+        (print_lident info) hs.hs_name
+  | Pc (hs, []) ->
+      fprintf fmt "(unit -> 'a)"
+  | Pc (hs, pl) when names ->
+      fprintf fmt "(%a: %a -> 'a)"
+        (print_lident info) hs.hs_name
+        (print_params ~names:false info) pl
+  | Pc (hs, pl) ->
+      fprintf fmt "(%a -> 'a)"
+        (print_params ~names:false info) pl
+  | Pu -> fprintf fmt "unit"
+
+and print_params ?(names=true) info fmt pl =
+  let pp_sep fmt () = if names then fprintf fmt "@ " else fprintf fmt "->@ " in
+  pp_print_list ~pp_sep (print_param ~names info) fmt pl
+
+let print_basic_hsym fmt info h =
+  match query_syntax info.info_syn h.hs_name with
+  | Some s ->
+      fprintf fmt "%s" s
+  | None   ->
+      fprintf fmt "%a"
+        (print_lident info) h.hs_name
+
+let rec print_expr info fmt: OCOMAL.expr2 -> unit = function
+  | Eany   -> fprintf fmt "assert false (* unreachable *)"
+  | Esym h -> print_basic_hsym fmt info h
+  | Elet (e, l) ->
+      fprintf fmt "%a@\n@[%a@]"
+        (pp_print_list ~pp_sep:newline (print_letin info)) l
+        (print_expr info) e
+  | Eapp (Esym h, args) ->
+      begin match query_syntax info.info_syn h.hs_name with
+      | Some s when "if %1 then %2 else %3" = s ->
+          begin match args with
+          | [c;t;e] ->
+              fprintf fmt
+                "@[<hv>@[<hv>if %a@]\
+                 @;<1 0>@[<hv 2>then@;%a@]\
+                 @;<1 0>@[<hv 2>else@;%a@]@]"
+                (print_arg info) c
+                (print_arg info) t
+                (print_arg info) e
+          | _ -> assert false end
+      | Some s when complex_syntax s ->
+          fprintf fmt "%a"
+            (syntax_arguments s (print_arg info)) args
+      | Some s ->
+          fprintf fmt "@[%s @[%a@]@]" s
+            (pp_print_list ~pp_sep:space (print_arg info)) args
+      | None   ->
+          fprintf fmt "@[%a @[%a@]@]"
+            (print_lident info) h.hs_name
+            (pp_print_list ~pp_sep:space (print_arg info)) args
+      end
+  | Eapp ((Elam _) as e, args) ->   let () =  assert false in
+      fprintf fmt "@[%a@ @[%a@]@]"
+        (print_expr info) e
+        (pp_print_list (print_arg info)) args
+  | Eapp (e, args)  ->  let () =  assert false in
+      fprintf fmt "@[(%a)@ @[%a@]@]"
+        (print_expr info) e
+        (pp_print_list (print_arg info)) args
+  | Edef (e, b, l) ->
+      fprintf fmt "%a@\n%a"
+      (pp_print_list (print_defn ~local:true ~is_rec:(not b) info)) l
+      (print_expr info) e
+  | Elam ([], e) ->
+      fprintf fmt "(fun () ->@ @[<hov 2>%a@])" (print_expr info) e
+      (* fprintf fmt "@[%a@]" (print_expr info) e *)
+  | Elam (p, e) ->
+      fprintf fmt "(fun @[%a@] ->@ @[<hov 2>%a@])"
+        (print_params info) p
+        (print_expr info) e
+  | Eset (e, l) ->
+      assert false (* TODO *)
+
+and print_arg info fmt = function
+  | Av v ->
+      fprintf fmt
+        (if non_par_req v then "%a" else "(%a)")
+        (print_term info) v
+  | Ar r        -> fprintf fmt "%a"   (print_lident info) r.vs_name
+  | Ac (Esym h) -> print_basic_hsym fmt info h
+  | Ac e        -> fprintf fmt "(%a)" (print_expr info) e
+  | Au          -> fprintf fmt "()"
+
+and print_defn ?(local=false) ?(is_rec=true) info fmt (hs, pl, e) =
+  fprintf fmt "@[<hov 2>let%s %a @[%a@]%s %s=@ @[%a@]%s@ @]"
+    (if is_rec then " rec" else "")
+    (print_lident info) hs.hs_name
+    (print_params info) pl
+    (if pl = [] then "()" else "")
+    (if local then "" else ": 'a ")
+    (print_expr info) e
+    (if local then " in" else "");
+  List.iter OCOMAL.(function
+    | Pr v,_ | Pv v,_ -> forget_id v.vs_name
+    | _ -> ()) pl
+
+let print_tv_args ~use_quote fmt = function
+  | []   -> ()
+  | [tv] -> fprintf fmt "%a@ " (print_tv ~use_quote) tv
+  | tvl  ->
+      fprintf fmt "(%a)@ " (print_list comma (print_tv ~use_quote)) tvl
+
+let print_type_decl info fst fmt (its: its_defn) =
+  let print_constr fmt (id, cs_args) =
+    match cs_args with
+    | [] -> fprintf fmt "@[<hov 4>| %a@]" (print_uident info) id
+    | l -> fprintf fmt "@[<hov 4>| %a of %a@]" (print_uident info) id
+             (print_list star (print_ty' ~use_quote:true ~paren:true info)) l in
+  let print_field fmt (is_mutable, id, ty) =
+    fprintf fmt "%s%a: @[%a@];" (if is_mutable then "mutable " else "")
+      (print_lident info) id (print_ty' ~use_quote:true ~paren:false info) ty in
+  let print_def fmt = function
+    | None -> ()
+      (* begin match query_syntax info.info_syn its.its_name with
+      | Some s -> fprintf fmt " =@ %s" s
+      | None -> ()
+      end *)
+    | Some (Ddata csl) ->
+        fprintf fmt " =@\n%a" (print_list newline print_constr) csl
+    | Some (Drecord fl) ->
+        fprintf fmt " = %s{@\n%a@\n}"
+          (if its.its_private then "private " else "")
+          (print_list newline print_field) fl
+    | Some (Dalias ty) ->
+        fprintf fmt " =@ %a" (print_ty' ~use_quote:true ~paren:false info) ty
+    | Some (Drange _) ->
+        fprintf fmt " =@ Z.t"
+    | Some (Dfloat _) ->
+        assert false (*TODO*)
+  in
+  let attrs = its.its_name.id_attrs in
+  if not (is_ocaml_remove ~attrs) then
+    fprintf fmt "@[<hov 2>@[%s %a%a@]%a@]"
+      (if fst then "type" else "and")
+      (print_tv_args ~use_quote:true) its.its_args
+      (print_lident info) its.its_name
+      print_def its.its_def
 
 let print_decl info fmt d =
   match d with
-  | Dtype _ -> fprintf fmt "Dtype@."
+  | Dtype dl ->
+      fprintf fmt "%a@." (print_list_next newline (print_type_decl info)) dl
   | Dlet _  -> fprintf fmt "Dlet@."
   | Dval (_,_) -> fprintf fmt "Dval@."
-  | Dexn (xs,_) -> fprintf fmt "Dexn %a@." (print_lident info) xs.xs_name
+  | Dexn (xs,_) ->
+      let defn = Wid.find Coma_typing.hs_db xs.xs_name in
+      let defn = OCOMAL.transl_defn defn in
+      let defn = OCOMAL.sanitize_defn defn in
+      let defn = OCOMAL.sanitize2_defn defn in
+      let module M = OCOMAL.PP(struct let pp_term = print_term info end) in
+      printf "%a@\n@." M.defn2 defn;
+      fprintf fmt "%a@\n@\n" (print_defn info) defn
   | Dmodule (_,_) -> fprintf fmt "Dmodule@."
 
 let print_decl =
   let memo = Hashtbl.create 16 in
   fun pargs ?old ?fname ~flat ({mod_theory = th} as m) fmt d ->
     ignore (old);
+    let info_syn =
+      Mid.fold (fun k v acc ->
+        let kk = try
+          let hs,_,_,_ = Wid.find Coma_typing.hs_db k in
+          hs.hs_name
+          with Not_found -> k in
+        Mid.add kk v acc)
+      pargs.Pdriver.syntax Mid.empty in
     let info = {
-      info_syn          = pargs.Pdriver.syntax;
+      info_syn          = info_syn;
       info_literal      = pargs.Pdriver.literal;
       info_current_th   = th;
       info_current_mo   = Some m;

@@ -1,0 +1,36 @@
+module M
+
+  use int.Int
+  use bool.Bool
+  use coma.Std
+
+  let main (o (m: int))
+  = f {1}
+    [ f (r: int) {} =
+        g (h (k ok))
+        [ h {} (g {}) = g
+        | k {} (ok {}) = fail
+        | ok = fail
+        | g {} (og {}) = og ]]
+
+  let main2 {} (o (m: int) {})
+  = f {1}
+    [ f (r: int) {} =
+        g (if {true} (h (k ok)) ok)
+        [ h {} (g {}) = g
+        | k {} (ok {}) = fail
+        | ok = fail
+        | g {} (og {}) = og ]]
+
+  let main3 {} (o (m: int) {})
+  = f {1}
+    [ f (r: int) {} =
+        g (h (if {true} (if {true} (k ok) (if {false} (->fail) ok)) ok))
+        [ h {} (g {}) = g
+        | k {} (ok {}) = if {true} fail (-> if {true} fail (-> if {true} fail fail))
+        | ok = fail
+        | g {} (og {}) = og ]]
+
+end
+
+-- module Z = struct type t = int end

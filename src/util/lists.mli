@@ -80,3 +80,7 @@ val split: int -> 'a list -> 'a list * 'a list
 (** [split n l] returns [(prefix n l, chop n l)]. *)
 
 val init : int -> (int -> 'a) -> 'a list
+
+val filter_mapi : (int -> 'a -> 'b option) -> 'a list -> 'b list
+(** Same as [List.filter_map] but with the list index. *)
+

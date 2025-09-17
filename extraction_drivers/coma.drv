@@ -3,6 +3,12 @@
 
 printer "coma"
 
+module coma.Std
+  syntax exception halt "exit 0"
+  syntax exception fail "exit 1"
+  syntax exception if "if %1 then %2 else %3"
+end
+
 module BuiltIn
   syntax type int "Z.t"
   syntax type string "string"
