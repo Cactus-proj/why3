@@ -76,7 +76,6 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc DOT ELSE SEMI
 %nonassoc below_COMMA
 %nonassoc COMMA
-%nonassoc FUN (*LET*)   (* disambiguate xx,fun on top-level *)
 %nonassoc below_COLON
 %nonassoc COLON         (* disambiguate { f : s } *)
 %right LRARROW RARROW
@@ -182,8 +181,6 @@ expr_prefix:
 expr_tuple:
 | expr_single COMMA expr_line
   { () }
-| expr_single COMMA
-  { () }
 | expr_single %prec below_COMMA
   { () }
 | preattrs(separated_pair(qualifier, COLON, expr_seq))
@@ -214,8 +211,6 @@ expr:
   { () }
 | TRY expr_where WITH expr_with
   { () }
-| SUB proto_signature EQDEF expr_where
-  { () }
 | FORALL quant_vars DOT expr_line
   { () }
 | EXISTS quant_vars DOT expr_line
@@ -225,6 +220,8 @@ expr:
 | OUT ident expr_args
   { () }
 | expr_head expr_args
+  { () }
+| expr_lambda
   { () }
 | expr_ltt
   { () }
@@ -254,7 +251,7 @@ expr:
 expr_with:
 | LSQB BAR? expr_branches RSQB
   { () }
-| COLON BAR? expr_branches
+| COLON? BAR? expr_branches
   { () }
 
 expr_branches:
@@ -284,7 +281,9 @@ expr_ltt:
   { () }
 
 expr_gtt:
-| RETURN expr_args
+| expr_lambda
+  { () }
+| RETURN
   { () }
 | OUT ident expr_args
   { () }
@@ -295,6 +294,10 @@ expr_gtt:
 | prefix_op
   { () }
 | prefix_op_0
+  { () }
+
+expr_lambda:
+| SUB proto_signature EQDEF expr_where
   { () }
 
 expr_arg:
@@ -338,8 +341,10 @@ expr_sub:
   { () }
 | qualifier LCBR expr_fields RCBR
   { () }
+(*
 | qualifier LCBR expr WITH expr_fields RCBR
   { () }
+*)
 | expr_head LSQB expr_fields RSQB
   { () }
 | expr_head LSQB expr_updates rsqb
@@ -374,15 +379,16 @@ quant_vars:
   { () }
 | proto_var proto_var+ ty_cast COMMA quant_vars
   { () }
-| binder_flags pat_var ty_cast loption(triggers)
+| binder_flags pat_var ty_cast quant_suffix*
   { () }
-| proto_var proto_var+ ty_cast loption(triggers)
+| proto_var proto_var+ ty_cast quant_suffix*
   { () }
 
-triggers:
-| LSQB separated_list(BAR,
-       separated_nonempty_list(COMMA, expr_cast)) RSQB
-  { $2 }
+quant_suffix:
+| LSQB separated_list(BAR, comma_list(expr_cast)) RSQB
+  { () }
+| LCBR expr_where RCBR (* domain *)
+  { () }
 
 (* Conditions for "if", "while", "when" *)
 
@@ -415,9 +421,9 @@ loop_spec:
   { () }
 
 variant:
-| separated_nonempty_list(COMMA, variant_single)
+| comma_list(variant_single)
   { () }
-| LCBR separated_nonempty_list(COMMA, variant_single) RCBR
+| LCBR comma_list(variant_single) RCBR
   { () }
 
 variant_single:
@@ -443,7 +449,7 @@ proto_param:
   { () }
 | qualifier LPAR proto_var proto_var+ COLON ty pat_spec* RPAR
   { () }
-| qualifier LPAR let_defn_list RPAR
+| qualifier LPAR ioption(LET) let_defn_list RPAR
   { () }
 | qualifier LPAR FUN prototype RPAR
   { () }
@@ -770,7 +776,6 @@ attr:
 
 comma_list(X):
 | X (*%prec below_COMMA*)     { [$1] } (* FIXME *)
-| X COMMA                     { [$1] } (* FIXME *)
 | X COMMA comma_list(X)       { ($1) :: $3 }
 
 pair_list(L,E,R):

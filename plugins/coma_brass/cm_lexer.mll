@@ -301,18 +301,28 @@ rule token = parse
       { STRING (Lexlib.string lexbuf) }
   | "--" [^ '\n' ]*
       { token lexbuf }
-  | "[*"
+  | "[="
       { comment lexbuf; token lexbuf }
+(*
+  | "[*"
+      { comment_alt lexbuf; token lexbuf }
+*)
   | eof
       { EOF }
   | _ as c
       { Lexlib.illegal_character c lexbuf }
 
 and comment = parse
-  | "*]"
+  | "=]"
       { () }
-  | "[*"
+  | "[="
       { comment lexbuf; comment lexbuf }
+(*
+  | "*]"
+      { raise UnterminatedComment }
+  | "[*"
+      { comment_alt lexbuf; comment lexbuf }
+*)
   | '\n'
       { Lexing.new_line lexbuf; comment lexbuf }
   | eof
@@ -321,6 +331,26 @@ and comment = parse
       { let n = Lexlib.utf8_extra_bytes c in
         if n > 0 then Lexlib.adjust_pos lexbuf n;
         comment lexbuf }
+
+(*
+and comment_alt = parse
+  | "*]"
+      { () }
+  | "=]"
+      { raise UnterminatedComment }
+  | "[*"
+      { comment_alt lexbuf; comment_alt lexbuf }
+  | "[="
+      { comment lexbuf; comment_alt lexbuf }
+  | '\n'
+      { Lexing.new_line lexbuf; comment_alt lexbuf }
+  | eof
+      { raise UnterminatedComment }
+  | _ as c
+      { let n = Lexlib.utf8_extra_bytes c in
+        if n > 0 then Lexlib.adjust_pos lexbuf n;
+        comment_alt lexbuf }
+*)
 
 {
 (*
