@@ -123,6 +123,10 @@ fun_defn:
 fun_defn_list:
 | prototype EQDEF expr_seq AND fun_defn_list
   { () }
+| fun_defn_single
+  { () }
+
+fun_defn_single:
 | prototype EQDEF expr_where
   { () }
 
@@ -133,6 +137,10 @@ let_defn:
 let_defn_list:
 | outcome_eqdef expr_seq AND let_defn_list
   { () }
+| let_defn_single
+  { () }
+
+let_defn_single:
 | outcome_eqdef expr_where
   { () }
 
@@ -449,9 +457,13 @@ proto_param:
   { () }
 | qualifier LPAR proto_var proto_var+ COLON ty pat_spec* RPAR
   { () }
-| qualifier LPAR ioption(LET) let_defn_list RPAR
+| qualifier LPAR let_defn_single RPAR (* initial argument *)
   { () }
-| qualifier LPAR FUN prototype RPAR
+| qualifier LPAR LET let_defn_list RPAR (* let-bindings *)
+  { () }
+| qualifier LPAR FUN prototype RPAR (* HO parameter *)
+  { () }
+| qualifier LPAR FUN fun_defn_single RPAR (* initial HO argument *)
   { () }
 
 proto_cast:
