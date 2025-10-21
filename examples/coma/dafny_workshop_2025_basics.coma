@@ -1,0 +1,51 @@
+module Dafny25
+  use int.Int
+  use int.Fact
+  use coma.Std
+  use int.Fibonacci
+  use int.EuclideanDivision
+
+  let fib (n: int) (return (m: int) { m = fib n })
+  = if {n < 0} fail .
+    if {n < 2} (return {n}) .
+    (! fib {n-2} (fun (x: int) ->
+       fib {n-1} (fun (y: int) ->
+       return {x+y})))
+
+  let test_fib (n: int) {} (o (m: int) { m = fib n })
+  = if {n >= 0} (-> fib {n} o)
+                (-> halt)
+
+  let step (n: int) (k (r:int))
+  = if {mod n 2 = 0} (k {div n 2}) (k {3 * n + 1})
+
+  let flight (n0: int) (o (r: int))
+  = loop {1} {n0}
+    [ loop (i: int) (n: int) {} =
+        step {n} . fun (r: int) ->
+        if {r < n} (o {i})
+                   (loop {i+1} {r}) ]
+
+  let div (x y: int) (ok (r:int)) (ko)
+  = if {y = 0} ko . ok {div x y}
+
+  let div_client (x y: int) {} (ok (r:int) {r * y <= x})
+  = div {x} {y} ok (->(! {y=0} halt))
+
+  let rec gen (n: int) (p: int -> bool)
+              (out { forall i. 0 <= i < n -> p i })
+              (k (m: int) { 0 <= m < n } { forall i. 0 <= i < m -> p i }
+                 (kout { p m }))
+  = if {n <= 0} out .
+             -> (! gen {n-1} {p} (-> k {n-1} out) k)
+
+  -- test simple pour gen :
+  --   on cherche deux entiers entre 0 et 10 dont la somme fait 17
+  let solve_0 {}
+            (o (x y: int) {0 <= x < 10 /\ 0 <= y < 10 /\ x + y = 17})
+  = gen {10} {fun x -> forall i. 0 <= i < 10 -> x + i <> 17 } fail . fun (x: int) (kout) ->
+    gen {10} {fun i -> x + i <> 17} kout . fun (y: int) (kout) ->
+    if {x + y <> 17} kout .
+                  -> o {x} {y}
+
+end
