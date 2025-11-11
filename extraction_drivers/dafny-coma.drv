@@ -1,4 +1,1 @@
 
-module seq.Seq
-  syntax type seq "Z.t array"
-end

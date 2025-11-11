@@ -497,10 +497,10 @@ let rec print_term info fmt (tt: term) =
           fprintf fmt "%a"
             (syntax_arguments s (print_term info)) args
       | Some s ->
-          fprintf fmt "%s %a" s
+          fprintf fmt "%s@ @[<hov 2>%a@]" s
             (pp_print_list ~pp_sep:space protected_term) args
       | None ->
-          fprintf fmt "%a %a"
+          fprintf fmt "%a@ @[<hov 2>%a@]"
             (print_lident info) f.ls_name (pp_print_list ~pp_sep:space protected_term) args
       end
   | Tif (t1, t2, t3) ->
@@ -622,17 +622,17 @@ let rec print_expr info fmt: OCOMAL.expr2 -> unit = function
             (print_lident info) h.hs_name
             (pp_print_list ~pp_sep:space (print_arg info)) args
       end
-  | Eapp ((Elam _) as e, args) ->   let () =  assert false in
+  | Eapp ((Elam _) as e, args) ->
       fprintf fmt "@[%a@ @[%a@]@]"
         (print_expr info) e
-        (pp_print_list (print_arg info)) args
-  | Eapp (e, args)  ->  let () =  assert false in
+        (pp_print_list ~pp_sep:space (print_arg info)) args
+  | Eapp (e, args) ->
       fprintf fmt "@[(%a)@ @[%a@]@]"
         (print_expr info) e
-        (pp_print_list (print_arg info)) args
+        (pp_print_list ~pp_sep:space (print_arg info)) args
   | Edef (e, b, l) ->
       fprintf fmt "%a@\n%a"
-      (pp_print_list (print_defn ~local:true ~is_rec:(not b) info)) l
+      (pp_print_list ~pp_sep:newline (print_defn ~local:true ~is_rec:(not b) info)) l
       (print_expr info) e
   | Elam ([], e) ->
       fprintf fmt "(fun () ->@ @[<hov 2>%a@])" (print_expr info) e
