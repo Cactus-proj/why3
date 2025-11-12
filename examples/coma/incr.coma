@@ -1,0 +1,27 @@
+(* a basic example for interpretation and CE generation *)
+
+use int.Int
+
+(* A program function that increments its argument with intentionally
+   weak post-condition.
+
+  Note: the empty pre-condition {} should not be removed, otherwise
+  the desugaring does not introduce the appropriate barriers, hence no
+  VC are generated.
+
+*)
+
+let incr (&x:int) {} [old_x: int = x] (return { x > old_x}) =
+  [&x <- x+1] return
+
+
+(* Calling the program above, with barrier that prevents the proof of
+   the assertion.
+
+   Same as above, do not remove the empty pre-condition {}.
+
+*)
+
+let test {} (return { true }) =
+  incr &y (-> { y = 1 } return)
+  [ &y : int = 0 ]

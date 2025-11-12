@@ -1,0 +1,60 @@
+
+(* First examples from "Giant-step Semantics for the Categorisation of
+   Counterexamples" https://inria.hal.science/hal-03213438
+*)
+
+use int.Int
+
+(*==========*)
+
+(* The first example is the pseudo-code, on a global variable x
+
+fun set_x (n:int) : unit ensures { x > n }
+  = x <- n + 1
+
+fun main_set () : unit
+  = x <- 0; set_x 2; assert { x = 3 }
+
+To code this in Coma we pass the reference x as argument
+
+*)
+
+(* BEWARE: do not remove the empty pre-condition {}, otherwise the
+desugaring would not introduce the appropriate barrier, and no VC
+would be generated. *)
+
+let set_x (&x : int) (n:int) {} (return { x > n}) =
+  [ &x <- n+1] return
+
+(* TODO: write the same code without syntactic sugar. It should look
+  like the following, obtained by pretty-printing the internal AST using
+
+  `why3 prove ce.coma --debug=coma`
+
+let set_x [] &x {n: int} (return []) =
+  return1
+  [ &x <- {n + 1}]
+  [ return1 [] → Ecut({x > n}, true, (↑ return))]
+
+*)
+
+let main_set (&x : int) {} (return { x = 3 }) =
+  [&x <- 0] (set_x &x {2} return)
+
+(* TODO: write a version without syntactic sugar *)
+
+(*==========*)
+
+(* Second example, with a loop.
+
+fun main_loop () : unit =
+  x <- 0;
+  while x < 10 do
+    invariant { x >= 0 }
+    x <- x + 1
+  done;
+  assert { x = 10 }
+
+  TODO: code that in Coma, both with syntactic sugar and without.
+
+*)

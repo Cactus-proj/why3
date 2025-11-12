@@ -131,7 +131,7 @@ module PP = struct
     | Fall (p, e)    -> fprintf fmt "(al@[l %a%a→@ @[%a@]@])" pp_prms p pp_osp (p <> []) pp_fmla e
 *)
 
-  let rec pp_expr fmt = function
+  let rec pp_expr_old fmt = function
     | Eany           -> fprintf fmt "any"
     | Esym (i, _)    -> fprintf fmt "%a"             pp_hs i
     | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
@@ -141,6 +141,18 @@ module PP = struct
     | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | Ecut (t, b, e) -> fprintf fmt "%a@ %a"         (pp_annot b) t pp_expr e
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
+    | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
+
+  and pp_expr fmt = function
+    | Eany           -> fprintf fmt "any"
+    | Esym (i, _)    -> fprintf fmt "%a"             pp_hs i
+    | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
+    | Ewox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
+    | Eset (e, l)    -> fprintf fmt "@[(Eset(%a,%a)@]"      pp_expr e pp_set l
+    | Elet (e, l)    -> fprintf fmt "@[(Elet %a@\n[%a])@]"      pp_expr e pp_let l
+    | Eapp (e, arg)  -> fprintf fmt "@[(Eapp %a%a@[%a@])@]" pp_expr e pp_sp_nl2 () pp_arg arg
+    | Ecut (t, b, e) -> fprintf fmt "Ecut(%a,@ %b,@ %a)"  pp_term t b pp_expr e
+    | Edef (e, b, l) -> fprintf fmt "Edef %a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
   and pp_arg fmt = function
