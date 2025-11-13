@@ -433,16 +433,14 @@ let rec print_ty ?(use_quote=true) ?(paren=false) info fmt ty =
                 (print_list comma (print_ty ~use_quote ~paren:false info)) tl
                 (print_lident info) ts.ts_name
 
-let print_var info fmt vs =
-  fprintf fmt "(%a:%a)" (print_lident info) vs.vs_name
-    (print_ty info) vs.vs_ty
-
 let print_binop fmt (o: Term.binop) =
   match o with
   | Tand -> fprintf fmt "&&"
   | Tor ->  fprintf fmt "||"
   | Timplies -> assert false
-  | Tiff -> fprintf fmt "&& (*erasable*)"
+  | Tiff ->
+      assert false
+      (* fprintf fmt "&& false && (*erasable*)" *)
 
 let is_tvar t =
   match t.t_node with
@@ -476,8 +474,17 @@ let non_par_req t =
   | Tapp (_, []) -> true
   | _ -> false
 
+let hvs = Hvs.create 12
+let register_vs v = Hvs.add hvs v ()
+let register_pl pl =
+  List.iter (function (OCOMAL.Pr v,_) -> register_vs v | _ -> ()) pl
+
+let is_ref v = Hvs.mem hvs v
+
 let rec print_term info fmt (tt: term) =
   match tt.t_node with
+  | Tvar v when is_ref v ->
+      fprintf fmt "!%a" (print_lident info) v.vs_name
   | Tvar v ->
       print_lident info fmt v.vs_name
   | Tconst c ->
@@ -528,6 +535,12 @@ let rec print_term info fmt (tt: term) =
       let _,_, t = t_open_quant t in
       (* eprintf "--%a@." (print_term info) t; *)
       print_term info fmt t
+  | Tbinop (Tiff, t1, t2) ->
+      fprintf fmt "if (%a) || (%a) then (%a) && (%a) else true"
+        (print_term info) t1
+        (print_term info) t2
+        (print_term info) t1
+        (print_term info) t2
   | Tbinop (o, t1, t2) ->
       fprintf fmt "(%a) %a (%a)"
         (print_term info) t1
@@ -559,11 +572,11 @@ let rec print_param ?(names=true) info fmt (p, ghost:OCOMAL.param2 * bool) =
       fprintf fmt "(%a)"
         (print_ty info) vs.vs_ty
   | Pr vs when names ->
-      fprintf fmt "(%a:%a)"
+      fprintf fmt "(%a: %a ref)"
         (print_lident info) vs.vs_name
         (print_ty info) vs.vs_ty
   | Pr vs ->
-      fprintf fmt "(%a)"
+      fprintf fmt "(%a ref)"
         (print_ty info) vs.vs_ty
   | Pc (hs, []) when names ->
       fprintf fmt "(%a: unit -> 'a)"
@@ -595,6 +608,7 @@ let rec print_expr info fmt: OCOMAL.expr2 -> unit = function
   | Eany   -> fprintf fmt "assert false (* unreachable *)"
   | Esym h -> print_basic_hsym fmt info h
   | Elet (e, l) ->
+      List.iter (fun (v,_,_) -> register_vs v) l;
       fprintf fmt "%a@\n@[%a@]"
         (pp_print_list ~pp_sep:newline (print_letin info)) l
         (print_expr info) e
@@ -636,13 +650,18 @@ let rec print_expr info fmt: OCOMAL.expr2 -> unit = function
       (print_expr info) e
   | Elam ([], e) ->
       fprintf fmt "(fun () ->@ @[<hov 2>%a@])" (print_expr info) e
-      (* fprintf fmt "@[%a@]" (print_expr info) e *)
   | Elam (p, e) ->
       fprintf fmt "(fun @[%a@] ->@ @[<hov 2>%a@])"
         (print_params info) p
         (print_expr info) e
   | Eset (e, l) ->
-      assert false (* TODO *)
+      let ppv fmt (vs, t) =
+        fprintf fmt "%a := %a;"
+          (print_lident info) vs.vs_name
+          (print_term info) t in
+      fprintf fmt "%a@\n%a"
+        (pp_print_list ~pp_sep:newline ppv) l
+        (print_expr info) e
 
 and print_arg info fmt = function
   | Av v ->
@@ -655,6 +674,7 @@ and print_arg info fmt = function
   | Au          -> fprintf fmt "()"
 
 and print_defn ?(local=false) ?(is_rec=true) info fmt (hs, pl, e) =
+  register_pl pl;
   fprintf fmt "@[<hov 2>let%s %a @[%a@]%s %s=@ @[%a@]%s@ @]"
     (if is_rec then " rec" else "")
     (print_lident info) hs.hs_name
