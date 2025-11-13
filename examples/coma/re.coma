@@ -94,7 +94,7 @@ let accept_nonterm (r: regexp) (w: word) {} (ret (b: bool) {b <-> mem w r})
 = a {r} {0} {fun j -> j = n}
     (fun (i: int) (h) -> if {i = n} (ret {true}) h)
     (ret {false})
-  [ a (r: regexp) (i: int) (ck: int -> bool) {0 <= i <= n}
+  [ a (r: regexp) (i: int) (ck[@ocaml:remove]: int -> bool) {0 <= i <= n}
       (k (j: int) {mem w[i..j] r} {i <= j <= n} (h {not ck j}))
       (o {not cons w r ck i})
     = unRe {r} empty eps char alt cat star
@@ -123,7 +123,7 @@ let accept_terminates (r: regexp) (w: word) {} (ret (b: bool) {b <-> mem w r})
 = a {r} {0} {fun j -> j = n}
     (fun (i: int) (h) -> if {i = n} (ret {true}) h)
     ({not mem w[0..n] r} ret {false})
-  [ a (r: regexp) (i: int) (ck: int -> bool) {0 <= i <= n}
+  [ a (r: regexp) (i: int) (ck[@ocaml:remove]: int -> bool) {0 <= i <= n}
       (k (j: int) {mem w[i..j] r} {i <= j <= n} (h {not ck j}))
       (o {not cons w r ck i})
     = (fun (r__: regexp) (i__: int) ->
@@ -142,7 +142,7 @@ let accept_terminates (r: regexp) (w: word) {} (ret (b: bool) {b <-> mem w r})
                        (fun (j: int) (h) -> if {i < j} (-> arec {r} {j} {ck} k h) h)
                        o)
         ]
-        [ arec (r_: regexp) (i_: int) (ck_: int -> bool) (k_ (j: int) (h)) (o_)
+        [ arec (r_: regexp) (i_: int) (ck_[@ocaml:remove]: int -> bool) (k_ (j: int) (h)) (o_)
         -> { v n i__ i_ r__ r_ } a {r_} {i_} {ck_} k_ o_ ]) {r} {i}
   ]
   [ n: int = length w ]

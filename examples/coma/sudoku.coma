@@ -53,7 +53,7 @@ lemma propagation_wf :
   forall v. filled v -> correct g[i<-v] i ->
   wf g[i<-v]
 
-let iteri (lo hi: int) (seen: int -> bool)
+let iteri (lo hi: int) (seen[@ocaml:remove]: int -> bool)
        (a (i: int) { lo <= i < hi } { forall j. lo <= j < i -> seen j }
           (aout { seen i }))
        (ret)
