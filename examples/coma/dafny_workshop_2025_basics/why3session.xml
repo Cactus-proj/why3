@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="2" name="Z3" version="4.15.3" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="coma" proved="true">
+<path name=".."/><path name="dafny_workshop_2025_basics.coma"/>
+<theory name="Dafny25" proved="true">
+ <goal name="vc_fib" proved="true">
+ <proof prover="2"><result status="valid" time="0.011453" steps="2754"/></proof>
+ </goal>
+ <goal name="vc_test_fib" proved="true">
+ <proof prover="2"><result status="valid" time="0.012102" steps="1313"/></proof>
+ </goal>
+ <goal name="vc_div" proved="true">
+ <proof prover="2"><result status="valid" time="0.004858" steps="6"/></proof>
+ </goal>
+ <goal name="vc_div_client" proved="true">
+ <proof prover="2"><result status="valid" time="0.014941" steps="3122"/></proof>
+ </goal>
+ <goal name="vc_gen" proved="true">
+ <proof prover="2"><result status="valid" time="0.013428" steps="3058"/></proof>
+ </goal>
+ <goal name="vc_solve_0" proved="true">
+ <proof prover="2"><result status="valid" time="0.058933" steps="80950"/></proof>
+ </goal>
+</theory>
+</file>
+</why3session>
