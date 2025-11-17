@@ -127,7 +127,7 @@ let gen_sym =
 
  let trans l =
    let lab = {
-     text_instr_desc = Tlabel (gen_sym (), Loc.dummy_position);
+     text_instr_desc = Tlabel (gen_sym (), Loc.dummy_position, []);
      text_instr_loc  = Loc.dummy_position
    } in
    let rec aux l acc =
@@ -159,7 +159,6 @@ let check_section s = match s with
 
 let check ast =
   let ast = List.map check_section ast in
-  Hashtbl.iter (fun a b ->
-      let loc = snd a in
+  Hashtbl.iter (fun (_,loc,_) b ->
       if not b then Loc.errorm ~loc "Undefined reference.") labels;
   ast

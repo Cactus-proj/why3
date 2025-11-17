@@ -12,7 +12,7 @@
 open Why3
 open Ident
 
-type label = string * Loc.position
+type label = string * Loc.position * Ptree.attr list
 
 type 'instr asm =
   | Alabel  of label
@@ -43,9 +43,9 @@ module PP = struct
   let pp_sep fmt () = fprintf fmt "@\n"
 
   let asm pp_instr fmt = function
-    | Alabel (l,_)  -> fprintf fmt "Alabel  %s" l
-    | Ajump  (l,_)  -> fprintf fmt "Ajump   %s" l
-    | Abranch (l,_) -> fprintf fmt "Abranch %s" l
+    | Alabel (l,_,_)  -> fprintf fmt "Alabel  %s" l
+    | Ajump  (l,_,_)  -> fprintf fmt "Ajump   %s" l
+    | Abranch (l,_,_) -> fprintf fmt "Abranch %s" l
     | Ainstr  i     -> fprintf fmt "Ainstr  %a" pp_instr i
     | Ahalt   _     -> fprintf fmt "Ahalt"
 

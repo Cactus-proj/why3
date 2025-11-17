@@ -98,13 +98,13 @@ module PP = struct
     pp_print_list ~pp_sep pp_v fmt w
 
   and pp_prms fmt pl =
-    let pp_sep fmt () = fprintf fmt " " in
+    let pp_sep fmt () = fprintf fmt "@ " in
     pp_print_list ~pp_sep pp_param fmt pl
 
   and pp_param fmt = function
-    | Pt t -> fprintf fmt "%a"  pp_tv        t
-    | Pv v -> fprintf fmt "%a"  pp_pval      v
-    | Pr r -> fprintf fmt "%a" (pp_var false true) r
+    | Pt t -> fprintf fmt "%a" pp_tv t
+    | Pv v -> fprintf fmt "(%a %a)"  pp_pval v pp_ofty v.vs_ty
+    | Pr r -> fprintf fmt "(%a %a)" (pp_var false true) r pp_ofty r.vs_ty
     | Pc (h,l,p) -> fprintf fmt "%a"  pp_hdl (h,l,p)
 
   let pp_set fmt sl =
@@ -114,7 +114,8 @@ module PP = struct
 
   let pp_let fmt sl =
     let pp_sep fmt () = fprintf fmt "@\n|" in
-    let pp_v fmt (s, t, mut) = fprintf fmt "@ %a =@ %a" (pp_var false mut) s pp_term t in
+    let pp_v fmt (v, t, mut) =
+      fprintf fmt "@ %a %a =@ %a" (pp_var false mut) v pp_ofty v.vs_ty pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_annot b fmt f =
@@ -127,7 +128,7 @@ module PP = struct
     | Ewox e         -> fprintf fmt "(?@ @[%a@])"    pp_expr e
     | Eset (e, l)    -> fprintf fmt "[ %a ]@\n%a"    pp_set  l pp_expr e
     | Elet (e, l)    -> fprintf fmt "%a@\n[%a]"      pp_expr e pp_let l
-    | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[%a@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
+    | Eapp (e, arg)  -> fprintf fmt "@[%a%a@[(%a)@]@]" pp_expr e pp_sp_nl2 () pp_arg arg
     | Ecut (t, b, e) -> fprintf fmt "%a@\n%a"        (pp_annot b) t pp_expr e
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a->@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e

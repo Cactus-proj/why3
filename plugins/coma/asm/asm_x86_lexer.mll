@@ -142,6 +142,9 @@ let unsuported_directives =
 let use_regex = lower+ ('.' lower lud*)* ('.' upper lud*)
 
 rule token = parse
+  | "[@" space* ([^ ' ' '\n' ']']+ (' '+ [^ ' ' '\n' ']']+)* as lbl) space* ']'
+      { Lexlib.adjust_pos_utf8 lexbuf lbl;
+        ATTRIBUTE lbl }
   | '\n'    { new_line lexbuf; X86_EOL }
   | space+  { token lexbuf }
   | ',' { COMMA }

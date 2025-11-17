@@ -17,14 +17,18 @@ let transl ?(entry="main") (il: 'instr asm list) =
   (* first pass: register labels as idents *)
   let labels = Hashtbl.create 16 in (* string -> ident *)
   let register_label = function
-    | Alabel (lab, loc) ->
+    | Alabel (lab, loc, attrs) ->
         (* FIXME: fail if lab already exists *)
-        Hashtbl.add labels lab (id_register (id_user lab loc))
+        let attrs = List.fold_left (fun acc -> function
+          | Ptree.ATstr a ->
+              Sattr.add a acc
+          | _ -> acc) Sattr.empty attrs in
+        Hashtbl.add labels lab (id_register (id_user ~attrs lab loc))
     | _ -> () in
   List.iter register_label il;
   if not (Hashtbl.mem labels entry) then
     Loc.errorm "no such label %s" entry;
-  let find_label (lab, loc) =
+  let find_label (lab, loc, _attrs) =
     try Hashtbl.find labels lab
     with Not_found -> Loc.errorm ~loc "unbound label %s" lab in
   (* second pass: build the basic blocks *)
@@ -46,6 +50,10 @@ let transl ?(entry="main") (il: 'instr asm list) =
         build id (i :: code) il
     | Alabel lab :: il ->
         let id' = find_label lab in
+        if id'.id_attrs <> Sattr.empty then
+          Sattr.iter
+            (fun a -> Format.printf "%s/%s: %s@." id.id_string id'.id_string a.attr_string)
+            id'.id_attrs;
         emit_bloc id code (Ejump id');
         build id' [] il
     | Ajump lab :: il ->

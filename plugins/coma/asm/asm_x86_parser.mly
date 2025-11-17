@@ -36,6 +36,7 @@ let mk_data_instr d loc =
     data_instr_loc  = Loc.extract loc}
 %}
 
+%token <string> ATTRIBUTE
 %token COMMA LEFTPAR RIGHTPAR COLON EOF
 %token X86_DOL X86_EOL
 %token X86_JMP
@@ -111,16 +112,16 @@ text_instruction:
 | t=text_instruction_desc       { mk_text_instr t $loc }
 
 text_instruction_desc:
-| text_ops         X86_EOL+ { Tinstr  $1                       }
-| X86_JMP    label X86_EOL+ { Tjump   $2                       }
-| X86_BRANCH label X86_EOL+ { Tbranch (string_to_cc $1, $2)    }
-| label COLON      X86_EOL* { Tlabel  $1                       }
-| X86_LLAB         X86_EOL* { Tlabel ($1, Loc.extract $loc)    }
-| X86_ASSERT       X86_EOL* { Tlogic (Asm_model.Lassert    $1) }
-| X86_INVARIANT    X86_EOL* { Tlogic (Asm_model.Linvariant $1) }
-| X86_ASSUME       X86_EOL* { Tlogic (Asm_model.Lassume    $1) }
-| X86_HAVOC        X86_EOL* { Tlogic (Asm_model.Lhavoc     $1) }
-| directives                { Tdir    $1                       }
+| text_ops         X86_EOL+ { Tinstr  $1                        }
+| X86_JMP    label X86_EOL+ { Tjump   $2                        }
+| X86_BRANCH label X86_EOL+ { Tbranch (string_to_cc $1, $2)     }
+| label COLON      X86_EOL* { Tlabel  $1                        }
+| X86_LLAB         X86_EOL* { Tlabel ($1, Loc.extract $loc, []) }
+| X86_ASSERT       X86_EOL* { Tlogic (Asm_model.Lassert    $1)  }
+| X86_INVARIANT    X86_EOL* { Tlogic (Asm_model.Linvariant $1)  }
+| X86_ASSUME       X86_EOL* { Tlogic (Asm_model.Lassume    $1)  }
+| X86_HAVOC        X86_EOL* { Tlogic (Asm_model.Lhavoc     $1)  }
+| directives                { Tdir    $1                        }
 
 
 text_ops:
@@ -160,9 +161,12 @@ text_ops:
 | i=X86_ANDN o1=r   COMMA o2=r COMMA o3=r { Andn  (i, o1, o2, o3) }
 | i=X86_IMUL o1=imm COMMA o2=d COMMA o3=r { Imul(i, o1, Some o2, Some o3) }
 
+attribute:
+| ATTRIBUTE { Ptree.ATstr (Ident.create_attribute $1) }
+
 label:
-| l=X86_LAB
-  { l, Loc.extract $loc }
+| l=X86_LAB a=attribute*
+  { l, Loc.extract $loc, a }
 
 (* Valeur memoire *)
 
@@ -182,7 +186,7 @@ imm:
 | X86_DOL imm_val { Oimm $2 }
 
 imm_val:
-| l = X86_LAB { Ilab (l, Loc.extract $loc) }
+| l = X86_LAB a=attribute* { Ilab (l, Loc.extract $loc, a) }
 | i = X86_INT { Iint i }
 
 m:

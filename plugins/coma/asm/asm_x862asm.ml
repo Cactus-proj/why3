@@ -12,8 +12,8 @@ let transl (asm: section list) =
     | Tlabel l       -> [Alabel  l]
     | Tinstr Ret     -> [Ahalt t.text_instr_loc]
     | Tinstr _       -> [Ainstr t]
-    | Tdir (Globl, [Elab b]) ->
-         main := fst b; []
+    | Tdir (Globl, [Elab (b,_,_)]) ->
+         main := b; []
     | Tlogic l ->
         let s = match l with
           | Asm_model.Lhavoc     _ -> "havoc"
@@ -22,7 +22,7 @@ let transl (asm: section list) =
           | Asm_model.Linvariant _ -> "invariant" in
         let n = lab () in
         let e = Format.sprintf "'after_%s%d" s n in
-        let le = e, t.text_instr_loc in
+        let le = e, t.text_instr_loc, [] in
         [Ainstr t ; Alabel le]
     | _ -> [] in
   let section = function

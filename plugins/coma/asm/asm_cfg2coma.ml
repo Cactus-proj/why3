@@ -46,7 +46,7 @@ let pty_flags = PTtyapp (Qident (use_id "flags"),[])
 let box   e    = Coma_syntax.PEbox  e
 let set   e sl = Coma_syntax.PEset (e, sl)
 let llet  e ll = Coma_syntax.PElet (e, ll)
-let sym   h    = Coma_syntax.PEsym  (h, None)
+let sym   h    = Coma_syntax.PEsym (h, None)
 let (>>)  e d  = Coma_syntax.PEdef (e, true, [d])
 let (>>>) e dl = Coma_syntax.PEdef (e, false, dl)
 let app   e t  = Coma_syntax.PEapp (e, t)
@@ -140,7 +140,6 @@ let inverse dominator cfg =
               Hid.replace childrens di (i :: l) end) cfg.cfg_code;
   childrens
 
-
 let transl
   (cfg: 'instr Asm_syntax.cfg) (dominator: ident -> ident)
   (model: 'instr model) str2term (get_loc: 'instr -> Loc.position)
@@ -193,11 +192,9 @@ let transl
         expr (cut t (ebox cont ~loc)) ~loc
     | _ -> assert false in
   let bb2def { bb_name; bb_code; bb_exit } =
-    let loc  = oloc  bb_name.id_loc in
-    let attrs =
-      if bb_name.id_string = "loop2" then
-        [ATstr (create_attribute "coma:weird")]
-      else [] in
+    let loc  = oloc bb_name.id_loc in
+    let attrs = Sattr.fold_left (fun acc attr -> ATstr attr :: acc)
+                  [] bb_name.id_attrs in
     let name = mk_id ~attrs bb_name.id_string ~loc in
     let cont =
       match bb_exit with

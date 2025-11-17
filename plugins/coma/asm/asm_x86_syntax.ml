@@ -3,7 +3,7 @@ open Why3
 type register = { register_name: string;
                   register_size: int (* size in bits *) }
 
-type label = string * Loc.position
+type label = string * Loc.position * Ptree.attr list
 
 type immediate =
   | Ilab of label
@@ -111,13 +111,13 @@ module PP = struct
   let register fmt r =
     fprintf fmt "%%%s" r.register_name
 
-  let label fmt (l, _)=
+  let label fmt (l, _, _)=
     fprintf fmt "%s" l
 
   let immediate fmt i =
     match i with
     | Iint n -> fprintf fmt "%d" n
-    | Ilab (l, _) -> fprintf fmt "%s" l
+    | Ilab (l, _, _) -> fprintf fmt "%s" l
 
   let operand fmt = function
     | Oimm i -> fprintf fmt "$%a" immediate i
@@ -422,8 +422,8 @@ module Model = struct
       Asm_x86_logic_syntax.term { p with Asm_x86_logic_syntax.term_loc = loc }
 
     let text_instr t = match t.text_instr_desc with
-      | Tjump   (l,_)     -> Mjmp (J l)
-      | Tbranch (j,(l,_)) -> Mjmp (Jif (Format.asprintf "%a" PP.condition j, l))
+      | Tjump   (l,_,_)     -> Mjmp (J l)
+      | Tbranch (j,(l,_,_)) -> Mjmp (Jif (Format.asprintf "%a" PP.condition j, l))
       | Tinstr i -> mi i
       | Tlogic l -> Mlog l
       | Tdir   _ -> assert false

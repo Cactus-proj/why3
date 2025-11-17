@@ -1,5 +1,5 @@
 type register = { register_name : string; register_size : int }
-type label = string * Why3.Loc.position
+type label = string * Why3.Loc.position * Why3.Ptree.attr list
 type immediate = Ilab of label | Iint of int
 
 type operand =
