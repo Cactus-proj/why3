@@ -597,10 +597,12 @@ and print_params ?(names=true) info fmt pl =
   pp_print_list ~pp_sep (print_param ~names info) fmt pl
 
 let print_basic_hsym fmt info h =
-  match query_syntax info.info_syn h.hs_name with
-  | Some s ->
+  match query_syntax info.info_syn h.hs_name, h.hs_name.id_string with
+  | Some s, ("halt" | "fail") ->
+      fprintf fmt "(fun () -> %s)" s
+  | Some s, _ ->
       fprintf fmt "%s" s
-  | None   ->
+  | None, _ ->
       fprintf fmt "%a"
         (print_lident info) h.hs_name
 
@@ -608,7 +610,7 @@ let rec print_expr info fmt: OCOMAL.expr2 -> unit = function
   | Eany   -> fprintf fmt "assert false (* unreachable *)"
   | Esym h -> print_basic_hsym fmt info h
   | Elet (e, l) ->
-      List.iter (fun (v,_,_) -> register_vs v) l;
+      List.iter (function (v,_,true) -> register_vs v | _ -> ()) l;
       fprintf fmt "%a@\n@[%a@]"
         (pp_print_list ~pp_sep:newline (print_letin info)) l
         (print_expr info) e

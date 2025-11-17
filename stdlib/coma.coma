@@ -19,3 +19,9 @@ module List
   = any
 
 end
+
+module Extract
+
+  let print_int (i: int) (o {}) = any
+
+end

@@ -4,9 +4,13 @@
 printer "coma"
 
 module coma.Std
-  syntax exception halt "exit 0"
-  syntax exception fail "exit 1"
+  syntax exception halt "(exit 0)"
+  syntax exception fail "(exit 1)"
   syntax exception if "if %1 then %2 else %3"
+end
+
+module coma.Extract
+  syntax exception print_int "(Format.printf \"%d@.\") %1; %2 ()"
 end
 
 module seq.Seq
