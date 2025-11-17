@@ -11,10 +11,11 @@
 sortbits:
         mov     %rdi, %rax
         mov     $0x8000000, %rdi
-loop1:
+loop1:  #@ invariant pop_count(rdi) = 1
+        #@ invariant pop_count(rax) = pop_count(rdi0)
         mov     $0x8000000, %rsi
-loop2 [@coma:weird]:
-        #@ invariant pop_count(rdi)=1 /\ pop_count(rsi)=1 /\ pop_count(rax)=pop_count(rdi0)
+loop2:  #@ invariant pop_count(rsi) = 1
+        #@ invariant pop_count(rax) = pop_count(rdi0)
         mov     %rax, %rcx      # if ! (rax & rdi)
         and     %rdi, %rcx
         jnz     cont2

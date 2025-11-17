@@ -2,61 +2,45 @@
 <!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
 "https://www.why3.org/why3session.dtd">
 <why3session shape_version="6">
-<prover id="0" name="Alt-Ergo" version="2.6.2" alternative="BV" timelimit="30" steplimit="0" memlimit="1000"/>
-<prover id="1" name="Z3" version="4.15.4" timelimit="30" steplimit="0" memlimit="1000"/>
 <prover id="2" name="Alt-Ergo" version="2.3.3" timelimit="30" steplimit="0" memlimit="1000"/>
-<prover id="3" name="Alt-Ergo" version="2.6.2" timelimit="30" steplimit="0" memlimit="1000"/>
-<prover id="5" name="CVC5" version="1.3.1" timelimit="30" steplimit="0" memlimit="1000"/>
+<prover id="4" name="Alt-Ergo" version="2.6.0" alternative="BV" timelimit="30" steplimit="0" memlimit="1000"/>
+<prover id="6" name="Alt-Ergo" version="2.6.0" timelimit="30" steplimit="0" memlimit="1000"/>
 <file format="x86-64" proved="true">
 <path name=".."/><path name="sortbits.s"/>
 <theory name="Asm x86-64" proved="true">
  <goal name="vc_the&#39;main" proved="true">
  <transf name="split_vc" proved="true" >
   <goal name="vc_the&#39;main.0" proved="true">
-  <proof prover="2" timelimit="1"><result status="valid" time="0.345877" steps="406"/></proof>
-  <proof prover="3"><result status="valid" time="0.181493" steps="1732"/></proof>
+  <proof prover="2"><result status="valid" time="0.241850" steps="380"/></proof>
+  <proof prover="6"><result status="valid" time="0.149877" steps="1331"/></proof>
   </goal>
   <goal name="vc_the&#39;main.1" proved="true">
-  <proof prover="0"><result status="timeout" time="30.000000" steps="130291"/></proof>
-  <proof prover="2"><result status="valid" time="13.665656" steps="1496"/></proof>
-  <proof prover="3"><result status="timeout" time="30.000000" steps="32792"/></proof>
-  <transf name="split_vc" >
-   <goal name="vc_the&#39;main.1.0" proved="true">
-   <proof prover="3"><result status="valid" time="0.053701" steps="213"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.1.1" proved="true">
-   <proof prover="0"><result status="valid" time="1.213843" steps="8301"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.1.2">
-   <proof prover="0"><result status="timeout" time="30.000000" steps="97188"/></proof>
-   <proof prover="3"><result status="timeout" time="30.000000" steps="27284"/></proof>
-   <proof prover="5"><undone/></proof>
-   </goal>
-  </transf>
+  <proof prover="2"><result status="valid" time="0.153803" steps="152"/></proof>
+  <proof prover="6"><result status="valid" time="0.181493" steps="835"/></proof>
   </goal>
   <goal name="vc_the&#39;main.2" proved="true">
-  <proof prover="2"><result status="timeout" time="30.000000" steps="10755"/></proof>
-  <transf name="split_vc" proved="true" >
-   <goal name="vc_the&#39;main.2.0" proved="true">
-   <proof prover="0"><result status="valid" time="1.399407" steps="8815"/></proof>
-   <proof prover="3"><result status="valid" time="14.768784" steps="17829"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.2.1" proved="true">
-   <proof prover="2"><result status="valid" time="0.388901" steps="415"/></proof>
-   <proof prover="3"><result status="valid" time="0.349584" steps="2209"/></proof>
-   </goal>
-   <goal name="vc_the&#39;main.2.2" proved="true">
-   <proof prover="0"><result status="timeout" time="30.000000" steps="108353"/></proof>
-   <proof prover="1"><result status="timeout" time="30.000000" steps="5267036"/></proof>
-   <proof prover="2"><result status="valid" time="0.382851" steps="422"/></proof>
-   <proof prover="3"><result status="timeout" time="30.000000" steps="30063"/></proof>
-   </goal>
-  </transf>
+  <proof prover="2"><result status="valid" time="0.451934" steps="398"/></proof>
+  <proof prover="6"><result status="valid" time="0.557938" steps="1979"/></proof>
   </goal>
   <goal name="vc_the&#39;main.3" proved="true">
-  <proof prover="0"><result status="timeout" time="30.000000" steps="152132"/></proof>
-  <proof prover="2" timelimit="1"><result status="valid" time="0.385795" steps="422"/></proof>
-  <proof prover="3"><result status="timeout" time="30.000000" steps="28229"/></proof>
+  <proof prover="2"><result status="valid" time="0.034545" steps="154"/></proof>
+  <proof prover="6"><result status="valid" time="0.048300" steps="211"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.4" proved="true">
+  <proof prover="4"><result status="valid" time="1.287621" steps="8608"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.5" proved="true">
+  <proof prover="2"><result status="valid" time="0.642200" steps="435"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.6" proved="true">
+  <proof prover="4"><result status="valid" time="1.428237" steps="9120"/></proof>
+  <proof prover="6"><result status="valid" time="15.918820" steps="24075"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.7" proved="true">
+  <proof prover="2"><result status="valid" time="0.718662" steps="437"/></proof>
+  </goal>
+  <goal name="vc_the&#39;main.8" proved="true">
+  <proof prover="2"><result status="valid" time="0.741206" steps="428"/></proof>
   </goal>
  </transf>
  </goal>
