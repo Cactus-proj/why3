@@ -143,3 +143,13 @@ let split_version s =
           aux_num (i + 1) (String.sub s j (i - j)) (Char.code c - Char.code '0')
       | _ -> aux_str (i + 1) j in
   aux_str 0 0
+
+let starts_with ~prefix s =
+  let open String in
+  let len_s = length s
+  and len_pre = length prefix in
+  let rec aux i =
+    if i = len_pre then true
+    else if unsafe_get s i <> unsafe_get prefix i then false
+    else aux (i + 1)
+  in len_s >= len_pre && aux 0
