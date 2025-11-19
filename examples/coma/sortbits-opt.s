@@ -12,9 +12,10 @@ sortbits:
         mov     %rdi, %rax
         mov     $0x8000000, %rdi
 loop1:
+        #@ assert pop_count(rdi) = 1
         mov     $0x8000000, %rsi
 loop2 [@coma:weird]:
-        #@ invariant pop_count(rdi) = 1
+        # @ invariant pop_count(rdi) = 1
         #@ invariant pop_count(rsi) = 1
         #@ invariant pop_count(rax) = pop_count(rdi0)
         mov     %rax, %rcx      # if ! (rax & rdi)

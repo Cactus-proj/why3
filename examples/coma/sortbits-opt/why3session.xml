@@ -23,30 +23,26 @@
   <proof prover="2"><result status="valid" time="0.139717" steps="835"/></proof>
   </goal>
   <goal name="vc_the&#39;main.3" proved="true">
-  <proof prover="0"><result status="valid" time="0.036199" steps="156"/></proof>
-  <proof prover="2"><result status="valid" time="0.047789" steps="213"/></proof>
+  <proof prover="0"><undone/></proof>
+  <proof prover="1"><result status="valid" time="1.820507" steps="8295"/></proof>
+  <proof prover="2"><undone/></proof>
   </goal>
   <goal name="vc_the&#39;main.4" proved="true">
-  <proof prover="0"><result status="valid" time="14.231824" steps="1153"/></proof>
-  <proof prover="1"><result status="valid" time="1.178033" steps="8295"/></proof>
-  <proof prover="2"><result status="valid" time="13.701946" steps="17820"/></proof>
-  </goal>
-  <goal name="vc_the&#39;main.5" proved="true">
   <proof prover="0"><result status="valid" time="0.520664" steps="429"/></proof>
   </goal>
+  <goal name="vc_the&#39;main.5" proved="true">
+  <proof prover="0"><undone/></proof>
+  <proof prover="1"><result status="valid" time="1.804681" steps="8809"/></proof>
+  <proof prover="2"><undone/></proof>
+  </goal>
   <goal name="vc_the&#39;main.6" proved="true">
-  <proof prover="0"><result status="valid" time="14.162108" steps="1155"/></proof>
-  <proof prover="1"><result status="valid" time="1.346386" steps="8809"/></proof>
-  <proof prover="2"><result status="valid" time="12.758137" steps="17819"/></proof>
+  <proof prover="0"><result status="valid" time="0.823777" steps="424"/></proof>
+  <proof prover="2"><result status="valid" time="0.721722" steps="2491"/></proof>
   </goal>
   <goal name="vc_the&#39;main.7" proved="true">
-  <proof prover="0"><result status="valid" time="0.521732" steps="424"/></proof>
-  <proof prover="2"><result status="valid" time="0.437065" steps="2491"/></proof>
+  <proof prover="0"><result status="valid" time="0.931754" steps="442"/></proof>
   </goal>
   <goal name="vc_the&#39;main.8" proved="true">
-  <proof prover="0"><result status="valid" time="0.541544" steps="442"/></proof>
-  </goal>
-  <goal name="vc_the&#39;main.9" proved="true">
   <proof prover="0"><result status="valid" time="0.446508" steps="422"/></proof>
   </goal>
  </transf>

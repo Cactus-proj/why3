@@ -233,6 +233,8 @@ let transl
                       let pec = { pec with pexpr_desc = PEdef (e, false, f li) } in
                       let pec = { pec with pexpr_desc = PEbox pec } in
                       PEcut (l, pec)
+                  | PEcut (l, e) ->
+                      PEcut (l, { e with pexpr_desc = insert e })
                   | _ -> PEdef (e, false, f li)
                   in
                   insert e } } } :: acc)
