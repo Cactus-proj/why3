@@ -103,8 +103,8 @@ module PP = struct
 
   and pp_param fmt = function
     | Pt t -> fprintf fmt "%a" pp_tv t
-    | Pv v -> fprintf fmt "(%a %a)"  pp_pval v pp_ofty v.vs_ty
-    | Pr r -> fprintf fmt "(%a %a)" (pp_var false true) r pp_ofty r.vs_ty
+    | Pv v -> fprintf fmt "(%a %a)"  pp_pval v pp_ofty v.Term.vs_ty
+    | Pr r -> fprintf fmt "(%a %a)" (pp_var false true) r pp_ofty r.Term.vs_ty
     | Pc (h,l,p) -> fprintf fmt "%a"  pp_hdl (h,l,p)
 
   let pp_set fmt sl =
@@ -115,7 +115,7 @@ module PP = struct
   let pp_let fmt sl =
     let pp_sep fmt () = fprintf fmt "@\n|" in
     let pp_v fmt (v, t, mut) =
-      fprintf fmt "@ %a %a =@ %a" (pp_var false mut) v pp_ofty v.vs_ty pp_term t in
+      fprintf fmt "@ %a %a =@ %a" (pp_var false mut) v pp_ofty v.Term.vs_ty pp_term t in
     pp_print_list ~pp_sep pp_v fmt sl
 
   let pp_annot b fmt f =

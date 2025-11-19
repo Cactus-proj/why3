@@ -50,10 +50,6 @@ let transl ?(entry="main") (il: 'instr asm list) =
         build id (i :: code) il
     | Alabel lab :: il ->
         let id' = find_label lab in
-        if id'.id_attrs <> Sattr.empty then
-          Sattr.iter
-            (fun a -> Format.printf "%s/%s: %s@." id.id_string id'.id_string a.attr_string)
-            id'.id_attrs;
         emit_bloc id code (Ejump id');
         build id' [] il
     | Ajump lab :: il ->
@@ -98,7 +94,7 @@ let purge_cfg cfg =
   let code = Mid.filter keep cfg.cfg_code in
   (* a second DFS to merge sequential blocks *)
   Hid.clear visited;
-  let invariant id = String.starts_with ~prefix:"invariant'" id.id_string in
+  let invariant id = Util.starts_with ~prefix:"invariant'" id.id_string in
   let rec dfs code id =
     if Hid.mem visited id then code else (
       Hid.add visited id ();

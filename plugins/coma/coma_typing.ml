@@ -145,7 +145,7 @@ and check_params ~loc l r =
 
 let has_attr t = match t.term_desc with
   | Tattr ((ATstr a), _)
-    when String.starts_with ~prefix:"expl:" a.attr_string -> true
+    when Util.starts_with ~prefix:"expl:" a.attr_string -> true
   | _ -> false
 
 let rec sink_spec attr o bb dd al = function
