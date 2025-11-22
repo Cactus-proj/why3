@@ -1,0 +1,130 @@
+
+(** edge-weighted undirected graph *)
+module EWG
+
+  use export int.Int
+
+  type vertex = int
+
+  type weight = int
+
+  type graph = {
+       nbv: int;
+       adj: vertex -> vertex -> bool;
+    weight: vertex -> vertex -> weight;
+  }
+  invariant { [@expl: not empty]  nbv > 0 }
+  invariant { [@expl: undirected] forall u v. adj u v -> adj v u }
+  invariant { [@expl: undirected] forall u v. weight u v = weight v u }
+  by { nbv = 1; adj = (fun _ _ -> false); weight = (fun _ _ -> 0); }
+
+  type edge = (vertex, vertex, weight)
+
+  let function src (e: edge) : vertex = let u,_,_ = e in u
+  let function dst (e: edge) : vertex = let _,v,_ = e in v
+  let function wgt (e: edge) : vertex = let _,_,w = e in w
+
+  predicate is_vertex (g: graph) (v: vertex) =
+    0 <= v < g.nbv
+
+  predicate is_edge (g: graph) (e: edge) =
+    let u, v, w = e in
+    is_vertex g u && is_vertex g v && g.adj u v && w = g.weight u v
+
+  use export seq.Seq
+
+  type path = seq edge
+
+  predicate is_path (g: graph) (u: vertex) (p: path) (v: vertex) =
+    let n = length p in
+    (forall i. 0 <= i < n -> is_edge g p[i]) &&
+    (forall i. 0 <= i < n-1 -> dst p[i] = src p[i+1]) &&
+    if n = 0 then u = v else u = src p[0] && v = dst p[n-1]
+
+  let lemma path_extend_right (g: graph) (u v: vertex) (p: path) (e: edge)
+    requires { is_path g u p v } requires { is_edge g e } requires { src e = v }
+    ensures  { is_path g u (snoc p e) (dst e) }
+  = ()
+
+end
+
+module Spec
+
+  use export EWG
+
+end
+
+module PrioQ
+
+  use EWG
+  use set.Fset
+
+  type t = abstract {
+    mutable contents: fset edge;
+  }
+  meta coercion function contents
+
+  val create () : (r: t)
+    ensures { is_empty r }
+
+  val is_empty (p: t) : bool
+    ensures  { result <-> is_empty p }
+
+  val add (p: t) (e: edge) : unit
+    requires { not (mem e p) }
+    writes   { p }
+    ensures  { p = add e (old p) }
+
+  val remove (p: t) : (e: edge)
+    requires { not (is_empty p) }
+    writes   { p }
+    ensures  { mem e (old p) }
+    ensures  { p = remove e (old p) }
+    ensures  { [@expl: is minimum] forall e'. mem e' (old p) -> wgt e <= wgt e' }
+
+end
+
+module Prim
+
+  use EWG
+  use Spec
+  use PrioQ as PQ
+  use set.Fset
+  use set.FsetInt
+
+  let prim (g: graph) : (r: seq edge)
+
+  = let ref r = empty in
+    let ref marked = create g.nbv (fun _ -> false) in
+    let pq = PQ.create () in
+    marked <- marked[0 <- true];
+    let ghost ref not_marked = interval 1 g.nbv in
+    for v = 0 to g.nbv - 1 do
+      invariant { forall e. mem e pq <-> is_edge g e && src e = 0 && dst e < v }
+      if g.adj 0 v then PQ.add pq (0, v, g.weight 0 v)
+    done;
+    while not (PQ.is_empty pq) do
+      invariant { length marked = g.nbv }
+      invariant { forall e. mem e pq -> is_edge g e }
+      invariant { forall e. mem e pq -> marked[src e] }
+      invariant { forall i. 0 <= i < g.nbv -> marked[i] <-> not (mem i not_marked) }
+      variant { cardinal not_marked, cardinal pq }
+      let e = PQ.remove pq in
+      let v = dst e in
+      if marked[v] then continue;
+      r <- cons e r;
+      marked <- marked[v <- true];
+      not_marked <- remove v not_marked;
+      label L in
+      for w = 0 to g.nbv - 1 do
+        invariant { forall e. mem e pq -> is_edge g e }
+        invariant { forall e. mem e pq -> marked[src e] }
+        invariant { forall e. mem e pq <-> is_edge g e &&
+            (mem e (pq at L) || src e = v && not marked[dst e] && dst e < w) }
+        if g.adj v w && not marked[w] then
+          PQ.add pq (v, w, g.weight v w)
+      done;
+    done;
+    r
+
+end

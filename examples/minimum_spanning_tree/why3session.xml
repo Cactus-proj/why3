@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="Z3" version="4.14.1" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="1" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
+<prover id="3" name="CVC5" version="1.2.1" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="minimum_spanning_tree.mlw"/>
+<theory name="EWG" proved="true">
+ <goal name="graph&#39;vc" expl="VC for graph" proved="true">
+ <proof prover="0"><result status="valid" time="0.018165" steps="1365"/></proof>
+ </goal>
+ <goal name="path_extend_right&#39;vc" expl="VC for path_extend_right" proved="true">
+ <proof prover="0"><result status="valid" time="0.027144" steps="47473"/></proof>
+ </goal>
+</theory>
+<theory name="Prim" proved="true">
+ <goal name="prim&#39;vc" expl="VC for prim" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="prim&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.021925" steps="50092"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.023811" steps="59003"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.2" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.039612" steps="105378"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.028381" steps="103245"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.4" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.192791" steps="18561"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.5" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.040252" steps="113352"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.6" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.034609" steps="92170"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.7" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.033605" steps="89664"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.8" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.044767" steps="98485"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.9" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.056827" steps="147315"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.008986" steps="8414"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.11" expl="loop variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.044878" steps="124949"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.12" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.014139" steps="8521"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.13" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.033202" steps="115901"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.14" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.038265" steps="111325"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.15" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.216240" steps="14481"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.16" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.048878" steps="146354"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.17" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.044563" steps="135560"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.18" expl="loop invariant init" proved="true">
+  <proof prover="1"><result status="valid" time="0.610974" steps="83756"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.19" expl="loop invariant init" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="prim&#39;vc.19.0" expl="loop invariant init" proved="true">
+   <proof prover="0"><result status="valid" time="0.054523" steps="136247"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.19.1" expl="loop invariant init" proved="true">
+   <proof prover="0"><result status="valid" time="0.011884" steps="10277"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.19.2" expl="loop invariant init" proved="true">
+   <proof prover="0"><result status="valid" time="0.069432" steps="159575"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="prim&#39;vc.20" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.060486" steps="163589"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.21" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.404262" steps="648643"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.22" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.419435" steps="38356"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.23" expl="loop invariant preservation" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="prim&#39;vc.23.0" expl="loop invariant preservation" proved="true">
+   <proof prover="0"><result status="valid" time="0.056819" steps="160621"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.23.1" expl="loop invariant preservation" proved="true">
+   <proof prover="3"><result status="valid" time="0.233362" steps="20921"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.23.2" expl="loop invariant preservation" proved="true">
+   <transf name="split_vc" proved="true" >
+    <goal name="prim&#39;vc.23.2.0" expl="loop invariant preservation" proved="true">
+    <proof prover="0"><result status="valid" time="0.120210" steps="219898"/></proof>
+    </goal>
+    <goal name="prim&#39;vc.23.2.1" expl="loop invariant preservation" proved="true">
+    <proof prover="0"><result status="valid" time="0.015143" steps="11356"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="prim&#39;vc.24" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.060427" steps="148862"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.25" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.054697" steps="143578"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.26" expl="loop invariant preservation" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="prim&#39;vc.26.0" expl="loop invariant preservation" proved="true">
+   <proof prover="0"><result status="valid" time="0.056952" steps="148913"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.26.1" expl="loop invariant preservation" proved="true">
+   <proof prover="3"><result status="valid" time="0.190571" steps="19350"/></proof>
+   </goal>
+   <goal name="prim&#39;vc.26.2" expl="loop invariant preservation" proved="true">
+   <transf name="split_vc" proved="true" >
+    <goal name="prim&#39;vc.26.2.0" expl="loop invariant preservation" proved="true">
+    <proof prover="0"><result status="valid" time="0.206717" steps="303761"/></proof>
+    </goal>
+    <goal name="prim&#39;vc.26.2.1" expl="loop invariant preservation" proved="true">
+    <proof prover="0"><result status="valid" time="0.169038" steps="303699"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="prim&#39;vc.27" expl="loop variant decrease" proved="true">
+  <proof prover="0"><result status="valid" time="0.095461" steps="201977"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.28" expl="loop invariant preservation" proved="true">
+  <proof prover="3"><result status="valid" time="0.477569" steps="50472"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.29" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.048615" steps="137914"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.30" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.042726" steps="132571"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.31" expl="loop invariant preservation" proved="true">
+  <proof prover="1"><result status="valid" time="0.531498" steps="70173"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.32" expl="out of loop bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.015822" steps="11217"/></proof>
+  </goal>
+  <goal name="prim&#39;vc.33" expl="out of loop bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.058455" steps="164805"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+</file>
+</why3session>
