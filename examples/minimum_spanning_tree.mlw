@@ -24,6 +24,8 @@ module EWG
   let function dst (e: edge) : vertex = let _,v,_ = e in v
   let function wgt (e: edge) : vertex = let _,_,w = e in w
 
+  function other (e: edge) : edge = (dst e, src e, wgt e)
+
   predicate is_vertex (g: graph) (v: vertex) =
     0 <= v < g.nbv
 
@@ -35,16 +37,23 @@ module EWG
 
   type path = seq edge
 
-  predicate is_path (g: graph) (u: vertex) (p: path) (v: vertex) =
+  predicate is_path (is_edge: edge -> bool) (u: vertex) (p: path) (v: vertex) =
     let n = length p in
-    (forall i. 0 <= i < n -> is_edge g p[i]) &&
+    (forall i. 0 <= i < n -> is_edge p[i]) &&
     (forall i. 0 <= i < n-1 -> dst p[i] = src p[i+1]) &&
     if n = 0 then u = v else u = src p[0] && v = dst p[n-1]
 
-  let lemma path_extend_right (g: graph) (u v: vertex) (p: path) (e: edge)
-    requires { is_path g u p v } requires { is_edge g e } requires { src e = v }
-    ensures  { is_path g u (snoc p e) (dst e) }
+  let lemma path_extend_right (is_edge: edge -> bool)
+    (u v: vertex) (p: path) (e: edge)
+    requires { is_path is_edge u p v } requires { is_edge e } requires { src e = v }
+    ensures  { is_path is_edge u (snoc p e) (dst e) }
   = ()
+
+  predicate path (is_edge: edge -> bool) (u v: vertex) =
+    exists p: path. is_path is_edge u p v
+
+  predicate connected (g: graph) =
+    forall u v. is_vertex g u -> is_vertex g v -> path (is_edge g) u v
 
 end
 
@@ -52,6 +61,51 @@ module Spec
 
   use export EWG
 
+  predicate good_edges (g: graph) (st: seq edge) (es: edge -> bool) =
+    (forall i. 0 <= i < length st -> is_edge g st[i]) &&
+    (forall i. 0 <= i < length st -> es st[i]) &&
+    (forall e. es e <-> es (other e)) &&
+    (forall e. es e ->
+     exists i. 0 <= i < length st && (e = st[i] || e = other st[i])) &&
+    (forall e. es e -> is_edge g e) (* redundant *)
+
+  predicate good_cover (g: graph) (st: seq edge) (v0: vertex) (vs: vertex -> bool) =
+    let n = length st in
+    if n = 0 then
+      (forall v. vs v <-> v=v0)
+    else
+      (forall i. 0 <= i < n -> vs (src st[i])) &&
+      (forall i. 0 <= i < n -> vs (dst st[i])) &&
+      (forall v. is_vertex g v -> vs v ->
+       exists i. 0 <= i < n && (v = src st[i] || v = dst st[i])) &&
+      (forall v. vs v -> is_vertex g v)
+
+  predicate spanning_tree (g: graph) (st: seq edge)
+                          (v0: vertex) (vs: vertex -> bool) (es: edge -> bool) =
+    good_edges g st es    &&
+    good_cover g st v0 vs
+(*
+  by { st = empty;
+       g = { nbv = 1; adj = (fun _ _ -> false); weight = (fun _ _ -> 0); };
+       covers = (fun _ -> false); edges = (fun _ _ -> false) }
+
+  let function empty_st (g: graph) : spanning_tree
+  = { st = empty; g = g; covers = (fun _ -> false); edges = (fun _ _ -> false) }
+*)
+
+(*
+  (* the sequence of edges [st] covers exactly the set [vs] *)
+  predicate covers (g: graph) (vs: vertex -> bool) (st: seq edge) =
+    () &&
+    (forall v. is_vertex g v -> vs v ->
+     exists i. 0 <= i < length st && (v = src st[i] || v = dst st[i]))
+
+    (* no need to say that edges are distinct *)
+    (*
+    (forall i j. 0 <= i < length st -> 0 <= j < length st ->
+                 i <> j -> st[i] <> st[j]) &&
+    *)
+*)
 end
 
 module PrioQ
@@ -88,13 +142,15 @@ module Prim
 
   use EWG
   use Spec
+  use map.Map as M
   use PrioQ as PQ
   use set.Fset
   use set.FsetInt
 
-  let prim (g: graph) : (r: seq edge)
-
-  = let ref r = empty in
+  let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
+    requires { connected g }
+    ensures  { spanning_tree g st 0 (is_vertex g) es }
+  = let ref st = empty in
     let ref marked = create g.nbv (fun _ -> false) in
     let pq = PQ.create () in
     marked <- marked[0 <- true];
@@ -103,17 +159,23 @@ module Prim
       invariant { forall e. mem e pq <-> is_edge g e && src e = 0 && dst e < v }
       if g.adj 0 v then PQ.add pq (0, v, g.weight 0 v)
     done;
+    let ghost ref es = (fun _ -> false) in
+    let ghost ref vs = (fun v -> v = 0) in
     while not (PQ.is_empty pq) do
       invariant { length marked = g.nbv }
       invariant { forall e. mem e pq -> is_edge g e }
       invariant { forall e. mem e pq -> marked[src e] }
+      invariant { forall v. is_vertex g v -> marked[v] <-> vs v }
       invariant { forall i. 0 <= i < g.nbv -> marked[i] <-> not (mem i not_marked) }
+      invariant { spanning_tree g st 0 vs es }
       variant { cardinal not_marked, cardinal pq }
       let e = PQ.remove pq in
       let v = dst e in
       if marked[v] then continue;
-      r <- cons e r;
+      st <- cons e st;
+      es <- M.set es e true; es <- M.set es (other e) true;
       marked <- marked[v <- true];
+      vs <- M.set vs v true;
       not_marked <- remove v not_marked;
       label L in
       for w = 0 to g.nbv - 1 do
@@ -125,6 +187,6 @@ module Prim
           PQ.add pq (v, w, g.weight v w)
       done;
     done;
-    r
+    st, es
 
 end
