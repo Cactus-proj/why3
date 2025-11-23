@@ -166,6 +166,22 @@ module Prim
     in
     ()
 
+  let lemma all_vertices_reachable (g: graph) (st: seq edge)
+    (root: vertex) (vs: vertex -> bool) (es: edge -> bool)
+    requires { connected g } requires { is_vertex g root }
+    requires { spanning_tree g st root vs es }
+    requires { forall e. is_edge g e -> vs (src e) -> vs (dst e) }
+    ensures  { forall v. is_vertex g v -> vs v }
+  = assert { vs root };
+    let lemma post (v: vertex) requires { is_vertex g v } ensures { vs v }
+    = let p = any path ensures { is_path (is_edge g) root result v } in
+      for i = 0 to length p - 1 do
+        invariant { i=0 || vs (dst p[i-1]) }
+        ()
+      done
+    in
+    ()
+
   let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
     ensures  { spanning_tree g st 0 (is_vertex g) es }
@@ -189,6 +205,8 @@ module Prim
       invariant { forall v. is_vertex g v -> marked[v] <-> vs v }
       invariant { forall i. 0 <= i < g.nbv -> marked[i] <-> not (mem i not_marked) }
       invariant { forall v. is_vertex g v -> marked[v] -> is_path es 0 (paths v) v }
+      invariant { forall e. is_edge g e -> marked[src e] ->
+                            marked[dst e] || mem e pq }
       invariant { spanning_tree g st 0 vs es }
       variant   { cardinal not_marked, cardinal pq }
       let e = PQ.remove pq in
@@ -208,10 +226,13 @@ module Prim
         invariant { forall e. mem e pq -> marked[src e] }
         invariant { forall e. mem e pq <-> is_edge g e &&
             (mem e (pq at L) || src e = v && not marked[dst e] && dst e < w) }
+        invariant { forall e. is_edge g e -> marked[src e] ->
+                              marked[dst e] || mem e pq || dst e >= w }
         if g.adj v w && not marked[w] then
           PQ.add pq (v, w, g.weight v w)
       done;
     done;
+    all_vertices_reachable g st 0 vs es;
     st, es
 
 end
