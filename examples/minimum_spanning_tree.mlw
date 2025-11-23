@@ -148,9 +148,23 @@ module Prim
     requires { spanning_tree g st root vs es }
     requires { is_edge g e } requires { vs (src e) } requires { not vs (dst e) }
     ensures  { spanning_tree g (cons e st) root
-                 (M.set vs (src e) true)
+                 (M.set vs (dst e) true)
                  (M.set (M.set es e true) (other e) true) }
-  = ()
+  = let vs' = M.set vs (dst e) true in
+    let es' = M.set (M.set es e true) (other e) true in
+    let lemma ex_path (v: vertex)
+      requires { vs' v } ensures  { path es' root v }
+    = if v = dst e then
+      let p = any path ensures { is_path es root result (src e) } in () else
+      let p = any path ensures { is_path es root result v } in ()
+    in
+    let lemma unique_path (v: vertex) (p1 p2: path)
+      requires { is_path es' root p1 v }
+      requires { is_path es' root p2 v }
+      ensures  { p1 = p2 }
+    = ()
+    in
+    ()
 
   let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
