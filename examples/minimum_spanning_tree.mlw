@@ -1,10 +1,15 @@
 
-(** edge-weighted undirected graph *)
+(** Minimum Spanning Trees
+
+  Reference: Algorithms 4th ed, Sedgewick & Wayne, Addison-Wesley 2011
+*)
+
+(** edge-weighted undirected graphs *)
 module EWG
 
   use export int.Int
 
-  type vertex = int
+  type vertex = int (* vertices are the integers 0,1,...,V-1 *)
 
   type weight = int
 
@@ -37,6 +42,7 @@ module EWG
 
   type path = seq edge
 
+  (** there is a path [p] from [u] to [v] *)
   predicate is_path (is_edge: edge -> bool) (u: vertex) (p: path) (v: vertex) =
     let n = length p in
     (forall i. 0 <= i < n -> is_edge p[i]) &&
@@ -61,6 +67,7 @@ module Spec
 
   use export EWG
 
+  (* the set [es] describes exactly the sequence of edges [st] *)
   predicate good_edges (g: graph) (st: seq edge) (es: edge -> bool) =
     (forall i. 0 <= i < length st -> is_edge g st[i]) &&
     (forall i. 0 <= i < length st -> es st[i]) &&
@@ -69,43 +76,32 @@ module Spec
      exists i. 0 <= i < length st && (e = st[i] || e = other st[i])) &&
     (forall e. es e -> is_edge g e) (* redundant *)
 
-  predicate good_cover (g: graph) (st: seq edge) (v0: vertex) (vs: vertex -> bool) =
+  (* caveat: an empty set of edges covers any singleton set of vertices,
+     hence the presence of [root] to handle that case *)
+  predicate good_cover (g: graph) (st: seq edge)
+                       (root: vertex) (vs: vertex -> bool) =
     let n = length st in
     if n = 0 then
-      (forall v. vs v <-> v=v0)
+      (forall v. vs v <-> v=root)
     else
+      vs root &&
       (forall i. 0 <= i < n -> vs (src st[i])) &&
       (forall i. 0 <= i < n -> vs (dst st[i])) &&
       (forall v. is_vertex g v -> vs v ->
        exists i. 0 <= i < n && (v = src st[i] || v = dst st[i])) &&
       (forall v. vs v -> is_vertex g v)
 
+  (* [st] is a spanning tree for [vs] and [es], rooted at [root] *)
   predicate spanning_tree (g: graph) (st: seq edge)
-                          (v0: vertex) (vs: vertex -> bool) (es: edge -> bool) =
+                          (root: vertex) (vs: vertex -> bool) (es: edge -> bool) =
     good_edges g st es    &&
-    good_cover g st v0 vs
-(*
-  by { st = empty;
-       g = { nbv = 1; adj = (fun _ _ -> false); weight = (fun _ _ -> 0); };
-       covers = (fun _ -> false); edges = (fun _ _ -> false) }
+    good_cover g st root vs &&
+    (* connectedness = existence of paths *)
+    (forall v. vs v -> path es root v) &&
+    (* absence of cycle = uniqueness of paths *)
+    (forall v. vs v ->
+     forall p1 p2. is_path es root p1 v -> is_path es root p2 v -> p1 = p2)
 
-  let function empty_st (g: graph) : spanning_tree
-  = { st = empty; g = g; covers = (fun _ -> false); edges = (fun _ _ -> false) }
-*)
-
-(*
-  (* the sequence of edges [st] covers exactly the set [vs] *)
-  predicate covers (g: graph) (vs: vertex -> bool) (st: seq edge) =
-    () &&
-    (forall v. is_vertex g v -> vs v ->
-     exists i. 0 <= i < length st && (v = src st[i] || v = dst st[i]))
-
-    (* no need to say that edges are distinct *)
-    (*
-    (forall i j. 0 <= i < length st -> 0 <= j < length st ->
-                 i <> j -> st[i] <> st[j]) &&
-    *)
-*)
 end
 
 module PrioQ
@@ -147,38 +143,53 @@ module Prim
   use set.Fset
   use set.FsetInt
 
+  let lemma spanning_tree_extend (g: graph) (st: seq edge)
+    (root: vertex) (vs: vertex -> bool) (es: edge -> bool) (e: edge)
+    requires { spanning_tree g st root vs es }
+    requires { is_edge g e } requires { vs (src e) } requires { not vs (dst e) }
+    ensures  { spanning_tree g (cons e st) root
+                 (M.set vs (src e) true)
+                 (M.set (M.set es e true) (other e) true) }
+  = ()
+
   let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
     ensures  { spanning_tree g st 0 (is_vertex g) es }
-  = let ref st = empty in
+  = let ref st = empty in (* the spanning tree under construction *)
     let ref marked = create g.nbv (fun _ -> false) in
     let pq = PQ.create () in
+    (* mark vertex 0, and put all its edges in the priority queue *)
     marked <- marked[0 <- true];
     let ghost ref not_marked = interval 1 g.nbv in
     for v = 0 to g.nbv - 1 do
       invariant { forall e. mem e pq <-> is_edge g e && src e = 0 && dst e < v }
       if g.adj 0 v then PQ.add pq (0, v, g.weight 0 v)
     done;
-    let ghost ref es = (fun _ -> false) in
-    let ghost ref vs = (fun v -> v = 0) in
+    let ghost ref es = (fun _ -> false) in (* set of edges in the spanning tree *)
+    let ghost ref vs = (fun v -> v = 0) in (* set of vertices that are covered  *)
+    let ghost ref paths = (fun v -> empty) in
     while not (PQ.is_empty pq) do
       invariant { length marked = g.nbv }
       invariant { forall e. mem e pq -> is_edge g e }
       invariant { forall e. mem e pq -> marked[src e] }
       invariant { forall v. is_vertex g v -> marked[v] <-> vs v }
       invariant { forall i. 0 <= i < g.nbv -> marked[i] <-> not (mem i not_marked) }
+      invariant { forall v. is_vertex g v -> marked[v] -> is_path es 0 (paths v) v }
       invariant { spanning_tree g st 0 vs es }
-      variant { cardinal not_marked, cardinal pq }
+      variant   { cardinal not_marked, cardinal pq }
       let e = PQ.remove pq in
       let v = dst e in
       if marked[v] then continue;
+      assert { not (vs v) && not (es e) && not (es (other e)) };
+      spanning_tree_extend g st 0 vs es e;
       st <- cons e st;
       es <- M.set es e true; es <- M.set es (other e) true;
       marked <- marked[v <- true];
       vs <- M.set vs v true;
       not_marked <- remove v not_marked;
+      paths <- M.set paths v (snoc (paths (src e)) e);
       label L in
-      for w = 0 to g.nbv - 1 do
+      for w = 0 to g.nbv - 1 do (* loop over outgoing edges in practice *)
         invariant { forall e. mem e pq -> is_edge g e }
         invariant { forall e. mem e pq -> marked[src e] }
         invariant { forall e. mem e pq <-> is_edge g e &&
@@ -190,3 +201,16 @@ module Prim
     st, es
 
 end
+
+module Kruskal
+
+  use EWG
+  use Spec
+
+  let kruskal (g: graph) : (st: seq edge, ghost es: edge->bool)
+    requires { connected g }
+    ensures  { spanning_tree g st 0 (is_vertex g) es }
+  = absurd (* TODO *)
+
+end
+
