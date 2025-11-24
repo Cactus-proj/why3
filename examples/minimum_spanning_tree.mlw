@@ -9,7 +9,7 @@ module EWG
 
   use export int.Int
 
-  type vertex = int (* vertices are the integers 0,1,...,V-1 *)
+  type vertex = int (** vertices are the integers 0,1,...,V-1 *)
 
   type weight = int
 
@@ -21,6 +21,7 @@ module EWG
   invariant { [@expl: not empty]  nbv > 0 }
   invariant { [@expl: undirected] forall u v. adj u v -> adj v u }
   invariant { [@expl: undirected] forall u v. weight u v = weight v u }
+  invariant { [@expl: no loop] forall v. not (adj v v) }
   by { nbv = 1; adj = (fun _ _ -> false); weight = (fun _ _ -> 0); }
 
   type edge = (vertex, vertex, weight)
@@ -42,16 +43,19 @@ module EWG
 
   type path = seq edge
 
-  (** there is a path [p] from [u] to [v] *)
+  (** there is a simple path [p] from [u] to [v] *)
   predicate is_path (is_edge: edge -> bool) (u: vertex) (p: path) (v: vertex) =
     let n = length p in
     (forall i. 0 <= i < n -> is_edge p[i]) &&
     (forall i. 0 <= i < n-1 -> dst p[i] = src p[i+1]) &&
+    (forall i j. 0 <= i < n -> 0 <= j < n -> i <> j ->
+                 p[i] <> p[j] && p[i] <> other p[j]) &&
     if n = 0 then u = v else u = src p[0] && v = dst p[n-1]
 
   let lemma path_extend_right (is_edge: edge -> bool)
     (u v: vertex) (p: path) (e: edge)
     requires { is_path is_edge u p v } requires { is_edge e } requires { src e = v }
+    requires { forall i. 0 <= i < length p -> e <> p[i] && e <> other p[i] }
     ensures  { is_path is_edge u (snoc p e) (dst e) }
   = ()
 
@@ -67,7 +71,7 @@ module Spec
 
   use export EWG
 
-  (* the set [es] describes exactly the sequence of edges [st] *)
+  (** the set [es] describes exactly the sequence of edges [st] *)
   predicate good_edges (g: graph) (st: seq edge) (es: edge -> bool) =
     (forall i. 0 <= i < length st -> is_edge g st[i]) &&
     (forall i. 0 <= i < length st -> es st[i]) &&
@@ -76,7 +80,7 @@ module Spec
      exists i. 0 <= i < length st && (e = st[i] || e = other st[i])) &&
     (forall e. es e -> is_edge g e) (* redundant *)
 
-  (* caveat: an empty set of edges covers any singleton set of vertices,
+  (** caveat: an empty set of edges covers any singleton set of vertices,
      hence the presence of [root] to handle that case *)
   predicate good_cover (g: graph) (st: seq edge)
                        (root: vertex) (vs: vertex -> bool) =
@@ -91,7 +95,7 @@ module Spec
        exists i. 0 <= i < n && (v = src st[i] || v = dst st[i])) &&
       (forall v. vs v -> is_vertex g v)
 
-  (* [st] is a spanning tree for [vs] and [es], rooted at [root] *)
+  (** [st] is a spanning tree for [vs] and [es], rooted at [root] *)
   predicate spanning_tree (g: graph) (st: seq edge)
                           (root: vertex) (vs: vertex -> bool) (es: edge -> bool) =
     good_edges g st es    &&
@@ -138,11 +142,13 @@ module Prim
 
   use EWG
   use Spec
+  use seq.Seq
   use map.Map as M
   use PrioQ as PQ
   use set.Fset
   use set.FsetInt
 
+  (** extend a spanning tree by adding an edge [e] from the tree to the outside *)
   let lemma spanning_tree_extend (g: graph) (st: seq edge)
     (root: vertex) (vs: vertex -> bool) (es: edge -> bool) (e: edge)
     requires { spanning_tree g st root vs es }
@@ -158,14 +164,25 @@ module Prim
       let p = any path ensures { is_path es root result (src e) } in () else
       let p = any path ensures { is_path es root result v } in ()
     in
+    assert { forall v. is_vertex g v -> vs v -> not (path es' (dst e) v) };
     let lemma unique_path (v: vertex) (p1 p2: path)
+      requires { is_vertex g v } requires { vs' v }
       requires { is_path es' root p1 v }
       requires { is_path es' root p2 v }
       ensures  { p1 = p2 }
-    = ()
+    = if v = dst e then (
+        let n1 = length p1 in let n2 = length p2 in
+        assert { p1[n1 - 1] = e && p2[n2 - 1] = e }
+      ) else (
+        assert { is_path es root p1 v };
+        assert { is_path es root p2 v };
+        ()
+      )
     in
     ()
 
+  (** if a spanning tree over a connected graph is closed by adjacency,
+     then it covers the whole graph *)
   let lemma all_vertices_reachable (g: graph) (st: seq edge)
     (root: vertex) (vs: vertex -> bool) (es: edge -> bool)
     requires { connected g } requires { is_vertex g root }
@@ -175,13 +192,17 @@ module Prim
   = assert { vs root };
     let lemma post (v: vertex) requires { is_vertex g v } ensures { vs v }
     = let p = any path ensures { is_path (is_edge g) root result v } in
-      for i = 0 to length p - 1 do
+      for i = 0 to length p - 1 do (* induction over the path *)
         invariant { i=0 || vs (dst p[i-1]) }
         ()
       done
     in
     ()
 
+  (** Prim's algorithm
+
+    Increasingly builds a spanning tree, by selecting at each step the
+    smallest edge from the spanning tree to the outside. *)
   let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
     ensures  { spanning_tree g st 0 (is_vertex g) es }
