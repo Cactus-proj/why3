@@ -158,6 +158,17 @@ module Prim
                  (M.set (M.set es e true) (other e) true) }
   = let vs' = M.set vs (dst e) true in
     let es' = M.set (M.set es e true) (other e) true in
+    let st' = cons e st in
+    assert { good_edges g st' es' };
+    assert { good_cover g st' root vs'};
+    let lemma is_path_old_new (v: vertex) (p: path)
+      requires { is_path es root p v } ensures { is_path es' root p v }
+    = ()
+    in
+    let lemma path_old_new (v: vertex)
+      requires { path es root v } ensures { path es' root v }
+    = ()
+    in
     let lemma ex_path (v: vertex)
       requires { vs' v } ensures  { path es' root v }
     = if v = dst e then
@@ -165,15 +176,22 @@ module Prim
       let p = any path ensures { is_path es root result v } in ()
     in
     assert { forall v. is_vertex g v -> vs v -> not (path es' (dst e) v) };
-    let lemma unique_path (v: vertex) (p1 p2: path)
+    let (* rec *) lemma unique_path (v: vertex) (p1 p2: path)
       requires { is_vertex g v } requires { vs' v }
       requires { is_path es' root p1 v }
       requires { is_path es' root p2 v }
+      (* variant  { length p1 + length p2 } *)
       ensures  { p1 = p2 }
-    = if v = dst e then (
-        let n1 = length p1 in let n2 = length p2 in
+    = let n1 = length p1 in let n2 = length p2 in
+      if v = dst e then (
         assert { p1[n1 - 1] = e && p2[n2 - 1] = e }
+      ) else if v = root then (
+        ()
       ) else (
+        let e1 = p1[n1 - 1] in let e2 = p2[n2 - 1] in
+        let v1 = src e1 in let v2 = src e2 in
+        assert { v1 <> v && v1 <> dst e };
+        assert { v1 = v2 };
         assert { is_path es root p1 v };
         assert { is_path es root p2 v };
         ()
