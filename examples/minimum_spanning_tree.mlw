@@ -59,6 +59,24 @@ module EWG
     ensures  { is_path is_edge u (snoc p e) (dst e) }
   = ()
 
+  (* if a path starts from inside the set [s] and ends outside [s],
+     then there is an edge with [src] inside and [dst] outside
+
+          +-------------------+
+        s |   u--->o...o--->o===>o...o--->v
+          +-------------------+
+  *)
+  let lemma from_inside_to_outside (s: vertex -> bool)
+    (is_edge: edge -> bool) (u: vertex) (p: path) (v: vertex) : (i: int)
+    requires { is_path is_edge u p v } requires { s u } requires { not s v }
+    ensures  { 0 <= i < length p }
+    ensures  { s (src p[i]) } ensures { not s (dst p[i]) }
+  = for i = 0 to length p - 1 do
+      invariant { forall j. 0 <= j < i -> s (dst p[j]) }
+      if not s (dst p[i]) then return i;
+    done;
+    absurd
+
   predicate path (is_edge: edge -> bool) (u v: vertex) =
     exists p: path. is_path is_edge u p v
 
@@ -161,6 +179,23 @@ module Prim
     let st' = cons e st in
     assert { good_edges g st' es' };
     assert { good_cover g st' root vs'};
+    let vin = src e in let vout = dst e in
+    let lemma path_to_vout (v: vertex) (p: path) : (b: bool)
+      requires { is_path es' root p v }
+      ensures  { if b then v = vout && is_path es root p[..length p - 1] vin
+                      else vs v && is_path es root p v }
+    = let n = length p in
+      let ref cur = root in
+      for i = 0 to n - 1 do
+        invariant { vs cur } invariant { is_path es root p[..i] cur }
+        let ui, vi, _ = p[i] in
+        assert { cur = ui };
+        if vi = vout then (assert { i = n-1 }; return true);
+        cur <- vi
+      done;
+      return false;
+    in
+(*
     let lemma is_path_old_new (v: vertex) (p: path)
       requires { is_path es root p v } ensures { is_path es' root p v }
     = ()
@@ -172,7 +207,7 @@ module Prim
     let lemma ex_path (v: vertex)
       requires { vs' v } ensures  { path es' root v }
     = if v = dst e then
-      let p = any path ensures { is_path es root result (src e) } in () else
+      let p = any path ensures { is_path es root result vin } in () else
       let p = any path ensures { is_path es root result v } in ()
     in
     assert { forall v. is_vertex g v -> vs v -> not (path es' (dst e) v) };
@@ -196,11 +231,11 @@ module Prim
         assert { is_path es root p2 v };
         ()
       )
-    in
+*)
     ()
 
   (** if a spanning tree over a connected graph is closed by adjacency,
-     then it covers the whole graph *)
+      then it covers the whole graph *)
   let lemma all_vertices_reachable (g: graph) (st: seq edge)
     (root: vertex) (vs: vertex -> bool) (es: edge -> bool)
     requires { connected g } requires { is_vertex g root }
