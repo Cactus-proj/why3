@@ -99,7 +99,7 @@ module Spec
     (forall e. es e -> is_edge g e) (* redundant *)
 
   (** caveat: an empty set of edges covers any singleton set of vertices,
-     hence the presence of [root] to handle that case *)
+      hence the presence of [root] to handle that case *)
   predicate good_cover (g: graph) (st: seq edge)
                        (root: vertex) (vs: vertex -> bool) =
     let n = length st in
@@ -195,23 +195,6 @@ module Prim
       done;
       return false;
     in
-(*
-    let lemma is_path_old_new (v: vertex) (p: path)
-      requires { is_path es root p v } ensures { is_path es' root p v }
-    = ()
-    in
-    let lemma path_old_new (v: vertex)
-      requires { path es root v } ensures { path es' root v }
-    = ()
-    in
-    let lemma ex_path (v: vertex)
-      requires { vs' v } ensures  { path es' root v }
-    = if v = dst e then
-      let p = any path ensures { is_path es root result vin } in () else
-      let p = any path ensures { is_path es root result v } in ()
-    in
-    assert { forall v. is_vertex g v -> vs v -> not (path es' (dst e) v) };
-*)
     let (* rec *) lemma unique_path (v: vertex) (p1 p2: path)
       requires { is_vertex g v } requires { vs' v }
       requires { is_path es' root p1 v }
@@ -222,23 +205,16 @@ module Prim
       let b1 = path_to_vout v p1 in
       let b2 = path_to_vout v p2 in
       assert { b1 = b2 };
-(*
-      if v = dst e then (
-        assert { p1[n1 - 1] = e && p2[n2 - 1] = e }
-      ) else if v = root then (
-        ()
-      ) else (
-        let e1 = p1[n1 - 1] in let e2 = p2[n2 - 1] in
-        let v1 = src e1 in let v2 = src e2 in
-        assert { v1 <> v && v1 <> dst e };
-        assert { v1 = v2 };
-        assert { is_path es root p1 v };
-        assert { is_path es root p2 v };
+      if b1 then (
+        assert { p1[.. n1-1] = p2[.. n2-1] };
+        assert { p1[n1 - 1] = p2[n2 - 1] };
+        assert { n1 = n2 };
+        assert { p1 = snoc p1[.. n1-1] p1[n1 - 1] };
         ()
       )
-*)
-        ()
     in
+    let p_vin = any path ensures { is_path es' root result vin } in
+    assert { is_path es' root (snoc p_vin e) vout };
     ()
 
   (** if a spanning tree over a connected graph is closed by adjacency,
