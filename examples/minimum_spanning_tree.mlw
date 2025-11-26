@@ -211,6 +211,7 @@ module Prim
       let p = any path ensures { is_path es root result v } in ()
     in
     assert { forall v. is_vertex g v -> vs v -> not (path es' (dst e) v) };
+*)
     let (* rec *) lemma unique_path (v: vertex) (p1 p2: path)
       requires { is_vertex g v } requires { vs' v }
       requires { is_path es' root p1 v }
@@ -218,6 +219,10 @@ module Prim
       (* variant  { length p1 + length p2 } *)
       ensures  { p1 = p2 }
     = let n1 = length p1 in let n2 = length p2 in
+      let b1 = path_to_vout v p1 in
+      let b2 = path_to_vout v p2 in
+      assert { b1 = b2 };
+(*
       if v = dst e then (
         assert { p1[n1 - 1] = e && p2[n2 - 1] = e }
       ) else if v = root then (
@@ -232,6 +237,8 @@ module Prim
         ()
       )
 *)
+        ()
+    in
     ()
 
   (** if a spanning tree over a connected graph is closed by adjacency,
