@@ -124,6 +124,22 @@ module Spec
     (forall v. vs v ->
      forall p1 p2. is_path es root p1 v -> is_path es root p2 v -> p1 = p2)
 
+  use int.Sum
+
+  function cost_ (st: seq edge) : int -> weight =
+    fun (i: int) -> wgt st[i]
+
+  function cost (st: seq edge) : int =
+    sum (cost_ st) 0 (length st)
+
+  predicate is_minimum_for (g: graph) (root: vertex) (vs: vertex -> bool)
+                           (c: weight) =
+    forall st es. spanning_tree g st root vs es -> cost st >= c
+
+  predicate is_minimum (g: graph) (root: vertex) (c: weight) =
+    let vs = fun (v: vertex) -> is_vertex g v in
+    forall st es. spanning_tree g st root vs es -> cost st >= c
+
 end
 
 module PrioQ
@@ -217,6 +233,36 @@ module Prim
     assert { is_path es' root (snoc p_vin e) vout };
     ()
 
+  let lemma spanning_tree_minimum (g: graph) (st: seq edge)
+    (root: vertex) (vs: vertex -> bool) (es: edge -> bool) (e: edge)
+    requires { spanning_tree g st root vs es }
+    requires { is_minimum_for g root vs (cost st) }
+    requires { is_edge g e } requires { vs (src e) } requires { not vs (dst e) }
+    requires { forall e'. is_edge g e' -> vs (src e') -> not vs (dst e') ->
+                          wgt e <= wgt e' }
+    ensures  { is_minimum_for g root (M.set vs (dst e) true) (cost (cons e st)) }
+  = assert { cost (cons e st) = wgt e + cost st };
+    let vin = src e in let vout = dst e in
+    let vs' = M.set vs (dst e) true in
+    let lemma proof (st': seq edge) (es': edge -> bool)
+      requires { spanning_tree g st' root vs' es' }
+      ensures  { cost st' >= cost (cons e st) }
+    = let i = any (i:int)
+                      ensures { 0 <= i < length st' }
+                      ensures { vs (src st'[i]) && not vs (dst st'[i])
+                             || vs (dst st'[i]) && not vs (src st'[i]) } in
+      let st_ = st'[..i] ++ st'[i+1..] in
+      Sum.sum_decomp'lemma (cost_ st') 0 i (length st');
+      Sum.sum_left'lemma (cost_ st'[i..]) 0 (length st' - i);
+      assert { cost st_ = cost st' - wgt st'[i]
+               by cost st' = cost st'[..i] + wgt st'[i] + cost st'[i+1..] };
+      assert { wgt st'[i] >= wgt e };
+      assert { spanning_tree g st_ root vs es };
+      assert { cost st_ >= cost st };
+      ()
+    in
+    ()
+
   (** if a spanning tree over a connected graph is closed by adjacency,
       then it covers the whole graph *)
   let lemma all_vertices_reachable (g: graph) (st: seq edge)
@@ -242,6 +288,7 @@ module Prim
   let prim (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
     ensures  { spanning_tree g st 0 (is_vertex g) es }
+    ensures  { is_minimum g 0 (cost st) }
   = let ref st = empty in (* the spanning tree under construction *)
     let ref marked = create g.nbv (fun _ -> false) in
     let pq = PQ.create () in
@@ -265,12 +312,14 @@ module Prim
       invariant { forall e. is_edge g e -> marked[src e] ->
                             marked[dst e] || mem e pq }
       invariant { spanning_tree g st 0 vs es }
+      invariant { is_minimum_for g 0 vs (cost st) }
       variant   { cardinal not_marked, cardinal pq }
       let e = PQ.remove pq in
       let v = dst e in
       if marked[v] then continue;
       assert { not (vs v) && not (es e) && not (es (other e)) };
       spanning_tree_extend g st 0 vs es e;
+      spanning_tree_minimum g st 0 vs es e;
       st <- cons e st;
       es <- M.set es e true; es <- M.set es (other e) true;
       marked <- marked[v <- true];
