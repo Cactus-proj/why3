@@ -107,17 +107,17 @@ module Spec
       (forall v. vs v <-> v=root)
     else
       vs root &&
+      (forall v. vs v -> is_vertex g v) &&
       (forall i. 0 <= i < n -> vs (src st[i])) &&
       (forall i. 0 <= i < n -> vs (dst st[i])) &&
       (forall v. is_vertex g v -> vs v ->
-       exists i. 0 <= i < n && (v = src st[i] || v = dst st[i])) &&
-      (forall v. vs v -> is_vertex g v)
+       exists i. 0 <= i < n && (v = src st[i] || v = dst st[i]))
 
   (** [st] is a spanning tree for [vs] and [es], rooted at [root] *)
   predicate spanning_tree (g: graph) (st: seq edge)
                           (root: vertex) (vs: vertex -> bool) (es: edge -> bool) =
-    good_edges g st es    &&
     good_cover g st root vs &&
+    good_edges g st es &&
     (* connectedness = existence of paths *)
     (forall v. vs v -> path es root v) &&
     (* absence of cycle = uniqueness of paths *)
@@ -139,6 +139,18 @@ module Spec
   predicate is_minimum (g: graph) (root: vertex) (c: weight) =
     let vs = fun (v: vertex) -> is_vertex g v in
     forall st es. spanning_tree g st root vs es -> cost st >= c
+
+(*
+  let lemma split_cost_at (st: seq edge) (i: int)
+    requires { 0 <= i < length st }
+    ensures  { cost st = cost (st[..i] ++ st[i+1..]) + wgt st[i] }
+  = let st_ = st[..i] ++ st[i+1..] in
+    Sum.sum_decomp'lemma (cost_ st) 0 i (length st);
+    Sum.sum_left'lemma (cost_ st[i..]) 0 (length st - i);
+    assert { cost st_ = cost st - wgt st[i]
+             by cost st = cost st[..i] + wgt st[i] + cost st[i+1..] };
+    ()
+*)
 
 end
 
@@ -247,18 +259,18 @@ module Prim
     let lemma proof (st': seq edge) (es': edge -> bool)
       requires { spanning_tree g st' root vs' es' }
       ensures  { cost st' >= cost (cons e st) }
-    = let i = any (i:int)
+    = (*
+    let i = any (i:int)
                       ensures { 0 <= i < length st' }
                       ensures { vs (src st'[i]) && not vs (dst st'[i])
                              || vs (dst st'[i]) && not vs (src st'[i]) } in
-      let st_ = st'[..i] ++ st'[i+1..] in
-      Sum.sum_decomp'lemma (cost_ st') 0 i (length st');
-      Sum.sum_left'lemma (cost_ st'[i..]) 0 (length st' - i);
-      assert { cost st_ = cost st' - wgt st'[i]
-               by cost st' = cost st'[..i] + wgt st'[i] + cost st'[i+1..] };
+      split_cost_at st' i;
       assert { wgt st'[i] >= wgt e };
+      let st_ = st'[..i] ++ st'[i+1..] in
+      assert { forall e'. es' e' <-> es e' && e' <> e && e' <> other e };
       assert { spanning_tree g st_ root vs es };
       assert { cost st_ >= cost st };
+    *)
       ()
     in
     ()

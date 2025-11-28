@@ -30,68 +30,72 @@
     <goal name="spanning_tree_extend&#39;vc.0.0.0" expl="VC for spanning_tree_extend" proved="true">
     <transf name="split_vc" proved="true" >
      <goal name="spanning_tree_extend&#39;vc.0.0.0.0" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.034053" steps="95204"/></proof>
+     <proof prover="3"><result status="valid" time="0.227873" steps="14947"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.1" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.034958" steps="99535"/></proof>
+     <proof prover="3"><result status="valid" time="0.215942" steps="15588"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.2" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.032666" steps="98215"/></proof>
+     <proof prover="3"><result status="valid" time="0.178169" steps="12810"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.3" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.033781" steps="98228"/></proof>
+     <proof prover="3"><result status="valid" time="0.190381" steps="13311"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.4" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="4"><result status="valid" time="0.254436" steps="1403"/></proof>
+     <proof prover="4"><result status="valid" time="0.249938" steps="1403"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.5" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="3"><result status="valid" time="0.210601" steps="15063"/></proof>
+     <proof prover="3"><result status="valid" time="0.211250" steps="15063"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.6" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.037683" steps="92657"/></proof>
+     <proof prover="0"><result status="valid" time="0.045179" steps="92748"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.7" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.037097" steps="92607"/></proof>
+     <proof prover="0"><result status="valid" time="0.037097" steps="92698"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.8" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.041771" steps="94736"/></proof>
+     <proof prover="3"><result status="valid" time="0.116804" steps="11376"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.9" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.034632" steps="97666"/></proof>
+     <proof prover="3"><result status="valid" time="0.136629" steps="11934"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.10" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.036698" steps="98862"/></proof>
+     <proof prover="3"><result status="valid" time="0.220681" steps="16180"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.11" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.199474" steps="16193"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.12" expl="VC for spanning_tree_extend" proved="true">
      <transf name="case" proved="true" arg1="(v=e2)">
-      <goal name="spanning_tree_extend&#39;vc.0.0.0.11.0" expl="true case" proved="true">
-      <proof prover="0"><result status="valid" time="0.032346" steps="92467"/></proof>
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.12.0" expl="true case" proved="true">
+      <proof prover="0"><result status="valid" time="0.032346" steps="92797"/></proof>
       </goal>
-      <goal name="spanning_tree_extend&#39;vc.0.0.0.11.1" expl="false case" proved="true">
-      <proof prover="4"><result status="valid" time="0.467403" steps="2049"/></proof>
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.12.1" expl="false case" proved="true">
+      <proof prover="4"><result status="valid" time="0.371745" steps="2179"/></proof>
       </goal>
      </transf>
      </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.12" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.042095" steps="100264"/></proof>
-     </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.13" expl="loop invariant init" proved="true">
-     <proof prover="0"><result status="valid" time="0.033661" steps="96400"/></proof>
+     <proof prover="0"><result status="valid" time="0.033661" steps="96963"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.14" expl="loop invariant init" proved="true">
-     <proof prover="0"><result status="valid" time="0.052280" steps="168584"/></proof>
+     <proof prover="3"><result status="valid" time="0.189751" steps="15629"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.15" expl="assertion" proved="true">
-     <proof prover="0"><result status="valid" time="0.152773" steps="140370"/></proof>
+     <proof prover="1"><result status="valid" time="0.386739" steps="33970"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.16" expl="assertion" proved="true">
-     <proof prover="0" timelimit="5"><result status="valid" time="0.135161" steps="245297"/></proof>
+     <transf name="split_vc" proved="true" >
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.16.0" expl="assertion" proved="true">
+      <proof prover="0" timelimit="5"><result status="valid" time="0.129744" steps="245299"/></proof>
+      </goal>
+     </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.17" expl="postcondition" proved="true">
-     <proof prover="3"><result status="valid" time="1.402561" steps="88373"/></proof>
+     <proof prover="3" timelimit="5"><result status="valid" time="1.396742" steps="88373"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.18" expl="loop invariant preservation" proved="true">
-     <proof prover="3" timelimit="5"><result status="valid" time="1.519872" steps="90101"/></proof>
+     <proof prover="3" timelimit="5"><result status="valid" time="1.396139" steps="90101"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.19" expl="loop invariant preservation" proved="true">
      <transf name="unfold" proved="true" arg1="is_path">
@@ -100,30 +104,30 @@
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.0" expl="VC for spanning_tree_extend" proved="true">
        <transf name="case" proved="true" arg1="(i=i1)">
         <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.0.0" expl="true case" proved="true">
-        <proof prover="0" timelimit="5"><result status="valid" time="0.334851" steps="373497"/></proof>
+        <proof prover="3"><result status="valid" time="0.223355" steps="17553"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.0.1" expl="false case" proved="true">
-        <proof prover="4"><result status="valid" time="2.185188" steps="12546"/></proof>
+        <proof prover="4"><result status="valid" time="2.371895" steps="12546"/></proof>
         </goal>
        </transf>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.1" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.041725" steps="122500"/></proof>
+       <proof prover="0"><result status="valid" time="0.060763" steps="122502"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.2" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.049178" steps="135018"/></proof>
+       <proof prover="4"><result status="valid" time="1.164622" steps="6232"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.3" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.057008" steps="135251"/></proof>
+       <proof prover="4"><result status="valid" time="1.582813" steps="8321"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.4" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.045344" steps="116334"/></proof>
+       <proof prover="0"><result status="valid" time="0.045344" steps="116336"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.5" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.062149" steps="127249"/></proof>
+       <proof prover="3"><result status="valid" time="0.245287" steps="19313"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.6" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="0"><result status="valid" time="0.067398" steps="150834"/></proof>
+       <proof prover="0"><result status="valid" time="0.087501" steps="150836"/></proof>
        </goal>
       </transf>
       </goal>
@@ -132,38 +136,38 @@
      <goal name="spanning_tree_extend&#39;vc.0.0.0.20" expl="postcondition" proved="true">
      <transf name="split_vc" proved="true" >
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.0" expl="postcondition" proved="true">
-      <proof prover="0"><result status="valid" time="0.009752" steps="4253"/></proof>
+      <proof prover="0"><result status="valid" time="0.009752" steps="4255"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.1" expl="postcondition" proved="true">
-      <proof prover="0"><result status="valid" time="0.009028" steps="4254"/></proof>
+      <proof prover="0"><result status="valid" time="0.009028" steps="4256"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.2" expl="postcondition" proved="true">
-      <proof prover="0"><result status="valid" time="0.047267" steps="119621"/></proof>
+      <proof prover="4" timelimit="1"><result status="valid" time="0.205653" steps="746"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3" expl="postcondition" proved="true">
       <transf name="unfold" proved="true" arg1="is_path">
        <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0" expl="VC for spanning_tree_extend" proved="true">
        <transf name="split_vc" proved="true" >
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.0" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="3"><result status="valid" time="1.244292" steps="83025"/></proof>
+        <proof prover="3" timelimit="5"><result status="valid" time="1.284971" steps="83025"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.1" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.038910" steps="104803"/></proof>
+        <proof prover="0"><result status="valid" time="0.038910" steps="104805"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.2" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.038574" steps="105324"/></proof>
+        <proof prover="0"><result status="valid" time="0.038574" steps="105326"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.3" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.039224" steps="105774"/></proof>
+        <proof prover="0"><result status="valid" time="0.039224" steps="105776"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.4" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.035599" steps="108776"/></proof>
+        <proof prover="0"><result status="valid" time="0.035599" steps="108778"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.5" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.035836" steps="103339"/></proof>
+        <proof prover="0"><result status="valid" time="0.035836" steps="103341"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3.0.6" expl="VC for spanning_tree_extend" proved="true">
-        <proof prover="0"><result status="valid" time="0.036789" steps="103963"/></proof>
+        <proof prover="0"><result status="valid" time="0.036789" steps="103965"/></proof>
         </goal>
        </transf>
        </goal>
@@ -172,103 +176,119 @@
      </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.21" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0" timelimit="5"><result status="valid" time="0.032028" steps="90920"/></proof>
+     <proof prover="0" timelimit="5"><result status="valid" time="0.032028" steps="90922"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.22" expl="precondition" proved="true">
-     <proof prover="0"><result status="valid" time="0.022202" steps="8222"/></proof>
+     <proof prover="0"><result status="valid" time="0.022202" steps="8224"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.23" expl="precondition" proved="true">
-     <proof prover="0"><result status="valid" time="0.009976" steps="8281"/></proof>
+     <proof prover="0"><result status="valid" time="0.009976" steps="8283"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.24" expl="assertion" proved="true">
-     <proof prover="0"><result status="valid" time="0.038332" steps="107583"/></proof>
+     <proof prover="3"><result status="valid" time="0.106389" steps="11289"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.25" expl="assertion" proved="true">
-     <proof prover="0"><result status="valid" time="0.039631" steps="118186"/></proof>
+     <proof prover="0"><result status="valid" time="0.039631" steps="118188"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.26" expl="assertion" proved="true">
-     <proof prover="3" timelimit="5"><result status="valid" time="2.005680" steps="113670"/></proof>
+     <transf name="split_vc" proved="true" >
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.26.0" expl="assertion" proved="true">
+      <proof prover="3" timelimit="5"><result status="valid" time="2.247474" steps="113670"/></proof>
+      </goal>
+     </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.27" expl="assertion" proved="true">
-     <proof prover="0"><result status="valid" time="0.060213" steps="165323"/></proof>
+     <proof prover="3"><result status="valid" time="0.270979" steps="23569"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.28" expl="assertion" proved="true">
-     <proof prover="3"><result status="valid" time="1.303970" steps="82925"/></proof>
+     <transf name="split_vc" proved="true" >
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.28.0" expl="assertion" proved="true">
+      <proof prover="3" timelimit="10" memlimit="4000"><result status="valid" time="1.246760" steps="82925"/></proof>
+      </goal>
+     </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.29" expl="postcondition" proved="true">
-     <proof prover="0" timelimit="5"><result status="valid" time="0.201544" steps="342052"/></proof>
+     <proof prover="1" timelimit="5"><result status="valid" time="0.885989" steps="80041"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.30" expl="witness existence" proved="true">
-     <proof prover="4"><result status="valid" time="2.004493" steps="11255"/></proof>
+     <transf name="split_vc" proved="true" >
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.30.0" expl="witness existence" proved="true">
+      <proof prover="4"><result status="valid" time="2.311726" steps="11252"/></proof>
+      </goal>
+     </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.31" expl="assertion" proved="true">
-     <proof prover="0"><result status="valid" time="0.249664" steps="263772"/></proof>
+     <transf name="split_vc" proved="true" >
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.31.0" expl="assertion" proved="true">
+      <proof prover="3" timelimit="10" memlimit="4000"><result status="valid" time="2.326408" steps="131640"/></proof>
+      </goal>
+     </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.32" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.068044" steps="117252"/></proof>
+     <proof prover="0"><result status="valid" time="0.037683" steps="105103"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.33" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.388734" steps="463597"/></proof>
+     <proof prover="0"><result status="valid" time="0.034119" steps="104977"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.34" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.181385" steps="323034"/></proof>
+     <proof prover="3"><result status="valid" time="0.127317" steps="12687"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.35" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.299431" steps="323052"/></proof>
+     <proof prover="3"><result status="valid" time="0.130675" steps="13245"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.36" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.238302" steps="20049"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.37" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.245907" steps="19948"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.38" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="4" timelimit="1"><result status="valid" time="0.953045" steps="5689"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.39" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.253983" steps="18683"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.40" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.248662" steps="18792"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.41" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.171137" steps="15082"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.42" expl="VC for spanning_tree_extend" proved="true">
+     <proof prover="3"><result status="valid" time="0.187693" steps="15610"/></proof>
+     </goal>
+     <goal name="spanning_tree_extend&#39;vc.0.0.0.43" expl="VC for spanning_tree_extend" proved="true">
      <transf name="case" proved="true" arg1="(e=e1)">
-      <goal name="spanning_tree_extend&#39;vc.0.0.0.36.0" expl="true case" proved="true">
-      <proof prover="0"><result status="valid" time="0.042668" steps="104467"/></proof>
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.43.0" expl="true case" proved="true">
+      <proof prover="0"><result status="valid" time="0.042668" steps="104469"/></proof>
       </goal>
-      <goal name="spanning_tree_extend&#39;vc.0.0.0.36.1" expl="false case" proved="true">
+      <goal name="spanning_tree_extend&#39;vc.0.0.0.43.1" expl="false case" proved="true">
       <transf name="case" proved="true" arg1="(e = other e1)">
-       <goal name="spanning_tree_extend&#39;vc.0.0.0.36.1.0" expl="false case (true case)" proved="true">
-       <proof prover="0"><result status="valid" time="0.053860" steps="107081"/></proof>
+       <goal name="spanning_tree_extend&#39;vc.0.0.0.43.1.0" expl="false case (true case)" proved="true">
+       <proof prover="0"><result status="valid" time="0.053860" steps="107083"/></proof>
        </goal>
-       <goal name="spanning_tree_extend&#39;vc.0.0.0.36.1.1" expl="false case" proved="true">
-       <proof prover="4" timelimit="1"><result status="valid" time="0.492285" steps="3186"/></proof>
+       <goal name="spanning_tree_extend&#39;vc.0.0.0.43.1.1" expl="false case" proved="true">
+       <proof prover="4" timelimit="1"><result status="valid" time="0.595436" steps="3184"/></proof>
        </goal>
       </transf>
       </goal>
      </transf>
      </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.37" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="3"><result status="valid" time="0.182414" steps="18239"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.38" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.045179" steps="105003"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.39" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.034119" steps="104877"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.40" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.040651" steps="113749"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.41" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.056039" steps="121644"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.42" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.068304" steps="124547"/></proof>
-     </goal>
-     <goal name="spanning_tree_extend&#39;vc.0.0.0.43" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="4" timelimit="1"><result status="valid" time="0.952107" steps="5515"/></proof>
-     </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.44" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.174274" steps="226298"/></proof>
+     <proof prover="3"><result status="valid" time="0.235355" steps="18239"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.45" expl="VC for spanning_tree_extend" proved="true">
      <transf name="case" proved="true" arg1="(v = e2)">
       <goal name="spanning_tree_extend&#39;vc.0.0.0.45.0" expl="true case" proved="true">
-      <proof prover="0"><result status="valid" time="0.037545" steps="104894"/></proof>
+      <proof prover="0"><result status="valid" time="0.037545" steps="104896"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.45.1" expl="false case" proved="true">
-      <proof prover="1"><result status="valid" time="0.948596" steps="80738"/></proof>
+      <proof prover="1" timelimit="5"><result status="valid" time="0.823074" steps="80738"/></proof>
       </goal>
      </transf>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.46" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="0"><result status="valid" time="0.109771" steps="213710"/></proof>
+     <proof prover="3"><result status="valid" time="0.358656" steps="24280"/></proof>
      </goal>
     </transf>
     </goal>
@@ -280,66 +300,16 @@
  </goal>
  <goal name="spanning_tree_minimum&#39;vc" expl="VC for spanning_tree_minimum">
  <transf name="split_vc" >
-  <goal name="spanning_tree_minimum&#39;vc.0" expl="assertion" proved="true">
-  <proof prover="0" timelimit="10" memlimit="4000"><result status="valid" time="4.026779" steps="37939767"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.1" expl="witness existence" proved="true">
-  <proof prover="3" timelimit="5"><result status="valid" time="1.440302" steps="88578"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.2" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.035522" steps="93464"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.3" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.038414" steps="92292"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.4" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.041939" steps="110532"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.5" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.054915" steps="114580"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.6" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.023674" steps="50952"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.7" expl="assertion">
-  <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="13817097"/></proof>
-  <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="442057"/></proof>
+  <goal name="spanning_tree_minimum&#39;vc.0" expl="assertion">
+  <proof prover="0" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="16454247"/></proof>
+  <proof prover="1" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="385079"/></proof>
   <proof prover="3" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000"/></proof>
-  <proof prover="4" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="24757"/></proof>
-  <transf name="split_vc" >
-   <goal name="spanning_tree_minimum&#39;vc.7.0" expl="assertion">
-   <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="11143057"/></proof>
-   <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="449523"/></proof>
-   <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000"/></proof>
-   <proof prover="4" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="19505"/></proof>
-   </goal>
-   <goal name="spanning_tree_minimum&#39;vc.7.1" expl="VC for spanning_tree_minimum">
-   <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="10013287"/></proof>
-   <proof prover="1" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="604324"/></proof>
-   <proof prover="3" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000"/></proof>
-   <proof prover="4" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="25159"/></proof>
-   </goal>
-  </transf>
+  <proof prover="4" timelimit="10" memlimit="4000" obsolete="true"><result status="timeout" time="10.000000" steps="18372"/></proof>
   </goal>
-  <goal name="spanning_tree_minimum&#39;vc.8" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.457898" steps="535645"/></proof>
+  <goal name="spanning_tree_minimum&#39;vc.1" expl="postcondition">
+  <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="58919590"/></proof>
   </goal>
-  <goal name="spanning_tree_minimum&#39;vc.9" expl="assertion">
-  <proof prover="0"><result status="timeout" time="1.000000" steps="1625315"/></proof>
-  <proof prover="1"><result status="timeout" time="1.000000" steps="105343"/></proof>
-  <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="3752"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.10" expl="assertion" proved="true">
-  <proof prover="0"><result status="valid" time="0.063291" steps="198618"/></proof>
-  <proof prover="1" timelimit="5" obsolete="true"><result status="valid" time="0.298813" steps="32002"/></proof>
-  <proof prover="3" timelimit="5" obsolete="true"><result status="valid" time="0.221169" steps="20896"/></proof>
-  <proof prover="4" obsolete="true"><result status="valid" time="0.107742" steps="191"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.11" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.050546" steps="115733"/></proof>
-  </goal>
-  <goal name="spanning_tree_minimum&#39;vc.12" expl="postcondition" proved="true">
+  <goal name="spanning_tree_minimum&#39;vc.2" expl="postcondition" proved="true">
   <proof prover="0"><result status="valid" time="0.050931" steps="93244"/></proof>
   </goal>
  </transf>
@@ -350,19 +320,19 @@
   <proof prover="0"><result status="valid" time="0.028698" steps="92330"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.1" expl="witness existence" proved="true">
-  <proof prover="3"><result status="valid" time="0.134174" steps="14340"/></proof>
+  <proof prover="3"><result status="valid" time="0.252930" steps="14340"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.2" expl="loop invariant init" proved="true">
   <proof prover="0"><result status="valid" time="0.010999" steps="8335"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.3" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.031352" steps="110489"/></proof>
+  <proof prover="0"><result status="valid" time="0.031352" steps="110466"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.4" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.029968" steps="108110"/></proof>
+  <proof prover="0"><result status="valid" time="0.029968" steps="108087"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.5" expl="postcondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.032331" steps="100839"/></proof>
+  <proof prover="0"><result status="valid" time="0.032331" steps="100848"/></proof>
   </goal>
   <goal name="all_vertices_reachable&#39;vc.6" expl="postcondition" proved="true">
   <proof prover="0"><result status="valid" time="0.036383" steps="91430"/></proof>
@@ -375,7 +345,7 @@
   <proof prover="0"><result status="valid" time="0.021925" steps="90715"/></proof>
   </goal>
   <goal name="prim&#39;vc.1" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.023811" steps="103157"/></proof>
+  <proof prover="0"><result status="valid" time="0.023811" steps="103148"/></proof>
   </goal>
   <goal name="prim&#39;vc.2" expl="loop invariant init" proved="true">
   <transf name="split_vc" proved="true" >
@@ -397,81 +367,81 @@
   <proof prover="0"><result status="valid" time="0.028381" steps="147686"/></proof>
   </goal>
   <goal name="prim&#39;vc.4" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.246008" steps="23400"/></proof>
+  <proof prover="3"><result status="valid" time="0.400812" steps="23400"/></proof>
   </goal>
   <goal name="prim&#39;vc.5" expl="loop invariant preservation" proved="true">
   <proof prover="3"><result status="valid" time="0.177564" steps="16602"/></proof>
   </goal>
   <goal name="prim&#39;vc.6" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.034609" steps="136769"/></proof>
+  <proof prover="0"><result status="valid" time="0.034609" steps="136760"/></proof>
   </goal>
   <goal name="prim&#39;vc.7" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.033605" steps="134303"/></proof>
+  <proof prover="0"><result status="valid" time="0.033605" steps="134294"/></proof>
   </goal>
   <goal name="prim&#39;vc.8" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.044767" steps="143695"/></proof>
+  <proof prover="0"><result status="valid" time="0.044767" steps="143686"/></proof>
   </goal>
   <goal name="prim&#39;vc.9" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.045381" steps="153764"/></proof>
+  <proof prover="0"><result status="valid" time="0.045381" steps="153755"/></proof>
   </goal>
   <goal name="prim&#39;vc.10" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.056827" steps="193980"/></proof>
+  <proof prover="0"><result status="valid" time="0.056827" steps="194012"/></proof>
   </goal>
   <goal name="prim&#39;vc.11" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.808483" steps="1591749"/></proof>
+  <proof prover="0"><result status="valid" time="0.282488" steps="717460"/></proof>
   </goal>
   <goal name="prim&#39;vc.12" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.058491" steps="166872"/></proof>
+  <proof prover="0"><result status="valid" time="0.058491" steps="166875"/></proof>
   </goal>
   <goal name="prim&#39;vc.13" expl="loop invariant init" proved="true">
   <transf name="unfold" proved="true" arg1="spanning_tree">
    <goal name="prim&#39;vc.13.0" expl="VC for prim" proved="true">
    <transf name="split_vc" proved="true" >
     <goal name="prim&#39;vc.13.0.0" expl="VC for prim" proved="true">
-    <proof prover="0"><result status="valid" time="0.287900" steps="499885"/></proof>
+    <proof prover="0"><result status="valid" time="0.044573" steps="164464"/></proof>
     </goal>
     <goal name="prim&#39;vc.13.0.1" expl="VC for prim" proved="true">
-    <proof prover="0"><result status="valid" time="0.044573" steps="165034"/></proof>
+    <proof prover="0"><result status="valid" time="0.287900" steps="433700"/></proof>
     </goal>
     <goal name="prim&#39;vc.13.0.2" expl="VC for prim" proved="true">
-    <proof prover="0"><result status="valid" time="0.093484" steps="291026"/></proof>
+    <proof prover="0"><result status="valid" time="0.093484" steps="291040"/></proof>
     </goal>
     <goal name="prim&#39;vc.13.0.3" expl="VC for prim" proved="true">
-    <proof prover="0"><result status="valid" time="0.138191" steps="309168"/></proof>
+    <proof prover="0"><result status="valid" time="0.138191" steps="309175"/></proof>
     </goal>
    </transf>
    </goal>
   </transf>
   </goal>
   <goal name="prim&#39;vc.14" expl="loop invariant init" proved="true">
-  <proof prover="0" timelimit="5"><result status="valid" time="0.207924" steps="423211"/></proof>
+  <proof prover="0" timelimit="5"><result status="valid" time="0.165588" steps="338265"/></proof>
   </goal>
   <goal name="prim&#39;vc.15" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.008986" steps="12278"/></proof>
   </goal>
   <goal name="prim&#39;vc.16" expl="loop variant decrease" proved="true">
-  <proof prover="0"><result status="valid" time="0.044878" steps="180052"/></proof>
+  <proof prover="0"><result status="valid" time="0.044878" steps="180055"/></proof>
   </goal>
   <goal name="prim&#39;vc.17" expl="loop invariant preservation" proved="true">
   <proof prover="0"><result status="valid" time="0.014139" steps="12385"/></proof>
   </goal>
   <goal name="prim&#39;vc.18" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.033202" steps="171040"/></proof>
+  <proof prover="0"><result status="valid" time="0.033202" steps="171043"/></proof>
   </goal>
   <goal name="prim&#39;vc.19" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.038265" steps="164796"/></proof>
+  <proof prover="0"><result status="valid" time="0.038265" steps="164799"/></proof>
   </goal>
   <goal name="prim&#39;vc.20" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.040526" steps="164794"/></proof>
+  <proof prover="0"><result status="valid" time="0.040526" steps="164797"/></proof>
   </goal>
   <goal name="prim&#39;vc.21" expl="loop invariant preservation" proved="true">
   <proof prover="3"><result status="valid" time="0.216240" steps="20018"/></proof>
   </goal>
   <goal name="prim&#39;vc.22" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.049375" steps="165352"/></proof>
+  <proof prover="0"><result status="valid" time="0.049375" steps="165355"/></proof>
   </goal>
   <goal name="prim&#39;vc.23" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.047279" steps="172798"/></proof>
+  <proof prover="0"><result status="valid" time="0.047279" steps="172801"/></proof>
   </goal>
   <goal name="prim&#39;vc.24" expl="loop invariant preservation" proved="true">
   <proof prover="0"><result status="valid" time="0.013337" steps="12623"/></proof>
@@ -480,16 +450,16 @@
   <proof prover="0" timelimit="5"><result status="valid" time="0.015428" steps="12632"/></proof>
   </goal>
   <goal name="prim&#39;vc.26" expl="assertion" proved="true">
-  <proof prover="4"><result status="valid" time="4.913729" steps="16577"/></proof>
+  <proof prover="4"><result status="valid" time="5.051468" steps="16577"/></proof>
   </goal>
   <goal name="prim&#39;vc.27" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.014656" steps="12430"/></proof>
   </goal>
   <goal name="prim&#39;vc.28" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.045333" steps="164628"/></proof>
+  <proof prover="0"><result status="valid" time="0.045333" steps="164631"/></proof>
   </goal>
   <goal name="prim&#39;vc.29" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.043832" steps="164736"/></proof>
+  <proof prover="0"><result status="valid" time="0.043832" steps="164739"/></proof>
   </goal>
   <goal name="prim&#39;vc.30" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.013702" steps="12455"/></proof>
@@ -501,53 +471,53 @@
   <proof prover="0"><result status="valid" time="0.015288" steps="12626"/></proof>
   </goal>
   <goal name="prim&#39;vc.33" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.041661" steps="167155"/></proof>
+  <proof prover="0"><result status="valid" time="0.041661" steps="167158"/></proof>
   </goal>
   <goal name="prim&#39;vc.34" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.039976" steps="167263"/></proof>
+  <proof prover="0"><result status="valid" time="0.039976" steps="167266"/></proof>
   </goal>
   <goal name="prim&#39;vc.35" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.013412" steps="12651"/></proof>
   </goal>
   <goal name="prim&#39;vc.36" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.050185" steps="177263"/></proof>
+  <proof prover="0"><result status="valid" time="0.050185" steps="177264"/></proof>
   </goal>
   <goal name="prim&#39;vc.37" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.048878" steps="203097"/></proof>
+  <proof prover="0"><result status="valid" time="0.048878" steps="203103"/></proof>
   </goal>
   <goal name="prim&#39;vc.38" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.044563" steps="191114"/></proof>
+  <proof prover="0"><result status="valid" time="0.044563" steps="191118"/></proof>
   </goal>
   <goal name="prim&#39;vc.39" expl="loop invariant init" proved="true">
-  <proof prover="1"><result status="valid" time="0.488557" steps="75121"/></proof>
+  <proof prover="1"><result status="valid" time="0.660370" steps="75121"/></proof>
   </goal>
   <goal name="prim&#39;vc.40" expl="loop invariant init" proved="true">
-  <proof prover="3"><result status="valid" time="0.276581" steps="33284"/></proof>
+  <proof prover="3"><result status="valid" time="0.328013" steps="33284"/></proof>
   </goal>
   <goal name="prim&#39;vc.41" expl="loop invariant init" proved="true">
-  <proof prover="0"><result status="valid" time="0.068386" steps="219333"/></proof>
+  <proof prover="0"><result status="valid" time="0.068386" steps="219339"/></proof>
   </goal>
   <goal name="prim&#39;vc.42" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.060486" steps="218665"/></proof>
+  <proof prover="0"><result status="valid" time="0.060486" steps="218669"/></proof>
   </goal>
   <goal name="prim&#39;vc.43" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.510740" steps="762056"/></proof>
+  <proof prover="0"><result status="valid" time="0.588728" steps="762065"/></proof>
   </goal>
   <goal name="prim&#39;vc.44" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.724219" steps="58007"/></proof>
+  <proof prover="3"><result status="valid" time="0.816124" steps="58007"/></proof>
   </goal>
   <goal name="prim&#39;vc.45" expl="loop invariant preservation" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="prim&#39;vc.45.0" expl="loop invariant preservation" proved="true">
-   <proof prover="0"><result status="valid" time="0.056952" steps="215809"/></proof>
+   <proof prover="0"><result status="valid" time="0.056952" steps="215813"/></proof>
    </goal>
    <goal name="prim&#39;vc.45.1" expl="loop invariant preservation" proved="true">
-   <proof prover="3"><result status="valid" time="0.190571" steps="27726"/></proof>
+   <proof prover="3"><result status="valid" time="0.319100" steps="27726"/></proof>
    </goal>
    <goal name="prim&#39;vc.45.2" expl="loop invariant preservation" proved="true">
    <transf name="split_vc" proved="true" >
     <goal name="prim&#39;vc.45.2.0" expl="loop invariant preservation" proved="true">
-    <proof prover="0"><result status="valid" time="0.123554" steps="281070"/></proof>
+    <proof prover="0"><result status="valid" time="0.248597" steps="281076"/></proof>
     </goal>
     <goal name="prim&#39;vc.45.2.1" expl="loop invariant preservation" proved="true">
     <proof prover="0"><result status="valid" time="0.119859" steps="14565"/></proof>
@@ -557,10 +527,10 @@
   </transf>
   </goal>
   <goal name="prim&#39;vc.46" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="1.123896" steps="114368"/></proof>
+  <proof prover="1"><result status="valid" time="1.398376" steps="114368"/></proof>
   </goal>
   <goal name="prim&#39;vc.47" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.060427" steps="206672"/></proof>
+  <proof prover="0"><result status="valid" time="0.060427" steps="206678"/></proof>
   </goal>
   <goal name="prim&#39;vc.48" expl="loop invariant preservation" proved="true">
   <proof prover="0"><result status="valid" time="0.054697" steps="194148"/></proof>
@@ -568,43 +538,43 @@
   <goal name="prim&#39;vc.49" expl="loop invariant preservation" proved="true">
   <transf name="split_vc" proved="true" >
    <goal name="prim&#39;vc.49.0" expl="loop invariant preservation" proved="true">
-   <proof prover="0"><result status="valid" time="0.056819" steps="206721"/></proof>
+   <proof prover="0"><result status="valid" time="0.056819" steps="206727"/></proof>
    </goal>
    <goal name="prim&#39;vc.49.1" expl="loop invariant preservation" proved="true">
-   <proof prover="3"><result status="valid" time="0.233362" steps="26139"/></proof>
+   <proof prover="3"><result status="valid" time="0.272338" steps="26139"/></proof>
    </goal>
    <goal name="prim&#39;vc.49.2" expl="loop invariant preservation" proved="true">
    <transf name="split_vc" proved="true" >
     <goal name="prim&#39;vc.49.2.0" expl="loop invariant preservation" proved="true">
-    <proof prover="0"><result status="valid" time="0.255566" steps="390518"/></proof>
+    <proof prover="0"><result status="valid" time="0.262424" steps="390520"/></proof>
     </goal>
     <goal name="prim&#39;vc.49.2.1" expl="loop invariant preservation" proved="true">
-    <proof prover="0"><result status="valid" time="0.182262" steps="390526"/></proof>
+    <proof prover="0"><result status="valid" time="0.243233" steps="390536"/></proof>
     </goal>
    </transf>
    </goal>
   </transf>
   </goal>
   <goal name="prim&#39;vc.50" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.697354" steps="78494"/></proof>
+  <proof prover="1"><result status="valid" time="0.901103" steps="78494"/></proof>
   </goal>
   <goal name="prim&#39;vc.51" expl="loop variant decrease" proved="true">
-  <proof prover="0"><result status="valid" time="0.095461" steps="288884"/></proof>
+  <proof prover="0"><result status="valid" time="0.136974" steps="288894"/></proof>
   </goal>
   <goal name="prim&#39;vc.52" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.729787" steps="51397"/></proof>
+  <proof prover="3"><result status="valid" time="0.695911" steps="51397"/></proof>
   </goal>
   <goal name="prim&#39;vc.53" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.078883" steps="194571"/></proof>
+  <proof prover="0"><result status="valid" time="0.078883" steps="194575"/></proof>
   </goal>
   <goal name="prim&#39;vc.54" expl="loop invariant preservation" proved="true">
   <proof prover="3" timelimit="5"><result status="valid" time="0.146950" steps="21104"/></proof>
   </goal>
   <goal name="prim&#39;vc.55" expl="loop invariant preservation" proved="true">
-  <proof prover="3"><result status="valid" time="0.790525" steps="54504"/></proof>
+  <proof prover="3"><result status="valid" time="0.860786" steps="54504"/></proof>
   </goal>
   <goal name="prim&#39;vc.56" expl="loop invariant preservation" proved="true">
-  <proof prover="1"><result status="valid" time="0.712856" steps="70657"/></proof>
+  <proof prover="1"><result status="valid" time="0.636878" steps="70657"/></proof>
   </goal>
   <goal name="prim&#39;vc.57" expl="loop invariant preservation" proved="true">
   <transf name="split_vc" proved="true" >
@@ -613,19 +583,19 @@
     <goal name="prim&#39;vc.57.0.0" expl="true case (loop invariant preservation)" proved="true">
     <transf name="remove" proved="true" arg1="Ensures6">
      <goal name="prim&#39;vc.57.0.0.0" expl="true case (loop invariant preservation)" proved="true">
-     <proof prover="4" timelimit="10" memlimit="4000"><result status="valid" time="6.176860" steps="24361"/></proof>
+     <proof prover="4" timelimit="10" memlimit="4000"><result status="valid" time="5.300729" steps="24358"/></proof>
      </goal>
     </transf>
     </goal>
     <goal name="prim&#39;vc.57.0.1" expl="false case (loop invariant preservation)" proved="true">
-    <proof prover="4"><result status="valid" time="1.467083" steps="6629"/></proof>
+    <proof prover="4"><result status="valid" time="1.497237" steps="6635"/></proof>
     </goal>
    </transf>
    </goal>
   </transf>
   </goal>
   <goal name="prim&#39;vc.58" expl="loop invariant preservation" proved="true">
-  <proof prover="0"><result status="valid" time="0.067136" steps="228465"/></proof>
+  <proof prover="0"><result status="valid" time="0.192543" steps="228467"/></proof>
   </goal>
   <goal name="prim&#39;vc.59" expl="loop invariant preservation" proved="true">
   <proof prover="3"><result status="valid" time="0.121521" steps="17879"/></proof>
@@ -640,22 +610,22 @@
   <proof prover="0"><result status="valid" time="0.016181" steps="12272"/></proof>
   </goal>
   <goal name="prim&#39;vc.63" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.036331" steps="162065"/></proof>
+  <proof prover="0"><result status="valid" time="0.036331" steps="162068"/></proof>
   </goal>
   <goal name="prim&#39;vc.64" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.014981" steps="12282"/></proof>
   </goal>
   <goal name="prim&#39;vc.65" expl="precondition" proved="true">
-  <proof prover="0"><result status="valid" time="0.047312" steps="167874"/></proof>
+  <proof prover="0"><result status="valid" time="0.047312" steps="167877"/></proof>
   </goal>
   <goal name="prim&#39;vc.66" expl="postcondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.178945" steps="21365"/></proof>
+  <proof prover="3"><result status="valid" time="0.388729" steps="21365"/></proof>
   </goal>
   <goal name="prim&#39;vc.67" expl="postcondition" proved="true">
-  <proof prover="3"><result status="valid" time="0.280352" steps="26149"/></proof>
+  <proof prover="3"><result status="valid" time="0.324239" steps="26149"/></proof>
   </goal>
   <goal name="prim&#39;vc.68" expl="out of loop bounds" proved="true">
-  <proof prover="0"><result status="valid" time="0.058455" steps="248794"/></proof>
+  <proof prover="0"><result status="valid" time="0.058455" steps="248799"/></proof>
   </goal>
  </transf>
  </goal>
