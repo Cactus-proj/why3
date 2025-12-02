@@ -7,6 +7,7 @@
 <prover id="2" name="Alt-Ergo" version="2.6.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="3" name="CVC5" version="1.2.1" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="4" name="Alt-Ergo" version="2.6.0" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="5" name="Colibri2" version="0.4.0" timelimit="30" steplimit="0" memlimit="1000"/>
 <file format="whyml">
 <path name=".."/><path name="minimum_spanning_tree.mlw"/>
 <theory name="EWG" proved="true">
@@ -630,8 +631,178 @@
  </transf>
  </goal>
 </theory>
+<theory name="UnionFind">
+ <goal name="t&#39;vc" expl="VC for t">
+ <proof prover="0" obsolete="true"><result status="valid" time="0.046745" steps="67384"/></proof>
+ </goal>
+</theory>
 <theory name="Kruskal">
  <goal name="kruskal&#39;vc" expl="VC for kruskal">
+ <transf name="split_vc" >
+  <goal name="kruskal&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.030514" steps="87590"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.1" expl="loop invariant init">
+  <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="5791415"/></proof>
+  <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="215950"/></proof>
+  <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
+  <proof prover="4"><result status="timeout" time="5.000000" steps="12858"/></proof>
+  <proof prover="5" obsolete="true"><result status="timeout" time="30.000000"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.032266" steps="123018"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.034292" steps="123018"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.032849" steps="123422"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.5" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.031372" steps="125096"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.6" expl="loop invariant preservation">
+  <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="4665568"/></proof>
+  <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="210322"/></proof>
+  <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
+  <proof prover="4"><result status="timeout" time="5.000000" steps="12811"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.7" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.042457" steps="122508"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.8" expl="postcondition">
+  <proof prover="0"><result status="timeout" time="1.000000" steps="1625298"/></proof>
+  <proof prover="1"><result status="timeout" time="1.000000" steps="67836"/></proof>
+  <proof prover="3"><result status="timeout" time="1.000000"/></proof>
+  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="2804"/></proof>
+  </goal>
+  <goal name="kruskal&#39;vc.9" expl="VC for kruskal" proved="true">
+  <proof prover="0"><result status="valid" time="0.054398" steps="106187"/></proof>
+  </goal>
+ </transf>
+ </goal>
+</theory>
+<theory name="PrioQImpl" proved="true">
+ <goal name="t&#39;vc" expl="VC for t" proved="true">
+ <proof prover="0"><result status="valid" time="0.024693" steps="70950"/></proof>
+ </goal>
+ <goal name="create&#39;vc" expl="VC for create" proved="true">
+ <proof prover="0"><result status="valid" time="0.025707" steps="73517"/></proof>
+ </goal>
+ <goal name="is_empty&#39;vc" expl="VC for is_empty" proved="true">
+ <proof prover="3"><result status="valid" time="0.346732" steps="31444"/></proof>
+ </goal>
+ <goal name="add&#39;vc" expl="VC for add" proved="true">
+ <proof prover="4" timelimit="1"><result status="valid" time="0.080483" steps="278"/></proof>
+ </goal>
+ <goal name="PrioQ.create&#39;refn&#39;vc" expl="VC for create&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.019758" steps="49011"/></proof>
+ </goal>
+ <goal name="PrioQ.is_empty&#39;refn&#39;vc" expl="VC for is_empty&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.010915" steps="4583"/></proof>
+ </goal>
+ <goal name="PrioQ.add&#39;refn&#39;vc" expl="VC for add&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.008929" steps="5808"/></proof>
+ </goal>
+ <goal name="PrioQ.remove&#39;refn&#39;vc" expl="VC for remove&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.008187" steps="4857"/></proof>
+ </goal>
+</theory>
+<theory name="UnionFindImpl" proved="true">
+ <goal name="t&#39;vc" expl="VC for t" proved="true">
+ <proof prover="0"><result status="valid" time="0.011705" steps="5186"/></proof>
+ </goal>
+ <goal name="create&#39;vc" expl="VC for create" proved="true">
+ <proof prover="0"><result status="valid" time="0.025544" steps="58249"/></proof>
+ </goal>
+ <goal name="find&#39;vc" expl="VC for find" proved="true">
+ <proof prover="0"><result status="valid" time="0.025249" steps="54384"/></proof>
+ </goal>
+ <goal name="union&#39;vc" expl="VC for union" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="union&#39;vc.0" expl="index in array bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.023877" steps="59116"/></proof>
+  </goal>
+  <goal name="union&#39;vc.1" expl="index in array bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.023219" steps="59139"/></proof>
+  </goal>
+  <goal name="union&#39;vc.2" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.118788" steps="7612"/></proof>
+  </goal>
+  <goal name="union&#39;vc.3" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.025479" steps="62359"/></proof>
+  </goal>
+  <goal name="union&#39;vc.4" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.021189" steps="63121"/></proof>
+  </goal>
+  <goal name="union&#39;vc.5" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.009764" steps="5280"/></proof>
+  </goal>
+  <goal name="union&#39;vc.6" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.011859" steps="5301"/></proof>
+  </goal>
+  <goal name="union&#39;vc.7" expl="index in array bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.023182" steps="61377"/></proof>
+  </goal>
+  <goal name="union&#39;vc.8" expl="index in array bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.024977" steps="64299"/></proof>
+  </goal>
+  <goal name="union&#39;vc.9" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.007806" steps="66630"/></proof>
+  </goal>
+  <goal name="union&#39;vc.10" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.026001" steps="68209"/></proof>
+  </goal>
+  <goal name="union&#39;vc.11" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.011045" steps="61867"/></proof>
+  </goal>
+  <goal name="union&#39;vc.12" expl="loop invariant preservation" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="union&#39;vc.12.0" expl="loop invariant preservation" proved="true">
+   <proof prover="0"><result status="valid" time="0.010244" steps="71315"/></proof>
+   </goal>
+   <goal name="union&#39;vc.10.1" expl="loop invariant preservation">
+   <proof prover="0"><result status="valid" time="0.024147" steps="62632"/></proof>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="union&#39;vc.13" expl="type invariant" proved="true">
+  <proof prover="0"><result status="valid" time="0.027235" steps="60344"/></proof>
+  </goal>
+  <goal name="union&#39;vc.14" expl="type invariant" proved="true">
+  <proof prover="0"><result status="valid" time="0.031090" steps="64508"/></proof>
+  </goal>
+  <goal name="union&#39;vc.15" expl="type invariant" proved="true">
+  <proof prover="0"><result status="valid" time="0.030667" steps="72489"/></proof>
+  </goal>
+  <goal name="union&#39;vc.16" expl="type invariant" proved="true">
+  <proof prover="3"><result status="valid" time="0.140124" steps="11632"/></proof>
+  </goal>
+  <goal name="union&#39;vc.17" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.110729" steps="9529"/></proof>
+  </goal>
+  <goal name="union&#39;vc.18" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.032138" steps="65105"/></proof>
+  </goal>
+  <goal name="union&#39;vc.19" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.029214" steps="66754"/></proof>
+  </goal>
+  <goal name="union&#39;vc.20" expl="out of loop bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.026128" steps="67174"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="UnionFind.t&#39;refn&#39;vc" expl="VC for t" proved="true">
+ <proof prover="3"><result status="valid" time="0.081257" steps="6798"/></proof>
+ </goal>
+ <goal name="UnionFind.create&#39;refn&#39;vc" expl="VC for create&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.022185" steps="53573"/></proof>
+ </goal>
+ <goal name="UnionFind.find&#39;refn&#39;vc" expl="VC for find&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.026194" steps="52081"/></proof>
+ </goal>
+ <goal name="UnionFind.union&#39;refn&#39;vc" expl="VC for union&#39;refn" proved="true">
+ <proof prover="0"><result status="valid" time="0.023239" steps="52352"/></proof>
  </goal>
 </theory>
 </file>

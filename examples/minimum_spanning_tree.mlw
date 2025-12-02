@@ -355,15 +355,207 @@ module Prim
 
 end
 
+module UnionFind
+
+  use EWG
+  use set.Fset
+
+  type t = abstract {
+    n: int;
+    mutable rep: int -> int;
+  }
+  invariant { n >= 0 }
+  invariant { forall i. 0 <= i < n -> 0 <= rep i < n }
+  invariant { forall i. 0 <= i < n -> rep (rep i) = rep i }
+  meta coercion function rep
+
+  val create (n: int) : (uf: t)
+    requires { n >= 0 }
+    ensures  { uf.n = n }
+    ensures  { forall i. 0 <= i < n -> uf i = i }
+
+  val find (uf: t) (i: int) : (r: int)
+    requires { 0 <= i < uf.n }
+    ensures  { r = uf i }
+
+  val union (uf: t) (i j: int) : (r: int)
+    requires { 0 <= i < uf.n }
+    requires { 0 <= j < uf.n }
+    writes   { uf }
+    ensures  { 0 <= r = uf r < uf.n }
+    ensures  { r = old (uf i) || r = old (uf j) }
+    ensures  { forall k. 0 <= k < uf.n ->
+               if old (uf k = uf i || uf k = uf j)
+               then uf k = r else uf k = old (uf k) }
+
+end
+
 module Kruskal
 
   use EWG
   use Spec
+  use UnionFind as UF
+  use seq.Seq
+  use map.Map as M
+
+  predicate sorted_edges (s: seq edge) =
+    forall i j. 0 <= i <= j < length s -> wgt s[i] <= wgt s[j]
+
+  val sorted_edges (g: graph) : (s: seq edge)
+    ensures { forall i. 0 <= i < length s -> is_edge g s[i] }
+    ensures { forall e. is_edge g e ->
+              exists i. 0 <= i < length s && e = s[i] }
+    ensures { forall i j. 0 <= i < length s -> 0 <= j < length s ->
+                          i <> j -> s[i] <> s[j] }
+    ensures { sorted_edges s }
 
   let kruskal (g: graph) : (st: seq edge, ghost es: edge->bool)
     requires { connected g }
     ensures  { spanning_tree g st 0 (is_vertex g) es }
-  = absurd (* TODO *)
+  = let s = sorted_edges g  in
+    let ref res = empty in (* the spanning tree under construction *)
+    let ghost ref st = (fun _ -> empty) in (* spanning subtrees *)
+    let ghost ref es = (fun _ -> fun _ -> false) in (* set of edges *)
+    let ghost ref vs = (fun v -> fun w -> w = v) in (* covered vertices *)
+    let uf = UF.create g.nbv in
+    for i = 0 to length s - 1 do
+      invariant { forall j. 0 <= j < g.nbv -> let r = uf j in
+                  spanning_tree g (st r) r (vs r) (es r) }
+      (* note: we could stop earlier (as soon as uf has a single class
+         or st has size V-1) *)
+      let e = s[i] in
+      let v = src e in
+      let w = dst e in
+      if UF.find uf v <> UF.find uf w then (
+        (* add edge e to the spanning tree *)
+        let r = UF.union uf v w in
+        res <- cons e res;
+        st <- M.set st r (cons e (st v ++ st w));
+        let vsv = vs v in let vsw = vs w in
+        vs <- M.set vs r (fun x -> vsv x || vsw x);
+        let esv = es v in let esw = es w in
+        es <- M.set es r (fun e' -> pure{e' = e} || esv e' || esw e')
+      )
+    done;
+    res, es (UF.rep uf 0)
 
 end
 
+(** Consistency
+
+  Below are straightforward (inefficient) implementation of modules
+  [PrioQ] and [UnionFind], whose sole purpose is to show the consistency
+  of their APIs. *)
+
+module PrioQImpl
+
+  use EWG
+  use seq.Seq
+  use set.Fset as S
+
+  type t = {
+    mutable data: seq edge;
+    ghost mutable contents: S.fset edge;
+  }
+  invariant { forall i. 0 <= i < length data -> S.mem data[i] contents }
+  invariant { forall i j. 0 <= i < length data -> 0 <= j < length data ->
+              i <> j -> data[i] <> data[j] }
+  invariant { forall e. S.mem e contents ->
+              exists i. 0 <= i < length data && data[i] = e }
+  by { data = empty; contents = S.empty }
+  meta coercion function contents
+
+  let create () : (r: t)
+  = { data = empty; contents = S.empty }
+
+  let is_empty (p: t) : bool
+    ensures  { result <-> S.is_empty p }
+  = length p.data = 0
+
+  let add (p: t) (e: edge) : unit
+    requires { not (S.mem e p) }
+    writes   { p }
+    ensures  { p = S.add e (old p) }
+  = p.data <- cons e p.data;
+    p.contents <- S.add e p.contents
+
+  val remove (p: t) : (e: edge)
+    requires { not (S.is_empty p) }
+    writes   { p }
+    ensures  { S.mem e (old p) }
+    ensures  { p = S.remove e (old p) }
+    ensures  { [@expl: is minimum] forall e'. S.mem e' (old p) -> wgt e <= wgt e' }
+(* (* FIXME *)
+  = let ref m = 0 in
+    for i = 1 to length p.data - 1 do
+      invariant { 0 <= m < i }
+      invariant { forall j. 0 <= j < i -> wgt p.data[m] <= wgt p.data[j] }
+      if wgt p.data[i] < wgt p.data[m] then m <- i
+    done;
+    let e = p.data[m] in
+    p.data <- p.data[..m] ++ p.data[m+1..];
+    p.contents <- S.remove e p.contents;
+    e
+*)
+
+  clone PrioQ with type t = t, val create = create, val is_empty = is_empty,
+    val add = add, val remove = remove
+
+end
+
+module UnionFindImpl
+
+  use EWG
+  use set.Fset
+  use array.Array
+  use array.Init
+
+  type t = {
+    n: int;
+    link: array int;
+    ghost mutable rep: int -> int;
+  }
+  invariant { length link = n >= 0 }
+  invariant { forall i. 0 <= i < n -> rep i = link[i] }
+  invariant { forall i. 0 <= i < n -> 0 <= rep i < n }
+  invariant { forall i. 0 <= i < n -> rep (rep i) = rep i }
+  by { n = 0; link = make 0 0; rep = (fun _ -> 0); }
+  meta coercion function rep
+
+  let create (n: int) : (uf: t)
+    requires { n >= 0 }
+    ensures  { uf.n = n }
+    ensures  { forall i. 0 <= i < n -> uf i = i }
+  = { n = n; link = init n (fun i -> i); rep = (fun i -> i); }
+
+  let find (uf: t) (i: int) : (r: int)
+    requires { 0 <= i < uf.n }
+    ensures  { r = uf i }
+  = uf.link[i]
+
+  let union (uf: t) (i j: int) : (r: int)
+    requires { 0 <= i < uf.n }
+    requires { 0 <= j < uf.n }
+    writes   { uf.rep, uf.link }
+    ensures  { 0 <= r = uf r < uf.n }
+    ensures  { r = old (uf i) || r = old (uf j) }
+    ensures  { forall k. 0 <= k < uf.n ->
+               if old (uf k = uf i || uf k = uf j)
+               then uf k = r else uf k = old (uf k) }
+  = let ri = uf.link[i] in
+    let rj = uf.link[j] in
+    if ri = rj then return ri;
+    label L in
+    for s = 0 to uf.n - 1 do
+      invariant { forall k. s <= k < uf.n -> uf.link[k] = uf.link[k] at L }
+      invariant { forall k. 0 <= k < s -> uf.link[k] =
+                  if uf.link[k] at L = rj then ri else uf.link[k] at L }
+      if uf.link[s] = rj then uf.link[s] <- ri
+    done;
+    uf.rep <- pure{fun k -> if uf.rep k = rj then ri else uf.rep k};
+    ri
+
+  clone UnionFind with type t = t, val create = create, val find = find,
+    val union = union
+
+end
