@@ -419,10 +419,21 @@ module Kruskal
     let ghost ref vs = (fun v -> fun w -> w = v) in (* covered vertices *)
     let uf = UF.create g.nbv in
     for i = 0 to length s - 1 do
+      (* note: we could stop earlier (as soon as `uf` has a single class
+         or `st` has size V-1) *)
+      (* the `vs` and `es` are disjoint *)
+      invariant { forall j k. is_vertex g j -> is_vertex g k ->
+                  uf j <> uf k -> forall v. vs (uf j) v -> not vs (uf k) v }
+      invariant { forall j k. is_vertex g j -> is_vertex g k ->
+                  uf j <> uf k -> forall e. es (uf j) e -> not es (uf k) e }
+      (* the `es` are exactly `res` *)
+      invariant { forall j. 0 <= j < length res -> is_edge g res[j] &&
+                  exists v. is_vertex g v && es (uf v) res[j] }
+      invariant { forall v. is_vertex g v -> let r = uf v in
+                  forall e. es r e -> exists j. 0 <= j < length res && e = res[j] }
+      (* the `es` are spanning subtrees covering the `vs` *)
       invariant { forall j. 0 <= j < g.nbv -> let r = uf j in
                   spanning_tree g (st r) r (vs r) (es r) }
-      (* note: we could stop earlier (as soon as uf has a single class
-         or st has size V-1) *)
       let e = s[i] in
       let v = src e in
       let w = dst e in
