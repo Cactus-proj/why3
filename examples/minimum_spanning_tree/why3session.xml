@@ -6,7 +6,7 @@
 <prover id="1" name="CVC4" version="1.8" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="2" name="Alt-Ergo" version="2.6.2" timelimit="1" steplimit="0" memlimit="1000"/>
 <prover id="3" name="CVC5" version="1.2.1" timelimit="1" steplimit="0" memlimit="1000"/>
-<prover id="4" name="Alt-Ergo" version="2.6.0" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="4" name="Alt-Ergo" version="2.6.0" timelimit="1" steplimit="0" memlimit="1000"/>
 <file format="whyml">
 <path name=".."/><path name="minimum_spanning_tree.mlw"/>
 <theory name="EWG" proved="true">
@@ -42,7 +42,7 @@
      <proof prover="3"><result status="valid" time="0.190381" steps="13311"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.4" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="4"><result status="valid" time="0.249938" steps="1403"/></proof>
+     <proof prover="4" timelimit="5"><result status="valid" time="0.249938" steps="1403"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.5" expl="VC for spanning_tree_extend" proved="true">
      <proof prover="3"><result status="valid" time="0.211250" steps="15063"/></proof>
@@ -71,7 +71,7 @@
       <proof prover="0"><result status="valid" time="0.032346" steps="92797"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.12.1" expl="false case" proved="true">
-      <proof prover="4"><result status="valid" time="0.371745" steps="2179"/></proof>
+      <proof prover="4" timelimit="5"><result status="valid" time="0.371745" steps="2179"/></proof>
       </goal>
      </transf>
      </goal>
@@ -107,7 +107,7 @@
         <proof prover="3"><result status="valid" time="0.223355" steps="17553"/></proof>
         </goal>
         <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.0.1" expl="false case" proved="true">
-        <proof prover="4"><result status="valid" time="2.371895" steps="12546"/></proof>
+        <proof prover="4" timelimit="5"><result status="valid" time="2.371895" steps="12546"/></proof>
         </goal>
        </transf>
        </goal>
@@ -115,10 +115,10 @@
        <proof prover="0"><result status="valid" time="0.060763" steps="122502"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.2" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="4"><result status="valid" time="1.164622" steps="6232"/></proof>
+       <proof prover="4" timelimit="5"><result status="valid" time="1.164622" steps="6232"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.3" expl="VC for spanning_tree_extend" proved="true">
-       <proof prover="4"><result status="valid" time="1.582813" steps="8321"/></proof>
+       <proof prover="4" timelimit="5"><result status="valid" time="1.582813" steps="8321"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.19.0.4" expl="VC for spanning_tree_extend" proved="true">
        <proof prover="0"><result status="valid" time="0.045344" steps="116336"/></proof>
@@ -142,7 +142,7 @@
       <proof prover="0"><result status="valid" time="0.009028" steps="4256"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.2" expl="postcondition" proved="true">
-      <proof prover="4" timelimit="1"><result status="valid" time="0.205653" steps="746"/></proof>
+      <proof prover="4"><result status="valid" time="0.205653" steps="746"/></proof>
       </goal>
       <goal name="spanning_tree_extend&#39;vc.0.0.0.20.3" expl="postcondition" proved="true">
       <transf name="unfold" proved="true" arg1="is_path">
@@ -213,7 +213,7 @@
      <goal name="spanning_tree_extend&#39;vc.0.0.0.30" expl="witness existence" proved="true">
      <transf name="split_vc" proved="true" >
       <goal name="spanning_tree_extend&#39;vc.0.0.0.30.0" expl="witness existence" proved="true">
-      <proof prover="4"><result status="valid" time="2.311726" steps="11252"/></proof>
+      <proof prover="4" timelimit="5"><result status="valid" time="2.311726" steps="11252"/></proof>
       </goal>
      </transf>
      </goal>
@@ -243,7 +243,7 @@
      <proof prover="3"><result status="valid" time="0.245907" steps="19948"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.38" expl="VC for spanning_tree_extend" proved="true">
-     <proof prover="4" timelimit="1"><result status="valid" time="0.953045" steps="5689"/></proof>
+     <proof prover="4"><result status="valid" time="0.953045" steps="5689"/></proof>
      </goal>
      <goal name="spanning_tree_extend&#39;vc.0.0.0.39" expl="VC for spanning_tree_extend" proved="true">
      <proof prover="3"><result status="valid" time="0.253983" steps="18683"/></proof>
@@ -268,7 +268,7 @@
        <proof prover="0"><result status="valid" time="0.053860" steps="107083"/></proof>
        </goal>
        <goal name="spanning_tree_extend&#39;vc.0.0.0.43.1.1" expl="false case" proved="true">
-       <proof prover="4" timelimit="1"><result status="valid" time="0.595436" steps="3184"/></proof>
+       <proof prover="4"><result status="valid" time="0.595436" steps="3184"/></proof>
        </goal>
       </transf>
       </goal>
@@ -450,7 +450,7 @@
   <proof prover="0" timelimit="5"><result status="valid" time="0.015428" steps="12632"/></proof>
   </goal>
   <goal name="prim&#39;vc.26" expl="assertion" proved="true">
-  <proof prover="4"><result status="valid" time="5.051468" steps="16577"/></proof>
+  <proof prover="4" timelimit="5"><result status="valid" time="5.051468" steps="16577"/></proof>
   </goal>
   <goal name="prim&#39;vc.27" expl="precondition" proved="true">
   <proof prover="0"><result status="valid" time="0.014656" steps="12430"/></proof>
@@ -588,7 +588,7 @@
     </transf>
     </goal>
     <goal name="prim&#39;vc.57.0.1" expl="false case (loop invariant preservation)" proved="true">
-    <proof prover="4"><result status="valid" time="1.497237" steps="6635"/></proof>
+    <proof prover="4" timelimit="5"><result status="valid" time="1.497237" steps="6635"/></proof>
     </goal>
    </transf>
    </goal>
@@ -664,7 +664,7 @@
     <proof prover="0" timelimit="5"><result status="valid" time="0.047685" steps="121056"/></proof>
     </goal>
     <goal name="kruskal&#39;vc.5.0.2" expl="VC for kruskal" proved="true">
-    <proof prover="4"><result status="valid" time="0.436637" steps="2439"/></proof>
+    <proof prover="4" timelimit="5"><result status="valid" time="0.436637" steps="2439"/></proof>
     </goal>
     <goal name="kruskal&#39;vc.5.0.3" expl="VC for kruskal" proved="true">
     <proof prover="0" timelimit="5"><result status="valid" time="0.086779" steps="194205"/></proof>
@@ -689,7 +689,7 @@
   <proof prover="0"><result status="timeout" time="1.000000" steps="1294551"/></proof>
   <proof prover="1"><result status="timeout" time="1.000000" steps="80125"/></proof>
   <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="4502"/></proof>
+  <proof prover="4"><result status="timeout" time="1.000000" steps="4502"/></proof>
   <transf name="split_vc" >
    <goal name="kruskal&#39;vc.10.0" expl="loop invariant preservation">
    <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="13233432"/></proof>
@@ -703,7 +703,7 @@
   <proof prover="0"><result status="timeout" time="1.000000" steps="1377208"/></proof>
   <proof prover="1"><result status="timeout" time="1.000000" steps="87767"/></proof>
   <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="5084"/></proof>
+  <proof prover="4"><result status="timeout" time="1.000000" steps="5084"/></proof>
   <transf name="split_vc" >
    <goal name="kruskal&#39;vc.11.0" expl="loop invariant preservation">
    <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="14687420"/></proof>
@@ -731,7 +731,7 @@
       <proof prover="0"><result status="timeout" time="1.000000" steps="1393253"/></proof>
       <proof prover="1"><result status="timeout" time="1.000000" steps="83754"/></proof>
       <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-      <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="5471"/></proof>
+      <proof prover="4"><result status="timeout" time="1.000000" steps="5471"/></proof>
       <transf name="split_vc" >
        <goal name="kruskal&#39;vc.12.1.1.0.0.0" proved="true">
        <proof prover="0"><result status="valid" time="0.033268" steps="56729"/></proof>
@@ -745,76 +745,6 @@
       </transf>
       </goal>
       <goal name="kruskal&#39;vc.12.1.1.0.1" expl="false case (loop invariant preservation)">
-      <transf name="destruct" arg1="Hinst">
-       <goal name="kruskal&#39;vc.8.1.1.0.1.0" expl="false case (loop invariant preservation)">
-       <transf name="destruct" arg1="Hinst">
-        <goal name="kruskal&#39;vc.8.1.1.0.1.0.0" expl="false case (loop invariant preservation)">
-        <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="10003696"/></proof>
-        <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="280710"/></proof>
-        <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
-        <proof prover="4"><result status="timeout" time="5.000000" steps="16207"/></proof>
-        <transf name="case" arg1="(r = (uf1.rep @ v))">
-         <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.0" expl="false case (true case. loop invariant preservation)">
-         <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="6118996"/></proof>
-         <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="262044"/></proof>
-         <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
-         <proof prover="4"><result status="timeout" time="5.000000" steps="19808"/></proof>
-         <transf name="exists" arg1="r1">
-          <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.0.0">
-          <proof prover="0"><result status="timeout" time="1.000000" steps="1786941"/></proof>
-          <proof prover="1"><result status="timeout" time="1.000000" steps="106196"/></proof>
-          <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-          <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="5360"/></proof>
-          <transf name="split_vc" >
-           <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.0.0.0">
-           <proof prover="0"><undone/></proof>
-           <proof prover="1"><undone/></proof>
-           <proof prover="3"><undone/></proof>
-           <proof prover="4" timelimit="1"><undone/></proof>
-           </goal>
-           <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.0.0.1">
-           <proof prover="0"><undone/></proof>
-           <proof prover="1"><undone/></proof>
-           <proof prover="3"><undone/></proof>
-           <proof prover="4" timelimit="1"><undone/></proof>
-           </goal>
-          </transf>
-          </goal>
-         </transf>
-         </goal>
-         <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.1" expl="false case (loop invariant preservation)">
-         <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="6004977"/></proof>
-         <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="334588"/></proof>
-         <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
-         <proof prover="4"><result status="timeout" time="5.000000" steps="19737"/></proof>
-         <transf name="case" arg1="(r = (uf1.rep @ w))">
-          <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.1.0" expl="false case (true case. loop invariant preservation)">
-          <proof prover="0" timelimit="5"><result status="timeout" time="5.000000" steps="8357606"/></proof>
-          <proof prover="1" timelimit="5"><result status="timeout" time="5.000000" steps="299240"/></proof>
-          <proof prover="3" timelimit="5"><result status="timeout" time="5.000000"/></proof>
-          <proof prover="4"><result status="timeout" time="5.000000" steps="17587"/></proof>
-          <transf name="exists" arg1="r1">
-           <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.1.0.0">
-           <proof prover="0"><undone/></proof>
-           <proof prover="1"><undone/></proof>
-           <proof prover="3"><undone/></proof>
-           <proof prover="4" timelimit="1"><undone/></proof>
-           </goal>
-          </transf>
-          </goal>
-          <goal name="kruskal&#39;vc.8.1.1.0.1.0.0.1.1" expl="false case (loop invariant preservation)">
-          <proof prover="0"><undone/></proof>
-          <proof prover="1"><undone/></proof>
-          <proof prover="3"><undone/></proof>
-          <proof prover="4" timelimit="1"><undone/></proof>
-          </goal>
-         </transf>
-         </goal>
-        </transf>
-        </goal>
-       </transf>
-       </goal>
-      </transf>
       </goal>
      </transf>
      </goal>
@@ -828,7 +758,7 @@
   <proof prover="0"><result status="timeout" time="1.000000" steps="1326407"/></proof>
   <proof prover="1"><result status="timeout" time="1.000000" steps="79315"/></proof>
   <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="4808"/></proof>
+  <proof prover="4"><result status="timeout" time="1.000000" steps="4808"/></proof>
   <transf name="split_vc" >
    <goal name="kruskal&#39;vc.13.0" expl="loop invariant preservation">
    <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="11693476"/></proof>
@@ -842,7 +772,7 @@
   <proof prover="0" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="6123036"/></proof>
   <proof prover="1" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="232824"/></proof>
   <proof prover="3" timelimit="5" obsolete="true"><result status="timeout" time="5.000000"/></proof>
-  <proof prover="4" obsolete="true"><result status="timeout" time="5.000000" steps="31965"/></proof>
+  <proof prover="4" timelimit="5" obsolete="true"><result status="timeout" time="5.000000" steps="31965"/></proof>
   <transf name="unfold" arg1="spanning_tree">
    <goal name="kruskal&#39;vc.14.0" expl="VC for kruskal">
    <transf name="split_vc" >
@@ -893,7 +823,7 @@
   <proof prover="0"><result status="timeout" time="1.000000" steps="1819486"/></proof>
   <proof prover="1"><result status="timeout" time="1.000000" steps="90267"/></proof>
   <proof prover="3"><result status="timeout" time="1.000000"/></proof>
-  <proof prover="4" timelimit="1"><result status="timeout" time="1.000000" steps="4680"/></proof>
+  <proof prover="4"><result status="timeout" time="1.000000" steps="4680"/></proof>
   <transf name="split_vc" >
    <goal name="kruskal&#39;vc.20.0" expl="postcondition">
    <proof prover="0" timelimit="10" memlimit="4000"><result status="timeout" time="10.000000" steps="15539603"/></proof>
@@ -911,28 +841,91 @@
 </theory>
 <theory name="PrioQImpl" proved="true">
  <goal name="t&#39;vc" expl="VC for t" proved="true">
- <proof prover="0"><result status="valid" time="0.024693" steps="70950"/></proof>
+ <proof prover="0"><result status="valid" time="0.024693" steps="102720"/></proof>
  </goal>
  <goal name="create&#39;vc" expl="VC for create" proved="true">
- <proof prover="0"><result status="valid" time="0.025707" steps="73517"/></proof>
+ <proof prover="0"><result status="valid" time="0.025707" steps="104668"/></proof>
  </goal>
  <goal name="is_empty&#39;vc" expl="VC for is_empty" proved="true">
- <proof prover="3"><result status="valid" time="0.346732" steps="31444"/></proof>
+ <proof prover="3"><result status="valid" time="0.346732" steps="16120"/></proof>
  </goal>
  <goal name="add&#39;vc" expl="VC for add" proved="true">
- <proof prover="4" timelimit="1"><result status="valid" time="0.080483" steps="278"/></proof>
+ <proof prover="4"><result status="valid" time="0.243846" steps="658"/></proof>
+ </goal>
+ <goal name="remove&#39;vc" expl="VC for remove" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="remove&#39;vc.0" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.009989" steps="7734"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.1" expl="loop invariant init" proved="true">
+  <proof prover="0"><result status="valid" time="0.016251" steps="30022"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.2" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.028581" steps="87779"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.3" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.036935" steps="99229"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.4" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.028538" steps="87684"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.5" expl="loop invariant preservation" proved="true">
+  <proof prover="0"><result status="valid" time="0.033084" steps="99589"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.6" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.036095" steps="88209"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.026082" steps="87233"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.8" expl="type invariant" proved="true">
+  <proof prover="4"><result status="valid" time="0.879422" steps="3425"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.9" expl="type invariant" proved="true">
+  <transf name="split_vc" proved="true" >
+   <goal name="remove&#39;vc.9.0" expl="type invariant" proved="true">
+   <proof prover="1"><result status="valid" time="0.589196" steps="65688"/></proof>
+   </goal>
+   <goal name="remove&#39;vc.9.1" expl="type invariant" proved="true">
+   <proof prover="3"><result status="valid" time="0.343382" steps="21633"/></proof>
+   </goal>
+   <goal name="remove&#39;vc.9.2" expl="type invariant" proved="true">
+   <transf name="assert" proved="true" arg1="(mem e p1.t_contents)">
+    <goal name="remove&#39;vc.9.2.0" expl="asserted formula" proved="true">
+    <proof prover="0" timelimit="5"><result status="valid" time="0.054151" steps="107010"/></proof>
+    </goal>
+    <goal name="remove&#39;vc.9.2.1" expl="type invariant" proved="true">
+    <proof prover="4"><result status="valid" time="0.376981" steps="1509"/></proof>
+    </goal>
+   </transf>
+   </goal>
+  </transf>
+  </goal>
+  <goal name="remove&#39;vc.10" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.060101" steps="117243"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.11" expl="postcondition" proved="true">
+  <proof prover="0"><result status="valid" time="0.055522" steps="111436"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.12" expl=" is minimum" proved="true">
+  <proof prover="0"><result status="valid" time="0.328827" steps="345476"/></proof>
+  </goal>
+  <goal name="remove&#39;vc.13" expl="out of loop bounds" proved="true">
+  <proof prover="0"><result status="valid" time="0.055238" steps="108783"/></proof>
+  </goal>
+ </transf>
  </goal>
  <goal name="PrioQ.create&#39;refn&#39;vc" expl="VC for create&#39;refn" proved="true">
- <proof prover="0"><result status="valid" time="0.019758" steps="49011"/></proof>
+ <proof prover="0"><result status="valid" time="0.019758" steps="64889"/></proof>
  </goal>
  <goal name="PrioQ.is_empty&#39;refn&#39;vc" expl="VC for is_empty&#39;refn" proved="true">
- <proof prover="0"><result status="valid" time="0.010915" steps="4583"/></proof>
+ <proof prover="0"><result status="valid" time="0.010915" steps="5865"/></proof>
  </goal>
  <goal name="PrioQ.add&#39;refn&#39;vc" expl="VC for add&#39;refn" proved="true">
- <proof prover="0"><result status="valid" time="0.008929" steps="5808"/></proof>
+ <proof prover="0"><result status="valid" time="0.008929" steps="7243"/></proof>
  </goal>
  <goal name="PrioQ.remove&#39;refn&#39;vc" expl="VC for remove&#39;refn" proved="true">
- <proof prover="0"><result status="valid" time="0.008187" steps="4857"/></proof>
+ <proof prover="0"><result status="valid" time="0.008187" steps="6308"/></proof>
  </goal>
 </theory>
 <theory name="UnionFindImpl" proved="true">

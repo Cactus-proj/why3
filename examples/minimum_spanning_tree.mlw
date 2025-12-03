@@ -160,9 +160,9 @@ module PrioQ
   use set.Fset
 
   type t = abstract {
-    mutable contents: fset edge;
+    mutable t_contents: fset edge;
   }
-  meta coercion function contents
+  meta coercion function t_contents
 
   val create () : (r: t)
     ensures { is_empty r }
@@ -462,22 +462,23 @@ module PrioQImpl
 
   use EWG
   use seq.Seq
+  use seq.FreeMonoid
   use set.Fset as S
 
   type t = {
     mutable data: seq edge;
-    ghost mutable contents: S.fset edge;
+    ghost mutable index: edge -> int;
+    ghost mutable t_contents: S.fset edge;
   }
-  invariant { forall i. 0 <= i < length data -> S.mem data[i] contents }
-  invariant { forall i j. 0 <= i < length data -> 0 <= j < length data ->
-              i <> j -> data[i] <> data[j] }
-  invariant { forall e. S.mem e contents ->
-              exists i. 0 <= i < length data && data[i] = e }
-  by { data = empty; contents = S.empty }
-  meta coercion function contents
+  invariant { forall i. 0 <= i < length data ->
+              S.mem data[i] t_contents && index data[i] = i }
+  invariant { forall e. S.mem e t_contents ->
+              0 <= index e < length data && data[index e] = e }
+  by { data = empty; index = (fun _ -> 0); t_contents = S.empty }
+  meta coercion function t_contents
 
   let create () : (r: t)
-  = { data = empty; contents = S.empty }
+  = { data = empty; index = (fun _ -> 0); t_contents = S.empty }
 
   let is_empty (p: t) : bool
     ensures  { result <-> S.is_empty p }
@@ -488,15 +489,15 @@ module PrioQImpl
     writes   { p }
     ensures  { p = S.add e (old p) }
   = p.data <- cons e p.data;
-    p.contents <- S.add e p.contents
+    p.t_contents <- S.add e p.t_contents;
+    p.index <- pure{fun e' -> if e' = e then 0 else 1 + p.index e'}
 
-  val remove (p: t) : (e: edge)
+  let remove (p: t) : (e: edge)
     requires { not (S.is_empty p) }
     writes   { p }
     ensures  { S.mem e (old p) }
     ensures  { p = S.remove e (old p) }
     ensures  { [@expl: is minimum] forall e'. S.mem e' (old p) -> wgt e <= wgt e' }
-(* (* FIXME *)
   = let ref m = 0 in
     for i = 1 to length p.data - 1 do
       invariant { 0 <= m < i }
@@ -505,9 +506,10 @@ module PrioQImpl
     done;
     let e = p.data[m] in
     p.data <- p.data[..m] ++ p.data[m+1..];
-    p.contents <- S.remove e p.contents;
+    p.t_contents <- S.remove e p.t_contents;
+    p.index <- pure{fun e -> let i = p.index e in
+                             if i < m then i else i - 1 };
     e
-*)
 
   clone PrioQ with type t = t, val create = create, val is_empty = is_empty,
     val add = add, val remove = remove
