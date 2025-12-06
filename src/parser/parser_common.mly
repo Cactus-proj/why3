@@ -1568,6 +1568,7 @@ lident_op_str:
 | op_symbol UNDERSCORE              { Ident.op_prefix $1 }
 | MINUS     UNDERSCORE              { Ident.op_prefix "-" }
 | EQUAL                             { Ident.op_infix "=" }
+| LTGT                              { Ident.op_infix "<>" }
 | MINUS                             { Ident.op_infix "-" }
 | OPPREF UNDERSCORE?                { Ident.op_prefix $1 }
 | LEFTSQ rightsq                    { Ident.op_get $2 }

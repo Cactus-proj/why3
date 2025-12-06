@@ -378,7 +378,12 @@ let rec dterm ns km crcmap gvars at denv {term_desc = desc; term_loc = loc} =
         let e12 = dterm ns km crcmap gvars at denv e12 in
         unfold_app e11 e12 ((e1.term_loc, e2)::el)
     | Ptree.Tident q ->
-        qualid_app q ((e1.term_loc, e2)::el)
+        if (qualid_last q).id_str = Ident.op_neq then
+          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = loc } in
+          let app = qualid_app (Qident equ_id) ((e1.term_loc, e2)::el) in
+          DTnot (Dterm.dterm crcmap ~loc app)
+        else
+          qualid_app q ((e1.term_loc, e2)::el)
     | _ ->
         func_app (DTfapp (dterm ns km crcmap gvars at denv e1, e2)) el
   in
@@ -990,6 +995,21 @@ let rec dexpr muc denv {expr_desc = desc; expr_loc = loc} =
     in
     List.iter add_alias alias
   in
+
+  let rec unfold_app e1 e2 el = match e1.expr_desc with
+    | Ptree.Eapply (e11,e12) ->
+        let e12 = dexpr muc denv e12 in
+        unfold_app e11 e12 (e2::el)
+    | Ptree.Eident q ->
+        if (qualid_last q).id_str = Ident.op_neq then
+          let equ_id = { id_str = Ident.op_equ; id_ats = []; id_loc = loc } in
+          let app = qualid_app loc (Qident equ_id) ( e2::el) in
+          DEnot (Dexpr.dexpr ~loc app)
+        else
+          qualid_app loc q ( e2::el)
+    | _ ->
+        expr_app loc (dexpr muc denv e1).de_node (e2 :: el)
+  in
   Dexpr.dexpr ~loc begin match desc with
   | Ptree.Eident q ->
       qualid_app loc q []
@@ -998,7 +1018,7 @@ let rec dexpr muc denv {expr_desc = desc; expr_loc = loc} =
   | Ptree.Eidapp (q, el) ->
       qualid_app loc q (List.map (dexpr muc denv) el)
   | Ptree.Eapply (e1, e2) ->
-      DEapp (dexpr muc denv e1, dexpr muc denv e2)
+    unfold_app e1 (dexpr muc denv e2) []
   | Ptree.Etuple el ->
       let e = DEsym (RS (rs_tuple (List.length el))) in
       expr_app loc e (List.map (dexpr muc denv) el)
