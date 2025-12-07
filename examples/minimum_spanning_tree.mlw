@@ -88,9 +88,19 @@ end
 module Spec
 
   use export EWG
+  use map.Map as M
+
+  type vertices = vertex -> bool
+  type edges = edge -> bool
+
+  function add_vertex (v: vertex) (vs: vertices) : vertices =
+    M.set vs v true
+
+  function add_edge (e: edge) (es: edges) : edges =
+    M.set (M.set es e true) (other e) true
 
   (** [st] is a sequence of edges corresponding to the set [es] *)
-  predicate good_edges (g: graph) (st: seq edge) (es: edge -> bool) =
+  predicate good_edges (g: graph) (st: seq edge) (es: edges) =
     (forall i. 0 <= i < length st -> is_edge g st[i]) &&
     (forall i. 0 <= i < length st -> es st[i]) &&
     (forall e. es e <-> es (other e)) &&
@@ -101,8 +111,7 @@ module Spec
   (** the set of egdes [es] is a spanning tree for the set of vertices [vs]
       (beside, the set [vs] contains the vertex [root], to accomodate the
       case of an empty set of edges) *)
-  predicate spanning_tree (g: graph)
-            (root: vertex) (vs: vertex -> bool) (es: edge -> bool) =
+  predicate spanning_tree (g: graph) (root: vertex) (vs: vertices) (es: edges) =
     vs root &&
     (forall v. vs v -> is_vertex g v) &&
     (forall e. es e -> vs (src e) && vs (dst e)) &&
@@ -114,10 +123,25 @@ module Spec
     (forall v. vs v ->
      forall p1 p2. is_path es root p1 v -> is_path es root p2 v -> p1 = p2)
 
-  (* use seq.Sum *)
+  use seq.Sum
 
-  (* function cost (st: seq edge) : int = *)
-  (*   sum wgt *)
+  function cost (es: edges) : int
+
+  axiom cost_empty:
+    forall g es. (forall e. es e -> is_edge g e) ->
+                 (forall e. not es e) -> cost es = 0
+
+  axiom cost_add:
+    forall g e es. (forall e. es e -> is_edge g e) -> is_edge g e ->
+                   (not es e) -> cost (add_edge e es) = wgt e + cost es
+
+  predicate is_mst (g: graph) (root: vertex) (es: edges) =
+    spanning_tree g root (is_vertex g) es &&
+    forall es'. spanning_tree g root (is_vertex g) es' -> cost es' >= cost es
+
+  val lemma exists_mst0 (g: graph) : (es: edges)
+    requires { connected g }
+    ensures  { is_mst g 0 es }
 
   (* predicate is_minimum_for (g: graph) (root: vertex) (vs: vertex -> bool) *)
   (*                          (c: weight) = *)
@@ -186,16 +210,14 @@ module Prim
 
   (** extend a spanning tree by adding an edge [e] from the tree to the outside *)
   let lemma spanning_tree_extend (g: graph) (st: seq edge)
-    (root: vertex) (vs: vertex -> bool) (es: edge -> bool) (e: edge)
+    (root: vertex) (vs: vertices) (es: edges) (e: edge)
     requires { good_edges g st es }
     requires { spanning_tree g root vs es }
     requires { is_edge g e } requires { vs (src e) } requires { not vs (dst e) }
-    ensures  { good_edges g (cons e st) (M.set (M.set es e true) (other e) true) }
-    ensures  { spanning_tree g root
-                 (M.set vs (dst e) true)
-                 (M.set (M.set es e true) (other e) true) }
-  = let vs' = M.set vs (dst e) true in
-    let es' = M.set (M.set es e true) (other e) true in
+    ensures  { good_edges g (cons e st) (add_edge e es) }
+    ensures  { spanning_tree g root (add_vertex (dst e) vs) (add_edge e es) }
+  = let vs' = add_vertex (dst e) vs in
+    let es' = add_edge e es in
     let st' = cons e st in
     assert { good_edges g st' es' };
     (* assert { good_cover g st' root vs'}; *)
@@ -237,6 +259,21 @@ module Prim
     assert { is_path es' root (snoc p_vin e) vout };
     ()
 
+  let lemma mst_extend (g: graph) (root: vertex) (vs: vertices)
+                       (es: edges) (e: edge) (mst: edges) : (mst': edges)
+    requires { spanning_tree g root vs es }
+    requires { is_edge g e } requires { vs (src e) } requires { not vs (dst e) }
+    requires { forall e'. is_edge g e' -> vs (src e') -> not vs (dst e') ->
+                          wgt e <= wgt e' }
+    requires { is_mst g 0 mst }
+    requires { forall e'. es e' -> mst e' }
+    ensures  { is_mst g 0 mst' }
+    ensures  { forall e'. (add_edge e es) e' -> mst' e' }
+  = let vs' = M.set vs (dst e) true in
+    let es' = M.set (M.set es e true) (other e) true in
+    if mst e then return mst;
+    absurd (* TODO *)
+
 (*
   let lemma spanning_tree_minimum (g: graph) (st: seq edge)
     (root: vertex) (vs: vertex -> bool) (es: edge -> bool) (e: edge)
@@ -272,7 +309,7 @@ module Prim
   (** if a spanning tree over a connected graph is closed by adjacency,
       then it covers the whole graph *)
   let lemma all_vertices_reachable (g: graph) (st: seq edge)
-    (root: vertex) (vs: vertex -> bool) (es: edge -> bool)
+    (root: vertex) (vs: vertices) (es: edges)
     requires { connected g } requires { is_vertex g root }
     requires { spanning_tree g root vs es }
     requires { forall e. is_edge g e -> vs (src e) -> vs (dst e) }
@@ -295,7 +332,7 @@ module Prim
     requires { connected g }
     ensures  { good_edges g st es }
     ensures  { spanning_tree g 0 (is_vertex g) es }
-    (* ensures  { mst g 0 (is_vertex g ) es } *)
+    ensures  { is_mst g 0 es }
   = let ref st = empty in (* the spanning tree under construction *)
     let ref marked = create g.nbv (fun _ -> false) in
     let pq = PQ.create () in
@@ -309,6 +346,7 @@ module Prim
     let ghost ref es = (fun _ -> false) in (* set of edges in the spanning tree *)
     let ghost ref vs = (fun v -> v = 0) in (* set of vertices that are covered  *)
     let ghost ref paths = (fun v -> empty) in
+    let ghost ref mst = exists_mst0 g in
     while not (PQ.is_empty pq) do
       invariant { length marked = g.nbv }
       invariant { forall e. mem e pq -> is_edge g e }
@@ -320,6 +358,8 @@ module Prim
                             marked[dst e] || mem e pq }
       invariant { good_edges g st es }
       invariant { spanning_tree g 0 vs es }
+      invariant { is_mst g 0 mst }
+      invariant { [@expl: in mst] forall e. es e -> mst e }
       (* invariant { is_minimum_for g 0 vs (cost st) } *)
       variant   { cardinal not_marked, cardinal pq }
       let e = PQ.remove pq in
@@ -327,7 +367,7 @@ module Prim
       if marked[v] then continue;
       assert { not (vs v) && not (es e) && not (es (other e)) };
       spanning_tree_extend g st 0 vs es e;
-      (* spanning_tree_minimum g st 0 vs es e; *)
+      mst <- mst_extend g 0 vs es e mst;
       st <- cons e st;
       es <- M.set es e true; es <- M.set es (other e) true;
       marked <- marked[v <- true];
