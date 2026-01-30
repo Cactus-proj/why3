@@ -19,9 +19,11 @@ open Term
 let case_split = create_attribute "case_split"
 let coma_solid = create_attribute "coma:solid"
 let coma_weird = create_attribute "coma:weird"
+let no_stop_split = create_attribute "no_stop_split"
 
 let add_case_split t = t_attr_add case_split t
-let add_stop_split t = t_attr_add stop_split t
+let add_stop_split t =
+  if Sattr.mem no_stop_split t.t_attrs then t else t_attr_add stop_split t
 
 let debug_slow = Debug.register_info_flag "coma_no_merge"
   ~desc:"Disable@ subgoal@ factorization."
