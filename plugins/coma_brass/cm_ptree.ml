@@ -11,6 +11,7 @@
 
 open Why3
 
+type loc    = Loc.position
 type attr   = Ptree.attr
 type ident  = Ptree.ident
 type qualid = Ptree.qualid
@@ -20,15 +21,53 @@ type qualid = Ptree.qualid
 type pty =
   | PTvar of ident              (** type variable *)
   | PTapp of qualid * pty list  (** type constuctor *)
-  | PTtup of root_pty list      (** n-tuple *)
+  | PTtup of pty list           (** n-tuple *)
   | PTmap of pty * pty          (** mappping (arrow) *)
   | PTscp of qualid * pty       (** local scope *)
   | PTpar of pty                (** parentheses *)
 
-and root_pty = {
-  rty_pty: pty;                 (** value type *)
-  rty_ghs: bool;                (** ghost status *)
-  rty_ref: bool;                (** mutability *)
+(** patterns *)
+
+(** expressions *)
+
+type pexpr = {
+  pexpr_desc: pexpr_desc;
+  pexpr_loc : loc;
 }
 
-(** patterns *)
+and pexpr_desc =
+  | PEconst of Constant.constant
+  | PEident of qualid
+  | PEif    of pcond * pexpr * pexpr
+  | PEapp   of pexpr * pexpr
+
+and pcond =
+  | PCexpr  of pexpr
+
+and pfun = {
+  pf_ident : ident;
+  pf_params: pparam list;
+  pf_cast  : pfcast;
+  pf_spec  : pspec list;
+  pf_body  : pexpr;
+}
+
+and pparam = pbinder
+
+and pbinder = ident * pty
+
+and pfcast =
+  | PFCnone
+  | PFCtype of pty
+  | PFCbind of pbinder list
+
+and pspec =
+  | PSrequires of pcond
+  | PSensures  of pcond
+  | PSvariant  of pexpr list
+
+type pdecl =
+  | PDfun of pfun
+
+type pfile =
+  pdecl list
