@@ -3,6 +3,8 @@
    Counterexamples" https://inria.hal.science/hal-03213438
 *)
 
+module Test
+
 use int.Int
 
 (*==========*)
@@ -32,9 +34,8 @@ let set_x (&x : int) (n:int) {} (return { x > n}) =
   `why3 prove ce.coma --debug=coma`
 
 let set_x [] &x {n: int} (return []) =
-  return1
-  [ &x <- {n + 1}]
-  [ return1 [] → Ecut({x > n}, true, (↑ return))]
+         Edef(Ebox(Eset(Esym(return1,_),  &x <- {n + 1})),true, return1 [] →
+           Ecut({x > n}, true, Ebox(Esym(return,_))))
 
 *)
 
@@ -58,3 +59,6 @@ fun main_loop () : unit =
   TODO: code that in Coma, both with syntactic sugar and without.
 
 *)
+
+
+end

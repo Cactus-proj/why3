@@ -144,20 +144,20 @@ module PP = struct
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
   and pp_expr fmt = function
-    | Eany           -> fprintf fmt "any"
-    | Esym (i, _)    -> fprintf fmt "%a"             pp_hs i
-    | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
-    | Ewox e         -> fprintf fmt "(↓@ @[%a@])"    pp_expr e
-    | Eset (e, l)    -> fprintf fmt "@[(Eset(%a,%a)@]"      pp_expr e pp_set l
-    | Elet (e, l)    -> fprintf fmt "@[(Elet %a@\n[%a])@]"      pp_expr e pp_let l
-    | Eapp (e, arg)  -> fprintf fmt "@[(Eapp %a%a@[%a@])@]" pp_expr e pp_sp_nl2 () pp_arg arg
-    | Ecut (t, b, e) -> fprintf fmt "Ecut(%a,@ %b,@ %a)"  pp_term t b pp_expr e
-    | Edef (e, b, l) -> fprintf fmt "Edef %a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
+    | Eany           -> fprintf fmt "Eany"
+    | Esym (i, _)    -> fprintf fmt "@[Esym(%a,_)@]"  pp_hs i
+    | Ebox e         -> fprintf fmt "@[Ebox(%a)@]"    pp_expr e
+    | Ewox e         -> fprintf fmt "@[Ewox(%a)@]"    pp_expr e
+    | Eset (e, l)    -> fprintf fmt "@[Eset(%a,@ %a)@]"      pp_expr e pp_set l
+    | Elet (e, l)    -> fprintf fmt "@[Elet(%a,@ %a)@]"      pp_expr e pp_let l
+    | Eapp (e, arg)  -> fprintf fmt "@[Eapp(%a,@ %a)@]" pp_expr e pp_arg arg
+    | Ecut (t, b, e) -> fprintf fmt "@[Ecut(%a,@ %b,@ %a)@]"  pp_term t b pp_expr e
+    | Edef (e, b, l) -> fprintf fmt "@[Edef(%a,%b,%a)@]"     pp_expr e b (pp_local_defs_block b)  l
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
   and pp_arg fmt = function
     | At t        -> fprintf fmt "%a"   pp_ty  t
-    | Av v        -> fprintf fmt "%a"   pp_term v
+    | Av v        -> fprintf fmt "Av(%a)"   Pretty.print_term v
     | Ar r        -> fprintf fmt "%a"   (pp_var true) r
     | Ac (Esym (i, _)) -> fprintf fmt "%a" pp_hs i
     | Ac e        -> fprintf fmt "(%a)" pp_expr e

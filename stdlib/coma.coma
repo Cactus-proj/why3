@@ -7,6 +7,14 @@ module Std
 
   let if (b: bool) (then {b}) (else {not b}) = any
 
+  let exit (n:int) = any
+
+  let print_int (n:int) (cont {}) = any
+
+  let print_bool (b:bool) (cont {}) = any
+
+  let print_newline (cont {}) = any
+
 end
 
 module List
