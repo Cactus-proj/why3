@@ -98,16 +98,8 @@ let find_module env file q =
      (try Wstdlib.Mstr.find nm file with Not_found -> read_module env [] nm)
   | nm :: p -> read_module env (List.rev p) nm
 
-let do_input f =
-  let format = !opt_parser in
-  let mm = match f with
-    | "-" ->
-        Env.read_channel mlw_language ?format env "stdin" stdin
-    | file ->
-        let (mlw_files, _) =
-          Env.read_file mlw_language ?format env file in
-        mlw_files
-  in
+
+let execute_mlw mm =
   let muc = create_module env (Ident.id_fresh "") in
 
   (* add modules passed in the --use argument to the muc *)
@@ -176,6 +168,29 @@ let do_input f =
   | Pinterp_core.Cannot_decide (_,_,reason) ->
       eprintf "Execution terminated because %s@." reason;
       exit 2
+
+let do_input f =
+  let format = !opt_parser in
+  let format = Env.get_format ?format f in
+  match format with
+  | "whyml" ->
+      let x =
+        if f = "-" then
+          Env.read_channel ~format mlw_language env "stdin" stdin
+        else
+          fst (Env.read_file ~format mlw_language env f)
+      in
+      execute_mlw x
+  | "coma" ->
+      begin
+        try
+          let interp = Whyconf.get_coma_interpreter () in interp env [] f !opt_exec
+        with Not_found ->
+          eprintf "No info registered for executing coma files@."
+      end
+  | _ ->
+      eprintf "Unsupported format `%s`@." format
+
 
 let () =
   try

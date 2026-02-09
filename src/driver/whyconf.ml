@@ -1209,3 +1209,13 @@ let unknown_to_known_provers provers pu =
         | _, false, _ -> others, pk::name, version
         | _           -> others, name, pk::version
   ) provers ([],[],[])
+
+
+let coma_info = ref None
+
+let register_coma_interpreter f = coma_info := Some f
+
+let get_coma_interpreter () =
+  match !coma_info with
+  | None -> raise Not_found
+  | Some f -> f

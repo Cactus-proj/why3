@@ -377,3 +377,9 @@ val unknown_to_known_provers  :
 val provers_from_detected_provers: (config -> Rc.t -> config) ref
 
 (**/**)
+
+(** allowing to access coma interpreter *)
+
+val register_coma_interpreter : (Env.env -> Env.pathname -> Env.filename -> string -> unit) -> unit
+
+val get_coma_interpreter : unit -> (Env.env -> Env.pathname -> Env.filename -> string -> unit)

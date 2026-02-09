@@ -23,7 +23,7 @@ let debug = Debug.register_flag "coma" ~desc:"Coma@ plugin@ debug@ flag."
 let debug_no_eval = Debug.register_flag "coma_no_eval"
   ~desc:"Do@ not@ simplify@ pattern@ matching@ in@ Coma@ proof@ obligations."
 
-let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map snd)
+let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map (function (_,_,x) -> x))
 
 let read_module env path s =
   let path = if path = [] then ["why3"; s] else path in
@@ -31,7 +31,7 @@ let read_module env path s =
       Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
   with Env.InvalidFormat _ ->
       let mm = Env.read_library Pmodule.mlw_language env path in
-      c_empty, Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
+      c_empty, [], Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
 
 let find_module env cenv q = match q with
   | Qident {id_str = nm} ->
@@ -65,19 +65,20 @@ let add_def (c,muc) (flat,dfl) =
   let add muc (h,_,_,_) = List.fold_left add muc (vc_spec c h) in
   c, List.fold_left add muc dfl
 
-let add_def c muc flat bl =
+let add_def c defs muc flat bl =
   let muc, dfl = type_defn_list muc flat bl in
-  List.fold_left add_def (c, muc) dfl
+  let (c,muc) = List.fold_left add_def (c, muc) dfl in
+  (c,List.append defs dfl,muc)
 
-let add_top env cenv menv (c, muc) = function
-  | Blo b -> add_def c muc false b
+let add_top env cenv menv (c, defs, muc) = function
+  | Blo b -> add_def c defs muc false b
   | Mlw d ->
-      c, Typing.Unsafe.add_decl muc env menv d
+      c, defs, Typing.Unsafe.add_decl muc env menv d
   | Use (Puseexport q) ->
-      let n,m = find_module env cenv q in
-      c_merge c n, Pmodule.use_export muc m
+      let n,d,m = find_module env cenv q in
+      c_merge c n, List.append defs d, Pmodule.use_export muc m
   | Use (Puseimport (import, q, a)) ->
-      let n,m = find_module env cenv q in
+      let n,d,m = find_module env cenv q in
       let import = import || a = None in
       let id = match a,q with
         | Some id, _
@@ -85,15 +86,15 @@ let add_top env cenv menv (c, muc) = function
         | None, Qdot (_, id) -> id in
       let muc = Pmodule.open_scope muc id.id_str in
       let muc = Pmodule.use_export muc m in
-      c_merge c n, Pmodule.close_scope ~import muc
+      c_merge c n, List.append d defs, Pmodule.close_scope ~import muc
 
 let read_module env path (cenv, menv) (nm, dl) =
   let id = Typing.Unsafe.create_user_id nm in
   let muc = Pmodule.create_module env ~path id in
   let add_top = add_top env cenv menv in
-  let c,muc = List.fold_left add_top (c_empty, muc) dl in
+  let c,defs,muc = List.fold_left add_top (c_empty, [], muc) dl in
   let m = Pmodule.close_module muc and nm = nm.id_str in
-  Mstr.add nm (c,m) cenv, Mstr.add nm m menv
+  Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
 
 let read_channel_coma env path file c =
   let ast = Coma_lexer.parse_channel file c in
@@ -102,3 +103,44 @@ let read_channel_coma env path file c =
 
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
+
+let pp_context fmt _c =
+  Format.fprintf fmt "@[ <context?> @]"
+
+let pp_hsymbol fmt hs =
+  Format.fprintf fmt "%s" hs.hs_name.Ident.id_string
+
+let pp_vsymbol fmt vs =
+  Format.fprintf fmt "%s" vs.vs_name.Ident.id_string
+
+let pp_def fmt (hs,vsl,pl,e) =
+  Format.fprintf fmt "@[<hv 2>{ hsymbol = %a;@ @[<hov 2>vsymb list =@ [%a]@];@ @[<hov 2>param list =@ [%a]@];@ @[<hov 2>body =@ %a@] }@]"
+    pp_hsymbol hs
+    (Pp.print_list Pp.comma pp_vsymbol) vsl
+    (Pp.print_list Pp.comma Coma_syntax.PP.pp_param) pl
+    Coma_syntax.PP.pp_expr e
+
+let pp_defs fmt (b,dl) =
+  Format.fprintf fmt "@[<hv 2>{ b = %b;@ @[defs =@ %a@] }@]"
+    b (Pp.print_list Pp.newline pp_def) dl
+
+let coma_run env path f main_entry =
+  let c = open_in f in
+  let mm = read_channel_coma env path f c in
+  match Strings.split '.' main_entry with
+  | [modu;handler] ->
+      begin try
+          let c,defs,_ = Mstr.find modu mm in
+          Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+            handler modu
+            pp_context c
+            (Pp.print_list Pp.newline pp_defs) defs
+        with Not_found ->
+          Format.eprintf "@[could not find module `%s`@." modu
+      end
+  | _ ->
+      Format.eprintf "@[expected Module.handler_name as argument, got `%s`@." main_entry
+
+
+
+let () = Whyconf.register_coma_interpreter coma_run
