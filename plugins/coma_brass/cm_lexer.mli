@@ -9,4 +9,4 @@
 (*                                                                  *)
 (********************************************************************)
 
-val parse_channel : string -> in_channel -> unit
+val parse_channel : string -> in_channel -> Cm_ptree.pfile
