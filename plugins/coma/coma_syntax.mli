@@ -119,6 +119,11 @@ module PP : sig
   val pp_local_defs_block : bool -> formatter -> Coma_logic.defn list -> unit
 
   val pp_def_block : formatter -> Coma_logic.defn list -> unit
+
+end
+
+module PPraw : sig
+  val pp_def : Format.formatter -> Coma_logic.defn -> unit
 end
 
 module PPp : sig
@@ -145,4 +150,3 @@ module PPp : sig
 
   val pp_def_block : formatter -> pdefn list -> unit
 end
-

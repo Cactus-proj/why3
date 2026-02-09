@@ -131,7 +131,7 @@ module PP = struct
     | Fall (p, e)    -> fprintf fmt "(al@[l %a%a→@ @[%a@]@])" pp_prms p pp_osp (p <> []) pp_fmla e
 *)
 
-  let rec pp_expr_old fmt = function
+  let rec pp_expr fmt = function
     | Eany           -> fprintf fmt "any"
     | Esym (i, _)    -> fprintf fmt "%a"             pp_hs i
     | Ebox e         -> fprintf fmt "(↑@ @[%a@])"    pp_expr e
@@ -143,21 +143,9 @@ module PP = struct
     | Edef (e, b, l) -> fprintf fmt "%a@\n[%a]"      pp_expr e (pp_local_defs_block b)  l
     | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
 
-  and pp_expr fmt = function
-    | Eany           -> fprintf fmt "Eany"
-    | Esym (i, _)    -> fprintf fmt "@[Esym(%a,_)@]"  pp_hs i
-    | Ebox e         -> fprintf fmt "@[Ebox(%a)@]"    pp_expr e
-    | Ewox e         -> fprintf fmt "@[Ewox(%a)@]"    pp_expr e
-    | Eset (e, l)    -> fprintf fmt "@[Eset(%a,@ %a)@]"      pp_expr e pp_set l
-    | Elet (e, l)    -> fprintf fmt "@[Elet(%a,@ %a)@]"      pp_expr e pp_let l
-    | Eapp (e, arg)  -> fprintf fmt "@[Eapp(%a,@ %a)@]" pp_expr e pp_arg arg
-    | Ecut (t, b, e) -> fprintf fmt "@[Ecut(%a,@ %b,@ %a)@]"  pp_term t b pp_expr e
-    | Edef (e, b, l) -> fprintf fmt "@[Edef(%a,%b,%a)@]"     pp_expr e b (pp_local_defs_block b)  l
-    | Elam (p, e)    -> fprintf fmt "(fu@[n %a%a→@ @[%a@]@])"  pp_prms p pp_osp (p <> []) pp_expr e
-
   and pp_arg fmt = function
     | At t        -> fprintf fmt "%a"   pp_ty  t
-    | Av v        -> fprintf fmt "Av(%a)"   Pretty.print_term v
+    | Av v        -> fprintf fmt "%a"   pp_term v
     | Ar r        -> fprintf fmt "%a"   (pp_var true) r
     | Ac (Esym (i, _)) -> fprintf fmt "%a" pp_hs i
     | Ac e        -> fprintf fmt "(%a)" pp_expr e
@@ -184,6 +172,78 @@ module PP = struct
         let pp_v fmt d = fprintf fmt "%a" (pp_def false) d in
         pp_print_string fmt "let rec ";
         pp_print_list ~pp_sep pp_v fmt l
+
+end
+
+module PPraw = struct
+
+  open Format
+  open Coma_logic
+
+  let pp_term fmt t =
+    fprintf fmt "@[{%a}@]" Pretty.print_term t
+
+  let pp_hs fmt hs =
+    fprintf fmt "%s" hs.hs_name.Ident.id_string
+
+  let pp_tvs = Pretty.print_tv
+
+  let pp_ty = Pretty.print_ty
+
+  let pp_vs = Pretty.print_vs
+
+  let pp_set fmt (vs,t) =
+    fprintf fmt "@[(%a,@ %a)@]" pp_vs vs pp_term t
+
+  let pp_let fmt (vs,t,b) =
+    fprintf fmt "@[(%a,@ %a,@ %b)@]" pp_vs vs pp_term t b
+
+  let rec pp_expr fmt = function
+    | Eany           -> fprintf fmt "@[Eany@]"
+    | Esym (i, _l)   -> fprintf fmt "@[Esym(%a,_)@]"  pp_hs i
+    | Ebox e         -> fprintf fmt "@[Ebox(%a)@]"    pp_expr e
+    | Ewox e         -> fprintf fmt "@[Ewox(%a)@]"    pp_expr e
+    | Eset (e, l)    ->
+        fprintf fmt "@[Eset(%a,@ [%a])@]"
+          pp_expr e (Pp.print_list Pp.comma pp_set) l
+    | Elet (e, l)    ->
+        fprintf fmt "@[Elet(%a,@ %a)@]"
+          pp_expr e (Pp.print_list Pp.comma pp_let) l
+    | Eapp (e, arg)  ->
+        fprintf fmt "@[Eapp(%a,@ %a)@]"
+          pp_expr e pp_arg arg
+    | Ecut (t, b, e) ->
+        fprintf fmt "@[Ecut(%a,@ %b,@ %a)@]"  pp_term t b pp_expr e
+    | Edef (e, b, l) ->
+        fprintf fmt "@[Edef(%a,%b,%a)@]"
+          pp_expr e b (Pp.print_list Pp.comma pp_def) l
+    | Elam (p, e)    ->
+        fprintf fmt "@[Elam([%a],%a)@]"
+          (Pp.print_list Pp.comma pp_param) p pp_expr e
+
+  and pp_arg fmt = function
+    | At t -> fprintf fmt "At(%a)" pp_ty t
+    | Av v -> fprintf fmt "Av(%a)" pp_term v
+    | Ar r -> fprintf fmt "Ar(%a)" pp_vs r
+    | Ac e -> fprintf fmt "Ac(%a)" pp_expr e
+
+  and pp_param fmt = function
+    | Pt tvs -> fprintf fmt "Pt(%a)" pp_tvs tvs
+    | Pv vs -> fprintf fmt "Pv(%a)" pp_vs vs
+    | Pr vs -> fprintf fmt "Pr(%a)" pp_vs vs
+    | Pc (hs,vsl,pl) ->
+        fprintf fmt "@[Pc(%a,[%a],[%a])@]"
+          pp_hs hs
+          (Pp.print_list Pp.comma pp_vs) vsl
+          (Pp.print_list Pp.comma pp_param) pl
+
+  and pp_def fmt (hs,vsl,pl,e) =
+    fprintf fmt "@[<hv 2>{ hsymbol = %a;@ @[<hov 2>vsymb list =@ [%a]@];@ @[<hov 2>param list =@ [%a]@];@ @[<hov 2>body =@ %a@] }@]"
+      pp_hs hs
+      (Pp.print_list Pp.comma pp_vs) vsl
+      (Pp.print_list Pp.comma pp_param) pl
+      pp_expr e
+
 end
 
 (* parsed ast printer *)
@@ -265,4 +325,5 @@ module PPp = struct
         let pp_v fmt d = fprintf fmt "%a" (pp_def false) d in
         pp_print_string fmt "let rec ";
         pp_print_list ~pp_sep pp_v fmt l
+
 end

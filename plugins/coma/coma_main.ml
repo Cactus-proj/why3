@@ -107,22 +107,9 @@ let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
 let pp_context fmt _c =
   Format.fprintf fmt "@[ <context?> @]"
 
-let pp_hsymbol fmt hs =
-  Format.fprintf fmt "%s" hs.hs_name.Ident.id_string
-
-let pp_vsymbol fmt vs =
-  Format.fprintf fmt "%s" vs.vs_name.Ident.id_string
-
-let pp_def fmt (hs,vsl,pl,e) =
-  Format.fprintf fmt "@[<hv 2>{ hsymbol = %a;@ @[<hov 2>vsymb list =@ [%a]@];@ @[<hov 2>param list =@ [%a]@];@ @[<hov 2>body =@ %a@] }@]"
-    pp_hsymbol hs
-    (Pp.print_list Pp.comma pp_vsymbol) vsl
-    (Pp.print_list Pp.comma Coma_syntax.PP.pp_param) pl
-    Coma_syntax.PP.pp_expr e
-
 let pp_defs fmt (b,dl) =
   Format.fprintf fmt "@[<hv 2>{ is_not_recursive = %b;@ @[<hv 2>definitions =@ [%a]@] }@]"
-    b (Pp.print_list Pp.comma pp_def) dl
+    b (Pp.print_list Pp.comma Coma_syntax.PPraw.pp_def) dl
 
 let coma_run_handler mm modu handler =
   try
