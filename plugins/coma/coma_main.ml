@@ -121,25 +121,27 @@ let pp_def fmt (hs,vsl,pl,e) =
     Coma_syntax.PP.pp_expr e
 
 let pp_defs fmt (b,dl) =
-  Format.fprintf fmt "@[<hv 2>{ b = %b;@ @[defs =@ %a@] }@]"
-    b (Pp.print_list Pp.newline pp_def) dl
+  Format.fprintf fmt "@[<hv 2>{ is_not_recursive = %b;@ @[<hv 2>definitions =@ [%a]@] }@]"
+    b (Pp.print_list Pp.comma pp_def) dl
+
+let coma_run_handler mm modu handler =
+  try
+    let c,defs,_ = Mstr.find modu mm in
+    Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+      handler modu
+      pp_context c
+      (Pp.print_list Pp.newline pp_defs) defs
+  with Not_found ->
+    Format.eprintf "Could not find module `%s`@." modu
 
 let coma_run env path f main_entry =
   let c = open_in f in
   let mm = read_channel_coma env path f c in
   match Strings.split '.' main_entry with
-  | [modu;handler] ->
-      begin try
-          let c,defs,_ = Mstr.find modu mm in
-          Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
-            handler modu
-            pp_context c
-            (Pp.print_list Pp.newline pp_defs) defs
-        with Not_found ->
-          Format.eprintf "@[could not find module `%s`@." modu
-      end
+  | [modu;handler] -> coma_run_handler mm modu handler
+  | [handler] -> coma_run_handler mm "Coma" handler
   | _ ->
-      Format.eprintf "@[expected Module.handler_name as argument, got `%s`@." main_entry
+      Format.eprintf "Expected <module name>.<handler name> as argument, got `%s`@." main_entry
 
 
 
