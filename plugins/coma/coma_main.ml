@@ -117,7 +117,20 @@ let coma_run_handler mm modu handler =
     Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context c
-      (Pp.print_list Pp.newline pp_defs) defs
+      (Pp.print_list Pp.newline pp_defs) defs;
+      try
+      let r = List.find (fun (_,dl) -> match dl with (h, _ ,_,_) ::_ -> 
+        h.hs_name.Ident.id_string = handler | _ -> assert false) defs in
+      let body = match r with (_,(_,_,_,b) :: _) -> b | _ -> assert false in
+        try
+        let v = Coma_interp.eval_expr body Coma_interp.empty_env in 
+        ()
+        with Coma_interp.Eval_error s ->
+          Format.eprintf "Evaluation error : %s @." s
+      with Not_found ->
+        Format.eprintf "Could not find handler `%s`@." handler
+
+
   with Not_found ->
     Format.eprintf "Could not find module `%s`@." modu
 

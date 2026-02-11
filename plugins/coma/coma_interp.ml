@@ -19,6 +19,8 @@ open Why3
 open Term
 open Coma_logic
 
+exception Eval_error of string
+
 type value =
   | VRef of value ref
   | VTerm of term
@@ -27,6 +29,7 @@ type value =
 
 and env = (Ident.ident * value ref) list
 
+let empty_env = []
 
 let bind ident value env =
   (ident, ref value) :: env
@@ -35,7 +38,10 @@ let rec find ident env =
   !(find_ref ident env)
 
 and find_ref ident env =
-  List.find (fun (id, _) -> Ident.id_equal id ident) env |> snd
+  try
+    List.find (fun (id, _) -> Ident.id_equal id ident) env |> snd
+  with Not_found -> 
+    raise (Eval_error (Format.sprintf "Can't find identifier %s in environment" ident.Ident.id_string))
 
 (* TODO *)
 let update_closure_env ident new_env env =
