@@ -48,11 +48,10 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RSQB_QUOTE (* ]' *)
 
 %token  ABSTRACT AND ANY AS ASSERT ASSUME
-        DO ELSE END ENSURES EXISTS
+        DO ELSE END ENSURES EXISTS EXPECTS
         FALSE FUN FORALL IF IN INVARIANT
-        LET
-        MODULE NOT OUT
-        REPLIES REQUIRES RETURN RETURNS
+        LET MODULE NOT OUT
+        REPLIES RETURN RETURNS
         SUB THEN TRUE TRY VARIANT
         WHEN WHERE WHILE WITH
 
@@ -153,7 +152,7 @@ let_defn_single:
 
 expr_where:
 | e=expr_seq d=where_defn
-  { if List.is_empty d then e
+  { if d = [] then e
     else mk_expr (PEwhere (e, d)) $startpos $endpos }
 
 where_defn:
@@ -422,9 +421,9 @@ condition:
   { PCunsupported }
 | condition_single AND condition
   { PCunsupported }
-| c=condition_single d=where_defn
-  { PCwhere (c, d) }
-| DOTDOT where_defn
+| c=condition_single
+  { c }
+| DOTDOT
   { PCunsupported }
 
 condition_single:
@@ -446,8 +445,8 @@ loop_spec:
 variant:
 | l=comma_list(variant_single)
   { l }
-| LCBR comma_list(variant_single) RCBR
-  { [] }
+| LCBR l=comma_list(variant_single) RCBR
+  { l }
 
 variant_single:
 | e=expr_cast
@@ -498,7 +497,7 @@ proto_var:
     | Some i -> i            (* TODO: annotate with flags *) }
 
 proto_spec:
-| REQUIRES c=condition
+| EXPECTS c=condition
   { PSrequires c }
 | ENSURES c=condition
   { PSensures c }

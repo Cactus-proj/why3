@@ -29,6 +29,7 @@
     "end", END;
     "ensures", ENSURES;
     "exists", EXISTS;
+    "expects", EXPECTS;
     "false", FALSE;
 (*     "for", FOR; *)
     "forall", FORALL;
@@ -41,7 +42,6 @@
     "not", NOT;
     "out", OUT;
     "replies", REPLIES;
-    "requires", REQUIRES;
     "return", RETURN;
     "returns", RETURNS;
     "sub", SUB;
@@ -103,6 +103,8 @@
     "writes", WRITES;
 *)
   ]
+
+  let warn_bad_keyword = Loc.register_warning "bad_keywords" "Warn about obsolete keywords"
 
   let span_alias = Hstr.create 16
 
@@ -185,6 +187,16 @@ rule token = parse
       { Lexing.new_line lexbuf; token lexbuf }
   | space+
       { token lexbuf }
+  | "requires"
+      { let loc = Loc.extract (lexbuf.lex_start_p, lexbuf.lex_curr_p) in
+        Loc.warning warn_bad_keyword ~loc
+          "The use of the `requires' keyword is discouraged, use `expects' instead.";
+        EXPECTS }
+  | "match"
+      { let loc = Loc.extract (lexbuf.lex_start_p, lexbuf.lex_curr_p) in
+        Loc.warning warn_bad_keyword ~loc
+          "The use of the `match' keyword is discouraged, use `try' instead.";
+        TRY }
   | lident as id
       { try Hstr.find keywords id with Not_found -> LIDENT id }
   | core_lident as id
@@ -306,6 +318,25 @@ rule token = parse
 (*
   | "[*"
       { comment_alt lexbuf; token lexbuf }
+*)
+(*
+  | '\xC2' '\xAC'         (* ¬ *) { Lexlib.adjust_pos lexbuf 1; NOT }
+  | '\xE2' '\x86' '\x90'  (* ← *) { Lexlib.adjust_pos lexbuf 2; LARROW }
+  | '\xE2' '\x86' '\x92'  (* → *) { Lexlib.adjust_pos lexbuf 2; RARROW }
+  | '\xE2' '\x86' '\x94'  (* ↔ *) { Lexlib.adjust_pos lexbuf 2; LRARROW }
+  | '\xE2' '\x87' '\x92'  (* ⇒ *) { Lexlib.adjust_pos lexbuf 2; RDARROW }
+  | '\xE2' '\x88' '\x80'  (* ∀ *) { Lexlib.adjust_pos lexbuf 2; FORALL }
+  | '\xE2' '\x88' '\x83'  (* ∃ *) { Lexlib.adjust_pos lexbuf 2; EXISTS }
+  | '\xE2' '\x88' '\x92'  (* − *) { Lexlib.adjust_pos lexbuf 2; MINUS }
+  | '\xE2' '\x88' '\xA7'  (* ∧ *) { Lexlib.adjust_pos lexbuf 2; AMPAMP }
+  | '\xE2' '\x88' '\xA8'  (* ∨ *) { Lexlib.adjust_pos lexbuf 2; BARBAR }
+  | '\xE2' '\x89' '\x94'  (* ≔ *) { Lexlib.adjust_pos lexbuf 2; EQDEF }
+  | '\xE2' '\x89' '\x9C'  (* ≜ *) { Lexlib.adjust_pos lexbuf 2; EQDEF }
+  | '\xE2' '\x89' '\x9D'  (* ≝ *) { Lexlib.adjust_pos lexbuf 2; EQDEF }
+  | '\xE2' '\x89' '\xA4'  (* ≤ *) { Lexlib.adjust_pos lexbuf 2; OP4 "<=" }
+  | '\xE2' '\x89' '\xA5'  (* ≥ *) { Lexlib.adjust_pos lexbuf 2; OP4 ">=" }
+  | '\xE2' '\x89' '\xAA'  (* ≪ *) { Lexlib.adjust_pos lexbuf 2; LTLT }
+  | '\xE2' '\x89' '\xAB'  (* ≫ *) { Lexlib.adjust_pos lexbuf 2; GTGT }
 *)
   | eof
       { EOF }
