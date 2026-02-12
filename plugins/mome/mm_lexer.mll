@@ -13,7 +13,7 @@
   open Lexing
   open Why3
   open Wstdlib
-  open Cm_parser
+  open Mm_parser
 
   let keywords = Hstr.create 97
 
@@ -403,12 +403,12 @@ and comment_alt = parse
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
 (*     let next_token = next_token (ref true) (ref (-1)) in *)
-    try Cm_parser.top_level token lb with
-    | ( Cm_parser.Error | Loc.Message _ ) as e ->
+    try Mm_parser.top_level token lb with
+    | ( Mm_parser.Error | Loc.Message _ ) as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))
 
   let () = Exn_printer.register (fun fmt exn -> match exn with
-    | Cm_parser.Error -> Format.pp_print_string fmt "syntax error"
+    | Mm_parser.Error -> Format.pp_print_string fmt "syntax error"
     | UnterminatedComment -> Format.pp_print_string fmt "unterminated comment"
     | _ -> raise exn)
 }

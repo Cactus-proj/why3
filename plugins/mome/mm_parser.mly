@@ -12,7 +12,7 @@
 %{
 open Why3
 open Ptree
-open Cm_ptree
+open Mm_ptree
 
 let floc s e = Loc.extract (s,e)
 
@@ -96,7 +96,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc LSQB
 %nonassoc OP0
 
-%start <Cm_ptree.pfile> top_level
+%start <Mm_ptree.pfile> top_level
 
 %%
 

@@ -221,11 +221,11 @@ pvsbin/
 /plugins/coma/coma_parser.mli
 /plugins/coma/coma_parser.conflicts
 
-# /plugins/coma_brass/
-/plugins/coma_brass/cm_lexer.ml
-/plugins/coma_brass/cm_parser.ml
-/plugins/coma_brass/cm_parser.mli
-/plugins/coma_brass/cm_parser.conflicts
+# /plugins/mome/
+/plugins/mome/mm_lexer.ml
+/plugins/mome/mm_parser.ml
+/plugins/mome/mm_parser.mli
+/plugins/mome/mm_parser.conflicts
 
 # /plugins/cfg/
 /plugins/cfg/cfg_lexer.ml
