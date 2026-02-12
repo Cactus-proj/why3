@@ -7,5 +7,5 @@
   - Abstract RAC: INCOMPLETE (terminated with uncaught exception `Cannot prove termination for to_map`)
 File "bench/check-ce/model_projection.mlw", line 23, characters 11-48:
 Sub-goal Assertion of goal g1'vc.
-Prover result is: Unknown (sat) (369 steps).
+Prover result is: Unknown (sat) (325 steps).
 

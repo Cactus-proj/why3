@@ -11,7 +11,7 @@ Prover result is: Valid (368 steps).
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/let_function_logic.mlw", line 12, characters 12-24)
 File "bench/check-ce/let_function_logic.mlw", line 12, characters 12-24:
 Sub-goal Postcondition of goal main'vc.
-Prover result is: Unknown (sat) (787 steps).
+Prover result is: Unknown (sat) (763 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File let_function_logic.mlw:

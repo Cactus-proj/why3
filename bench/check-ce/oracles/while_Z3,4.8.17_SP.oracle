@@ -4,7 +4,7 @@ Prover result is: Valid (50 steps).
 
 File "bench/check-ce/while.mlw", line 9, characters 14-19:
 Sub-goal Loop variant decrease of goal f'vc.
-Prover result is: Valid (1913 steps).
+Prover result is: Valid (1728 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: SW

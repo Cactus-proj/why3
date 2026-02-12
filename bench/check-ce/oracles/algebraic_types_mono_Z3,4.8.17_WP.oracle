@@ -77,17 +77,17 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File algebraic_types_mono.mlw:
   Line 16:
-    x = (Au 2 2)
-    x = (Au 2 2)
+    x = (Au 2 0)
+    x = (Au 2 0)
     Execution of main function `g5'goal` with env:
-      { lsenv = []; vsenv = [ x = (Au 2 2) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ x = (Au 2 0) ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File algebraic_types_mono.mlw:
   Line 16:
     Property failure at postcondition of `g5'goal` with env:
-      { lsenv = []; vsenv = [ x = (Au 2 2), result = () ]; rsenv = [];
-        idenv = [ x = (Au 2 2) ] }
+      { lsenv = []; vsenv = [ x = (Au 2 0), result = () ]; rsenv = [];
+        idenv = [ x = (Au 2 0) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE

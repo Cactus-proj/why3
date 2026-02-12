@@ -11,7 +11,7 @@ Prover result is: Valid (355 steps).
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `f` cannot be evaluated)
 File "bench/check-ce/jlamp_array_mono.mlw", line 48, characters 4-16:
 Sub-goal Index in array bounds of goal f'vc.
-Prover result is: Unknown (sat) (444 steps).
+Prover result is: Unknown (sat) (437 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `f` cannot be evaluated):
 File jlamp_array_mono.mlw:
@@ -25,7 +25,6 @@ File jlamp_array_mono.mlw:
     a :  = {elts = [|_ => {to_int => 3}|]; length = 0}
     a : array = {elts = [|_ => {to_int => 3}|]; length = 0}
 
-Warning: Error while interpreting mixfix_lbrb
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: INCOMPLETE
   - Concrete RAC: INCOMPLETE (terminated because Precondition of `f` cannot be evaluated)
@@ -35,7 +34,7 @@ Warning: Error while interpreting mixfix_lbrb
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `f` cannot be evaluated)
 File "bench/check-ce/jlamp_array_mono.mlw", line 47, characters 14-27:
 Sub-goal Postcondition of goal f'vc.
-Prover result is: Step limit exceeded (3000060 steps).
+Prover result is: Step limit exceeded (3000068 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `f` cannot be evaluated):
 File jlamp_array_mono.mlw:
@@ -49,9 +48,7 @@ File jlamp_array_mono.mlw:
 
 File "bench/check-ce/jlamp_array_mono.mlw", line 54, characters 4-16:
 Sub-goal Index in array bounds of goal g'vc.
-Prover result is: Valid (336 steps).
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
+Prover result is: Valid (344 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: INCOMPLETE
@@ -62,7 +59,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `g` cannot be evaluated)
 File "bench/check-ce/jlamp_array_mono.mlw", line 53, characters 14-27:
 Sub-goal Postcondition of goal g'vc.
-Prover result is: Step limit exceeded (3000065 steps).
+Prover result is: Step limit exceeded (3000073 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `g` cannot be evaluated):
 File jlamp_array_mono.mlw:
@@ -76,9 +73,7 @@ File jlamp_array_mono.mlw:
 
 File "bench/check-ce/jlamp_array_mono.mlw", line 60, characters 4-16:
 Sub-goal Index in array bounds of goal h'vc.
-Prover result is: Valid (336 steps).
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
+Prover result is: Valid (344 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: INCOMPLETE
@@ -89,7 +84,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `h` cannot be evaluated)
 File "bench/check-ce/jlamp_array_mono.mlw", line 59, characters 14-27:
 Sub-goal Postcondition of goal h'vc.
-Prover result is: Step limit exceeded (3000065 steps).
+Prover result is: Step limit exceeded (3000073 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `h` cannot be evaluated):
 File jlamp_array_mono.mlw:

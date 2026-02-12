@@ -7,7 +7,7 @@
   - Abstract RAC: FAILURE (assertion at "bench/check-ce/blackbox.mlw", line 17, characters 11-16)
 File "bench/check-ce/blackbox.mlw", line 15, characters 13-14:
 Sub-goal Assertion of goal main'vc.
-Prover result is: Unknown (sat) (166 steps).
+Prover result is: Unknown (sat) (150 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File blackbox.mlw:

@@ -11,37 +11,37 @@ Prover result is: Valid (52 steps).
   - Abstract RAC: FAILURE (assertion at "bench/check-ce/jlamp0_mono.mlw", line 17, characters 13-26)
 File "bench/check-ce/jlamp0_mono.mlw", line 17, characters 13-26:
 Sub-goal Assertion of goal p1'vc.
-Prover result is: Unknown (sat) (678 steps).
+Prover result is: Unknown (sat) (699 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
   Line 11:
     a = { contents = 0 }
   Line 13:
-    b = { contents = 16 }
-    b = { contents = 16 }
+    b = { contents = 17 }
+    b = { contents = 17 }
     Execution of main function `p1` with env:
-      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 16 } ];
+      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 17 } ];
         rsenv = []; idenv = [] }
   Line 16:
-    Normal execution of function `(!)` with args: [ x = { contents = 16 } ]
+    Normal execution of function `(!)` with args: [ x = { contents = 17 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 16 } ]
+      [ arg = { contents = 17 } ]
   Line 16:
     Normal execution of function `(!)` with args: [ x = { contents = 0 } ]
   Line 7:
     Normal execution of function `contents` with args:
       [ arg = { contents = 0 } ]
   Line 16:
-    Normal execution of function `(+)` with args: [ _ = 0, _ = 16 ]
+    Normal execution of function `(+)` with args: [ _ = 0, _ = 17 ]
     Normal execution of function `(:=)` with args:
-      [ x = { contents = 0 }, v = 16 ]
+      [ x = { contents = 0 }, v = 17 ]
   Line 17:
     Property failure at assertion with env:
       { lsenv = [];
-        vsenv = [ a = { contents = 16 }, b = { contents = 16 }, _ = () ];
-        rsenv = []; idenv = [ a = { contents = 16 } ] }
+        vsenv = [ a = { contents = 17 }, b = { contents = 17 }, _ = () ];
+        rsenv = []; idenv = [ a = { contents = 17 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -52,58 +52,58 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/jlamp0_mono.mlw", line 15, characters 15-29)
 File "bench/check-ce/jlamp0_mono.mlw", line 15, characters 15-29:
 Sub-goal Postcondition of goal p1'vc.
-Prover result is: Unknown (sat) (1208 steps).
+Prover result is: Unknown (sat) (1082 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
   Line 11:
     a = { contents = 0 }
   Line 13:
-    b = { contents = 14 }
-    b = { contents = 14 }
+    b = { contents = 11 }
+    b = { contents = 11 }
     Execution of main function `p1` with env:
-      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 14 } ];
+      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 11 } ];
         rsenv = []; idenv = [] }
   Line 16:
-    Normal execution of function `(!)` with args: [ x = { contents = 14 } ]
+    Normal execution of function `(!)` with args: [ x = { contents = 11 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 14 } ]
+      [ arg = { contents = 11 } ]
   Line 16:
     Normal execution of function `(!)` with args: [ x = { contents = 0 } ]
   Line 7:
     Normal execution of function `contents` with args:
       [ arg = { contents = 0 } ]
   Line 16:
-    Normal execution of function `(+)` with args: [ _ = 0, _ = 14 ]
+    Normal execution of function `(+)` with args: [ _ = 0, _ = 11 ]
     Normal execution of function `(:=)` with args:
-      [ x = { contents = 0 }, v = 14 ]
+      [ x = { contents = 0 }, v = 11 ]
   Line 18:
-    Normal execution of function `(!)` with args: [ x = { contents = 14 } ]
+    Normal execution of function `(!)` with args: [ x = { contents = 11 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 14 } ]
+      [ arg = { contents = 11 } ]
   Line 18:
-    Normal execution of function `(>=)` with args: [ x = 14, y = 10 ]
-    Normal execution of function `(!)` with args: [ x = { contents = 14 } ]
+    Normal execution of function `(>=)` with args: [ x = 11, y = 10 ]
+    Normal execution of function `(!)` with args: [ x = { contents = 11 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 14 } ]
+      [ arg = { contents = 11 } ]
   Line 18:
-    Normal execution of function `(-)` with args: [ x = 14, y = 1 ]
+    Normal execution of function `(-)` with args: [ x = 11, y = 1 ]
 File int.mlw:
   Line 23:
     Normal execution of function `(-_)` with args: [ _ = 1 ]
-    Normal execution of function `(+)` with args: [ _ = 14, _ = (-1) ]
+    Normal execution of function `(+)` with args: [ _ = 11, _ = (-1) ]
 File jlamp0_mono.mlw:
   Line 18:
     Normal execution of function `(:=)` with args:
-      [ x = { contents = 14 }, v = 13 ]
+      [ x = { contents = 11 }, v = 10 ]
   Line 15:
     Property failure at postcondition of `p1` with env:
       { lsenv = [];
-        vsenv = [ a = { contents = 13 }, b = { contents = 14 }, result = () ];
-        rsenv = []; idenv = [ a = { contents = 13 } ] }
+        vsenv = [ a = { contents = 10 }, b = { contents = 11 }, result = () ];
+        rsenv = []; idenv = [ a = { contents = 10 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -114,45 +114,45 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/jlamp0_mono.mlw", line 15, characters 15-29)
 File "bench/check-ce/jlamp0_mono.mlw", line 15, characters 15-29:
 Sub-goal Postcondition of goal p1'vc.
-Prover result is: Unknown (sat) (956 steps).
+Prover result is: Unknown (sat) (861 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
   Line 11:
     a = { contents = 0 }
   Line 13:
-    b = { contents = 5 }
-    b = { contents = 5 }
+    b = { contents = 9 }
+    b = { contents = 9 }
     Execution of main function `p1` with env:
-      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 5 } ];
+      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 9 } ];
         rsenv = []; idenv = [] }
   Line 16:
-    Normal execution of function `(!)` with args: [ x = { contents = 5 } ]
+    Normal execution of function `(!)` with args: [ x = { contents = 9 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 5 } ]
+      [ arg = { contents = 9 } ]
   Line 16:
     Normal execution of function `(!)` with args: [ x = { contents = 0 } ]
   Line 7:
     Normal execution of function `contents` with args:
       [ arg = { contents = 0 } ]
   Line 16:
-    Normal execution of function `(+)` with args: [ _ = 0, _ = 5 ]
+    Normal execution of function `(+)` with args: [ _ = 0, _ = 9 ]
     Normal execution of function `(:=)` with args:
-      [ x = { contents = 0 }, v = 5 ]
+      [ x = { contents = 0 }, v = 9 ]
   Line 18:
-    Normal execution of function `(!)` with args: [ x = { contents = 5 } ]
+    Normal execution of function `(!)` with args: [ x = { contents = 9 } ]
   Line 7:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 5 } ]
+      [ arg = { contents = 9 } ]
   Line 18:
-    Normal execution of function `(>=)` with args: [ x = 5, y = 10 ]
+    Normal execution of function `(>=)` with args: [ x = 9, y = 10 ]
     Normal execution of function `Tuple0` with args: []
   Line 15:
     Property failure at postcondition of `p1` with env:
       { lsenv = [];
-        vsenv = [ a = { contents = 5 }, b = { contents = 5 }, result = () ];
-        rsenv = []; idenv = [ a = { contents = 5 } ] }
+        vsenv = [ a = { contents = 9 }, b = { contents = 9 }, result = () ];
+        rsenv = []; idenv = [ a = { contents = 9 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -163,7 +163,7 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31:
 Sub-goal Loop invariant init of goal p2'vc.
-Prover result is: Unknown (sat) (289 steps).
+Prover result is: Unknown (sat) (259 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
@@ -206,7 +206,7 @@ Prover result is: Valid (119 steps).
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 29, characters 16-18:
 Sub-goal Loop variant decrease of goal p2'vc.
-Prover result is: Unknown (sat) (1246 steps).
+Prover result is: Unknown (sat) (1097 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -219,7 +219,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31:
 Sub-goal Loop invariant preservation of goal p2'vc.
-Prover result is: Unknown (sat) (1331 steps).
+Prover result is: Unknown (sat) (1166 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
@@ -255,7 +255,7 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 28, characters 18-31:
 Sub-goal Loop invariant preservation of goal p2'vc.
-Prover result is: Unknown (sat) (1396 steps).
+Prover result is: Unknown (sat) (1226 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -268,7 +268,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 27, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 24, characters 15-28:
 Sub-goal Postcondition of goal p2'vc.
-Prover result is: Unknown (sat) (767 steps).
+Prover result is: Unknown (sat) (671 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -285,7 +285,7 @@ Prover result is: Valid (294 steps).
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31:
 Sub-goal Loop invariant init of goal p3'vc.
-Prover result is: Unknown (sat) (430 steps).
+Prover result is: Unknown (sat) (382 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
@@ -317,7 +317,7 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 42, characters 16-18:
 Sub-goal Loop variant decrease of goal p3'vc.
-Prover result is: Unknown (sat) (1283 steps).
+Prover result is: Unknown (sat) (1130 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -330,7 +330,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 40, characters 18-31:
 Sub-goal Loop invariant preservation of goal p3'vc.
-Prover result is: Unknown (sat) (1420 steps).
+Prover result is: Unknown (sat) (1261 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -343,7 +343,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31:
 Sub-goal Loop invariant preservation of goal p3'vc.
-Prover result is: Unknown (sat) (1431 steps).
+Prover result is: Unknown (sat) (1257 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File jlamp0_mono.mlw:
@@ -375,7 +375,7 @@ File jlamp0_mono.mlw:
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/jlamp0_mono.mlw", line 41, characters 18-31)
 File "bench/check-ce/jlamp0_mono.mlw", line 37, characters 15-28:
 Sub-goal Postcondition of goal p3'vc.
-Prover result is: Unknown (sat) (804 steps).
+Prover result is: Unknown (sat) (704 steps).
 Sorry, we don't have a good counterexample for you :(
 
 

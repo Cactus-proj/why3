@@ -68,7 +68,7 @@ File logic_function.mlw:
   - Abstract RAC: FAILURE (assertion at "bench/check-ce/logic_function.mlw", line 21, characters 11-19)
 File "bench/check-ce/logic_function.mlw", line 21, characters 11-19:
 Sub-goal Assertion of goal main_f'vc.
-Prover result is: Unknown (sat) (137 steps).
+Prover result is: Unknown (sat) (125 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File logic_function.mlw:
@@ -94,7 +94,7 @@ File logic_function.mlw:
   - Abstract RAC: FAILURE (assertion at "bench/check-ce/logic_function.mlw", line 22, characters 11-19)
 File "bench/check-ce/logic_function.mlw", line 22, characters 11-19:
 Sub-goal Assertion of goal main_f'vc.
-Prover result is: Unknown (sat) (208 steps).
+Prover result is: Unknown (sat) (184 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File logic_function.mlw:

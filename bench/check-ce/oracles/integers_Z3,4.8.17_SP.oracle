@@ -87,7 +87,7 @@ File integers.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/integers.mlw", line 22, characters 2-45)
 File "bench/check-ce/integers.mlw", line 22, characters 2-45:
 Goal newgoal.
-Prover result is: Unknown (sat) (364 steps).
+Prover result is: Unknown (sat) (330 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File integers.mlw:

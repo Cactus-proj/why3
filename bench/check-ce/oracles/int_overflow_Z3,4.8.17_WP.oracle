@@ -97,7 +97,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/int_overflow.mlw", line 31, characters 33-49)
 File "bench/check-ce/int_overflow.mlw", line 31, characters 33-49:
 Goal test_overflow_int16.
-Prover result is: Unknown (sat) (337 steps).
+Prover result is: Unknown (sat) (327 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File int_overflow.mlw:
@@ -152,7 +152,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/int_overflow.mlw", line 42, characters 29-45)
 File "bench/check-ce/int_overflow.mlw", line 42, characters 29-45:
 Goal test_overflow_int16_bis.
-Prover result is: Unknown (sat) (402 steps).
+Prover result is: Unknown (sat) (392 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File int_overflow.mlw:
@@ -182,7 +182,7 @@ File int_overflow.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/int_overflow.mlw", line 49, characters 33-49)
 File "bench/check-ce/int_overflow.mlw", line 49, characters 33-49:
 Goal test_overflow_int32.
-Prover result is: Unknown (sat) (337 steps).
+Prover result is: Unknown (sat) (327 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File int_overflow.mlw:
@@ -212,7 +212,7 @@ File int_overflow.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/int_overflow.mlw", line 54, characters 48-64)
 File "bench/check-ce/int_overflow.mlw", line 54, characters 48-64:
 Goal test_overflow_int32_bis.
-Prover result is: Unknown (sat) (402 steps).
+Prover result is: Unknown (sat) (392 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File int_overflow.mlw:

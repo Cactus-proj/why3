@@ -7,7 +7,7 @@
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/657.mlw", line 8, characters 27-40)
 File "bench/check-ce/657.mlw", line 8, characters 27-40:
 Sub-goal Precondition of goal ok'vc.
-Prover result is: Unknown (sat) (1167 steps).
+Prover result is: Unknown (sat) (1151 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File 657.mlw:
@@ -34,7 +34,7 @@ File 657.mlw:
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/657.mlw", line 10, characters 27-41)
 File "bench/check-ce/657.mlw", line 10, characters 27-41:
 Sub-goal Precondition of goal ko'vc.
-Prover result is: Unknown (sat) (1157 steps).
+Prover result is: Unknown (sat) (1137 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File 657.mlw:

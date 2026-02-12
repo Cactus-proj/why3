@@ -7,7 +7,7 @@
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/bv32_toBig.mlw", line 8, characters 27-40)
 File "bench/check-ce/bv32_toBig.mlw", line 8, characters 27-40:
 Sub-goal Precondition of goal ok'vc.
-Prover result is: Unknown (sat) (451 steps).
+Prover result is: Unknown (sat) (435 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File bv32_toBig.mlw:
@@ -34,7 +34,7 @@ File bv32_toBig.mlw:
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/bv32_toBig.mlw", line 10, characters 27-41)
 File "bench/check-ce/bv32_toBig.mlw", line 10, characters 27-41:
 Sub-goal Precondition of goal ko'vc.
-Prover result is: Unknown (sat) (684 steps).
+Prover result is: Unknown (sat) (664 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File bv32_toBig.mlw:

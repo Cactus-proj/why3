@@ -19,7 +19,7 @@ Prover result is: Valid (52 steps).
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/ref_mono.mlw", line 21, characters 14-25)
 File "bench/check-ce/ref_mono.mlw", line 21, characters 14-25:
 Sub-goal Postcondition of goal test_post'vc.
-Prover result is: Unknown (sat) (523 steps).
+Prover result is: Unknown (sat) (459 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ref_mono.mlw:
@@ -65,7 +65,7 @@ File ref_mono.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/ref_mono.mlw", line 27, characters 14-29)
 File "bench/check-ce/ref_mono.mlw", line 27, characters 14-29:
 Sub-goal Postcondition of goal test_post2'vc.
-Prover result is: Unknown (sat) (643 steps).
+Prover result is: Unknown (sat) (563 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ref_mono.mlw:
@@ -110,7 +110,7 @@ File ref_mono.mlw:
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/ref_mono.mlw", line 38, characters 12-36)
 File "bench/check-ce/ref_mono.mlw", line 38, characters 12-36:
 Sub-goal Postcondition of goal incr'vc.
-Prover result is: Unknown (sat) (1104 steps).
+Prover result is: Unknown (sat) (975 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ref_mono.mlw:
@@ -171,13 +171,13 @@ File ref_mono.mlw:
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/ref_mono.mlw", line 51, characters 14-36)
 File "bench/check-ce/ref_mono.mlw", line 51, characters 14-36:
 Sub-goal Loop invariant init of goal test_loop'vc.
-Prover result is: Unknown (sat) (516 steps).
+Prover result is: Unknown (sat) (456 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
 File "bench/check-ce/ref_mono.mlw", line 52, characters 12-14:
 Sub-goal Loop variant decrease of goal test_loop'vc.
-Prover result is: Valid (1045 steps).
+Prover result is: Valid (904 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -188,7 +188,7 @@ Prover result is: Valid (1045 steps).
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/ref_mono.mlw", line 51, characters 14-36)
 File "bench/check-ce/ref_mono.mlw", line 51, characters 14-36:
 Sub-goal Loop invariant preservation of goal test_loop'vc.
-Prover result is: Unknown (sat) (1252 steps).
+Prover result is: Unknown (sat) (1134 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -201,7 +201,7 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (loop invariant init at "bench/check-ce/ref_mono.mlw", line 51, characters 14-36)
 File "bench/check-ce/ref_mono.mlw", line 45, characters 12-23:
 Sub-goal Postcondition of goal test_loop'vc.
-Prover result is: Unknown (sat) (883 steps).
+Prover result is: Unknown (sat) (786 steps).
 Sorry, we don't have a good counterexample for you :(
 
 

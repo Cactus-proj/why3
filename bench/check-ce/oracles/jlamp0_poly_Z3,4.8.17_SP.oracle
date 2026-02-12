@@ -14,17 +14,17 @@ File jlamp0_poly.mlw:
   Line 6:
     a = { contents = 0 }
   Line 8:
-    b = { contents = 16 }
-    b = { contents = 16 }
+    b = { contents = 17 }
+    b = { contents = 17 }
     Execution of main function `p1` with env:
-      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 16 } ];
+      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 17 } ];
         rsenv = []; idenv = [] }
   Line 11:
-    Normal execution of function `(!)` with args: [ r = { contents = 16 } ]
+    Normal execution of function `(!)` with args: [ r = { contents = 17 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 16 } ]
+      [ arg = { contents = 17 } ]
 File jlamp0_poly.mlw:
   Line 11:
     Normal execution of function `(!)` with args: [ r = { contents = 0 } ]
@@ -34,14 +34,14 @@ File ref.mlw:
       [ arg = { contents = 0 } ]
 File jlamp0_poly.mlw:
   Line 11:
-    Normal execution of function `(+)` with args: [ _ = 0, _ = 16 ]
+    Normal execution of function `(+)` with args: [ _ = 0, _ = 17 ]
     Normal execution of function `(:=)` with args:
-      [ r = { contents = 0 }, v = 16 ]
+      [ r = { contents = 0 }, v = 17 ]
   Line 12:
     Property failure at assertion with env:
       { lsenv = [];
-        vsenv = [ a = { contents = 16 }, b = { contents = 16 }, _ = () ];
-        rsenv = []; idenv = [ a = { contents = 16 } ] }
+        vsenv = [ a = { contents = 17 }, b = { contents = 17 }, _ = () ];
+        rsenv = []; idenv = [ a = { contents = 17 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -59,17 +59,17 @@ File jlamp0_poly.mlw:
   Line 6:
     a = { contents = 0 }
   Line 8:
-    b = { contents = 5 }
-    b = { contents = 5 }
+    b = { contents = 9 }
+    b = { contents = 9 }
     Execution of main function `p1` with env:
-      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 5 } ];
+      { lsenv = []; vsenv = [ a = { contents = 0 }, b = { contents = 9 } ];
         rsenv = []; idenv = [] }
   Line 11:
-    Normal execution of function `(!)` with args: [ r = { contents = 5 } ]
+    Normal execution of function `(!)` with args: [ r = { contents = 9 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 5 } ]
+      [ arg = { contents = 9 } ]
 File jlamp0_poly.mlw:
   Line 11:
     Normal execution of function `(!)` with args: [ r = { contents = 0 } ]
@@ -79,24 +79,24 @@ File ref.mlw:
       [ arg = { contents = 0 } ]
 File jlamp0_poly.mlw:
   Line 11:
-    Normal execution of function `(+)` with args: [ _ = 0, _ = 5 ]
+    Normal execution of function `(+)` with args: [ _ = 0, _ = 9 ]
     Normal execution of function `(:=)` with args:
-      [ r = { contents = 0 }, v = 5 ]
+      [ r = { contents = 0 }, v = 9 ]
   Line 13:
-    Normal execution of function `(!)` with args: [ r = { contents = 5 } ]
+    Normal execution of function `(!)` with args: [ r = { contents = 9 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
-      [ arg = { contents = 5 } ]
+      [ arg = { contents = 9 } ]
 File jlamp0_poly.mlw:
   Line 13:
-    Normal execution of function `(>=)` with args: [ x = 5, y = 10 ]
+    Normal execution of function `(>=)` with args: [ x = 9, y = 10 ]
     Normal execution of function `Tuple0` with args: []
   Line 10:
     Property failure at postcondition of `p1` with env:
       { lsenv = [];
-        vsenv = [ a = { contents = 5 }, b = { contents = 5 }, result = () ];
-        rsenv = []; idenv = [ a = { contents = 5 } ] }
+        vsenv = [ a = { contents = 9 }, b = { contents = 9 }, result = () ];
+        rsenv = []; idenv = [ a = { contents = 9 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC

@@ -1,11 +1,3 @@
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 5, characters 40-52)
@@ -15,7 +7,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 5, characters 40-52)
 File "bench/check-ce/floats.mlw", line 5, characters 40-52:
 Goal g1.
-Prover result is: Unknown (sat) (1200 steps).
+Prover result is: Unknown (sat) (1169 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -42,14 +34,6 @@ File floats.mlw:
         rsenv = [ zeroF = UNDEFINED ];
         idenv = [ x = ((- 0x1.000002p-126):t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 7, characters 40-53)
@@ -59,7 +43,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 7, characters 40-53)
 File "bench/check-ce/floats.mlw", line 7, characters 40-53:
 Goal g2.
-Prover result is: Unknown (sat) (1242 steps).
+Prover result is: Unknown (sat) (1219 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -86,14 +70,6 @@ File floats.mlw:
         rsenv = [ zeroF = UNDEFINED ];
         idenv = [ x = ((- 0x0.000002p-126):t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 9, characters 24-42)
@@ -103,7 +79,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 9, characters 24-42)
 File "bench/check-ce/floats.mlw", line 9, characters 24-42:
 Goal g3.
-Prover result is: Unknown (sat) (564 steps).
+Prover result is: Unknown (sat) (533 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -129,14 +105,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0.0:t), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0.0:t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 11, characters 24-43)
@@ -146,7 +114,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 11, characters 24-43)
 File "bench/check-ce/floats.mlw", line 11, characters 24-43:
 Goal g4.
-Prover result is: Unknown (sat) (456 steps).
+Prover result is: Unknown (sat) (440 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -172,14 +140,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x1.4p0:t), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.4p0:t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 13, characters 24-43)
@@ -189,7 +149,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 13, characters 24-43)
 File "bench/check-ce/floats.mlw", line 13, characters 24-43:
 Goal g5.
-Prover result is: Unknown (sat) (1162 steps).
+Prover result is: Unknown (sat) (1141 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -202,26 +162,18 @@ File ieee_float.mlw:
     zeroF = UNDEFINED
 File floats.mlw:
   Line 13:
-    x = (0x1.50002p3:t)
-    x = (0x1.50002p3:t)
+    x = (0x1.300002p3:t)
+    x = (0x1.300002p3:t)
     Execution of main function `g5'goal` with env:
-      { lsenv = []; vsenv = [ x = (0x1.50002p3:t) ];
+      { lsenv = []; vsenv = [ x = (0x1.300002p3:t) ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File floats.mlw:
   Line 13:
     Property failure at postcondition of `g5'goal` with env:
-      { lsenv = []; vsenv = [ x = (0x1.50002p3:t), result = () ];
-        rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.50002p3:t) ] }
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
+      { lsenv = []; vsenv = [ x = (0x1.300002p3:t), result = () ];
+        rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.300002p3:t) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -232,7 +184,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 15, characters 24-30)
 File "bench/check-ce/floats.mlw", line 15, characters 24-30:
 Goal g6.
-Prover result is: Unknown (sat) (739 steps).
+Prover result is: Unknown (sat) (695 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -258,14 +210,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = not_a_number, result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = not_a_number ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 17, characters 40-64)
@@ -275,7 +219,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 17, characters 40-64)
 File "bench/check-ce/floats.mlw", line 17, characters 40-64:
 Goal g7.
-Prover result is: Unknown (sat) (58478 steps).
+Prover result is: Unknown (sat) (67181 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -288,27 +232,19 @@ File ieee_float.mlw:
     zeroF = UNDEFINED
 File floats.mlw:
   Line 17:
-    x = ((- 0x1.0p64):t)
-    x = ((- 0x1.0p64):t)
+    x = ((- 0x1.4p64):t)
+    x = ((- 0x1.4p64):t)
     Execution of main function `g7'goal` with env:
-      { lsenv = []; vsenv = [ x = ((- 0x1.0p64):t) ];
+      { lsenv = []; vsenv = [ x = ((- 0x1.4p64):t) ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File floats.mlw:
   Line 17:
     Property failure at postcondition of `g7'goal` with env:
-      { lsenv = []; vsenv = [ x = ((- 0x1.0p64):t), result = () ];
+      { lsenv = []; vsenv = [ x = ((- 0x1.4p64):t), result = () ];
         rsenv = [ zeroF = UNDEFINED ];
-        idenv = [ RNE = UNDEFINED, x = ((- 0x1.0p64):t) ] }
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
+        idenv = [ RNE = UNDEFINED, x = ((- 0x1.4p64):t) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -319,7 +255,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 19, characters 24-60)
 File "bench/check-ce/floats.mlw", line 19, characters 24-60:
 Goal g8.
-Prover result is: Unknown (sat) (397 steps).
+Prover result is: Unknown (sat) (381 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -352,7 +288,7 @@ File floats.mlw:
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `g9'goal` cannot be evaluated)
 File "bench/check-ce/floats.mlw", line 21, characters 40-70:
 Goal g9.
-Prover result is: Step limit exceeded (100018 steps).
+Prover result is: Step limit exceeded (100038 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `g9'goal` cannot be evaluated):
 File ieee_float.mlw:
@@ -369,7 +305,7 @@ File floats.mlw:
   - Abstract RAC: INCOMPLETE (terminated because Postcondition of `g10'goal` cannot be evaluated)
 File "bench/check-ce/floats.mlw", line 24, characters 24-98:
 Goal g10.
-Prover result is: Step limit exceeded (100021 steps).
+Prover result is: Step limit exceeded (100041 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Postcondition of `g10'goal` cannot be evaluated):
 File ieee_float.mlw:
@@ -380,14 +316,6 @@ File floats.mlw:
     x :  = <UNDEFINED>
     x :  = <UNDEFINED>
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 26, characters 24-47)
@@ -397,7 +325,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 26, characters 24-47)
 File "bench/check-ce/floats.mlw", line 26, characters 24-47:
 Goal g11.
-Prover result is: Unknown (sat) (446 steps).
+Prover result is: Unknown (sat) (430 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -423,14 +351,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x1.0p-126:t), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.0p-126:t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 29, characters 24-54)
@@ -440,7 +360,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 29, characters 24-54)
 File "bench/check-ce/floats.mlw", line 29, characters 24-54:
 Goal g12.
-Prover result is: Unknown (sat) (456 steps).
+Prover result is: Unknown (sat) (440 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -466,14 +386,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x0.FFFFFEp-126:t), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x0.FFFFFEp-126:t) ] }
 
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 32, characters 24-47)
@@ -483,7 +395,7 @@ Warning: Error while interpreting fp.isIntegral32: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 32, characters 24-47)
 File "bench/check-ce/floats.mlw", line 32, characters 24-47:
 Goal g13.
-Prover result is: Unknown (sat) (456 steps).
+Prover result is: Unknown (sat) (440 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -509,14 +421,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x0.8p-126:t), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x0.8p-126:t) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 41, characters 40-52)
@@ -526,7 +430,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 41, characters 40-52)
 File "bench/check-ce/floats.mlw", line 41, characters 40-52:
 Goal g1.
-Prover result is: Unknown (sat) (1904 steps).
+Prover result is: Unknown (sat) (1873 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -554,14 +458,6 @@ File floats.mlw:
         rsenv = [ zeroF = UNDEFINED ];
         idenv = [ x = ((- 0x1.0000000000001p-1022):t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 43, characters 40-53)
@@ -571,7 +467,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 43, characters 40-53)
 File "bench/check-ce/floats.mlw", line 43, characters 40-53:
 Goal g2.
-Prover result is: Unknown (sat) (1946 steps).
+Prover result is: Unknown (sat) (1923 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -599,14 +495,6 @@ File floats.mlw:
         rsenv = [ zeroF = UNDEFINED ];
         idenv = [ x = ((- 0x0.0000000000001p-1022):t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 45, characters 24-42)
@@ -616,7 +504,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 45, characters 24-42)
 File "bench/check-ce/floats.mlw", line 45, characters 24-42:
 Goal g3.
-Prover result is: Unknown (sat) (756 steps).
+Prover result is: Unknown (sat) (725 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -642,14 +530,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0.0:t1), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0.0:t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 47, characters 24-43)
@@ -659,7 +539,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 47, characters 24-43)
 File "bench/check-ce/floats.mlw", line 47, characters 24-43:
 Goal g4.
-Prover result is: Unknown (sat) (584 steps).
+Prover result is: Unknown (sat) (568 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -685,14 +565,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x1.4p0:t1), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.4p0:t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 49, characters 24-43)
@@ -702,7 +574,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 49, characters 24-43)
 File "bench/check-ce/floats.mlw", line 49, characters 24-43:
 Goal g5.
-Prover result is: Unknown (sat) (1868 steps).
+Prover result is: Unknown (sat) (878 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -715,27 +587,18 @@ File ieee_float.mlw:
     zeroF = UNDEFINED
 File floats.mlw:
   Line 49:
-    x = (0x1.3000000000002p3:t1)
-    x = (0x1.3000000000002p3:t1)
+    x = (0x1.1p2:t1)
+    x = (0x1.1p2:t1)
     Execution of main function `g5'goal` with env:
-      { lsenv = []; vsenv = [ x = (0x1.3000000000002p3:t1) ];
+      { lsenv = []; vsenv = [ x = (0x1.1p2:t1) ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File floats.mlw:
   Line 49:
     Property failure at postcondition of `g5'goal2` with env:
-      { lsenv = []; vsenv = [ x = (0x1.3000000000002p3:t1), result = () ];
-        rsenv = [ zeroF = UNDEFINED ];
-        idenv = [ x = (0x1.3000000000002p3:t1) ] }
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
+      { lsenv = []; vsenv = [ x = (0x1.1p2:t1), result = () ];
+        rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.1p2:t1) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -746,7 +609,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 51, characters 24-30)
 File "bench/check-ce/floats.mlw", line 51, characters 24-30:
 Goal g6.
-Prover result is: Unknown (sat) (1325 steps).
+Prover result is: Unknown (sat) (1281 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -778,7 +641,7 @@ File floats.mlw:
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `g7'goal2` cannot be evaluated)
 File "bench/check-ce/floats.mlw", line 53, characters 40-64:
 Goal g7.
-Prover result is: Step limit exceeded (100028 steps).
+Prover result is: Step limit exceeded (100048 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `g7'goal2` cannot be evaluated):
 File ieee_float.mlw:
@@ -789,14 +652,6 @@ File floats.mlw:
     x :  = <UNDEFINED>
     x :  = <UNDEFINED>
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 55, characters 24-60)
@@ -806,7 +661,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 55, characters 24-60)
 File "bench/check-ce/floats.mlw", line 55, characters 24-60:
 Goal g8.
-Prover result is: Unknown (sat) (525 steps).
+Prover result is: Unknown (sat) (509 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -839,7 +694,7 @@ File floats.mlw:
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `g9'goal1` cannot be evaluated)
 File "bench/check-ce/floats.mlw", line 57, characters 40-70:
 Goal g9.
-Prover result is: Step limit exceeded (100018 steps).
+Prover result is: Step limit exceeded (100038 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `g9'goal1` cannot be evaluated):
 File ieee_float.mlw:
@@ -856,7 +711,7 @@ File floats.mlw:
   - Abstract RAC: INCOMPLETE (terminated because Postcondition of `g10'goal1` cannot be evaluated)
 File "bench/check-ce/floats.mlw", line 60, characters 24-98:
 Goal g10.
-Prover result is: Step limit exceeded (100021 steps).
+Prover result is: Step limit exceeded (100041 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Postcondition of `g10'goal1` cannot be evaluated):
 File ieee_float.mlw:
@@ -867,14 +722,6 @@ File floats.mlw:
     x :  = <UNDEFINED>
     x :  = <UNDEFINED>
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 62, characters 24-48)
@@ -884,7 +731,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 62, characters 24-48)
 File "bench/check-ce/floats.mlw", line 62, characters 24-48:
 Goal g11.
-Prover result is: Unknown (sat) (574 steps).
+Prover result is: Unknown (sat) (558 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -910,14 +757,6 @@ File floats.mlw:
       { lsenv = []; vsenv = [ x = (0x1.0p-1022:t1), result = () ];
         rsenv = [ zeroF = UNDEFINED ]; idenv = [ x = (0x1.0p-1022:t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 65, characters 24-62)
@@ -927,7 +766,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 65, characters 24-62)
 File "bench/check-ce/floats.mlw", line 65, characters 24-62:
 Goal g12.
-Prover result is: Unknown (sat) (584 steps).
+Prover result is: Unknown (sat) (568 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:
@@ -955,14 +794,6 @@ File floats.mlw:
         rsenv = [ zeroF = UNDEFINED ];
         idenv = [ x = (0x0.FFFFFFFFFFFFFp-1022:t1) ] }
 
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
-Warning: Error while interpreting fp.isFinite64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isInfinite))
-
-Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualified identifier (Qident (Isymbol fp.isZero))
-
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 68, characters 24-48)
@@ -972,7 +803,7 @@ Warning: Error while interpreting fp.isIntegral64: No lsymbol found for qualifie
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/floats.mlw", line 68, characters 24-48)
 File "bench/check-ce/floats.mlw", line 68, characters 24-48:
 Goal g13.
-Prover result is: Unknown (sat) (584 steps).
+Prover result is: Unknown (sat) (568 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File ieee_float.mlw:

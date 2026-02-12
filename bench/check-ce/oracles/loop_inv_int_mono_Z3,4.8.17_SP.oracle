@@ -11,7 +11,7 @@ Prover result is: Valid (116 steps).
   - Abstract RAC: FAILURE (loop invariant preservation at "bench/check-ce/loop_inv_int_mono.mlw", line 15, characters 16-29)
 File "bench/check-ce/loop_inv_int_mono.mlw", line 15, characters 16-29:
 Sub-goal Loop invariant preservation of goal f'vc.
-Prover result is: Unknown (sat) (905 steps).
+Prover result is: Unknown (sat) (799 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 Unknown location:
@@ -75,7 +75,7 @@ Prover result is: Valid (88 steps).
   - Abstract RAC: FAILURE (loop invariant preservation at "bench/check-ce/loop_inv_int_mono.mlw", line 38, characters 16-29)
 File "bench/check-ce/loop_inv_int_mono.mlw", line 38, characters 16-29:
 Sub-goal Loop invariant preservation of goal f'vc.
-Prover result is: Unknown (sat) (824 steps).
+Prover result is: Unknown (sat) (730 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File loop_inv_int_mono.mlw:
@@ -137,5 +137,5 @@ File loop_inv_int_mono.mlw:
 
 File "bench/check-ce/loop_inv_int_mono.mlw", line 33, characters 12-24:
 Sub-goal Postcondition of goal f'vc.
-Prover result is: Valid (540 steps).
+Prover result is: Valid (475 steps).
 

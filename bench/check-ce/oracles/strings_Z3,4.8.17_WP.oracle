@@ -2,27 +2,27 @@
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 6, characters 21-34)
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 6, characters 21-34)
-- Checked model 1: NC
-  - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 6, characters 21-34)
-  - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 6, characters 21-34)
+- Checked model 1: BAD_CE
+  - Concrete RAC: NORMAL
+  - Abstract RAC: NORMAL
 File "bench/check-ce/strings.mlw", line 6, characters 21-34:
 Goal T1.
-Prover result is: Step limit exceeded (3010 steps).
+Prover result is: Step limit exceeded (3011 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 6:
-    s = ("\x00":string)
-    s = ("\x00":string)
+    s = ("A":string)
+    s = ("A":string)
     Execution of main function `T1'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00":string) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = ("A":string) ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 6:
     Property failure at postcondition of `T1'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00":string), result = () ]; rsenv = [];
-        idenv = [ s = ("\x00":string) ] }
+      { lsenv = []; vsenv = [ s = ("A":string), result = () ]; rsenv = [];
+        idenv = [ s = ("A":string) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -38,18 +38,17 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 7:
-    s = ("\x00\x00\x00\x00":string)
-    s = ("\x00\x00\x00\x00":string)
+    s = ("ABCD":string)
+    s = ("ABCD":string)
     Execution of main function `T2'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00\x00\x00\x00":string) ]; rsenv = [];
-        idenv = [] }
+      { lsenv = []; vsenv = [ s = ("ABCD":string) ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 7:
     Property failure at postcondition of `T2'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00\x00\x00\x00":string), result = () ];
-        rsenv = []; idenv = [ s = ("\x00\x00\x00\x00":string) ] }
+      { lsenv = []; vsenv = [ s = ("ABCD":string), result = () ]; rsenv = [];
+        idenv = [ s = ("ABCD":string) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -65,12 +64,12 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 8:
-    s1 = ("\x00":string)
-    s2 = ("\x02":string)
-    s1 = ("\x00":string)
-    s2 = ("\x02":string)
+    s1 = ("A":string)
+    s2 = ("B":string)
+    s1 = ("A":string)
+    s2 = ("B":string)
     Execution of main function `T3'goal` with env:
-      { lsenv = []; vsenv = [ s2 = ("\x02":string), s1 = ("\x00":string) ];
+      { lsenv = []; vsenv = [ s2 = ("B":string), s1 = ("A":string) ];
         rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
@@ -78,8 +77,8 @@ File strings.mlw:
   Line 8:
     Property failure at postcondition of `T3'goal` with env:
       { lsenv = [];
-        vsenv = [ s2 = ("\x02":string), s1 = ("\x00":string), result = () ];
-        rsenv = []; idenv = [ s2 = ("\x02":string), s1 = ("\x00":string) ] }
+        vsenv = [ s2 = ("B":string), s1 = ("A":string), result = () ];
+        rsenv = []; idenv = [ s2 = ("B":string), s1 = ("A":string) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: BAD_CE
@@ -227,47 +226,53 @@ File strings.mlw:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 18, characters 22-28)
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 18, characters 22-28)
+- Checked model 1: NC
+  - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 18, characters 22-28)
+  - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 18, characters 22-28)
 File "bench/check-ce/strings.mlw", line 18, characters 22-28:
 Goal T13.
-Prover result is: Step limit exceeded (3007 steps).
+Prover result is: Step limit exceeded (3006 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 18:
-    s = ""
-    s = ""
+    s = ("":string)
+    s = ("":string)
     Execution of main function `T13'goal` with env:
-      { lsenv = []; vsenv = [ s = "" ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = ("":string) ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 18:
     Property failure at postcondition of `T13'goal` with env:
-      { lsenv = []; vsenv = [ s = "", result = () ]; rsenv = [];
-        idenv = [ s = "" ] }
+      { lsenv = []; vsenv = [ s = ("":string), result = () ]; rsenv = [];
+        idenv = [ s = ("":string) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 19, characters 22-34)
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 19, characters 22-34)
+- Checked model 1: NC
+  - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 19, characters 22-34)
+  - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 19, characters 22-34)
 File "bench/check-ce/strings.mlw", line 19, characters 22-34:
 Goal T14.
-Prover result is: Step limit exceeded (3013 steps).
+Prover result is: Step limit exceeded (3012 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 19:
-    s = ""
-    s = ""
+    s = ("":string)
+    s = ("":string)
     Execution of main function `T14'goal` with env:
-      { lsenv = []; vsenv = [ s = "" ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = ("":string) ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 19:
     Property failure at postcondition of `T14'goal` with env:
-      { lsenv = []; vsenv = [ s = "", result = () ]; rsenv = [];
-        idenv = [ s = "" ] }
+      { lsenv = []; vsenv = [ s = ("":string), result = () ]; rsenv = [];
+        idenv = [ s = ("":string) ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -302,38 +307,35 @@ File strings.mlw:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 21, characters 22-38)
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 21, characters 22-38)
-- Checked model 1: NC
-  - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 21, characters 22-38)
-  - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 21, characters 22-38)
 File "bench/check-ce/strings.mlw", line 21, characters 22-38:
 Goal T16.
-Prover result is: Step limit exceeded (3006 steps).
+Prover result is: Step limit exceeded (3007 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 21:
-    s = ("":string)
-    s = ("":string)
+    s = ""
+    s = ""
     Execution of main function `T16'goal` with env:
-      { lsenv = []; vsenv = [ s = ("":string) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = "" ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 21:
     Property failure at postcondition of `T16'goal` with env:
-      { lsenv = []; vsenv = [ s = ("":string), result = () ]; rsenv = [];
-        idenv = [ s = ("":string) ] }
+      { lsenv = []; vsenv = [ s = "", result = () ]; rsenv = [];
+        idenv = [ s = "" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
   - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 22, characters 42-54)
   - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 22, characters 42-54)
-- Checked model 1: NC
-  - Concrete RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 22, characters 42-54)
-  - Abstract RAC: FAILURE (postcondition at "bench/check-ce/strings.mlw", line 22, characters 42-54)
+- Checked model 1: BAD_CE
+  - Concrete RAC: STUCK (failure in precondition of `T17'goal1` at "bench/check-ce/strings.mlw", line 22, characters 7-10)
+  - Abstract RAC: STUCK (failure in precondition of `T17'goal1` at "bench/check-ce/strings.mlw", line 22, characters 7-10)
 File "bench/check-ce/strings.mlw", line 22, characters 42-54:
 Goal T17.
-Prover result is: Step limit exceeded (3015 steps).
+Prover result is: Step limit exceeded (3016 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:

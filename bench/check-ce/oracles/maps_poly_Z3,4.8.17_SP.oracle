@@ -69,143 +69,140 @@ File maps_poly.mlw:
     x =
       { contents =
           fun (x!0:int) ->
-           if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-           else if x!0 = 1
-                then fun (x!01:int) ->
-                      if x!01 = 0 then 3
-                      else if x!01 = 6 then 7 else if x!01 = 1 then 3 else 2
+           if x!0 = 1
+           then fun (x!01:int) ->
+                 if x!01 = 1 then 3
+                 else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+           else if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                 else fun (x!01:int) -> 4 }
     x =
       { contents =
           fun (x!0:int) ->
-           if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-           else if x!0 = 1
-                then fun (x!01:int) ->
-                      if x!01 = 0 then 3
-                      else if x!01 = 6 then 7 else if x!01 = 1 then 3 else 2
+           if x!0 = 1
+           then fun (x!01:int) ->
+                 if x!01 = 1 then 3
+                 else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+           else if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                 else fun (x!01:int) -> 4 }
     Execution of main function `test_map_multidim1` with env:
       { lsenv = [];
         vsenv =
           [ x = { contents =
                     fun (x!0:int) ->
-                     if x!0 = 0
-                     then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                     else if x!0 = 1
-                          then fun (x!01:int) ->
-                                if x!01 = 0 then 3
-                                else if x!01 = 6 then 7
-                                     else if x!01 = 1 then 3 else 2
+                     if x!0 = 1
+                     then fun (x!01:int) ->
+                           if x!01 = 1 then 3
+                           else if x!01 = 0 then 3
+                                else if x!01 = 6 then 7 else 2
+                     else if x!0 = 0
+                          then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                           else fun (x!01:int) -> 4 } ]; rsenv = [];
         idenv = [] }
   Line 16:
     Normal execution of function `(!)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) ->
-                            if x!01 = 0 then 3
-                            else if x!01 = 6 then 7
-                                 else if x!01 = 1 then 3 else 2
+                 if x!0 = 1
+                 then fun (x!01:int) ->
+                       if x!01 = 1 then 3
+                       else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                       else fun (x!01:int) -> 4 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
       [ arg = { contents =
                   fun (x!0:int) ->
-                   if x!0 = 0
-                   then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                   else if x!0 = 1
-                        then fun (x!01:int) ->
-                              if x!01 = 0 then 3
-                              else if x!01 = 6 then 7
-                                   else if x!01 = 1 then 3 else 2
+                   if x!0 = 1
+                   then fun (x!01:int) ->
+                         if x!01 = 1 then 3
+                         else if x!01 = 0 then 3
+                              else if x!01 = 6 then 7 else 2
+                   else if x!0 = 0
+                        then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                         else fun (x!01:int) -> 4 } ]
 File maps_poly.mlw:
   Line 16:
     Normal execution of function `get` with args:
       [ f = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-             else if x!0 = 1
-                  then fun (x!01:int) ->
-                        if x!01 = 0 then 3
-                        else if x!01 = 6 then 7
-                             else if x!01 = 1 then 3 else 2
+             if x!0 = 1
+             then fun (x!01:int) ->
+                   if x!01 = 1 then 3
+                   else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                   else fun (x!01:int) -> 4, x = 1 ]
 File map.mlw:
   Line 11:
     Normal execution of function `(@)` with args:
       [ u = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-             else if x!0 = 1
-                  then fun (x!01:int) ->
-                        if x!01 = 0 then 3
-                        else if x!01 = 6 then 7
-                             else if x!01 = 1 then 3 else 2
+             if x!0 = 1
+             then fun (x!01:int) ->
+                   if x!01 = 1 then 3
+                   else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                   else fun (x!01:int) -> 4, u = 1 ]
 File maps_poly.mlw:
   Line 16:
     Normal execution of function `(!)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) ->
-                            if x!01 = 0 then 3
-                            else if x!01 = 6 then 7
-                                 else if x!01 = 1 then 3 else 2
+                 if x!0 = 1
+                 then fun (x!01:int) ->
+                       if x!01 = 1 then 3
+                       else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                       else fun (x!01:int) -> 4 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
       [ arg = { contents =
                   fun (x!0:int) ->
-                   if x!0 = 0
-                   then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                   else if x!0 = 1
-                        then fun (x!01:int) ->
-                              if x!01 = 0 then 3
-                              else if x!01 = 6 then 7
-                                   else if x!01 = 1 then 3 else 2
+                   if x!0 = 1
+                   then fun (x!01:int) ->
+                         if x!01 = 1 then 3
+                         else if x!01 = 0 then 3
+                              else if x!01 = 6 then 7 else 2
+                   else if x!0 = 0
+                        then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                         else fun (x!01:int) -> 4 } ]
 File maps_poly.mlw:
   Line 16:
     Normal execution of function `set` with args:
       [ f = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-             else if x!0 = 1
-                  then fun (x!01:int) ->
-                        if x!01 = 0 then 3
-                        else if x!01 = 6 then 7
-                             else if x!01 = 1 then 3 else 2
+             if x!0 = 1
+             then fun (x!01:int) ->
+                   if x!01 = 1 then 3
+                   else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                   else fun (x!01:int) -> 4, x = 0,
         v = fun (x!0:int) ->
-             if x!0 = 0 then 3
-             else if x!0 = 6 then 7 else if x!0 = 1 then 3 else 2 ]
+             if x!0 = 1 then 3
+             else if x!0 = 0 then 3 else if x!0 = 6 then 7 else 2 ]
     Normal execution of function `(:=)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) ->
-                            if x!01 = 0 then 3
-                            else if x!01 = 6 then 7
-                                 else if x!01 = 1 then 3 else 2
+                 if x!0 = 1
+                 then fun (x!01:int) ->
+                       if x!01 = 1 then 3
+                       else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                       else fun (x!01:int) -> 4 },
         v = (fun y -> if pure { if y = x then True else False } then v
               else f y) with f =
               fun (x!0:int) ->
-               if x!0 = 0 then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-               else if x!0 = 1
-                    then fun (x!01:int) ->
-                          if x!01 = 0 then 3
-                          else if x!01 = 6 then 7
-                               else if x!01 = 1 then 3 else 2
+               if x!0 = 1
+               then fun (x!01:int) ->
+                     if x!01 = 1 then 3
+                     else if x!01 = 0 then 3 else if x!01 = 6 then 7 else 2
+               else if x!0 = 0
+                    then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                     else fun (x!01:int) -> 4, x = 0, v =
               fun (x!0:int) ->
-               if x!0 = 0 then 3
-               else if x!0 = 6 then 7 else if x!0 = 1 then 3 else 2 ]
+               if x!0 = 1 then 3
+               else if x!0 = 0 then 3 else if x!0 = 6 then 7 else 2 ]
   Line 14:
     Property failure at postcondition of `test_map_multidim1` with env:
       { lsenv = [];
@@ -215,17 +212,17 @@ File maps_poly.mlw:
                       if pure { if y = x then True else False } then v
                       else f y) with f =
                       fun (x!0:int) ->
-                       if x!0 = 0
-                       then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                       else if x!0 = 1
-                            then fun (x!01:int) ->
-                                  if x!01 = 0 then 3
-                                  else if x!01 = 6 then 7
-                                       else if x!01 = 1 then 3 else 2
+                       if x!0 = 1
+                       then fun (x!01:int) ->
+                             if x!01 = 1 then 3
+                             else if x!01 = 0 then 3
+                                  else if x!01 = 6 then 7 else 2
+                       else if x!0 = 0
+                            then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                             else fun (x!01:int) -> 4, x = 0, v =
                       fun (x!0:int) ->
-                       if x!0 = 0 then 3
-                       else if x!0 = 6 then 7 else if x!0 = 1 then 3 else 2 },
+                       if x!0 = 1 then 3
+                       else if x!0 = 0 then 3 else if x!0 = 6 then 7 else 2 },
             result = () ]; rsenv = [];
         idenv =
           [ x = { contents =
@@ -233,17 +230,17 @@ File maps_poly.mlw:
                       if pure { if y = x then True else False } then v
                       else f y) with f =
                       fun (x!0:int) ->
-                       if x!0 = 0
-                       then fun (x!01:int) -> if x!01 = 6 then 8 else 5
-                       else if x!0 = 1
-                            then fun (x!01:int) ->
-                                  if x!01 = 0 then 3
-                                  else if x!01 = 6 then 7
-                                       else if x!01 = 1 then 3 else 2
+                       if x!0 = 1
+                       then fun (x!01:int) ->
+                             if x!01 = 1 then 3
+                             else if x!01 = 0 then 3
+                                  else if x!01 = 6 then 7 else 2
+                       else if x!0 = 0
+                            then fun (x!01:int) -> if x!01 = 6 then 8 else 5
                             else fun (x!01:int) -> 4, x = 0, v =
                       fun (x!0:int) ->
-                       if x!0 = 0 then 3
-                       else if x!0 = 6 then 7 else if x!0 = 1 then 3 else 2 } ] }
+                       if x!0 = 1 then 3
+                       else if x!0 = 0 then 3 else if x!0 = 6 then 7 else 2 } ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -262,57 +259,57 @@ File maps_poly.mlw:
     x =
       { contents =
           fun (x!0:int) ->
-           if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-           else if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+           if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+           else if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                 else fun (x!01:int) -> 4 }
     x =
       { contents =
           fun (x!0:int) ->
-           if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-           else if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+           if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+           else if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                 else fun (x!01:int) -> 4 }
     Execution of main function `test_map_multidim2` with env:
       { lsenv = [];
         vsenv =
           [ x = { contents =
                     fun (x!0:int) ->
-                     if x!0 = 0
-                     then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                     else if x!0 = 1
-                          then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                     if x!0 = 1
+                     then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                     else if x!0 = 0
+                          then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                           else fun (x!01:int) -> 4 } ]; rsenv = [];
         idenv = [] }
   Line 21:
     Normal execution of function `(!)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                       else fun (x!01:int) -> 4 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
       [ arg = { contents =
                   fun (x!0:int) ->
-                   if x!0 = 0
-                   then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                   else if x!0 = 1
-                        then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                   if x!0 = 1
+                   then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                   else if x!0 = 0
+                        then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                         else fun (x!01:int) -> 4 } ]
 File maps_poly.mlw:
   Line 21:
     Normal execution of function `get` with args:
       [ f = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-             else if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                   else fun (x!01:int) -> 4, x = 0 ]
 File map.mlw:
   Line 11:
     Normal execution of function `(@)` with args:
       [ u = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-             else if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                   else fun (x!01:int) -> 4, u = 0 ]
 File maps_poly.mlw:
   Line 22:
@@ -322,26 +319,26 @@ File maps_poly.mlw:
     Normal execution of function `(!)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                       else fun (x!01:int) -> 4 } ]
 File ref.mlw:
   Line 18:
     Normal execution of function `contents` with args:
       [ arg = { contents =
                   fun (x!0:int) ->
-                   if x!0 = 0
-                   then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                   else if x!0 = 1
-                        then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                   if x!0 = 1
+                   then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                   else if x!0 = 0
+                        then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                         else fun (x!01:int) -> 4 } ]
 File maps_poly.mlw:
   Line 23:
     Normal execution of function `set` with args:
       [ f = fun (x!0:int) ->
-             if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-             else if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+             else if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                   else fun (x!01:int) -> 4, x = 0,
         v = (fun y -> if pure { if y = x then True else False } then v
               else f y) with f = fun (x!0:int) -> if x!0 = 0 then 6 else 5, x
@@ -349,16 +346,16 @@ File maps_poly.mlw:
     Normal execution of function `(:=)` with args:
       [ r = { contents =
                 fun (x!0:int) ->
-                 if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                 else if x!0 = 1
-                      then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                 else if x!0 = 0
+                      then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                       else fun (x!01:int) -> 4 },
         v = (fun y -> if pure { if y = x then True else False } then v
               else f y) with f =
               fun (x!0:int) ->
-               if x!0 = 0 then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-               else if x!0 = 1
-                    then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+               if x!0 = 1 then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+               else if x!0 = 0
+                    then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                     else fun (x!01:int) -> 4, x = 0, v =
               (fun y -> if pure { if y = x then True else False } then v
                 else f y) with f = fun (x!0:int) -> if x!0 = 0 then 6 else 5,
@@ -372,10 +369,10 @@ File maps_poly.mlw:
                       if pure { if y = x then True else False } then v
                       else f y) with f =
                       fun (x!0:int) ->
-                       if x!0 = 0
-                       then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                       else if x!0 = 1
-                            then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                       if x!0 = 1
+                       then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                       else if x!0 = 0
+                            then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                             else fun (x!01:int) -> 4, x = 0, v =
                       (fun y ->
                         if pure { if y = x then True else False } then v
@@ -388,10 +385,10 @@ File maps_poly.mlw:
                       if pure { if y = x then True else False } then v
                       else f y) with f =
                       fun (x!0:int) ->
-                       if x!0 = 0
-                       then fun (x!01:int) -> if x!01 = 0 then 6 else 5
-                       else if x!0 = 1
-                            then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                       if x!0 = 1
+                       then fun (x!01:int) -> if x!01 = 1 then 3 else 2
+                       else if x!0 = 0
+                            then fun (x!01:int) -> if x!01 = 0 then 6 else 5
                             else fun (x!01:int) -> 4, x = 0, v =
                       (fun y ->
                         if pure { if y = x then True else False } then v

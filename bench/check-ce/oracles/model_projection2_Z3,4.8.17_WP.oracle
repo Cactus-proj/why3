@@ -20,7 +20,7 @@ Warning: Error while interpreting get: No lsymbol found for qualified identifier
   - Abstract RAC: INCOMPLETE (fatal rac error: missing value for global `get`)
 File "bench/check-ce/model_projection2.mlw", line 26, characters 10-23:
 Sub-goal Assertion of goal g2'vc.
-Prover result is: Unknown (sat) (311 steps).
+Prover result is: Unknown (sat) (315 steps).
 The following counterexample model could not be verified
   (both RAC fatal rac error: missing value for global `get`):
 File model_projection2.mlw:

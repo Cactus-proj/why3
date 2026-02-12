@@ -11,7 +11,7 @@ Prover result is: Valid (259 steps).
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/array_records_mono.mlw", line 49, characters 45-49)
 File "bench/check-ce/array_records_mono.mlw", line 49, characters 45-49:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Unknown (sat) (487 steps).
+Prover result is: Unknown (sat) (472 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File array_records_mono.mlw:
@@ -69,7 +69,7 @@ File array_records_mono.mlw:
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/array_records_mono.mlw", line 49, characters 45-49)
 File "bench/check-ce/array_records_mono.mlw", line 49, characters 21-25:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Unknown (sat) (627 steps).
+Prover result is: Unknown (sat) (556 steps).
 Sorry, we don't have a good counterexample for you :(
 
 
@@ -82,11 +82,9 @@ Sorry, we don't have a good counterexample for you :(
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/array_records_mono.mlw", line 49, characters 45-49)
 File "bench/check-ce/array_records_mono.mlw", line 49, characters 5-81:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Unknown (sat) (784 steps).
+Prover result is: Unknown (sat) (699 steps).
 Sorry, we don't have a good counterexample for you :(
 
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -97,7 +95,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 50, characters 64-68:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000125 steps).
+Prover result is: Step limit exceeded (3000133 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -106,8 +104,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -118,7 +114,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 50, characters 21-25:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000147 steps).
+Prover result is: Step limit exceeded (3000155 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -127,8 +123,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -139,7 +133,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 50, characters 5-82:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000180 steps).
+Prover result is: Step limit exceeded (3000188 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -148,8 +142,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -160,7 +152,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 51, characters 64-68:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000220 steps).
+Prover result is: Step limit exceeded (3000228 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -169,8 +161,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -181,7 +171,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 51, characters 21-25:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000242 steps).
+Prover result is: Step limit exceeded (3000250 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -190,8 +180,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -202,7 +190,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 51, characters 5-82:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000275 steps).
+Prover result is: Step limit exceeded (3000283 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -211,8 +199,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -223,7 +209,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 52, characters 74-78:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000315 steps).
+Prover result is: Step limit exceeded (3000323 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -232,8 +218,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -244,7 +228,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 52, characters 41-45:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000337 steps).
+Prover result is: Step limit exceeded (3000345 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -253,8 +237,6 @@ File array_records_mono.mlw:
     a :  = <UNDEFINED>
     i :  = 0
     i :  = 0
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: BAD_CE
@@ -265,7 +247,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 52, characters 5-92:
 Sub-goal Index in array bounds of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000370 steps).
+Prover result is: Step limit exceeded (3000378 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:
@@ -277,9 +259,7 @@ File array_records_mono.mlw:
 
 File "bench/check-ce/array_records_mono.mlw", line 53, characters 13-35:
 Sub-goal Assertion of goal var_overwrite'vc.
-Prover result is: Valid (3177 steps).
-
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
+Prover result is: Valid (2249 steps).
 
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: INCOMPLETE
@@ -290,7 +270,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `var_overwrite` cannot be evaluated)
 File "bench/check-ce/array_records_mono.mlw", line 47, characters 15-36:
 Sub-goal Postcondition of goal var_overwrite'vc.
-Prover result is: Step limit exceeded (3000421 steps).
+Prover result is: Step limit exceeded (3000429 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `var_overwrite` cannot be evaluated):
 File array_records_mono.mlw:

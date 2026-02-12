@@ -48,5 +48,5 @@ File log-cond.mlw:
 
 File "bench/check-ce/log-cond.mlw", line 27, characters 17-23:
 Sub-goal Assertion of goal f1'vc.
-Prover result is: Valid (1404 steps).
+Prover result is: Valid (1292 steps).
 

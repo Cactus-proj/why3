@@ -11,7 +11,7 @@ Prover result is: Valid (259 steps).
   - Abstract RAC: FAILURE (precondition at "bench/check-ce/array_mono.mlw", line 36, characters 4-8)
 File "bench/check-ce/array_mono.mlw", line 36, characters 4-8:
 Sub-goal Index in array bounds of goal f1'vc.
-Prover result is: Unknown (sat) (242 steps).
+Prover result is: Unknown (sat) (245 steps).
 The program does not comply to the verification goal, for example during the
   following execution:
 File array_mono.mlw:
@@ -35,8 +35,6 @@ File "bench/check-ce/array_mono.mlw", line 41, characters 4-14:
 Sub-goal Index in array bounds of goal f2'vc.
 Prover result is: Valid (190 steps).
 
-Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified identifier (Qident (Isymbol select))
-
 <check_ce:categorization>Categorizations of models:
 - Checked model 0: INCOMPLETE
   - Concrete RAC: INCOMPLETE (terminated because Postcondition of `([]<-)` cannot be evaluated)
@@ -46,7 +44,7 @@ Warning: Error while interpreting mixfix_lbrb: No lsymbol found for qualified id
   - Abstract RAC: INCOMPLETE (terminated because Precondition of `f2` cannot be evaluated)
 File "bench/check-ce/array_mono.mlw", line 40, characters 14-26:
 Sub-goal Postcondition of goal f2'vc.
-Prover result is: Step limit exceeded (100052 steps).
+Prover result is: Step limit exceeded (100060 steps).
 The following counterexample model could not be verified
   (both RAC terminated because Precondition of `f2` cannot be evaluated):
 File array_mono.mlw:
