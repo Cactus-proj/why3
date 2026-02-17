@@ -9,7 +9,7 @@ USER root
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -yq && \
     apt-get upgrade -yq --with-new-pkgs --auto-remove && \
-    apt-get install -yq --no-install-recommends autoconf build-essential ca-certificates git graphviz libgmp-dev liblablgtksourceview3-ocaml-dev libmenhir-ocaml-dev libmpfr-dev libzarith-ocaml-dev libzip-ocaml-dev menhir ocaml-nox opam python3-sexpdata unzip wget xauth xvfb && \
+    apt-get install -yq --no-install-recommends autoconf build-essential ca-certificates git graphviz libgmp-dev liblablgtksourceview3-ocaml-dev libmenhir-ocaml-dev libmpfr-dev libzarith-ocaml-dev libzip-ocaml-dev menhir ocaml-nox opam python3-sexpdata unzip wget xauth xvfb clang && \
     apt-get clean
 
 # install provers
@@ -73,11 +73,11 @@ RUN wget --quiet https://github.com/Z3Prover/z3/releases/download/z3-4.12.2/z3-4
 # create user
 RUN adduser --disabled-password --gecos '' why3
 USER why3
-ENV HOME /home/why3
+ENV HOME="/home/why3"
 WORKDIR /home/why3
 
 # install opam
-ENV OPAM_PACKAGES "menhir mlmpfr.4.1.0+bugfix2 lablgtk3-sourceview3 zarith camlzip conf-autoconf"
+ENV OPAM_PACKAGES="menhir mlmpfr.4.1.0+bugfix2 lablgtk3-sourceview3 zarith camlzip conf-autoconf"
 RUN opam init -y --no-setup -j4 --bare --disable-sandboxing && \
     opam switch create latest ocaml-base-compiler.5.2.1 && \
     opam switch create bench  ocaml-base-compiler.4.09.1 && \
