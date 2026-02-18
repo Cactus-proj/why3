@@ -125,8 +125,8 @@ let coma_run_handler mm modu handler =
         try
         let v = Coma_interp.eval_expr body Coma_interp.empty_env in 
         ()
-        with Coma_interp.Eval_error s ->
-          Format.eprintf "Evaluation error : %s @." s
+        with Coma_interp.Eval_error e ->
+          Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error e)
       with Not_found ->
         Format.eprintf "Could not find handler `%s`@." handler
 

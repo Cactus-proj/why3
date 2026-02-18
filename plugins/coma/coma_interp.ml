@@ -19,15 +19,49 @@ open Why3
 open Term
 open Coma_logic
 
-exception Eval_error of string
+type eval_error =
+  | UnboundIdentifier of Ident.ident
+  | IllTypedTerm of value * value
 
-type value =
+and logic =
+  | Leps of term_bound
+  | Lquant of quant * term_quant
+
+and value =
+  | VInt of Number.int_constant
+  | VReal of Number.real_constant
+  | VStr of string
+  | VBool of bool
+  | VLogic of logic
   | VRef of value ref
-  | VTerm of term
-  | VUnit
   | VClosure of env ref * param list * expr
 
 and env = (Ident.ident * value ref) list
+
+
+let rec string_of_value_ty = function
+  | VInt _ -> "int"
+  | VReal _ -> "real"
+  | VStr _ -> "string"
+  | VBool _ -> "bool"
+  | VLogic _ -> "<term>"
+  | VRef v -> (string_of_value_ty !v) ^ " ref"
+  | VClosure _ -> "<fun>"
+
+let string_of_error = function
+  | UnboundIdentifier ident ->
+      Format.sprintf "Unbound identifier %s." ident.Ident.id_string
+  | IllTypedTerm (expected, given) ->
+      Format.sprintf "Expected type %s, got %s." (string_of_value_ty expected) (string_of_value_ty given)
+
+exception Eval_error of eval_error
+
+
+let raise_unbound_identifier ident =
+  raise (Eval_error (UnboundIdentifier ident))
+
+let raise_ill_typed_term expected given =
+  raise (Eval_error (IllTypedTerm (expected, given)))
 
 let empty_env = []
 
@@ -40,8 +74,8 @@ let rec find ident env =
 and find_ref ident env =
   try
     List.find (fun (id, _) -> Ident.id_equal id ident) env |> snd
-  with Not_found -> 
-    raise (Eval_error (Format.sprintf "Can't find identifier %s in environment" ident.Ident.id_string))
+  with Not_found ->
+    raise_unbound_identifier ident
 
 (* TODO *)
 let update_closure_env ident new_env env =
@@ -125,7 +159,9 @@ and update_env arg param env =
   match arg, param with
   | At _, Pt _ -> failwith "TODO: At, See with PpT, how to handle types"
 
-  | Av term, Pv vsym -> bind vsym.vs_name (VTerm term) env
+  | Av term, Pv vsym ->
+      let value = eval_term env term in
+      bind vsym.vs_name value env
 
   | Ar asym, Pr psym ->
       let r = find_ref asym.vs_name env in
@@ -138,15 +174,55 @@ and update_env arg param env =
 and eval_assign env (vsym, term) =
   match find vsym.vs_name env with
   | VRef ref ->
-      ref := VTerm term
+      ref := eval_term env term
   | _ ->
       raise (Invalid_argument "not a reference")
 
 and eval_binding env (vsym, term, is_ref) =
-  let term =
+  let value =
+    let value = eval_term env term in
     if is_ref then
-      VRef (ref (VTerm term))
+      VRef (ref value)
     else
-      VTerm term
+      value
   in
-  bind vsym.vs_name term env
+  bind vsym.vs_name value env
+
+and eval_term env term =
+  match term.t_node with
+  | Tvar vsym ->
+      find vsym.vs_name env
+  | Tconst (Constant.ConstInt i) ->
+      VInt i
+  | Tconst (Constant.ConstReal r) ->
+      VReal r
+  | Tconst (Constant.ConstStr s) ->
+      VStr s
+  | Tapp (_lsym, _args) ->
+      failwith "todo Tapp"
+  | Tif (t1, t2, t3) ->
+      begin
+        match eval_term env t1 with
+        | VBool true ->
+            eval_term env t2
+        | VBool false ->
+            eval_term env t3
+        | v ->
+            raise_ill_typed_term (VBool true) v
+      end
+  | Tlet (_t, _body) ->
+      failwith "todo Tlet"
+  | Tcase (_t, _cases) ->
+      failwith "todo Tcase"
+  | Teps _ ->
+      failwith "todo Teps"
+  | Tquant (_q, _t) ->
+      failwith "todo Tquant"
+  | Tbinop (_op, _t1, _t2) ->
+      failwith "todo Tbinop"
+  | Tnot _t ->
+      failwith "todo Tnot"
+  | Ttrue ->
+      VBool true
+  | Tfalse ->
+      VBool false
