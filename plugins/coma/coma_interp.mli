@@ -16,8 +16,9 @@ and value =
   | VStr of string
   | VBool of bool
   | VLogic of logic
-  | VRef of value ref
-  | VClosure of env ref * param list * expr
+  | VMut of vsymbol
+  | VTerm of term
+  | VClosure of env * param list * expr
 
 and env
 
@@ -29,7 +30,8 @@ val string_of_error : eval_error -> string
 
 val empty_env : env
 
+val find_from_name : string -> env -> value
 
-val eval_defn : defn -> env -> env
+val env_from_defns : (bool * defn list) list -> env
 
 val eval_expr : expr -> env -> value

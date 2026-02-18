@@ -33,19 +33,24 @@ and value =
   | VStr of string
   | VBool of bool
   | VLogic of logic
-  | VRef of value ref
-  | VClosure of env ref * param list * expr
+  | VMut of vsymbol
+  | VTerm of term
+  | VClosure of env * param list * expr
+(*
+  | VPredef (env -> param list -> expr -> value)
+*)
 
-and env = (Ident.ident * value ref) list
+and env = value Ident.Mid.t
 
 
-let rec string_of_value_ty = function
+let string_of_value_ty = function
   | VInt _ -> "int"
   | VReal _ -> "real"
   | VStr _ -> "string"
   | VBool _ -> "bool"
   | VLogic _ -> "<term>"
-  | VRef v -> (string_of_value_ty !v) ^ " ref"
+  | VMut _ -> "<vmut>"
+  | VTerm _ -> "<vterm>"
   | VClosure _ -> "<fun>"
 
 let string_of_error = function
@@ -63,8 +68,9 @@ let raise_unbound_identifier ident =
 let raise_ill_typed_term expected given =
   raise (Eval_error (IllTypedTerm (expected, given)))
 
-let empty_env = []
+let empty_env = Ident.Mid.empty
 
+(*
 let bind ident value env =
   (ident, ref value) :: env
 
@@ -76,16 +82,20 @@ and find_ref ident env =
     List.find (fun (id, _) -> Ident.id_equal id ident) env |> snd
   with Not_found ->
     raise_unbound_identifier ident
+*)
 
 (* TODO *)
+(*
 let update_closure_env ident new_env env =
   match find ident env with
   | VClosure (old_env, _, _) ->
       old_env := new_env
   | _ ->
       assert false
+*)
 
 
+(*
 let rec eval_defn (hsym, _vsyms, params, body) env =
   (* TODO: What should we do with pre-writes ? *)
   bind hsym.hs_name (VClosure (ref env, params, body)) env
@@ -98,27 +108,38 @@ and eval_defns not_rec defs env =
       update_closure_env hsym.hs_name env' env')
       defs;
   env'
+*)
 
 
 
-and eval_expr expr env =
+let rec eval_expr expr env =
   match expr with
   | Esym (hsym, _) ->
-      find hsym.hs_name env
+      begin
+        Format.eprintf "eval_expr: got handler symbol `%s`@." hsym.hs_name.id_string;
+        try
+          Ident.Mid.find hsym.hs_name env
+        with Not_found -> raise_unbound_identifier hsym.hs_name
+      end
 
   | Eapp (exp, arg) ->
       eval_app exp arg env
 
   | Elam (params, exp) ->
-      VClosure (ref env, params, exp)
+      assert false (* VClosure (ref env, params, exp) *)
 
   | Edef (next, not_rec, defs) ->
+      assert false (*
       let env' = eval_defns not_rec defs env in
       eval_expr next env'
+*)
 
   | Eset (next, assigns) ->
+      assert false
+        (*
       List.iter (eval_assign env) assigns;
       eval_expr next env
+*)
 
   | Elet (next, bindings) ->
       let env' = List.fold_left eval_binding env bindings in
@@ -138,18 +159,18 @@ and eval_expr expr env =
 
   | Eany -> failwith "todo (Eany)" (* assert false *)
 
-and eval_app expr arg env=
+and eval_app expr arg env =
   match eval_expr expr env with
   | VClosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
-          let env' = update_env arg hd !env' in
+          let env' = update_env arg hd env' in
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
-          let env' = update_env arg hd !env' in
-          VClosure (ref env', tl, body)
+          let env' = update_env arg hd env' in
+          VClosure (env', tl, body)
       | _ -> failwith "todo" (* Should be unreachable, check with PpT *)
       end
   | _ ->
@@ -160,34 +181,37 @@ and update_env arg param env =
   | At _, Pt _ -> failwith "TODO: At, See with PpT, how to handle types"
 
   | Av term, Pv vsym ->
-      let value = eval_term env term in
-      bind vsym.vs_name value env
+      let value = VTerm term in
+      Ident.Mid.add vsym.vs_name value env
 
   | Ar asym, Pr psym ->
-      let r = find_ref asym.vs_name env in
-      bind psym.vs_name (VRef r) env
+      assert false
+(* let r = find_ref asym.vs_name env in
+      Ident.Mid.add psym.vs_name (VMut r) env *)
 
-  | Ac cont, Pc (hsym, _, params) -> bind hsym.hs_name (VClosure (ref env, params, cont)) env
+  | Ac cont, Pc (hsym, _, params) ->
+      Ident.Mid.add hsym.hs_name (VClosure (env, params, cont)) env
 
   | _ -> failwith "todo: nice error message"
 
+(*
 and eval_assign env (vsym, term) =
   match find vsym.vs_name env with
-  | VRef ref ->
+  | VMut ref ->
       ref := eval_term env term
   | _ ->
       raise (Invalid_argument "not a reference")
+*)
 
-and eval_binding env (vsym, term, is_ref) =
+and eval_binding env (vsym, term, is_mut) =
   let value =
-    let value = eval_term env term in
-    if is_ref then
-      VRef (ref value)
+    if is_mut then  VTerm term (* record that is it mut ? *)
     else
-      value
+      VTerm term
   in
-  bind vsym.vs_name value env
+  Ident.Mid.add vsym.vs_name value env
 
+(*
 and eval_term env term =
   match term.t_node with
   | Tvar vsym ->
@@ -226,3 +250,27 @@ and eval_term env term =
       VBool true
   | Tfalse ->
       VBool false
+*)
+
+
+
+let rec eval_defn env_glob env (hsym, _vsyms, params, body) =
+  (* TODO: What should we do with pre-writes ? *)
+  Ident.Mid.add hsym.hs_name (VClosure (env_glob, params, body)) env
+
+let eval_defns env (not_rec, defs) =
+  assert not_rec; (* TODO *)
+  List.fold_left (eval_defn env) env defs
+
+let env_from_defns defns =
+  List.fold_left eval_defns empty_env defns
+
+
+let find_from_name name env =
+  match
+    Ident.Mid.fold
+      (fun id v acc -> if id.id_string = name then (Some v) else acc)
+      env None
+  with
+  | None -> raise Not_found
+  | Some v -> v

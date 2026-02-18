@@ -67,7 +67,7 @@ type expr =
   | Elet of expr * (vsymbol * term * bool) list
   (** [Elet e [(x1,t1,b1); ... ; (xk,tk,bk)]] denotes the parallel
       binding of variables [xi] to [ti] followed by [e], where [bi] is
-      true when [xi] is a reference *)
+      true when [xi] is mutable *)
   | Ecut of term * bool * expr
   (** [Ecut t true e] is the expression that asserts [t], followed by
       e. [Ecut t false e] assumes [t] followed by [e] *)

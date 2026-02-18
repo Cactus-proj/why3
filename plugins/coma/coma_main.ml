@@ -118,15 +118,20 @@ let coma_run_handler mm modu handler =
       handler modu
       pp_context c
       (Pp.print_list Pp.newline pp_defs) defs;
+      let env = Coma_interp.env_from_defns defs in
       try
-      let r = List.find (fun (_,dl) -> match dl with (h, _ ,_,_) ::_ -> 
-        h.hs_name.Ident.id_string = handler | _ -> assert false) defs in
-      let body = match r with (_,(_,_,_,b) :: _) -> b | _ -> assert false in
-        try
-        let v = Coma_interp.eval_expr body Coma_interp.empty_env in 
-        ()
-        with Coma_interp.Eval_error e ->
-          Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error e)
+        let v = Coma_interp.find_from_name handler env in
+        match v with
+        | VClosure (env,[],body) ->
+            begin
+              try
+              let v = Coma_interp.eval_expr body env in
+              ()
+            with Coma_interp.Eval_error e ->
+              Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error e)
+          end
+        | VClosure (env,params,body) -> assert false
+        | _ -> assert false
       with Not_found ->
         Format.eprintf "Could not find handler `%s`@." handler
 
