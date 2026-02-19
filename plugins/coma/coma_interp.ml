@@ -19,6 +19,8 @@ open Why3
 open Term
 open Coma_logic
 
+module Env = Ident.Mid
+
 type eval_error =
   | UnboundIdentifier of Ident.ident
   | IllTypedTerm of value * value
@@ -31,11 +33,8 @@ and value =
   | VMut of vsymbol
   | VTerm of term
   | VClosure of env * param list * expr
-(*
-  | VPredef (env -> param list -> expr -> value)
-*)
 
-and env = value Ident.Mid.t
+and env = value Env.t 
 
 
 let string_of_value_ty = function
@@ -58,7 +57,7 @@ let raise_unbound_identifier ident =
 let raise_ill_typed_term expected given =
   raise (Eval_error (IllTypedTerm (expected, given)))
 
-let empty_env = Ident.Mid.empty
+let empty_env = Env.empty
 
 (*
 let bind ident value env =
@@ -108,7 +107,7 @@ let rec eval_expr expr env =
       begin
         Format.eprintf "eval_expr: got handler symbol `%s`@." hsym.hs_name.id_string;
         try
-          Ident.Mid.find hsym.hs_name env
+          Env.find hsym.hs_name env
         with Not_found -> raise_unbound_identifier hsym.hs_name
       end
 
@@ -172,15 +171,15 @@ and update_env arg param env =
 
   | Av term, Pv vsym ->
       let value = VTerm term in
-      Ident.Mid.add vsym.vs_name value env
+      Env.add vsym.vs_name value env
 
   | Ar asym, Pr psym ->
       assert false
 (* let r = find_ref asym.vs_name env in
-      Ident.Mid.add psym.vs_name (VMut r) env *)
+      Env.add psym.vs_name (VMut r) env *)
 
   | Ac cont, Pc (hsym, _, params) ->
-      Ident.Mid.add hsym.hs_name (VClosure (env, params, cont)) env
+      Env.add hsym.hs_name (VClosure (env, params, cont)) env
 
   | _ -> failwith "todo: nice error message"
 
@@ -199,12 +198,12 @@ and eval_binding env (vsym, term, is_mut) =
     else
       VTerm term
   in
-  Ident.Mid.add vsym.vs_name value env
+  Env.add vsym.vs_name value env
 
 
 let rec eval_defn env_glob env (hsym, _vsyms, params, body) =
   (* TODO: What should we do with pre-writes ? *)
-  Ident.Mid.add hsym.hs_name (VClosure (env_glob, params, body)) env
+  Env.add hsym.hs_name (VClosure (env_glob, params, body)) env
 
 let eval_defns env (not_rec, defs) =
   assert not_rec; (* TODO *)
@@ -216,7 +215,7 @@ let env_from_defns defns =
 
 let find_from_name name env =
   match
-    Ident.Mid.fold
+    Env.fold
       (fun id v acc -> if id.id_string = name then (Some v) else acc)
       env None
   with
