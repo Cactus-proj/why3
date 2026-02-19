@@ -24,6 +24,7 @@ module Env = Ident.Mid
 type eval_error =
   | UnboundIdentifier of Ident.ident
   | IllTypedTerm of value * value
+  | BadArity of int * int
 
 and logic =
   | Leps of term_bound
@@ -33,23 +34,34 @@ and value =
   | VMut of vsymbol
   | VTerm of term
   | VClosure of env * param list * expr
+  | VPrimitive of (env -> argument list -> value)
 
-and env = value Env.t 
+and env = value Env.t
 
 
 let string_of_value_ty = function
   | VMut _ -> "<vmut>"
   | VTerm _ -> "<vterm>"
   | VClosure _ -> "<fun>"
+  | VPrimitive _ -> "<primitive>"
 
 let string_of_error = function
   | UnboundIdentifier ident ->
       Format.sprintf "Unbound identifier %s." ident.Ident.id_string
   | IllTypedTerm (expected, given) ->
       Format.sprintf "Expected type %s, got %s." (string_of_value_ty expected) (string_of_value_ty given)
+  | BadArity (expected, given) ->
+      Format.sprintf "Handler with arity %d called with %d arguments." expected given
 
 exception Eval_error of eval_error
+exception Eval_finished of term option
 
+
+let halt_execution () =
+  raise (Eval_finished None)
+
+let halt_execution_with term =
+  raise (Eval_finished (Some term))
 
 let raise_unbound_identifier ident =
   raise (Eval_error (UnboundIdentifier ident))
@@ -57,7 +69,103 @@ let raise_unbound_identifier ident =
 let raise_ill_typed_term expected given =
   raise (Eval_error (IllTypedTerm (expected, given)))
 
+let raise_bad_arity expected given =
+  raise (Eval_error (BadArity (expected, given)))
+
 let empty_env = Env.empty
+
+let make_primitives eval_expr =
+  let extract_cont = function
+    | Ac expr ->
+        expr
+    | Ar _ ->
+        failwith "make_primitives: todo how to handle this?"
+    | _ ->
+        failwith "make_primitives: todo error message"
+  in
+  let _halt env = function
+    | [] ->
+        halt_execution ()
+    | l ->
+        raise_bad_arity 0 (List.length l)
+  in
+  let _fail env = function
+    | [] ->
+        halt_execution_with Term.t_false
+    | l ->
+        raise_bad_arity 0 (List.length l)
+  in
+  let _if env = function
+    | _cond :: _then :: _else :: [] ->
+        begin match eval_expr (extract_cont _cond) env with
+        | VTerm term when term.t_node = Ttrue ->
+            eval_expr (extract_cont _then) env
+
+        | VTerm term when term.t_node = Tfalse ->
+            eval_expr (extract_cont _else) env
+
+        | _ ->
+            failwith "todo: make_primitives"
+        end
+    | l ->
+        raise_bad_arity 3 (List.length l)
+  in
+  let _exit env = function
+    | [e] ->
+        begin match eval_expr (extract_cont e) env with
+        | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
+            halt_execution_with (Term.t_int_const i.il_int)
+        | _ ->
+            failwith "todo: make_primitives"
+        end
+    | l ->
+        raise_bad_arity 1 (List.length l)
+  in
+  let _print_int env = function
+    | n :: cont :: [] ->
+        begin match eval_expr (extract_cont n) env with
+        | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
+            print_string (BigInt.to_string i.il_int);
+            eval_expr (extract_cont cont) env
+        | _ ->
+            failwith "make_primitives: todo error message"
+        end
+    | l ->
+        raise_bad_arity 2 (List.length l)
+  in
+  let _print_bool env = function
+    | n :: cont :: [] ->
+        begin match eval_expr (extract_cont n) env with
+        | VTerm { t_node = Ttrue; _ } ->
+            print_string "true";
+            eval_expr (extract_cont cont) env
+
+        | VTerm { t_node = Tfalse; _ } ->
+            print_string "false";
+            eval_expr (extract_cont cont) env
+
+        | _ ->
+            failwith "make_primitives: todo error message"
+        end
+    | l ->
+        raise_bad_arity 2 (List.length l)
+  in
+  let _print_newline env = function
+    | [cont] ->
+        print_endline "";
+        eval_expr (extract_cont cont) env
+    | l ->
+        raise_bad_arity 1 (List.length l)
+  in
+  [
+    ("halt", VPrimitive _halt);
+    ("fail", VPrimitive _fail);
+    ("if", VPrimitive _if);
+    ("exit", VPrimitive _exit);
+    ("print_int", VPrimitive _print_int);
+    ("print_bool", VPrimitive _print_bool);
+    ("print_newline", VPrimitive _print_newline);
+  ]
 
 (*
 let bind ident value env =
@@ -160,8 +268,10 @@ and eval_app expr arg env =
           (* Partial application, generate new closure *)
           let env' = update_env arg hd env' in
           VClosure (env', tl, body)
-      | _ -> failwith "todo" (* Should be unreachable, check with PpT *)
+      | _ -> failwith "todo" (* check with PpT *)
       end
+  | VPrimitive closure ->
+      closure env [arg] (* TODO *)
   | _ ->
       raise (Invalid_argument "Not a function")
 
@@ -199,6 +309,9 @@ and eval_binding env (vsym, term, is_mut) =
       VTerm term
   in
   Env.add vsym.vs_name value env
+
+(* TODO: Better way to do this *)
+and primitives () = make_primitives eval_expr
 
 
 let rec eval_defn env_glob env (hsym, _vsyms, params, body) =

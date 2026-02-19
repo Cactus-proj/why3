@@ -5,6 +5,7 @@ open Coma_logic
 type eval_error =
   | UnboundIdentifier of Ident.ident
   | IllTypedTerm of value * value
+  | BadArity of int * int
 
 and logic =
   | Leps of term_bound
@@ -14,6 +15,7 @@ and value =
   | VMut of vsymbol
   | VTerm of term
   | VClosure of env * param list * expr
+  | VPrimitive of (env -> argument list -> value)
 
 and env
 
