@@ -28,11 +28,6 @@ and logic =
   | Lquant of quant * term_quant
 
 and value =
-  | VInt of Number.int_constant
-  | VReal of Number.real_constant
-  | VStr of string
-  | VBool of bool
-  | VLogic of logic
   | VMut of vsymbol
   | VTerm of term
   | VClosure of env * param list * expr
@@ -44,11 +39,6 @@ and env = value Ident.Mid.t
 
 
 let string_of_value_ty = function
-  | VInt _ -> "int"
-  | VReal _ -> "real"
-  | VStr _ -> "string"
-  | VBool _ -> "bool"
-  | VLogic _ -> "<term>"
   | VMut _ -> "<vmut>"
   | VTerm _ -> "<vterm>"
   | VClosure _ -> "<fun>"
@@ -210,48 +200,6 @@ and eval_binding env (vsym, term, is_mut) =
       VTerm term
   in
   Ident.Mid.add vsym.vs_name value env
-
-(*
-and eval_term env term =
-  match term.t_node with
-  | Tvar vsym ->
-      find vsym.vs_name env
-  | Tconst (Constant.ConstInt i) ->
-      VInt i
-  | Tconst (Constant.ConstReal r) ->
-      VReal r
-  | Tconst (Constant.ConstStr s) ->
-      VStr s
-  | Tapp (_lsym, _args) ->
-      failwith "todo Tapp"
-  | Tif (t1, t2, t3) ->
-      begin
-        match eval_term env t1 with
-        | VBool true ->
-            eval_term env t2
-        | VBool false ->
-            eval_term env t3
-        | v ->
-            raise_ill_typed_term (VBool true) v
-      end
-  | Tlet (_t, _body) ->
-      failwith "todo Tlet"
-  | Tcase (_t, _cases) ->
-      failwith "todo Tcase"
-  | Teps _ ->
-      failwith "todo Teps"
-  | Tquant (_q, _t) ->
-      failwith "todo Tquant"
-  | Tbinop (_op, _t1, _t2) ->
-      failwith "todo Tbinop"
-  | Tnot _t ->
-      failwith "todo Tnot"
-  | Ttrue ->
-      VBool true
-  | Tfalse ->
-      VBool false
-*)
-
 
 
 let rec eval_defn env_glob env (hsym, _vsyms, params, body) =

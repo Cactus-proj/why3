@@ -11,11 +11,6 @@ and logic =
   | Lquant of quant * term_quant
 
 and value =
-  | VInt of Number.int_constant
-  | VReal of Number.real_constant
-  | VStr of string
-  | VBool of bool
-  | VLogic of logic
   | VMut of vsymbol
   | VTerm of term
   | VClosure of env * param list * expr
