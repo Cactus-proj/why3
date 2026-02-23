@@ -1467,7 +1467,8 @@ module FromModelToTerm = struct
     let qterms = pinfo.Printer.queried_terms in
     if (Debug.test_flag debug) then begin
       Mstr.iter
-        (fun key _ -> Debug.dprintf debug "[fun_defs] name = %s@." key)
+        (fun key (_args,ret_ty,_body) ->
+           Debug.dprintf debug "[fun_defs] name = %s, return sort = %a@." key print_sort ret_ty)
         fun_defs;
       Mstr.iter
         (fun key (ls, _, _) ->
@@ -1544,9 +1545,9 @@ module FromModelToTerm = struct
               let t = interpret_fun_def_to_term ~fmla:false env def in
               env.prover_fun_defs <- Mstr.add n t env.prover_fun_defs
             with
-            | E_parsing str | E_concrete_syntax str ->
+            | E_parsing str | E_concrete_syntax str when not (Debug.test_flag Debug.stack_trace) ->
                 Loc.warning warn "@[Error while interpreting@ @[%s@]:@ @[%s@]" n str
-            | _ -> Loc.warning warn "@[Error while interpreting @[%s@]@]" n))
+            | _ when not (Debug.test_flag Debug.stack_trace) -> Loc.warning warn "@[Error while interpreting @[%s@]@]" n))
       prover_fun_defs;
     (*  Interpretation of queried function definitions. *)
     let terms =
