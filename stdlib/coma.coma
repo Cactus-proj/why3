@@ -13,6 +13,8 @@ module Std
 
   let print_bool (b:bool) (cont {}) = any
 
+  let print_string (s:string) (cont {}) = any
+
   let print_newline (cont {}) = any
 
 end

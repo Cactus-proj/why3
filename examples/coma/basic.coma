@@ -14,4 +14,17 @@ let incr_nl_bool (n:int) = print_int {n+1} (print_newline (print_bool {n>=0} hal
 
 let main = incr_nl_bool {2}
 
+let main_with_exit = incr {2}
+
+end
+
+
+module Strings
+
+use coma.Std
+
+let hello (s:string) = print_string {s} (print_newline halt)
+
+let main = hello {"Hello World"}
+
 end

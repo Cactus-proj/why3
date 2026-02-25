@@ -3,7 +3,7 @@
    Counterexamples" https://inria.hal.science/hal-03213438
 *)
 
-module Test
+module Call
 
 use int.Int
 
@@ -42,9 +42,19 @@ let set_x [] &x {n: int} (return []) =
 let main_set (&x : int) {} (return { x = 3 }) =
   [&x <- 0] (set_x &x {2} return)
 
+
+use coma.Std
+
+let test =
+  main_set {y} exit
+  [ &y:int = 42]
+
 (* TODO: write a version without syntactic sugar *)
 
 (*==========*)
+
+
+module Loop
 
 (* Second example, with a loop.
 

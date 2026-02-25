@@ -15,4 +15,9 @@ module Fact
   let test (n: int) {} (o (m: int) { m = fact n })
   = if {n >= 0 } (-> factorial {n} o)
                  (-> halt)
+
+  let print_result (n:int) = print_int {n} halt
+
+  let main = factorial {42} print_result
+
 end
