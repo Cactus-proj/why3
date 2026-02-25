@@ -17,14 +17,23 @@ let rec eval (env: environment) (e :expr) (l:args) : value
 
 open Why3
 open Term
+open Wstdlib
 open Coma_logic
 
-module Env = Ident.Mid
+(* module Env = Ident.Mid *)
+
+module Eval_env = struct
+  module IEnv = Ident.Mid
+  module TEnv = Mvs
+
+  type 'a t = 'a IEnv.t * term TEnv.t
+end
 
 type eval_error =
-  | UnboundIdentifier of Ident.ident
-  | IllTypedTerm of value * value
+  | EvalAny
+  | Internal of string * string
   | BadArity of int * int
+  | UnboundIdentifier of Ident.ident
 
 and logic =
   | Leps of term_bound
@@ -33,27 +42,30 @@ and logic =
 and value =
   | VMut of vsymbol
   | VTerm of term
-  | VClosure of env * param list * expr
+  | VClosure of env ref * param list * expr
   | VPrimitive of (env -> argument list -> value)
 
-and env = value Env.t
+and env = value Eval_env.t
 
 
-let string_of_value_ty = function
-  | VMut _ -> "<vmut>"
-  | VTerm _ -> "<vterm>"
-  | VClosure _ -> "<fun>"
-  | VPrimitive _ -> "<primitive>"
-
-let string_of_error = function
-  | UnboundIdentifier ident ->
-      Format.sprintf "Unbound identifier %s." ident.Ident.id_string
-  | IllTypedTerm (expected, given) ->
-      Format.sprintf "Expected type %s, got %s." (string_of_value_ty expected) (string_of_value_ty given)
+let string_of_error hname error =
+  let prefix = match hname with
+    | Some hname ->
+        Format.sprintf "In handler \"%s\": " hname
+    | None ->
+        ""
+  in
+  match error with
+  | EvalAny ->
+      Format.sprintf "%s Tried to evaluate \"any\"." prefix
   | BadArity (expected, given) ->
-      Format.sprintf "Handler with arity %d called with %d arguments." expected given
+      Format.sprintf "%s Handler with arity %d called with %d arguments." prefix expected given
+  | Internal (fname, msg) ->
+      Format.sprintf "Internal error (in \"%s\"): %s" fname msg
+  | UnboundIdentifier ident ->
+      Format.sprintf "%s Unbound identifier %s." prefix ident.Ident.id_string
 
-exception Eval_error of eval_error
+exception Eval_error of string option * eval_error
 exception Eval_finished of term option
 
 
@@ -63,99 +75,162 @@ let halt_execution () =
 let halt_execution_with term =
   raise (Eval_finished (Some term))
 
-let raise_unbound_identifier ident =
-  raise (Eval_error (UnboundIdentifier ident))
+let raise_eval_any ?hname () =
+  raise (Eval_error (hname, EvalAny))
 
-let raise_ill_typed_term expected given =
-  raise (Eval_error (IllTypedTerm (expected, given)))
+let raise_bad_arity ?hname expected given =
+  raise (Eval_error (hname, BadArity (expected, given)))
 
-let raise_bad_arity expected given =
-  raise (Eval_error (BadArity (expected, given)))
+let raise_internal_error fname msg =
+  raise (Eval_error (None, Internal (fname, msg)))
+
+let raise_unbound_identifier ?hname ident =
+  raise (Eval_error (hname, UnboundIdentifier ident))
+
+
+
+module Env = struct
+  include Eval_env
+
+  let empty = (IEnv.empty, TEnv.empty)
+
+  let find ?hname ident (ienv, _) =
+    match IEnv.find_opt ident ienv with
+    | Some value ->
+        value
+    | None ->
+        raise_unbound_identifier ?hname ident
+
+  let add ident value (ienv, tenv) =
+    match value with
+    | VTerm _ ->
+        raise_internal_error "Env.add" "add should not be used to add terms. Use add_term instead."
+    | _ ->
+        (IEnv.add ident value ienv), tenv
+
+  let add_term vsymbol term (ienv, tenv) =
+    (* TODO *)
+    (IEnv.add vsymbol.vs_name (VTerm term) ienv), (TEnv.add vsymbol term tenv)
+
+  let fold f (ienv, _) a =
+    IEnv.fold f ienv a
+
+  let map fn (ienv, tenv) =
+    (IEnv.map fn ienv), tenv
+
+  let update_closure ident (ienv, tenv) =
+    match IEnv.find_opt ident ienv with
+    | Some (VClosure (env, _, _)) ->
+        env := (ienv, tenv)
+    | Some _ ->
+        raise_internal_error "Env.update_closure"
+          (Format.sprintf "Handler \"%s\" was not compiled to a closure" ident.id_string)
+    | _ ->
+        raise_internal_error "Env.update_closure"
+          (Format.sprintf "Handler \"%s\" was not found in the environment" ident.id_string)
+
+  let union (ienv1, tenv1) (ienv2, tenv2) =
+    let keep_most_recent _ a b = Some b in
+    (IEnv.union keep_most_recent ienv1 ienv2), (TEnv.union keep_most_recent tenv1 tenv2)
+end
+
 
 let empty_env = Env.empty
 
 let make_primitives eval_expr =
-  let extract_cont = function
+  let eval_arg env = function
+    | At _ ->
+        failwith "internal error: primitive applied to type argument (At)"
+    | Av term ->
+        VTerm term
+    | Ar vsym ->
+        Env.find vsym.vs_name env
     | Ac expr ->
-        expr
-    | Ar _ ->
-        failwith "make_primitives: todo how to handle this?"
+        eval_expr expr env
+  in
+  let rec extract_int_from_term fname env = function
+    | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
+        i.Number.il_int
+    | VTerm { t_node = Tvar vsym; _ } ->
+        extract_int_from_term fname env (Env.find vsym.vs_name env)
     | _ ->
-        failwith "make_primitives: todo error message"
+        raise_internal_error fname "function applied to non-integer argument"
   in
   let _halt env = function
     | [] ->
         halt_execution ()
     | l ->
-        raise_bad_arity 0 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.halt" 0 (List.length l)
   in
   let _fail env = function
     | [] ->
         halt_execution_with Term.t_false
     | l ->
-        raise_bad_arity 0 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.fail" 0 (List.length l)
   in
-  let _if env = function
+  let rec _if env = function
     | _cond :: _then :: _else :: [] ->
-        begin match eval_expr (extract_cont _cond) env with
+        begin match eval_arg env _cond with
         | VTerm term when term.t_node = Ttrue ->
-            eval_expr (extract_cont _then) env
+            eval_arg env _then
 
         | VTerm term when term.t_node = Tfalse ->
-            eval_expr (extract_cont _else) env
+            eval_arg env _else
 
         | _ ->
-            failwith "todo: make_primitives"
+            failwith "internal error: Stdlib.if applied to non-boolean argument"
         end
+    | l when List.length l < 3 ->
+        VPrimitive (fun env args -> _if env (l @ args))
     | l ->
-        raise_bad_arity 3 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.if" 3 (List.length l)
   in
   let _exit env = function
     | [e] ->
-        begin match eval_expr (extract_cont e) env with
-        | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
-            halt_execution_with (Term.t_int_const i.il_int)
-        | _ ->
-            failwith "todo: make_primitives"
-        end
+        let i =
+          extract_int_from_term "Stdlib.exit" env @@ eval_arg env e
+        in
+        halt_execution_with (Term.t_int_const i)
     | l ->
-        raise_bad_arity 1 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.exit" 1 (List.length l)
   in
-  let _print_int env = function
+  let rec _print_int env = function
     | n :: cont :: [] ->
-        begin match eval_expr (extract_cont n) env with
-        | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
-            print_string (BigInt.to_string i.il_int);
-            eval_expr (extract_cont cont) env
-        | _ ->
-            failwith "make_primitives: todo error message"
-        end
+        let i =
+          extract_int_from_term "Stdlib.print_int" env @@ eval_arg env n
+        in
+        print_string (BigInt.to_string i);
+        eval_arg env cont
+    | n :: [] ->
+        VPrimitive (fun env cont -> _print_int env (n :: cont))
     | l ->
-        raise_bad_arity 2 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.print_int" 2 (List.length l)
   in
-  let _print_bool env = function
+  let rec _print_bool env = function
     | n :: cont :: [] ->
-        begin match eval_expr (extract_cont n) env with
+        begin match eval_arg env n with
         | VTerm { t_node = Ttrue; _ } ->
             print_string "true";
-            eval_expr (extract_cont cont) env
+            eval_arg env cont
 
         | VTerm { t_node = Tfalse; _ } ->
             print_string "false";
-            eval_expr (extract_cont cont) env
+            eval_arg env cont
 
         | _ ->
-            failwith "make_primitives: todo error message"
+            failwith "internal error: Stdlib.print_bool applied to non-boolean argument"
         end
+    | n :: [] ->
+        VPrimitive (fun env cont -> _print_bool env (n :: cont))
     | l ->
-        raise_bad_arity 2 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.print_bool" 2 (List.length l)
   in
   let _print_newline env = function
     | [cont] ->
         print_endline "";
-        eval_expr (extract_cont cont) env
+        eval_arg env cont
     | l ->
-        raise_bad_arity 1 (List.length l)
+        raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
   in
   [
     ("halt", VPrimitive _halt);
@@ -167,80 +242,77 @@ let make_primitives eval_expr =
     ("print_newline", VPrimitive _print_newline);
   ]
 
-(*
-let bind ident value env =
-  (ident, ref value) :: env
 
-let rec find ident env =
-  !(find_ref ident env)
+let rec env_from_defns defns =
+  let prims = make_primitives eval_expr in
+  Mstr.fold_left (eval_defns ~prims) empty_env defns
 
-and find_ref ident env =
-  try
-    List.find (fun (id, _) -> Ident.id_equal id ident) env |> snd
-  with Not_found ->
-    raise_unbound_identifier ident
-*)
+and eval_defns ?(prims = []) glob_env _ (_context, defns, pmod) =
+  let nmod = (Pmodule.mod_name pmod).id_string in
+  List.fold_left
+    (fun env (not_rec, defn) ->
+        if not_rec then
+          eval_defns_not_rec ~prims ~nmod env env defn
+        else
+          eval_defns_rec ~prims ~nmod env env defn)
+    glob_env defns
 
-(* TODO *)
-(*
-let update_closure_env ident new_env env =
-  match find ident env with
-  | VClosure (old_env, _, _) ->
-      old_env := new_env
-  | _ ->
-      assert false
-*)
+and eval_defns_not_rec ?(prims = []) ?(nmod = "") env_glob env defns =
+  List.fold_left (eval_defn ~prims ~nmod env_glob) env defns
 
-
-(*
-let rec eval_defn (hsym, _vsyms, params, body) env =
-  (* TODO: What should we do with pre-writes ? *)
-  bind hsym.hs_name (VClosure (ref env, params, body)) env
-
-(* TODO *)
-and eval_defns not_rec defs env =
-  let env' = List.fold_right eval_defn defs env in
-  if not not_rec then
-    List.iter (fun (hsym, _, _, _) ->
-      update_closure_env hsym.hs_name env' env')
-      defs;
+and eval_defns_rec ?(prims = []) ?(nmod = "") env_glob env defns =
+  (* First evaluate the definitions "as is", building an environment that contains every handler *)
+  let env' = List.fold_left (eval_defn ~prims ~nmod env_glob) env defns in
+  (* Then we update our closures with the final environment *)
+  List.iter ( fun ({ hs_name; _ }, _, _, _) -> Env.update_closure hs_name env' ) defns;
   env'
-*)
 
+and eval_defn ?(prims = []) ?(nmod = "") env_glob env (hsym, _vsyms, params, body) =
+  (* TODO: What should we do with pre-writes ? *)
+  match List.assoc_opt hsym.hs_name.id_string prims with
+  (*| Some (prim) when nmod = "Stdlib" ->
+      Env.add hsym.hs_name prim env *)
+  | Some prim ->
+      Env.add hsym.hs_name prim env (* TODO: We want to do this only when evaluating an Stdlib's handler. *)
+  | _ ->
+      Env.add hsym.hs_name (VClosure (ref env_glob, params, body)) env
 
-
-let rec eval_expr expr env =
+(* TODO: add scope for better error messages ? *)
+and eval_expr expr env =
   match expr with
   | Esym (hsym, _) ->
-      begin
-        Format.eprintf "eval_expr: got handler symbol `%s`@." hsym.hs_name.id_string;
-        try
-          Env.find hsym.hs_name env
-        with Not_found -> raise_unbound_identifier hsym.hs_name
-      end
+      Env.find hsym.hs_name env
 
   | Eapp (exp, arg) ->
-      eval_app exp arg env
+      let hname = try_get_hname exp in
+      eval_app ?hname exp arg env
 
   | Elam (params, exp) ->
-      assert false (* VClosure (ref env, params, exp) *)
+      VClosure (ref env, params, exp)
 
   | Edef (next, not_rec, defs) ->
-      assert false (*
+      let env' = if not_rec then
+        eval_defns_not_rec env env defs
+      else
+        eval_defns_rec env env defs
+      in
+      eval_expr next (Env.union env env')
+      (* assert false *) (*
       let env' = eval_defns not_rec defs env in
-      eval_expr next env'
+      eval_expr ~prims next env'
 *)
 
   | Eset (next, assigns) ->
       assert false
         (*
       List.iter (eval_assign env) assigns;
-      eval_expr next env
+      eval_expr ~prims next env
 *)
 
-  | Elet (next, bindings) ->
+  | Elet (next, bindings) -> (*
       let env' = List.fold_left eval_binding env bindings in
-      eval_expr next env'
+      eval_expr next env' *)
+      assert false
 
   | Ecut (_term, _assumes, next) ->
       (* Need to handle this case when dealing with rac *)
@@ -254,44 +326,68 @@ let rec eval_expr expr env =
       (* Need to handle this case when dealing with rac *)
       eval_expr exp env
 
-  | Eany -> failwith "todo (Eany)" (* assert false *)
+  | Eany ->
+      raise_eval_any ()
 
-and eval_app expr arg env =
+and eval_app ?(hname = "<closure>") expr arg env =
   match eval_expr expr env with
   | VClosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
-          let env' = update_env arg hd env' in
+          let env' = update_env arg hd !env' in
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
-          let env' = update_env arg hd env' in
-          VClosure (env', tl, body)
-      | _ -> failwith "todo" (* check with PpT *)
+          let env' = update_env arg hd !env' in
+          VClosure (ref env', tl, body)
+      | _ ->
+          raise_internal_error "eval_app" "Applied 0-arity closure"
       end
   | VPrimitive closure ->
       closure env [arg] (* TODO *)
   | _ ->
-      raise (Invalid_argument "Not a function")
+      raise_bad_arity ~hname 0 1
 
 and update_env arg param env =
-  match arg, param with
-  | At _, Pt _ -> failwith "TODO: At, See with PpT, how to handle types"
+  let string_of_arg = function
+    | `A (At _) | `P (Pt _) -> "type argument"
+    | `A (Av _) | `P (Pv _) -> "data argument"
+    | `A (Ar _) | `P (Pr _) -> "reference argument"
+    | `A (Ac _) | `P (Pc _) -> "continuation argument"
+  in
+  match param, arg with
+  | Pt _, At _ ->
+      raise_internal_error "update_env" "Application of types (Pt, At) is not supported"
+  | Pv vsym, Av term ->
+      Env.add_term vsym term env
+  | Pr psym, Ar asym ->
+      Env.add psym.vs_name (VMut asym) env   (* TODO: check this *)
+  | Pc (hsym, _, params), Ac cont ->
+      Env.add hsym.hs_name (VClosure (ref env, params, cont)) env
 
-  | Av term, Pv vsym ->
-      let value = VTerm term in
-      Env.add vsym.vs_name value env
+  | _, _ ->
+      raise_internal_error "update_env"
+        (Format.sprintf "Expected %s, got %s" (string_of_arg (`P param)) (string_of_arg (`A arg)))
 
-  | Ar asym, Pr psym ->
-      assert false
-(* let r = find_ref asym.vs_name env in
-      Env.add psym.vs_name (VMut r) env *)
+(*
+and eval_binding env (vsym, term, is_mut) =
+  let value =
+    if is_mut then  VTerm term (* record that is it mut ? *)
+    else
+      VTerm term
+  in
+  Env.add vsym.vs_name value env |> ignore; *)
 
-  | Ac cont, Pc (hsym, _, params) ->
-      Env.add hsym.hs_name (VClosure (env, params, cont)) env
+and try_get_hname = function
+  | Esym (hsym, _) ->
+      Some (hsym.hs_name.id_string)
 
-  | _ -> failwith "todo: nice error message"
+  | Eapp (expr, _) ->
+      try_get_hname expr
+
+  | Elet _ | Elam _ | Edef _ | Eset _ | Ecut _ | Ebox _ | Ewox _ | Eany ->
+      None
 
 (*
 and eval_assign env (vsym, term) =
@@ -301,29 +397,6 @@ and eval_assign env (vsym, term) =
   | _ ->
       raise (Invalid_argument "not a reference")
 *)
-
-and eval_binding env (vsym, term, is_mut) =
-  let value =
-    if is_mut then  VTerm term (* record that is it mut ? *)
-    else
-      VTerm term
-  in
-  Env.add vsym.vs_name value env
-
-(* TODO: Better way to do this *)
-and primitives () = make_primitives eval_expr
-
-
-let rec eval_defn env_glob env (hsym, _vsyms, params, body) =
-  (* TODO: What should we do with pre-writes ? *)
-  Env.add hsym.hs_name (VClosure (env_glob, params, body)) env
-
-let eval_defns env (not_rec, defs) =
-  assert not_rec; (* TODO *)
-  List.fold_left (eval_defn env) env defs
-
-let env_from_defns defns =
-  List.fold_left eval_defns empty_env defns
 
 
 let find_from_name name env =
