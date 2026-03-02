@@ -236,12 +236,29 @@ let make_primitives eval_expr =
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_bool" 2 (List.length l)
   in
+  let rec _print_string env = function
+    | n :: cont :: [] ->
+        let n = extract_term @@ eval_arg env n in
+        let n = Env.normalize_term n env in
+        Format.printf "@[(print_string):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n;
+        eval_arg env cont
+    | n :: [] ->
+        VPrimitive (fun env cont -> _print_string env (n :: cont))
+    | l ->
+        raise_bad_arity ~hname:"Stdlib.print_string" 2 (List.length l)
+  in
+  let _print_any _ _ =
+    raise_internal_error "Stdlib.print_any" "Not implemented."
+  in
   let _print_newline env = function
     | [cont] ->
         Format.printf "@[(print_newline):@ %a@]@." Env.print_terms env;
         eval_arg env cont
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
+  in
+  let _unList _ _ =
+    raise_internal_error "List.unList" "Not implemented"
   in
   [
     ("halt", VPrimitive _halt);
@@ -250,7 +267,10 @@ let make_primitives eval_expr =
     ("exit", VPrimitive _exit);
     ("print_int", VPrimitive _print_int);
     ("print_bool", VPrimitive _print_bool);
+    ("print_string", VPrimitive _print_string);
+    ("print_any", VPrimitive _print_any);
     ("print_newline", VPrimitive _print_newline);
+    ("unList", VPrimitive _unList);
   ]
 
 
