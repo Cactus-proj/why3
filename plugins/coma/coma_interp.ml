@@ -1,37 +1,7 @@
-
-(*
-
-open Why3
-
-type value =
-  | Vterm of Term.term
-  | Vclosure of (environment -> value -> value) (* a voir *)
-
-and environment = Term.Mvs value
-
-let rec eval (env: environment) (e :expr) (l:args) : value
-  match e with
-    | Edef ... ->
-
-*)
-
 open Why3
 open Term
 open Wstdlib
 open Coma_logic
-
-(* module Env = Ident.Mid *)
-
-module Eval_env = struct
-  module VEnv = Ident.Mid
-  module TEnv = Mvs
-
-  type 'a t = {
-    v_env : 'a VEnv.t;
-    t_env : term TEnv.t;
-    r_eng : Reduction_engine.engine;
-  }
-end
 
 type eval_error =
   | EvalAny
@@ -39,14 +9,8 @@ type eval_error =
   | BadArity of int * int
   | UnboundIdentifier of Ident.ident
 
-and value =
-  | VMut of vsymbol
-  | VTerm of term
-  | VClosure of env ref * param list * expr
-  | VPrimitive of (env -> argument list -> value)
-
-and env = value Eval_env.t
-
+exception Eval_error of string option * eval_error
+exception Eval_finished of term option
 
 let string_of_error hname error =
   let prefix = match hname with
@@ -64,10 +28,6 @@ let string_of_error hname error =
       Format.sprintf "Internal error (in \"%s\"): %s" fname msg
   | UnboundIdentifier ident ->
       Format.sprintf "%s Unbound identifier %s." prefix ident.Ident.id_string
-
-exception Eval_error of string option * eval_error
-exception Eval_finished of term option
-
 
 let halt_execution () =
   raise (Eval_finished None)
@@ -90,7 +50,22 @@ let raise_unbound_identifier ?hname ident =
 
 
 module Env = struct
-  include Eval_env
+  module VEnv = Ident.Mid
+  module TEnv = Mvs
+
+  type value =
+    | VMut of vsymbol
+    | VTerm of term
+    | VClosure of env ref * param list * expr
+    | VPrimitive of (env -> argument list -> value)
+
+  and env = {
+    v_env : value VEnv.t;
+    t_env : term TEnv.t;
+    r_eng : Reduction_engine.engine;
+  }
+
+  type t = env
 
   let make why3_env =
     let params = Reduction_engine.{
@@ -160,6 +135,19 @@ module Env = struct
     let t_env = TEnv.union keep_most_recent env1.t_env env2.t_env in
     { v_env; t_env; r_eng = env2.r_eng }
 end
+
+
+
+type env = Env.t
+
+type value = Env.value =
+  | VMut of vsymbol
+  | VTerm of term
+  | VClosure of env ref * param list * expr
+  | VPrimitive of (env -> argument list -> value)
+
+
+
 
 let make_primitives eval_expr =
   let eval_arg env = function
