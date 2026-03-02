@@ -101,15 +101,12 @@ module Env = struct
         raise_unbound_identifier ?hname ident
 
     let normalize_term term env =
-    (* Format.printf "@[Normalizing term %a in env %a.@]@." Pretty.print_term term print_terms env; *)
+      (if Debug.test_flag debug_coma_env then
+        Format.printf "@[Normalizing term %a in env %a.@]@." Pretty.print_term term print_terms env);
     Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term
 
   let add ident value env  =
-    match value with
-    | Vterm _ ->
-        raise_internal_error "Env.add" "add should not be used to add terms. Use add_term instead."
-    | _ ->
-        { env with v_env = (VEnv.add ident value env.v_env) }
+    { env with v_env = (VEnv.add ident value env.v_env) }
 
   let add_term vsym term env =
     let term = normalize_term term env in
@@ -424,7 +421,7 @@ and update_env arg param env =
   in
   match param, arg with
   | Pt _, At _ ->
-      raise_internal_error "update_env" "Application of types (Pt, At) is not supported"
+      env
   | Pv vsym, Av term ->
       Env.add_term vsym term env
   | Pr psym, Ar asym ->
