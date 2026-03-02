@@ -54,10 +54,10 @@ module Env = struct
   module TEnv = Mvs
 
   type value =
-    | VMut of Ident.ident
-    | VTerm of term
-    | VClosure of env ref * param list * expr
-    | VPrimitive of (env -> argument list -> value)
+    | Vmut of Ident.ident
+    | Vterm of term
+    | Vclosure of env ref * param list * expr
+    | Vprimitive of (env -> argument list -> value)
 
   and env = {
     v_env : value VEnv.t;
@@ -106,14 +106,14 @@ module Env = struct
 
   let add ident value env  =
     match value with
-    | VTerm _ ->
+    | Vterm _ ->
         raise_internal_error "Env.add" "add should not be used to add terms. Use add_term instead."
     | _ ->
         { env with v_env = (VEnv.add ident value env.v_env) }
 
   let add_term vsym term env =
     let term = normalize_term term env in
-    let v_env = VEnv.add vsym.vs_name (VTerm term) env.v_env in
+    let v_env = VEnv.add vsym.vs_name (Vterm term) env.v_env in
     let t_env = TEnv.add vsym term env.t_env in
     { env with v_env; t_env }
 
@@ -125,7 +125,7 @@ module Env = struct
 
   let update_closure ident env =
     match VEnv.find_opt ident env.v_env with
-    | Some (VClosure (renv, _, _)) ->
+    | Some (Vclosure (renv, _, _)) ->
         renv := env
     | Some _ ->
         raise_internal_error "Env.update_closure"
@@ -146,10 +146,10 @@ end
 type env = Env.t
 
 type value = Env.value =
-  | VMut of Ident.ident
-  | VTerm of term
-  | VClosure of env ref * param list * expr
-  | VPrimitive of (env -> argument list -> value)
+  | Vmut of Ident.ident
+  | Vterm of term
+  | Vclosure of env ref * param list * expr
+  | Vprimitive of (env -> argument list -> value)
 
 
 
@@ -159,22 +159,22 @@ let make_primitives eval_expr =
     | At _ ->
         failwith "internal error: primitive applied to type argument (At)"
     | Av term ->
-        VTerm term
+        Vterm term
     | Ar vsym ->
         Env.find vsym.vs_name env
     | Ac expr ->
         eval_expr expr env
   in
   let rec extract_int_from_term fname env = function
-    | VTerm { t_node = Tconst (Constant.ConstInt i); _ } ->
+    | Vterm { t_node = Tconst (Constant.ConstInt i); _ } ->
         i.Number.il_int
-    | VTerm { t_node = Tvar vsym; _ } ->
+    | Vterm { t_node = Tvar vsym; _ } ->
         extract_int_from_term fname env (Env.find vsym.vs_name env)
     | _ ->
         raise_internal_error fname "function applied to non-integer argument"
   in
   let extract_term = function
-    | VTerm term ->
+    | Vterm term ->
         term
     | _ ->
         raise_internal_error "primitive:extract_term" "Expected a term"
@@ -194,17 +194,17 @@ let make_primitives eval_expr =
   let rec _if env = function
     | _cond :: _then :: _else :: [] ->
         begin match eval_arg env _cond with
-        | VTerm term when term.t_node = Ttrue ->
+        | Vterm term when term.t_node = Ttrue ->
             eval_arg env _then
 
-        | VTerm term when term.t_node = Tfalse ->
+        | Vterm term when term.t_node = Tfalse ->
             eval_arg env _else
 
         | _ ->
             failwith "internal error: Stdlib.if applied to non-boolean argument"
         end
     | l when List.length l < 3 ->
-        VPrimitive (fun env args -> _if env (l @ args))
+        Vprimitive (fun env args -> _if env (l @ args))
     | l ->
         raise_bad_arity ~hname:"Stdlib.if" 3 (List.length l)
   in
@@ -229,7 +229,7 @@ let make_primitives eval_expr =
           Format.printf "@[%a@]" Pretty.print_term i);
         eval_arg env cont
     | n :: [] ->
-        VPrimitive (fun env cont -> _print_int env (n :: cont))
+        Vprimitive (fun env cont -> _print_int env (n :: cont))
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_int" 2 (List.length l)
   in
@@ -243,7 +243,7 @@ let make_primitives eval_expr =
           Format.printf "@[%a@]" Pretty.print_term n);
         eval_arg env cont
     | n :: [] ->
-        VPrimitive (fun env cont -> _print_bool env (n :: cont))
+        Vprimitive (fun env cont -> _print_bool env (n :: cont))
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_bool" 2 (List.length l)
   in
@@ -257,7 +257,7 @@ let make_primitives eval_expr =
            Format.printf "@[%a@]" Pretty.print_term n);
         eval_arg env cont
     | n :: [] ->
-        VPrimitive (fun env cont -> _print_string env (n :: cont))
+        Vprimitive (fun env cont -> _print_string env (n :: cont))
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_string" 2 (List.length l)
   in
@@ -270,7 +270,7 @@ let make_primitives eval_expr =
           Format.printf "@[%a@]" Pretty.print_term n);
         eval_arg env cont
     | n :: [] ->
-        VPrimitive (fun env cont -> _print_any env (n :: cont))
+        Vprimitive (fun env cont -> _print_any env (n :: cont))
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_any" 2 (List.length l)
   in
@@ -288,16 +288,16 @@ let make_primitives eval_expr =
     raise_internal_error "List.unList" "Not implemented"
   in
   [
-    ("halt", VPrimitive _halt);
-    ("fail", VPrimitive _fail);
-    ("if", VPrimitive _if);
-    ("exit", VPrimitive _exit);
-    ("print_int", VPrimitive _print_int);
-    ("print_bool", VPrimitive _print_bool);
-    ("print_string", VPrimitive _print_string);
-    ("print_any", VPrimitive _print_any);
-    ("print_newline", VPrimitive _print_newline);
-    ("unList", VPrimitive _unList);
+    ("halt", Vprimitive _halt);
+    ("fail", Vprimitive _fail);
+    ("if", Vprimitive _if);
+    ("exit", Vprimitive _exit);
+    ("print_int", Vprimitive _print_int);
+    ("print_bool", Vprimitive _print_bool);
+    ("print_string", Vprimitive _print_string);
+    ("print_any", Vprimitive _print_any);
+    ("print_newline", Vprimitive _print_newline);
+    ("unList", Vprimitive _unList);
   ]
 
 
@@ -334,7 +334,7 @@ and eval_defn ?(prims = []) ?(nmod = "") env_glob env (hsym, _vsyms, params, bod
   | Some prim ->
       Env.add hsym.hs_name prim env (* TODO: We want to do this only when evaluating an Stdlib's handler. *)
   | _ ->
-      Env.add hsym.hs_name (VClosure (ref env_glob, params, body)) env
+      Env.add hsym.hs_name (Vclosure (ref env_glob, params, body)) env
 
 (* TODO: add scope for better error messages ? *)
 and eval_expr expr env =
@@ -347,7 +347,7 @@ and eval_expr expr env =
       eval_app ?hname exp arg env
 
   | Elam (params, exp) ->
-      VClosure (ref env, params, exp)
+      Vclosure (ref env, params, exp)
 
   | Edef (next, not_rec, defs) ->
       let env' = if not_rec then
@@ -382,7 +382,7 @@ and eval_expr expr env =
 
 and eval_app ?(hname = "<closure>") expr arg env =
   match eval_expr expr env with
-  | VClosure (env', params, body) ->
+  | Vclosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
@@ -391,29 +391,29 @@ and eval_app ?(hname = "<closure>") expr arg env =
       | hd :: tl ->
           (* Partial application, generate new closure *)
           let env' = update_env arg hd !env' in
-          VClosure (ref env', tl, body)
+          Vclosure (ref env', tl, body)
       | _ ->
           raise_internal_error "eval_app" "Applied 0-arity closure"
       end
-  | VPrimitive closure ->
+  | Vprimitive closure ->
       closure env [arg] (* TODO *)
   | _ ->
       raise_bad_arity ~hname 0 1
 
 and eval_assign env (vsym, term) =
   match Env.find vsym.vs_name env with
-  | VMut vsym ->
-      Env.add vsym (VTerm term) env
+  | Vmut vsym ->
+      Env.add vsym (Vterm term) env
   | _ ->
       raise_internal_error "eval_assign" "Assignation over non-ref value"
 
 and eval_binding env (vsym, term, mut) =
   if mut then
     let tmp_id = Ident.id_register (Ident.id_fresh "__mut__interp__") in
-    let env = Env.add tmp_id (VTerm term) env in
-    Env.add vsym.vs_name (VMut tmp_id) env
+    let env = Env.add tmp_id (Vterm term) env in
+    Env.add vsym.vs_name (Vmut tmp_id) env
   else
-    Env.add vsym.vs_name (VTerm term) env
+    Env.add vsym.vs_name (Vterm term) env
 
 and update_env arg param env =
   let string_of_arg = function
@@ -428,9 +428,9 @@ and update_env arg param env =
   | Pv vsym, Av term ->
       Env.add_term vsym term env
   | Pr psym, Ar asym ->
-      Env.add psym.vs_name (VMut asym.vs_name) env   (* TODO: check this *)
+      Env.add psym.vs_name (Vmut asym.vs_name) env   (* TODO: check this *)
   | Pc (hsym, _, params), Ac cont ->
-      Env.add hsym.hs_name (VClosure (ref env, params, cont)) env
+      Env.add hsym.hs_name (Vclosure (ref env, params, cont)) env
 
   | _, _ ->
       raise_internal_error "update_env"

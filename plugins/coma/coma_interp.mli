@@ -10,10 +10,10 @@ type eval_error =
   | UnboundIdentifier of Ident.ident
 
 and value =
-  | VMut of Ident.ident
-  | VTerm of term
-  | VClosure of env ref * param list * expr
-  | VPrimitive of (env -> argument list -> value)
+  | Vmut of Ident.ident
+  | Vterm of term
+  | Vclosure of env ref * param list * expr
+  | Vprimitive of (env -> argument list -> value)
 
 and env
 

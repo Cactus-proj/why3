@@ -135,7 +135,7 @@ let coma_run_handler why3_env mm modu handler =
       try
         let v = Coma_interp.find_from_name handler env in
         match v with
-        | VClosure (env,[],body) ->
+        | Vclosure (env,[],body) ->
             begin
               try
               let v = Coma_interp.eval_expr body !env in
@@ -143,7 +143,7 @@ let coma_run_handler why3_env mm modu handler =
             with Coma_interp.Eval_error (hname, e) ->
               Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
           end
-        | VClosure (env,params,body) -> assert false
+        | Vclosure (env,params,body) -> assert false
         | _ -> assert false
       with Not_found ->
         Format.eprintf "Could not find handler `%s`@." handler
