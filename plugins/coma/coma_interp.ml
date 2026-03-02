@@ -67,6 +67,11 @@ module Env = struct
 
   type t = env
 
+  let debug_coma_env =
+    Debug.register_flag
+            "coma_ienv"
+            ~desc:"Print@ Coma@ interpreter@ environment@ informations."
+
   let make why3_env =
     let params = Reduction_engine.{
       compute_defs = true;
@@ -218,7 +223,10 @@ let make_primitives eval_expr =
           extract_term (eval_arg env n)
         in
         let i = Env.normalize_term i env in
-        Format.printf "@[(print_int):@ %a@ %a@]@." Env.print_terms env Pretty.print_term i;
+        (if Debug.test_flag Env.debug_coma_env then
+          Format.printf "@[(print_int):@ %a@ %a@]@." Env.print_terms env Pretty.print_term i
+        else
+          Format.printf "@[%a@]" Pretty.print_term i);
         eval_arg env cont
     | n :: [] ->
         VPrimitive (fun env cont -> _print_int env (n :: cont))
@@ -229,7 +237,10 @@ let make_primitives eval_expr =
     | n :: cont :: [] ->
         let n = extract_term @@ eval_arg env n in
         let n = Env.normalize_term n env in
-        Format.printf "@[(print_bool):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n;
+        (if Debug.test_flag Env.debug_coma_env then
+          Format.printf "@[(print_bool):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
+        else
+          Format.printf "@[%a@]" Pretty.print_term n);
         eval_arg env cont
     | n :: [] ->
         VPrimitive (fun env cont -> _print_bool env (n :: cont))
@@ -240,7 +251,10 @@ let make_primitives eval_expr =
     | n :: cont :: [] ->
         let n = extract_term @@ eval_arg env n in
         let n = Env.normalize_term n env in
-        Format.printf "@[(print_string):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n;
+        (if Debug.test_flag Env.debug_coma_env then
+          Format.printf "@[(print_string):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
+         else
+           Format.printf "@[%a@]" Pretty.print_term n);
         eval_arg env cont
     | n :: [] ->
         VPrimitive (fun env cont -> _print_string env (n :: cont))
@@ -252,7 +266,10 @@ let make_primitives eval_expr =
   in
   let _print_newline env = function
     | [cont] ->
-        Format.printf "@[(print_newline):@ %a@]@." Env.print_terms env;
+        (if Debug.test_flag Env.debug_coma_env then
+          Format.printf "@[(print_newline):@ %a@]@." Env.print_terms env
+         else
+           Format.printf "@.");
         eval_arg env cont
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
