@@ -358,11 +358,8 @@ and eval_expr expr env =
       eval_expr next (Env.union env env')
 
   | Eset (next, assigns) ->
-      assert false
-        (*
-      List.iter (eval_assign env) assigns;
-      eval_expr ~prims next env
-*)
+      let env' = List.fold_left eval_assign env assigns in
+      eval_expr next env'
 
   | Elet (next, bindings) -> (*
       let env' = List.fold_left eval_binding env bindings in
@@ -403,6 +400,13 @@ and eval_app ?(hname = "<closure>") expr arg env =
       closure env [arg] (* TODO *)
   | _ ->
       raise_bad_arity ~hname 0 1
+
+and eval_assign env (vsym, term) =
+  match Env.find vsym.vs_name env with
+  | VMut vsym ->
+      Env.add_term vsym term env
+  | _ ->
+      raise_internal_error "eval_assign" "Assignation over non-ref value"
 
 and update_env arg param env =
   let string_of_arg = function
