@@ -54,7 +54,7 @@ module Env = struct
   module TEnv = Mvs
 
   type value =
-    | VMut of vsymbol
+    | VMut of Ident.ident
     | VTerm of term
     | VClosure of env ref * param list * expr
     | VPrimitive of (env -> argument list -> value)
@@ -146,7 +146,7 @@ end
 type env = Env.t
 
 type value = Env.value =
-  | VMut of vsymbol
+  | VMut of Ident.ident
   | VTerm of term
   | VClosure of env ref * param list * expr
   | VPrimitive of (env -> argument list -> value)
@@ -361,10 +361,9 @@ and eval_expr expr env =
       let env' = List.fold_left eval_assign env assigns in
       eval_expr next env'
 
-  | Elet (next, bindings) -> (*
+  | Elet (next, bindings) ->
       let env' = List.fold_left eval_binding env bindings in
-      eval_expr next env' *)
-      raise_internal_error "eval_expr" "Elet not yet supported"
+      eval_expr next env'
 
   | Ecut (_term, _assumes, next) ->
       (* Need to handle this case when dealing with rac *)
@@ -404,9 +403,17 @@ and eval_app ?(hname = "<closure>") expr arg env =
 and eval_assign env (vsym, term) =
   match Env.find vsym.vs_name env with
   | VMut vsym ->
-      Env.add_term vsym term env
+      Env.add vsym (VTerm term) env
   | _ ->
       raise_internal_error "eval_assign" "Assignation over non-ref value"
+
+and eval_binding env (vsym, term, mut) =
+  if mut then
+    let tmp_id = Ident.id_register (Ident.id_fresh "__mut__interp__") in
+    let env = Env.add tmp_id (VTerm term) env in
+    Env.add vsym.vs_name (VMut tmp_id) env
+  else
+    Env.add vsym.vs_name (VTerm term) env
 
 and update_env arg param env =
   let string_of_arg = function
@@ -421,7 +428,7 @@ and update_env arg param env =
   | Pv vsym, Av term ->
       Env.add_term vsym term env
   | Pr psym, Ar asym ->
-      Env.add psym.vs_name (VMut asym) env   (* TODO: check this *)
+      Env.add psym.vs_name (VMut asym.vs_name) env   (* TODO: check this *)
   | Pc (hsym, _, params), Ac cont ->
       Env.add hsym.hs_name (VClosure (ref env, params, cont)) env
 
