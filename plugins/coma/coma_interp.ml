@@ -261,8 +261,18 @@ let make_primitives eval_expr =
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_string" 2 (List.length l)
   in
-  let _print_any _ _ =
-    raise_internal_error "Stdlib.print_any" "Not implemented."
+  let rec _print_any env = function
+    | n :: cont :: [] ->
+        let n = extract_term @@ eval_arg env n in
+        (if Debug.test_flag Env.debug_coma_env then
+          Format.printf "@[(print_any):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
+        else
+          Format.printf "@[%a@]" Pretty.print_term n);
+        eval_arg env cont
+    | n :: [] ->
+        VPrimitive (fun env cont -> _print_any env (n :: cont))
+    | l ->
+        raise_bad_arity ~hname:"Stdlib.print_any" 2 (List.length l)
   in
   let _print_newline env = function
     | [cont] ->
