@@ -24,3 +24,7 @@ let rev_append < 'a > (l0 r0: list 'a) {}
           [ &r <- Cons h r | &l <- t ] loop)
         (-> out {r}) ]
   [ &r: list 'a = r0 | &l: list 'a = l0 ]
+
+
+let test = rev_append < int > {Cons 1 (Cons 2 Nil)} {Cons 3 (Cons 4 Nil)}
+  (fun (l:list int) -> print_any < list int > {l} halt)

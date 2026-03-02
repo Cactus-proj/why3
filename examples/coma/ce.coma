@@ -46,13 +46,11 @@ let main_set (&x : int) {} (return { x = 3 }) =
 use coma.Std
 
 let test =
-  main_set {y} exit
+  do
+  [ do {} = main_set &y (exit {y})]
   [ &y:int = 42]
 
-(* TODO: write a version without syntactic sugar *)
-
-(*==========*)
-
+end
 
 module Loop
 

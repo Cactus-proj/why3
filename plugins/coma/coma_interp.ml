@@ -312,7 +312,7 @@ and eval_expr expr env =
   | Elet (next, bindings) -> (*
       let env' = List.fold_left eval_binding env bindings in
       eval_expr next env' *)
-      assert false
+      raise_internal_error "eval_expr" "Elet not yet supported"
 
   | Ecut (_term, _assumes, next) ->
       (* Need to handle this case when dealing with rac *)
