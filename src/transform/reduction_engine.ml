@@ -1571,7 +1571,7 @@ let normalize ?(max_growth=1000) ?step_limit ~limit engine sigma t0 =
   rec_step_limit := 0;
   let rec many_steps c n =
     match c.config_value_stack, c.config_cont_stack with
-    | [Term t], [] -> t
+    | [v], [] -> term_of_value v
     | _, [] -> assert false
     | _ ->
       if n = limit then

@@ -23,10 +23,14 @@ open Coma_logic
 (* module Env = Ident.Mid *)
 
 module Eval_env = struct
-  module IEnv = Ident.Mid
+  module VEnv = Ident.Mid
   module TEnv = Mvs
 
-  type 'a t = 'a IEnv.t * term TEnv.t
+  type 'a t = {
+    v_env : 'a VEnv.t;
+    t_env : term TEnv.t;
+    r_eng : Reduction_engine.engine;
+  }
 end
 
 type eval_error =
@@ -34,10 +38,6 @@ type eval_error =
   | Internal of string * string
   | BadArity of int * int
   | UnboundIdentifier of Ident.ident
-
-and logic =
-  | Leps of term_bound
-  | Lquant of quant * term_quant
 
 and value =
   | VMut of vsymbol
@@ -92,36 +92,61 @@ let raise_unbound_identifier ?hname ident =
 module Env = struct
   include Eval_env
 
-  let empty = (IEnv.empty, TEnv.empty)
+  let make why3_env =
+    let params = Reduction_engine.{
+      compute_defs = true;
+      compute_builtin = true;
+      compute_def_set = Sls.empty; (* TODO? *)
+      compute_max_quantifier_domain = 10
+    } in
+    { v_env = VEnv.empty;
+      t_env = TEnv.empty;
+      r_eng = (Reduction_engine.create params why3_env VEnv.empty) }
 
-  let find ?hname ident (ienv, _) =
-    match IEnv.find_opt ident ienv with
+  let pp_binding fmt (vsym, term) =
+    Format.fprintf fmt "@[%a ->@ %a@]"
+      Pretty.print_vs vsym
+      Pretty.print_term term
+
+  let print_terms fmt { t_env; _ } =
+    Format.fprintf fmt "@[{%a}@]"
+      (Pp.print_list Pp.comma pp_binding)
+      (TEnv.bindings t_env)
+
+  let find ?hname ident { v_env; _ } =
+    match VEnv.find_opt ident v_env with
     | Some value ->
         value
     | None ->
         raise_unbound_identifier ?hname ident
 
-  let add ident value (ienv, tenv) =
+    let normalize_term term env =
+    (* Format.printf "@[Normalizing term %a in env %a.@]@." Pretty.print_term term print_terms env; *)
+    Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term
+
+  let add ident value env  =
     match value with
     | VTerm _ ->
         raise_internal_error "Env.add" "add should not be used to add terms. Use add_term instead."
     | _ ->
-        (IEnv.add ident value ienv), tenv
+        { env with v_env = (VEnv.add ident value env.v_env) }
 
-  let add_term vsymbol term (ienv, tenv) =
-    (* TODO *)
-    (IEnv.add vsymbol.vs_name (VTerm term) ienv), (TEnv.add vsymbol term tenv)
+  let add_term vsym term env =
+    let term = normalize_term term env in
+    let v_env = VEnv.add vsym.vs_name (VTerm term) env.v_env in
+    let t_env = TEnv.add vsym term env.t_env in
+    { env with v_env; t_env }
 
-  let fold f (ienv, _) a =
-    IEnv.fold f ienv a
+  let fold f { v_env; _ } a =
+    VEnv.fold f v_env a
 
-  let map fn (ienv, tenv) =
-    (IEnv.map fn ienv), tenv
+  let map fn env =
+    { env with v_env = (VEnv.map fn env.v_env) }
 
-  let update_closure ident (ienv, tenv) =
-    match IEnv.find_opt ident ienv with
-    | Some (VClosure (env, _, _)) ->
-        env := (ienv, tenv)
+  let update_closure ident env =
+    match VEnv.find_opt ident env.v_env with
+    | Some (VClosure (renv, _, _)) ->
+        renv := env
     | Some _ ->
         raise_internal_error "Env.update_closure"
           (Format.sprintf "Handler \"%s\" was not compiled to a closure" ident.id_string)
@@ -129,13 +154,12 @@ module Env = struct
         raise_internal_error "Env.update_closure"
           (Format.sprintf "Handler \"%s\" was not found in the environment" ident.id_string)
 
-  let union (ienv1, tenv1) (ienv2, tenv2) =
+  let union env1 env2 =
     let keep_most_recent _ a b = Some b in
-    (IEnv.union keep_most_recent ienv1 ienv2), (TEnv.union keep_most_recent tenv1 tenv2)
+    let v_env = VEnv.union keep_most_recent env1.v_env env2.v_env in
+    let t_env = TEnv.union keep_most_recent env1.t_env env2.t_env in
+    { v_env; t_env; r_eng = env2.r_eng }
 end
-
-
-let empty_env = Env.empty
 
 let make_primitives eval_expr =
   let eval_arg env = function
@@ -155,6 +179,12 @@ let make_primitives eval_expr =
         extract_int_from_term fname env (Env.find vsym.vs_name env)
     | _ ->
         raise_internal_error fname "function applied to non-integer argument"
+  in
+  let extract_term = function
+    | VTerm term ->
+        term
+    | _ ->
+        raise_internal_error "primitive:extract_term" "Expected a term"
   in
   let _halt env = function
     | [] ->
@@ -197,9 +227,10 @@ let make_primitives eval_expr =
   let rec _print_int env = function
     | n :: cont :: [] ->
         let i =
-          extract_int_from_term "Stdlib.print_int" env @@ eval_arg env n
+          extract_term (eval_arg env n)
         in
-        print_string (BigInt.to_string i);
+        let i = Env.normalize_term i env in
+        Format.printf "@[(print_int):@ %a@ %a@]@." Env.print_terms env Pretty.print_term i;
         eval_arg env cont
     | n :: [] ->
         VPrimitive (fun env cont -> _print_int env (n :: cont))
@@ -208,18 +239,10 @@ let make_primitives eval_expr =
   in
   let rec _print_bool env = function
     | n :: cont :: [] ->
-        begin match eval_arg env n with
-        | VTerm { t_node = Ttrue; _ } ->
-            print_string "true";
-            eval_arg env cont
-
-        | VTerm { t_node = Tfalse; _ } ->
-            print_string "false";
-            eval_arg env cont
-
-        | _ ->
-            failwith "internal error: Stdlib.print_bool applied to non-boolean argument"
-        end
+        let n = extract_term @@ eval_arg env n in
+        let n = Env.normalize_term n env in
+        Format.printf "@[(print_bool):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n;
+        eval_arg env cont
     | n :: [] ->
         VPrimitive (fun env cont -> _print_bool env (n :: cont))
     | l ->
@@ -227,7 +250,7 @@ let make_primitives eval_expr =
   in
   let _print_newline env = function
     | [cont] ->
-        print_endline "";
+        Format.printf "@[(print_newline):@ %a@]@." Env.print_terms env;
         eval_arg env cont
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
@@ -243,8 +266,9 @@ let make_primitives eval_expr =
   ]
 
 
-let rec env_from_defns defns =
+let rec env_from_defns why3_env defns =
   let prims = make_primitives eval_expr in
+  let empty_env = Env.make why3_env in
   Mstr.fold_left (eval_defns ~prims) empty_env defns
 
 and eval_defns ?(prims = []) glob_env _ (_context, defns, pmod) =
@@ -297,10 +321,6 @@ and eval_expr expr env =
         eval_defns_rec env env defs
       in
       eval_expr next (Env.union env env')
-      (* assert false *) (*
-      let env' = eval_defns not_rec defs env in
-      eval_expr ~prims next env'
-*)
 
   | Eset (next, assigns) ->
       assert false

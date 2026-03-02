@@ -94,17 +94,25 @@ let read_module env path (cenv, menv) (nm, dl) =
   let add_top = add_top env cenv menv in
   let c,defs,muc = List.fold_left add_top (c_empty, [], muc) dl in
   let m = Pmodule.close_module muc and nm = nm.id_str in
-  List.iter (fun (_, defs) -> print_endline ("Begin M(" ^ nm ^ ")"); List.iter (fun (hsym, _, _, _) -> Printf.printf "\t\t%s\n" hsym.hs_name.id_string) defs; print_endline "End M") defs;
-  Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
+  (* List.iter (fun (_, defs) -> Format.printf "Begin M(%s)@." nm; List.iter (fun (hsym, _, _, _) -> Format.printf "\t\t%s@." hsym.hs_name.id_string) defs; Format.printf "End M@.") defs;
+*)  Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
 
 let _count = ref 0
 
 let read_channel_coma env path file c =
   incr _count;
-  Printf.printf "read_channel_coma(%d)\n" !_count;
+  Format.printf "read_channel_coma(%d, %s)@." !_count file;
   let ast = Coma_lexer.parse_channel file c in
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
-  fst (List.fold_left (read_module env path) (Mstr.empty, Mstr.empty) ast)
+    let res = fst (List.fold_left (read_module env path) (Mstr.empty, Mstr.empty) ast) in
+    Format.printf "Begin MM@.";
+      Mstr.iter (fun id (_, defns, _) -> Format.printf "\tBegin module %s@." id;
+        List.iter (fun (_, defns) ->
+          List.iter (fun (hsym, _, _, _) -> Format.printf "\t\t%s.%s@." id hsym.hs_name.id_string) defns) defns;
+        Format.printf "\tEnd module %s@." id
+      ) res;
+      Format.printf "End MM@.";
+    res
 
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
@@ -116,14 +124,14 @@ let pp_defs fmt (b,dl) =
   Format.fprintf fmt "@[<hv 2>{ is_not_recursive = %b;@ @[<hv 2>definitions =@ [%a]@] }@]"
     b (Pp.print_list Pp.comma Coma_syntax.PPraw.pp_def) dl
 
-let coma_run_handler mm modu handler =
+let coma_run_handler why3_env mm modu handler =
   try
-    let c,defs,pmod = Mstr.find modu mm in
-    Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+    (* let c,defs,pmod = Mstr.find modu mm in
+     Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context c
-      (Pp.print_list Pp.newline pp_defs) defs;
-      let env = Coma_interp.env_from_defns mm in
+      (Pp.print_list Pp.newline pp_defs) defs; *)
+      let env = Coma_interp.env_from_defns why3_env mm in
       try
         let v = Coma_interp.find_from_name handler env in
         match v with
@@ -147,15 +155,9 @@ let coma_run_handler mm modu handler =
 let coma_run env path f main_entry =
   let c = open_in f in
   let mm = read_channel_coma env path f c in
-  print_endline "Begin MM";
-  Mstr.iter (fun id (_, defns, _) ->
-    List.iter (fun (_, defns) ->
-    List.iter (fun (hsym, _, _, _) -> Printf.printf "\t%s.%s\n" id hsym.hs_name.id_string) defns) defns
-  ) mm;
-  print_endline "End MM";
   match Strings.split '.' main_entry with
-  | [modu;handler] -> coma_run_handler mm modu handler
-  | [handler] -> coma_run_handler mm "Coma" handler
+  | [modu;handler] -> coma_run_handler env mm modu handler
+  | [handler] -> coma_run_handler env mm "Coma" handler
   | _ ->
       Format.eprintf "Expected <module name>.<handler name> as argument, got `%s`@." main_entry
 

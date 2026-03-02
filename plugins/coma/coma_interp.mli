@@ -9,10 +9,6 @@ type eval_error =
   | BadArity of int * int
   | UnboundIdentifier of Ident.ident
 
-and logic =
-  | Leps of term_bound
-  | Lquant of quant * term_quant
-
 and value =
   | VMut of vsymbol
   | VTerm of term
@@ -27,10 +23,9 @@ exception Eval_error of string option * eval_error
 val string_of_error : string option -> eval_error -> string
 
 
-val empty_env : env
 
 val find_from_name : string -> env -> value
 
-val env_from_defns : (context * (bool * defn list) list * Pmodule.pmodule) Mstr.t -> env
+val env_from_defns : Why3.Env.env -> (context * (bool * defn list) list * Pmodule.pmodule) Mstr.t -> env
 
 val eval_expr : expr -> env -> value

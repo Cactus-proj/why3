@@ -12,7 +12,7 @@ let incrbool (n:int) = print_int {n+1} (print_bool {n>=0} halt)
 
 let incr_nl_bool (n:int) = print_int {n+1} (print_newline (print_bool {n>=0} halt))
 
-let main = incr_nl_bool {2}
+let main = incr_nl_bool {1+2}
 
 let main_with_exit = incr {2}
 
