@@ -11,13 +11,13 @@ module Std
 
   let print_int (n:int) (cont {}) = any
 
-  let print_bool (b:bool) (cont {}) = any
+  let print_bool (b:bool) (cont) = cont
 
-  let print_string (s:string) (cont {}) = any
+  let print_string (s:string) (cont) = cont
 
-  let print_any < 'a > (x : 'a) (cont {}) = any
+  let print_any < 'a > (x : 'a) (cont) = cont
 
-  let print_newline (cont {}) = any
+  let print_newline (cont) = cont
 
 end
 

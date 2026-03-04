@@ -1,6 +1,5 @@
 open Why3
 open Term
-open Wstdlib
 open Coma_logic
 
 type eval_error =
@@ -72,16 +71,16 @@ module Env = struct
             "coma_ienv"
             ~desc:"Print@ Coma@ interpreter@ environment@ informations."
 
-  let make why3_env =
+  let make why3_env prims =
     let params = Reduction_engine.{
       compute_defs = true;
       compute_builtin = true;
       compute_def_set = Sls.empty; (* TODO? *)
       compute_max_quantifier_domain = 10
     } in
-    { v_env = VEnv.empty;
+    { v_env = prims;
       t_env = TEnv.empty;
-      r_eng = (Reduction_engine.create params why3_env VEnv.empty) }
+      r_eng = (Reduction_engine.create params why3_env Ident.Mid.empty) }
 
   let pp_binding fmt (vsym, term) =
     Format.fprintf fmt "@[%a ->@ %a@]"
@@ -93,6 +92,9 @@ module Env = struct
       (Pp.print_list Pp.comma pp_binding)
       (TEnv.bindings t_env)
 
+  let mem ident { v_env ; _ } =
+    VEnv.mem ident v_env
+
   let find ?hname ident { v_env; _ } =
     match VEnv.find_opt ident v_env with
     | Some value ->
@@ -101,9 +103,10 @@ module Env = struct
         raise_unbound_identifier ?hname ident
 
     let normalize_term term env =
+      let res = Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term in
       (if Debug.test_flag debug_coma_env then
-        Format.printf "@[Normalizing term %a in env %a.@]@." Pretty.print_term term print_terms env);
-    Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term
+        Format.printf "@[Normalizing term %a in env %a: %a.@]@." Pretty.print_term term print_terms env Pretty.print_term res);
+      res
 
   let add ident value env  =
     { env with v_env = (VEnv.add ident value env.v_env) }
@@ -114,10 +117,10 @@ module Env = struct
     let t_env = TEnv.add vsym term env.t_env in
     { env with v_env; t_env }
 
-  let fold f { v_env; _ } a =
+  let _fold f { v_env; _ } a =
     VEnv.fold f v_env a
 
-  let map fn env =
+  let _map fn env =
     { env with v_env = (VEnv.map fn env.v_env) }
 
   let update_closure ident env =
@@ -126,13 +129,13 @@ module Env = struct
         renv := env
     | Some _ ->
         raise_internal_error "Env.update_closure"
-          (Format.sprintf "Handler \"%s\" was not compiled to a closure" ident.id_string)
+          (Format.sprintf "Handler \"%s\" was not compiled to a closure" ident.Ident.id_string)
     | _ ->
         raise_internal_error "Env.update_closure"
-          (Format.sprintf "Handler \"%s\" was not found in the environment" ident.id_string)
+          (Format.sprintf "Handler \"%s\" was not found in the environment" ident.Ident.id_string)
 
   let union env1 env2 =
-    let keep_most_recent _ a b = Some b in
+    let keep_most_recent _ _a b = Some b in
     let v_env = VEnv.union keep_most_recent env1.v_env env2.v_env in
     let t_env = TEnv.union keep_most_recent env1.t_env env2.t_env in
     { v_env; t_env; r_eng = env2.r_eng }
@@ -151,7 +154,7 @@ type value = Env.value =
 
 
 
-let make_primitives eval_expr =
+let make_primitives pm_std_coma eval_expr =
   let eval_arg env = function
     | At _ ->
         failwith "internal error: primitive applied to type argument (At)"
@@ -176,13 +179,13 @@ let make_primitives eval_expr =
     | _ ->
         raise_internal_error "primitive:extract_term" "Expected a term"
   in
-  let _halt env = function
+  let _halt _env = function
     | [] ->
         halt_execution ()
     | l ->
         raise_bad_arity ~hname:"Stdlib.halt" 0 (List.length l)
   in
-  let _fail env = function
+  let _fail _env = function
     | [] ->
         halt_execution_with Term.t_false
     | l ->
@@ -284,7 +287,12 @@ let make_primitives eval_expr =
   let _unList _ _ =
     raise_internal_error "List.unList" "Not implemented"
   in
-  [
+  List.fold_left
+    (fun acc (name,prim) ->
+       let hs = Coma_typing.find_hs pm_std_coma [name] in
+       Ident.Mid.add hs.hs_name prim acc)
+    Ident.Mid.empty
+    [
     ("halt", Vprimitive _halt);
     ("fail", Vprimitive _fail);
     ("if", Vprimitive _if);
@@ -294,17 +302,12 @@ let make_primitives eval_expr =
     ("print_string", Vprimitive _print_string);
     ("print_any", Vprimitive _print_any);
     ("print_newline", Vprimitive _print_newline);
-    ("unList", Vprimitive _unList);
+    (*    ("unList", Vprimitive _unList);*)
   ]
 
 
-let rec env_from_defns why3_env defns =
-  let prims = make_primitives eval_expr in
-  let empty_env = Env.make why3_env in
-  Mstr.fold_left (eval_defns ~prims) empty_env defns
-
-and eval_defns ?(prims = []) glob_env _ (_context, defns, pmod) =
-  let nmod = (Pmodule.mod_name pmod).id_string in
+let rec _eval_defns ?(prims = []) glob_env _ (_context, defns, pmod) =
+  let nmod = (Pmodule.mod_name pmod).Ident.id_string in
   List.fold_left
     (fun env (not_rec, defn) ->
         if not_rec then
@@ -325,7 +328,7 @@ and eval_defns_rec ?(prims = []) ?(nmod = "") env_glob env defns =
 
 and eval_defn ?(prims = []) ?(nmod = "") env_glob env (hsym, _vsyms, params, body) =
   (* TODO: What should we do with pre-writes ? *)
-  match List.assoc_opt hsym.hs_name.id_string prims with
+  match List.assoc_opt hsym.hs_name.Ident.id_string prims with
   (*| Some (prim) when nmod = "Stdlib" ->
       Env.add hsym.hs_name prim env *)
   | Some prim ->
@@ -378,22 +381,26 @@ and eval_expr expr env =
       raise_eval_any ()
 
 and eval_app ?(hname = "<closure>") expr arg env =
+  Debug.dprintf Env.debug_coma_env "eval_app handler `%s` in env {%a}@." hname Env.print_terms env;
   match eval_expr expr env with
   | Vclosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
           let env' = update_env arg hd !env' in
+          Debug.dprintf Env.debug_coma_env "eval body `%a` in env {%a}@." Coma_syntax.PPraw.pp_expr body Env.print_terms env';
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
+          Debug.dprintf Env.debug_coma_env "eval app : partial app@.";
           let env' = update_env arg hd !env' in
           Vclosure (ref env', tl, body)
       | _ ->
           raise_internal_error "eval_app" "Applied 0-arity closure"
       end
   | Vprimitive closure ->
-      closure env [arg] (* TODO *)
+      Debug.dprintf Env.debug_coma_env "eval app : primitive@.";
+      closure env [arg]
   | _ ->
       raise_bad_arity ~hname 0 1
 
@@ -444,7 +451,7 @@ and eval_binding env (vsym, term, is_mut) =
 
 and try_get_hname = function
   | Esym (hsym, _) ->
-      Some (hsym.hs_name.id_string)
+      Some (hsym.hs_name.Ident.id_string)
 
   | Eapp (expr, _) ->
       try_get_hname expr
@@ -461,12 +468,25 @@ and eval_assign env (vsym, term) =
       raise (Invalid_argument "not a reference")
 *)
 
+let env_from_defns why3_env pm_std_coma defns =
+  let prims = make_primitives pm_std_coma eval_expr in
+  let env_glob = ref (Env.make why3_env prims) in
+  let env =
+    Mhs.fold (fun hs (_hs,_wr,pl,b) env ->
+        if Env.mem hs.hs_name env then env else
+        Env.add hs.hs_name (Vclosure (env_glob, pl, b)) env
+      )
+      defns !env_glob
+  in
+  env_glob := env;
+  env
 
-let find_from_name name env =
+
+let find_from_name name env defs =
   match
-    Env.fold
-      (fun id v acc -> if id.id_string = name then (Some v) else acc)
-      env None
+    Mhs.fold
+      (fun hs d acc -> if hs.hs_name.Ident.id_string = name then (Some d) else acc)
+      defs None
   with
   | None -> raise Not_found
-  | Some v -> v
+  | Some (_h,_wr,pl,b) -> Vclosure (ref env,pl,b)

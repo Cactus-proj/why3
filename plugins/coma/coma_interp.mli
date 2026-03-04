@@ -24,8 +24,12 @@ val string_of_error : string option -> eval_error -> string
 
 
 
-val find_from_name : string -> env -> value
+val find_from_name : string -> env -> defn Mhs.t -> value
 
-val env_from_defns : Why3.Env.env -> (context * (bool * defn list) list * Pmodule.pmodule) Mstr.t -> env
+val env_from_defns :
+(*
+  Why3.Env.env -> (context * (bool * defn list) list * Pmodule.pmodule) Mstr.t -> env
+*)
+  Why3.Env.env -> Pmodule.pmodule -> defn Mhs.t -> env
 
 val eval_expr : expr -> env -> value

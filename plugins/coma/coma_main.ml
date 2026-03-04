@@ -25,19 +25,19 @@ let debug_no_eval = Debug.register_flag "coma_no_eval"
 
 let coma_language = Env.register_language Pmodule.mlw_language (Mstr.map (function (_,_,x) -> x))
 
-let read_module env path s =
+let read_coma_module env path s =
   let path = if path = [] then ["why3"; s] else path in
   try let mm = Env.read_library coma_language env path in
       Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
   with Env.InvalidFormat _ ->
       let mm = Env.read_library Pmodule.mlw_language env path in
-      c_empty, [], Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
+      c_empty, Mhs.empty, Mstr.find_exn (Pmodule.ModuleNotFound (path, s)) s mm
 
 let find_module env cenv q = match q with
   | Qident {id_str = nm} ->
-      (try Mstr.find nm cenv with Not_found -> read_module env [] nm)
+      (try Mstr.find nm cenv with Not_found -> read_coma_module env [] nm)
   | Qdot (p, {id_str = nm}) ->
-      read_module env (Typing.string_list_of_qualid p) nm
+      read_coma_module env (Typing.string_list_of_qualid p) nm
 
 let eval_match = let pr = Decl.create_prsymbol (Ident.id_fresh "dummy'pr") in
   fun muc vl f -> try Eval_match.eval_match ~keep_trace:false muc.muc_intf.muc_known f
@@ -65,10 +65,24 @@ let add_def (c,muc) (flat,dfl) =
   let add muc (h,_,_,_) = List.fold_left add muc (vc_spec c h) in
   c, List.fold_left add muc dfl
 
+let record_defs mhs dl =
+    List.fold_left
+      (fun acc (_,l) ->
+         List.fold_left
+           (fun acc (h,wr,pl,body) ->
+              assert (not (Mhs.mem h acc));
+              Mhs.add h (h,wr,pl,body) acc)
+           acc l)
+      mhs
+      dl
+
 let add_def c defs muc flat bl =
   let muc, dfl = type_defn_list muc flat bl in
   let (c,muc) = List.fold_left add_def (c, muc) dfl in
-  (c,List.append defs dfl,muc)
+  let defs = record_defs defs dfl in
+  (c, defs,muc)
+
+let union_defs = Mhs.union (fun _ _ _ -> assert false)
 
 let add_top env cenv menv (c, defs, muc) = function
   | Blo b -> add_def c defs muc false b
@@ -76,7 +90,7 @@ let add_top env cenv menv (c, defs, muc) = function
       c, defs, Typing.Unsafe.add_decl muc env menv d
   | Use (Puseexport q) ->
       let n,d,m = find_module env cenv q in
-      c_merge c n, List.append defs d, Pmodule.use_export muc m
+      c_merge c n, union_defs defs d, Pmodule.use_export muc m
   | Use (Puseimport (import, q, a)) ->
       let n,d,m = find_module env cenv q in
       let import = import || a = None in
@@ -86,16 +100,22 @@ let add_top env cenv menv (c, defs, muc) = function
         | None, Qdot (_, id) -> id in
       let muc = Pmodule.open_scope muc id.id_str in
       let muc = Pmodule.use_export muc m in
-      c_merge c n, List.append d defs, Pmodule.close_scope ~import muc
+      c_merge c n, union_defs defs d, Pmodule.close_scope ~import muc
 
 let read_module env path (cenv, menv) (nm, dl) =
   let id = Typing.Unsafe.create_user_id nm in
   let muc = Pmodule.create_module env ~path id in
   let add_top = add_top env cenv menv in
-  let c,defs,muc = List.fold_left add_top (c_empty, [], muc) dl in
+  let c,defs,muc =
+    List.fold_left add_top (c_empty, Mhs.empty, muc) dl
+  in
   let m = Pmodule.close_module muc and nm = nm.id_str in
-  (* List.iter (fun (_, defs) -> Format.printf "Begin M(%s)@." nm; List.iter (fun (hsym, _, _, _) -> Format.printf "\t\t%s@." hsym.hs_name.id_string) defs; Format.printf "End M@.") defs;
-*)  Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
+  (* List.iter (fun (_, defs) ->
+     Format.printf "Begin M(%s)@." nm;
+     List.iter (fun (hsym, _, _, _) ->
+     Format.printf "\t\t%s@." hsym.hs_name.id_string) defs; Format.printf "End M@.") defs;
+  *)
+  Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
 
 let _count = ref 0
 
@@ -105,6 +125,7 @@ let read_channel_coma env path file c =
   let ast = Coma_lexer.parse_channel file c in
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
     let res = fst (List.fold_left (read_module env path) (Mstr.empty, Mstr.empty) ast) in
+(*
     Format.printf "Begin MM@.";
       Mstr.iter (fun id (_, defns, _) -> Format.printf "\tBegin module %s@." id;
         List.iter (fun (_, defns) ->
@@ -112,6 +133,7 @@ let read_channel_coma env path file c =
         Format.printf "\tEnd module %s@." id
       ) res;
       Format.printf "End MM@.";
+*)
     res
 
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
@@ -120,34 +142,34 @@ let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
 let pp_context fmt _c =
   Format.fprintf fmt "@[ <context?> @]"
 
-let pp_defs fmt (b,dl) =
-  Format.fprintf fmt "@[<hv 2>{ is_not_recursive = %b;@ @[<hv 2>definitions =@ [%a]@] }@]"
-    b (Pp.print_list Pp.comma Coma_syntax.PPraw.pp_def) dl
+let pp_defs fmt (hs,d) =
+  Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
+    hs.hs_name.Ident.id_string PPraw.pp_def d
 
 let coma_run_handler why3_env mm modu handler =
   try
-    (* let c,defs,pmod = Mstr.find modu mm in
-     Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+    let _,_,pm_std_coma = read_coma_module why3_env ["coma"] "Std" in
+    let c,defs,_pmod = Mstr.find modu mm in
+    Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context c
-      (Pp.print_list Pp.newline pp_defs) defs; *)
-      let env = Coma_interp.env_from_defns why3_env mm in
+      (Pp.print_list Pp.newline pp_defs) (Mhs.bindings defs);
+      let env = Coma_interp.env_from_defns why3_env pm_std_coma defs in
       try
-        let v = Coma_interp.find_from_name handler env in
+        let v = Coma_interp.find_from_name handler env defs in
         match v with
-        | Vclosure (env,[],body) ->
+        | Coma_interp.Vclosure (env,[],body) ->
             begin
               try
-              let v = Coma_interp.eval_expr body !env in
+              let _v = Coma_interp.eval_expr body !env in
               ()
             with Coma_interp.Eval_error (hname, e) ->
               Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
           end
-        | Vclosure (env,params,body) -> assert false
+        | Coma_interp.Vclosure (_env,_params,_body) -> assert false
         | _ -> assert false
       with Not_found ->
         Format.eprintf "Could not find handler `%s`@." handler
-
 
   with Not_found ->
     Format.eprintf "Could not find module `%s`@." modu

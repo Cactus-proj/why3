@@ -272,6 +272,14 @@ let arg_loc ~default = function
   | PAt _ -> default
   | PAr id -> id.id_loc
 
+let find_hs (pm : Pmodule.pmodule) (sl : string list) : hsymbol =
+  try
+    let ns = pm.Pmodule.mod_intf.Pmodule.mod_export in
+    let h,_,_ = hs_of_xs (Pmodule.ns_find_xs ns sl) in
+    h
+  with Not_found ->
+    Loc.errorm "Unbound handler `%s'" (List.hd sl)  (* FIX ME *)
+
 let rec type_expr (Pmodule.{muc_intf = {muc_theory = tuc}} as muc) ctx { pexpr_desc=d; pexpr_loc=loc } =
   match d with
   | PEany -> Eany, []

@@ -124,6 +124,7 @@ end
 
 module PPraw : sig
   val pp_def : Format.formatter -> Coma_logic.defn -> unit
+  val pp_expr : Format.formatter -> Coma_logic.expr -> unit
 end
 
 module PPp : sig

@@ -14,3 +14,5 @@ open Coma_syntax
 
 val type_defn_list : Pmodule.pmodule_uc -> bool -> pdefn list ->
                      Pmodule.pmodule_uc * (bool * defn list) list
+
+val find_hs : Pmodule.pmodule -> string list -> hsymbol
