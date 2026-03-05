@@ -69,9 +69,48 @@ module Env = struct
   let debug_coma_env =
     Debug.register_flag
             "coma_ienv"
-            ~desc:"Print@ Coma@ interpreter@ environment@ informations."
+            ~desc:"Coma@ debug@ logs@ also@ prints@ interpreter@ environment@ informations."
+  let debug_coma_state =
+    Debug.register_flag
+            "coma_istate"
+            ~desc:"Print@ Coma@ interpreter@ state."
+  let debug_coma_prim =
+    Debug.register_flag
+            "coma_iprim"
+            ~desc:"Print@ Coma@ interpreter@ primitives@ in@ a@ special@ format."
+  let debug_coma_raw =
+    Debug.register_flag
+            "coma_iraw"
+            ~desc:"Print@ Coma@ raw@ AST@ instead@ of@ pretty@ printing."
+  let debug_coma_normalize =
+    Debug.register_flag
+            "coma_inormalize"
+            ~desc:"Print@ informations@ when@ Coma@ interpreter@ performs@ term@ normalization."
+  let debug_coma_verbose =
+    Debug.register_flag
+            "coma_iverbose"
+            ~desc:"Enables@ every@ Coma@ interpreter@ debug@ flag."
+  let debug_coma_verbose2 =
+    Debug.register_flag
+            "coma_iverbose2"
+            ~desc:"Enables@ every@ Coma@ interpreter@ debug@ flag@ (except@ coma_iraw)."
+
+
+  let init_flags () =
+   if Debug.test_flag debug_coma_verbose || Debug.test_flag debug_coma_verbose2 then
+      begin
+        Debug.set_flag debug_coma_env;
+        Debug.set_flag debug_coma_state;
+        Debug.set_flag debug_coma_prim;
+        Debug.set_flag debug_coma_normalize
+      end;
+    if Debug.test_flag debug_coma_verbose then
+      begin
+        Debug.set_flag debug_coma_raw;
+      end
 
   let make why3_env prims =
+    init_flags ();
     let params = Reduction_engine.{
       compute_defs = true;
       compute_builtin = true;
@@ -92,6 +131,12 @@ module Env = struct
       (Pp.print_list Pp.comma pp_binding)
       (TEnv.bindings t_env)
 
+  let dprint_env fmt env =
+    if Debug.test_flag debug_coma_env then
+      print_terms fmt env
+    else
+      Format.fprintf fmt ""
+
   let mem ident { v_env ; _ } =
     VEnv.mem ident v_env
 
@@ -104,8 +149,8 @@ module Env = struct
 
     let normalize_term term env =
       let res = Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term in
-      (if Debug.test_flag debug_coma_env then
-        Format.printf "@[Normalizing term %a in env %a: %a.@]@." Pretty.print_term term print_terms env Pretty.print_term res);
+      Debug.dprintf debug_coma_normalize "@[Normalizing term (%a) in env %a: %a.@]@."
+                    Pretty.print_term term print_terms env Pretty.print_term res;
       res
 
   let add ident value env  =
@@ -223,10 +268,10 @@ let make_primitives pm_std_coma eval_expr =
           let i =
             Env.normalize_term (extract_term (eval_arg env n)) env
           in
-          (if Debug.test_flag Env.debug_coma_env then
-            Format.printf "@[(%s):@ %a@ %a@]@." hname Env.print_terms env Pretty.print_term i
+          if Debug.test_flag Env.debug_coma_prim then
+            Debug.dprintf Env.debug_coma_prim "@[(%s):@ %a@ %a@]@." hname Env.dprint_env env Pretty.print_term i
           else
-            Format.printf "@[%a@]" Pretty.print_term i);
+            Format.printf "@[%a@]" Pretty.print_term i;
           eval_arg env cont
       | n :: [] ->
           Vprimitive (fun env cont -> _print_term hname env (n :: cont))
@@ -235,10 +280,10 @@ let make_primitives pm_std_coma eval_expr =
   in
   let _print_newline env = function
     | [cont] ->
-        (if Debug.test_flag Env.debug_coma_env then
-          Format.printf "@[(print_newline):@ %a@]@." Env.print_terms env
-         else
-           Format.printf "@.");
+        if Debug.test_flag Env.debug_coma_prim then
+          Debug.dprintf Env.debug_coma_prim "@[(print_newline):@ %a@]@." Env.dprint_env env
+        else
+          Format.printf "@.";
         eval_arg env cont
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
@@ -261,9 +306,19 @@ let make_primitives pm_std_coma eval_expr =
     ("print_string", Vprimitive (_print_term "print_string"));
     ("print_any", Vprimitive (_print_term "print_any"));
     ("print_newline", Vprimitive _print_newline);
-    (*    ("unList", Vprimitive _unList);*)
+    (* ("unList", Vprimitive _unList); *)
   ]
 
+
+let print_state expr env =
+  if Debug.test_flag Env.debug_coma_state then
+    begin
+      Debug.dprintf Env.debug_coma_state "@[evaluating expression:@ %a@ %s@ %a@]@."
+        (if Debug.test_flag Env.debug_coma_raw then Coma_syntax.PPraw.pp_expr else Coma_syntax.PP.pp_expr)
+        expr
+        (if Debug.test_flag Env.debug_coma_env then "in environment: " else "")
+        Env.dprint_env env
+    end
 
 let rec _eval_defns ?(prims = []) glob_env _ (_context, defns, pmod) =
   let nmod = (Pmodule.mod_name pmod).Ident.id_string in
@@ -297,6 +352,7 @@ and eval_defn ?(prims = []) ?(nmod = "") env_glob env (hsym, _vsyms, params, bod
 
 (* TODO: add scope for better error messages ? *)
 and eval_expr expr env =
+  print_state expr env;
   match expr with
   | Esym (hsym, _) ->
       Env.find hsym.hs_name env
@@ -349,25 +405,25 @@ and eval_cont expr env =
       v
 
 and eval_app ?(hname = "<closure>") expr arg env =
-  Debug.dprintf Env.debug_coma_env "eval_app handler `%s` in env {%a}@." hname Env.print_terms env;
+  (* Debug.dprintf Env.debug_coma_env "eval_app handler `%s` in env {%a}@." hname Env.print_terms env; *)
   match eval_expr expr env with
   | Vclosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
           let env' = update_env arg hd !env' in
-          Debug.dprintf Env.debug_coma_env "eval body `%a` in env {%a}@." Coma_syntax.PPraw.pp_expr body Env.print_terms env';
+          (* Debug.dprintf Env.debug_coma_env "eval body `%a` in env {%a}@." Coma_syntax.PPraw.pp_expr body Env.print_terms env'; *)
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
-          Debug.dprintf Env.debug_coma_env "eval app : partial app@.";
+          (* Debug.dprintf Env.debug_coma_env "eval app : partial app@."; *)
           let env' = update_env arg hd !env' in
           Vclosure (ref env', tl, body)
       | _ ->
           raise_internal_error "eval_app" "Applied 0-arity closure"
       end
   | Vprimitive closure ->
-      Debug.dprintf Env.debug_coma_env "eval app : primitive@.";
+      (* Debug.dprintf Env.debug_coma_env "eval app : primitive@."; *)
       closure env [arg]
   | _ ->
       raise_bad_arity ~hname 0 1
