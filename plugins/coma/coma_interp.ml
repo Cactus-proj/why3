@@ -14,6 +14,7 @@ type eval_error =
   | Internal of string * string
   | BadArity of int * int
   | UnboundIdentifier of Ident.ident
+  | Stuck of string
 
 exception Eval_error of string option * eval_error
 exception Eval_finished of term option
@@ -34,6 +35,8 @@ let string_of_error hname error =
       Format.sprintf "Internal error (in \"%s\"): %s" fname msg
   | UnboundIdentifier ident ->
       Format.sprintf "%s Unbound identifier %s." prefix ident.Ident.id_string
+  | Stuck s ->
+      Format.sprintf "Evaluation stuck: %s" s
 
 let halt_execution () =
   raise (Eval_finished None)
@@ -53,6 +56,10 @@ let raise_internal_error fname msg =
 let raise_unbound_identifier ?hname ident =
   raise (Eval_error (hname, UnboundIdentifier ident))
 
+let cannot_decide msg t =
+  Format.kasprintf
+    (fun s -> raise (Eval_error (None, Stuck s)))
+    "@[cannot decide@ %s@ on term@ @[%a@]@]" msg Pretty.print_term t
 
 
 module Env = struct
@@ -243,17 +250,15 @@ let make_std_primitives config eval_expr =
         raise_bad_arity ~hname:"Stdlib.fail" 0 (List.length l)
   in
   let rec _if env = function
-    | _cond :: _then :: _else :: [] ->
-        begin match eval_arg env _cond with
-        | Vterm term when term.t_node = Ttrue ->
-            eval_arg env _then
-
-        | Vterm term when term.t_node = Tfalse ->
-            eval_arg env _else
-
-        | _ ->
-            failwith "internal error: Stdlib.if applied to non-boolean argument"
-        end
+    | cond :: _then :: _else :: [] ->
+        let t =
+          Env.normalize_term (extract_term (eval_arg env cond)) env
+        in
+        if t_equal t t_bool_true
+        then eval_arg env _then
+        else if t_equal t t_bool_false
+            then eval_arg env _else
+            else cannot_decide "condition of `if` handler" t
     | l when List.length l < 3 ->
         Vprimitive (fun env args -> _if env (l @ args))
     | l ->
@@ -311,7 +316,7 @@ let make_std_primitives config eval_expr =
       ("print_newline", Vprimitive _print_newline);
     ]
 
-let make_list_primitives config eval_expr =
+let make_list_primitives config _eval_expr =
   let _unList = Vprimitive (fun _ _ ->
     raise_internal_error "unList" "not implemented")
   in
@@ -356,6 +361,7 @@ and eval_defns_rec ?(prims = []) ?(nmod = "") env_glob env defns =
   env'
 
 and eval_defn ?(prims = []) ?(nmod = "") env_glob env (hsym, _vsyms, params, body) =
+  ignore nmod;
   (* TODO: What should we do with pre-writes ? *)
   match List.assoc_opt hsym.hs_name.Ident.id_string prims with
   (*| Some (prim) when nmod = "Stdlib" ->

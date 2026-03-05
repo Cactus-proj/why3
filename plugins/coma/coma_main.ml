@@ -139,10 +139,10 @@ let read_channel_coma env path file c =
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
 
-let pp_context fmt _c =
+let _pp_context fmt _c =
   Format.fprintf fmt "@[ <context?> @]"
 
-let pp_defs fmt (hs,d) =
+let _pp_defs fmt (hs,d) =
   Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
     hs.hs_name.Ident.id_string PPraw.pp_def d
 
@@ -161,7 +161,7 @@ let make_std_config env =
 let coma_run_handler why3_env mm modu handler =
   try
     let config = make_std_config why3_env in
-    let c,defs,_pmod = Mstr.find modu mm in
+    let _c,defs,_pmod = Mstr.find modu mm in
     (* Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context c

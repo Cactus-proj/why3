@@ -1,6 +1,5 @@
 open Why3
 open Term
-open Wstdlib
 open Coma_logic
 
 type std_config = {
@@ -15,6 +14,7 @@ type eval_error =
   | Internal of string * string
   | BadArity of int * int
   | UnboundIdentifier of Ident.ident
+  | Stuck of string
 
 and value =
   | Vmut of Ident.ident
