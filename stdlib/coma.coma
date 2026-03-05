@@ -9,7 +9,7 @@ module Std
 
   let exit (n:int) = any
 
-  let print_int (n:int) (cont {}) = any
+  let print_int (n:int) (cont {}) = cont
 
   let print_bool (b:bool) (cont) = cont
 
