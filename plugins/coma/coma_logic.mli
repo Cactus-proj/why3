@@ -102,6 +102,8 @@ type context
 
 val c_empty : context
 
+val c_getkn : context -> Decl.known_map
+
 val c_known : context -> Decl.known_map -> context
 
 val c_merge : context -> context -> context (* c_merge old new *)

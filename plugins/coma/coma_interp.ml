@@ -2,6 +2,13 @@ open Why3
 open Term
 open Coma_logic
 
+type std_config = {
+  conf_pm_std : Pmodule.pmodule;
+  conf_pm_lst : Pmodule.pmodule;
+  conf_kn_std : Decl.known_map;
+  conf_kn_lst : Decl.known_map;
+}
+
 type eval_error =
   | EvalAny
   | Internal of string * string
@@ -109,7 +116,7 @@ module Env = struct
         Debug.set_flag debug_coma_raw;
       end
 
-  let make why3_env prims =
+  let make why3_env prims config =
     init_flags ();
     let params = Reduction_engine.{
       compute_defs = true;
@@ -119,7 +126,7 @@ module Env = struct
     } in
     { v_env = prims;
       t_env = TEnv.empty;
-      r_eng = (Reduction_engine.create params why3_env Ident.Mid.empty) }
+      r_eng = (Reduction_engine.create params why3_env (Decl.merge_known config.conf_kn_std config.conf_kn_lst)) }
 
   let pp_binding fmt (vsym, term) =
     Format.fprintf fmt "@[%a ->@ %a@]"
@@ -198,8 +205,7 @@ type value = Env.value =
 
 
 
-
-let make_primitives pm_std_coma eval_expr =
+let make_std_primitives config eval_expr =
   let eval_arg env = function
     | At _ ->
         failwith "internal error: primitive applied to type argument (At)"
@@ -288,26 +294,35 @@ let make_primitives pm_std_coma eval_expr =
     | l ->
         raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
   in
-  let _unList _ _ =
-    raise_internal_error "List.unList" "Not implemented"
-  in
   List.fold_left
     (fun acc (name,prim) ->
-       let hs = Coma_typing.find_hs pm_std_coma [name] in
+       let hs = Coma_typing.find_hs config.conf_pm_std [name] in
        Ident.Mid.add hs.hs_name prim acc)
     Ident.Mid.empty
     [
-    ("halt", Vprimitive _halt);
-    ("fail", Vprimitive _fail);
-    ("if", Vprimitive _if);
-    ("exit", Vprimitive _exit);
-    ("print_int", Vprimitive (_print_term "print_int"));
-    ("print_bool", Vprimitive (_print_term "print_bool"));
-    ("print_string", Vprimitive (_print_term "print_string"));
-    ("print_any", Vprimitive (_print_term "print_any"));
-    ("print_newline", Vprimitive _print_newline);
-    (* ("unList", Vprimitive _unList); *)
-  ]
+      ("halt", Vprimitive _halt);
+      ("fail", Vprimitive _fail);
+      ("if", Vprimitive _if);
+      ("exit", Vprimitive _exit);
+      ("print_int", Vprimitive (_print_term "print_int"));
+      ("print_bool", Vprimitive (_print_term "print_bool"));
+      ("print_string", Vprimitive (_print_term "print_string"));
+      ("print_any", Vprimitive (_print_term "print_any"));
+      ("print_newline", Vprimitive _print_newline);
+    ]
+
+let make_list_primitives config eval_expr =
+  let _unList = Vprimitive (fun _ _ ->
+    raise_internal_error "unList" "not implemented")
+  in
+  List.fold_left
+    (fun acc (name,prim) ->
+      let hs = Coma_typing.find_hs config.conf_pm_lst [name] in
+      Ident.Mid.add hs.hs_name prim acc)
+    Ident.Mid.empty
+    [
+      ("unList", _unList);
+    ]
 
 
 let print_state expr env =
@@ -492,9 +507,11 @@ and eval_assign env (vsym, term) =
       raise (Invalid_argument "not a reference")
 *)
 
-let env_from_defns why3_env pm_std_coma defns =
-  let prims = make_primitives pm_std_coma eval_expr in
-  let env_glob = ref (Env.make why3_env prims) in
+let env_from_defns why3_env config defns =
+  let std_prims = make_std_primitives config eval_expr in
+  let list_prims = make_list_primitives config eval_expr in
+  let prims = Ident.Mid.union (fun _ _ a -> Some a) list_prims std_prims in
+  let env_glob = ref (Env.make why3_env prims config) in
   let env =
     Mhs.fold (fun hs (_hs,_wr,pl,b) env ->
         if Env.mem hs.hs_name env then env else

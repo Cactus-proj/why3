@@ -930,6 +930,8 @@ let c_merge (kno,hco,co) (knn,hcn,cn) =
 
 let c_known (_,hc,c) kn = kn, hc, c
 
+let c_getkn (kn, _, _) = kn
+
 let vc_expr (kn,hc,c) e =
   top_eval kn c @@ of_tt @@ vc true hc (wox_expr (wr_expr hc e)) []
 
