@@ -349,21 +349,21 @@ and eval_expr expr env =
   | Elam (params, exp) ->
       Vclosure (ref env, params, exp)
 
-  | Edef (next, not_rec, defs) ->
+  | Edef (cont, not_rec, defs) ->
       let env' = if not_rec then
         eval_defns_not_rec env env defs
       else
         eval_defns_rec env env defs
       in
-      eval_expr next (Env.union env env')
+      eval_cont cont (Env.union env env')
 
-  | Eset (next, assigns) ->
+  | Eset (cont, assigns) ->
       let env' = List.fold_left eval_assign env assigns in
-      eval_expr next env'
+      eval_cont cont env'
 
-  | Elet (next, bindings) ->
+  | Elet (cont, bindings) ->
       let env' = List.fold_left eval_binding env bindings in
-      eval_expr next env'
+      eval_cont cont env'
 
   | Ecut (_term, _assumes, next) ->
       (* Need to handle this case when dealing with rac *)
@@ -379,6 +379,15 @@ and eval_expr expr env =
 
   | Eany ->
       raise_eval_any ()
+
+and eval_cont expr env =
+  match eval_expr expr env with
+  | Vclosure (e, [], body) ->
+      (* Corner case: for continuations of arity 0, evaluate the body
+         instead of returning a closure. *)
+      eval_expr body !e
+  | v ->
+      v
 
 and eval_app ?(hname = "<closure>") expr arg env =
   Debug.dprintf Env.debug_coma_env "eval_app handler `%s` in env {%a}@." hname Env.print_terms env;
