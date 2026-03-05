@@ -217,62 +217,21 @@ let make_primitives pm_std_coma eval_expr =
     | l ->
         raise_bad_arity ~hname:"Stdlib.exit" 1 (List.length l)
   in
-  let rec _print_int env = function
-    | n :: cont :: [] ->
-        let i =
-          extract_term (eval_arg env n)
-        in
-        let i = Env.normalize_term i env in
-        (if Debug.test_flag Env.debug_coma_env then
-          Format.printf "@[(print_int):@ %a@ %a@]@." Env.print_terms env Pretty.print_term i
-        else
-          Format.printf "@[%a@]" Pretty.print_term i);
-        eval_arg env cont
-    | n :: [] ->
-        Vprimitive (fun env cont -> _print_int env (n :: cont))
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.print_int" 2 (List.length l)
-  in
-  let rec _print_bool env = function
-    | n :: cont :: [] ->
-        let n = extract_term @@ eval_arg env n in
-        let n = Env.normalize_term n env in
-        (if Debug.test_flag Env.debug_coma_env then
-          Format.printf "@[(print_bool):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
-        else
-          Format.printf "@[%a@]" Pretty.print_term n);
-        eval_arg env cont
-    | n :: [] ->
-        Vprimitive (fun env cont -> _print_bool env (n :: cont))
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.print_bool" 2 (List.length l)
-  in
-  let rec _print_string env = function
-    | n :: cont :: [] ->
-        let n = extract_term @@ eval_arg env n in
-        let n = Env.normalize_term n env in
-        (if Debug.test_flag Env.debug_coma_env then
-          Format.printf "@[(print_string):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
-         else
-           Format.printf "@[%a@]" Pretty.print_term n);
-        eval_arg env cont
-    | n :: [] ->
-        Vprimitive (fun env cont -> _print_string env (n :: cont))
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.print_string" 2 (List.length l)
-  in
-  let rec _print_any env = function
-    | n :: cont :: [] ->
-        let n = extract_term @@ eval_arg env n in
-        (if Debug.test_flag Env.debug_coma_env then
-          Format.printf "@[(print_any):@ %a@ %a@]@." Env.print_terms env Pretty.print_term n
-        else
-          Format.printf "@[%a@]" Pretty.print_term n);
-        eval_arg env cont
-    | n :: [] ->
-        Vprimitive (fun env cont -> _print_any env (n :: cont))
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.print_any" 2 (List.length l)
+  let rec _print_term hname =
+    fun env -> function
+      | n :: cont :: [] ->
+          let i =
+            Env.normalize_term (extract_term (eval_arg env n)) env
+          in
+          (if Debug.test_flag Env.debug_coma_env then
+            Format.printf "@[(%s):@ %a@ %a@]@." hname Env.print_terms env Pretty.print_term i
+          else
+            Format.printf "@[%a@]" Pretty.print_term i);
+          eval_arg env cont
+      | n :: [] ->
+          Vprimitive (fun env cont -> _print_term hname env (n :: cont))
+      | l ->
+          raise_bad_arity ~hname 2 (List.length l)
   in
   let _print_newline env = function
     | [cont] ->
@@ -297,10 +256,10 @@ let make_primitives pm_std_coma eval_expr =
     ("fail", Vprimitive _fail);
     ("if", Vprimitive _if);
     ("exit", Vprimitive _exit);
-    ("print_int", Vprimitive _print_int);
-    ("print_bool", Vprimitive _print_bool);
-    ("print_string", Vprimitive _print_string);
-    ("print_any", Vprimitive _print_any);
+    ("print_int", Vprimitive (_print_term "print_int"));
+    ("print_bool", Vprimitive (_print_term "print_bool"));
+    ("print_string", Vprimitive (_print_term "print_string"));
+    ("print_any", Vprimitive (_print_term "print_any"));
     ("print_newline", Vprimitive _print_newline);
     (*    ("unList", Vprimitive _unList);*)
   ]
