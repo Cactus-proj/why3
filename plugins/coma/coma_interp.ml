@@ -68,7 +68,7 @@ module Env = struct
   module TEnv = Mvs
 
   type value =
-    | Vmut of Ident.ident
+    | Vmut of vsymbol
     | Vterm of term
     | Vclosure of env ref * param list * expr
     | Vprimitive of (env -> argument list -> value)
@@ -216,7 +216,7 @@ end
 type env = Env.t
 
 type value = Env.value =
-  | Vmut of Ident.ident
+  | Vmut of vsymbol
   | Vterm of term
   | Vclosure of env ref * param list * expr
   | Vprimitive of (env -> argument list -> value)
@@ -463,15 +463,21 @@ and eval_app ?(hname = "<closure>") expr arg env =
 and eval_assign env (vsym, term) =
   match Env.find vsym.vs_name env with
   | Vmut vsym ->
-      Env.add vsym (Vterm term) env
+      Env.add_term vsym term env
   | _ ->
       raise_internal_error "eval_assign" "Assignation over non-ref value"
 
 and eval_binding env (vsym, term, mut) =
   if mut then
-    let tmp_id = Ident.id_register (Ident.id_fresh "__mut__interp__") in
-    let env = Env.add tmp_id (Vterm term) env in
-    Env.add vsym.vs_name (Vmut tmp_id) env
+    (* Creating a mutable value is a bit trickier, since a ref is stored as (Vmut vs),
+       where `vs` must be a known identifier binded to the "pointed value".
+       We therefore need to register two values: first a "normal" value, identified
+       by a fresh ident, then a Vmut that will store said ident. *)
+    let tmp_id = Term.create_vsymbol (Ident.id_fresh "__mut__interp__") vsym.vs_ty in
+    Env.(
+       add_term tmp_id term env               (* register the "pointed" value *)
+    |> add_term vsym (Term.t_var tmp_id)      (* also update the term environment, for normalization *)
+    |> add vsym.vs_name (Vmut tmp_id))        (* then the mutable value *)
   else
     Env.add vsym.vs_name (Vterm term) env
 
@@ -488,7 +494,7 @@ and update_env arg param env =
   | Pv vsym, Av term ->
       Env.add_term vsym term env
   | Pr psym, Ar asym ->
-      Env.add psym.vs_name (Vmut asym.vs_name) env   (* TODO: check this *)
+      Env.add psym.vs_name (Vmut asym) env   (* TODO: check this *)
   | Pc (hsym, _, params), Ac cont ->
       Env.add hsym.hs_name (Vclosure (ref env, params, cont)) env
 

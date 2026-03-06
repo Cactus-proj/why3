@@ -18,7 +18,7 @@ type eval_error =
   | Stuck of string
 
 and value =
-  | Vmut of Ident.ident
+  | Vmut of vsymbol
   | Vterm of term
   | Vclosure of env ref * param list * expr
   | Vprimitive of (env -> argument list -> value)
