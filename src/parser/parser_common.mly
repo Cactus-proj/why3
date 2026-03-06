@@ -281,6 +281,15 @@
     in
     Ptree.Eattr (Ptree.ATstr Ident.funlit, e)
 
+  (* turns                function f params : ty variant {v} = e
+     into   let rec ghost function f params : ty variant {v} = e *)
+  let function_with_variant (loc, id, params, ty, var, e) : fundef =
+    let binder (loc, id, gh, ty) = (loc, id, gh, Some ty) in
+    let pat = Ptree_helpers.pat ~loc Pwild in
+    let spec = { empty_spec with sp_variant = var } in
+    (id, true (* ghost *), Expr.RKfunc,
+     List.map binder params, ty, pat, Ity.MaskVisible, spec, e)
+
 %}
 
 (* Tokens *)
@@ -452,6 +461,8 @@ meta_arg:
 | TYPE with_list1(type_decl)                { Dtype $2 }
 | CONSTANT  constant_decl                   { Dlogic [$2] }
 | FUNCTION  function_decl  with_logic_decl* { Dlogic ($2::$3) }
+| FUNCTION  function_variant_decl
+            with_logic_variant_decl*        { Drec (List.map function_with_variant ($2::$3)) }
 | PREDICATE predicate_decl with_logic_decl* { Dlogic ($2::$3) }
 | INDUCTIVE   with_list1(inductive_decl)    { Dind (Decl.Ind, $2) }
 | COINDUCTIVE with_list1(inductive_decl)    { Dind (Decl.Coind, $2) }
@@ -550,6 +561,10 @@ function_decl:
   { { ld_ident = $1; ld_params = $2; ld_type = Some $3;
       ld_def = $4; ld_loc = floc $startpos $endpos } }
 
+function_variant_decl:
+| attrs(lident_rich) params cast variant preceded(EQUAL,seq_expr)
+  { floc $startpos $endpos, $1, $2, Some $3, $4, $5 }
+
 predicate_decl:
 | attrs(lident_rich) params preceded(EQUAL,term)?
   { { ld_ident = $1; ld_params = $2; ld_type = None;
@@ -559,6 +574,10 @@ with_logic_decl:
 | WITH attrs(lident_rich) params cast? preceded(EQUAL,term)?
   { { ld_ident = $2; ld_params = $3; ld_type = $4;
       ld_def = $5; ld_loc = floc $startpos $endpos } }
+
+with_logic_variant_decl:
+| WITH attrs(lident_rich) params cast? variant preceded(EQUAL,seq_expr)
+  { floc $startpos $endpos, $2, $3, $4, $5, $6 }
 
 (* Inductive declarations *)
 
