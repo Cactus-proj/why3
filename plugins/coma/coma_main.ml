@@ -146,22 +146,26 @@ let _pp_defs fmt (hs,d) =
   Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
     hs.hs_name.Ident.id_string PPraw.pp_def d
 
-let make_std_config env =
+let make_config env ctx_mod =
   let (ctx_std, _, conf_pm_std) = read_coma_module env ["coma"] "Std" in
   let (ctx_lst, _, conf_pm_lst) = read_coma_module env ["coma"] "List" in
 
   let conf_kn_std = Coma_logic.c_getkn ctx_std in
   let conf_kn_lst = Coma_logic.c_getkn ctx_lst in
+  let conf_kn_mod = Coma_logic.c_getkn ctx_mod in
 
   Coma_interp.{
-    conf_pm_std; conf_kn_std;
-    conf_pm_lst; conf_kn_lst
+    conf_pm_std;
+    conf_kn_std;
+    conf_pm_lst;
+    conf_kn_lst;
+    conf_kn_mod;
   }
 
 let coma_run_handler why3_env mm modu handler =
   try
-    let config = make_std_config why3_env in
-    let _c,defs,_pmod = Mstr.find modu mm in
+    let ctx_mod,defs,_pmod = Mstr.find modu mm in
+    let config = make_config why3_env ctx_mod in
     (* Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context c

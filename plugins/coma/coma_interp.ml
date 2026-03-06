@@ -2,11 +2,12 @@ open Why3
 open Term
 open Coma_logic
 
-type std_config = {
+type config = {
   conf_pm_std : Pmodule.pmodule;
   conf_pm_lst : Pmodule.pmodule;
   conf_kn_std : Decl.known_map;
   conf_kn_lst : Decl.known_map;
+  conf_kn_mod : Decl.known_map;
 }
 
 type eval_error =
@@ -123,17 +124,27 @@ module Env = struct
         Debug.set_flag debug_coma_raw;
       end
 
-  let make why3_env prims config =
-    init_flags ();
-    let params = Reduction_engine.{
+  let reduction_engine_params =
+    Reduction_engine.{
       compute_defs = true;
       compute_builtin = true;
       compute_def_set = Sls.empty; (* TODO? *)
       compute_max_quantifier_domain = 10
-    } in
+    }
+
+  let make_engine env config =
+    let decl =
+      Decl.(
+        merge_known config.conf_kn_std @@
+        merge_known config.conf_kn_lst config.conf_kn_mod)
+    in
+    Reduction_engine.create reduction_engine_params env decl
+
+  let make why3_env prims config =
+    init_flags ();
     { v_env = prims;
       t_env = TEnv.empty;
-      r_eng = (Reduction_engine.create params why3_env (Decl.merge_known config.conf_kn_std config.conf_kn_lst)) }
+      r_eng = make_engine why3_env config }
 
   let pp_binding fmt (vsym, term) =
     Format.fprintf fmt "@[%a ->@ %a@]"

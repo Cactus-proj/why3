@@ -2,11 +2,12 @@ open Why3
 open Term
 open Coma_logic
 
-type std_config = {
+type config = {
   conf_pm_std : Pmodule.pmodule;
   conf_pm_lst : Pmodule.pmodule;
   conf_kn_std : Decl.known_map;
   conf_kn_lst : Decl.known_map;
+  conf_kn_mod : Decl.known_map;
 }
 
 type eval_error =
@@ -37,6 +38,6 @@ val env_from_defns :
 (*
   Why3.Env.env -> (context * (bool * defn list) list * Pmodule.pmodule) Mstr.t -> env
 *)
-  Why3.Env.env -> std_config -> defn Mhs.t -> env
+  Why3.Env.env -> config -> defn Mhs.t -> env
 
 val eval_expr : expr -> env -> value
