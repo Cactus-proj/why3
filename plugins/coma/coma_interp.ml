@@ -172,11 +172,11 @@ module Env = struct
     | None ->
         raise_unbound_identifier ?hname ident
 
-    let normalize_term term env =
-      let res = Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term in
-      Debug.dprintf debug_coma_normalize "@[Normalizing term (%a) in env %a: %a.@]@."
-                    Pretty.print_term term print_terms env Pretty.print_term res;
-      res
+  let normalize_term term env =
+    let res = Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term in
+    Debug.dprintf debug_coma_normalize "@[Normalizing term (%a) in env %a: %a.@]@."
+                  Pretty.print_term term print_terms env Pretty.print_term res;
+    res
 
   let add ident value env  =
     { env with v_env = (VEnv.add ident value env.v_env) }
@@ -222,124 +222,168 @@ type value = Env.value =
   | Vprimitive of (env -> argument list -> value)
 
 
+module Primitives =
+  struct
+    let eval_arg eval_expr env = function
+        | At _ ->
+            failwith "internal error: primitive applied to type argument (At)"
+        | Av term ->
+            Vterm term
+        | Ar vsym ->
+            Env.find vsym.vs_name env
+        | Ac expr ->
+            eval_expr expr env
 
-let make_std_primitives config eval_expr =
-  let eval_arg env = function
-    | At _ ->
-        failwith "internal error: primitive applied to type argument (At)"
-    | Av term ->
-        Vterm term
-    | Ar vsym ->
-        Env.find vsym.vs_name env
-    | Ac expr ->
-        eval_expr expr env
-  in
-  let rec extract_int_from_term fname env = function
-    | Vterm { t_node = Tconst (Constant.ConstInt i); _ } ->
-        i.Number.il_int
-    | Vterm { t_node = Tvar vsym; _ } ->
-        extract_int_from_term fname env (Env.find vsym.vs_name env)
-    | _ ->
-        raise_internal_error fname "function applied to non-integer argument"
-  in
-  let extract_term = function
-    | Vterm term ->
-        term
-    | _ ->
-        raise_internal_error "primitive:extract_term" "Expected a term"
-  in
-  let _halt _env = function
-    | [] ->
-        halt_execution ()
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.halt" 0 (List.length l)
-  in
-  let _fail _env = function
-    | [] ->
-        halt_execution_with Term.t_false
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.fail" 0 (List.length l)
-  in
-  let rec _if env = function
-    | cond :: _then :: _else :: [] ->
-        let t =
-          Env.normalize_term (extract_term (eval_arg env cond)) env
-        in
-        if t_equal t t_bool_true
-        then eval_arg env _then
-        else if t_equal t t_bool_false
-            then eval_arg env _else
-            else cannot_decide "condition of `if` handler" t
-    | l when List.length l < 3 ->
-        Vprimitive (fun env args -> _if env (l @ args))
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.if" 3 (List.length l)
-  in
-  let _exit env = function
-    | [e] ->
-        let i =
-          extract_int_from_term "Stdlib.exit" env @@ eval_arg env e
-        in
-        halt_execution_with (Term.t_int_const i)
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.exit" 1 (List.length l)
-  in
-  let rec _print_term hname =
-    fun env -> function
-      | n :: cont :: [] ->
-          let i =
-            Env.normalize_term (extract_term (eval_arg env n)) env
-          in
-          if Debug.test_flag Env.debug_coma_prim then
-            Debug.dprintf Env.debug_coma_prim "@[(%s):@ %a@ %a@]@." hname Env.dprint_env env Pretty.print_term i
-          else
-            Format.printf "@[%a@]" Pretty.print_term i;
-          eval_arg env cont
-      | n :: [] ->
-          Vprimitive (fun env cont -> _print_term hname env (n :: cont))
-      | l ->
-          raise_bad_arity ~hname 2 (List.length l)
-  in
-  let _print_newline env = function
-    | [cont] ->
-        if Debug.test_flag Env.debug_coma_prim then
-          Debug.dprintf Env.debug_coma_prim "@[(print_newline):@ %a@]@." Env.dprint_env env
-        else
-          Format.printf "@.";
-        eval_arg env cont
-    | l ->
-        raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
-  in
-  List.fold_left
-    (fun acc (name,prim) ->
-       let hs = Coma_typing.find_hs config.conf_pm_std [name] in
-       Ident.Mid.add hs.hs_name prim acc)
-    Ident.Mid.empty
-    [
-      ("halt", Vprimitive _halt);
-      ("fail", Vprimitive _fail);
-      ("if", Vprimitive _if);
-      ("exit", Vprimitive _exit);
-      ("print_int", Vprimitive (_print_term "print_int"));
-      ("print_bool", Vprimitive (_print_term "print_bool"));
-      ("print_string", Vprimitive (_print_term "print_string"));
-      ("print_any", Vprimitive (_print_term "print_any"));
-      ("print_newline", Vprimitive _print_newline);
-    ]
+    let extract_closure eval_expr env arg =
+      match eval_arg eval_expr env arg with
+      | Vclosure (e, p, b) ->
+          (e, p, b)
+      | _ ->
+          raise_internal_error "extract_closure" "Not a closure"
 
-let make_list_primitives config _eval_expr =
-  let _unList = Vprimitive (fun _ _ ->
-    raise_internal_error "unList" "not implemented")
-  in
-  List.fold_left
-    (fun acc (name,prim) ->
-      let hs = Coma_typing.find_hs config.conf_pm_lst [name] in
-      Ident.Mid.add hs.hs_name prim acc)
-    Ident.Mid.empty
-    [
-      ("unList", _unList);
-    ]
+    let rec extract_int_from_term fname env = function
+      | Vterm { t_node = Tconst (Constant.ConstInt i); _ } ->
+          i.Number.il_int
+      | Vterm { t_node = Tvar vsym; _ } ->
+          extract_int_from_term fname env (Env.find vsym.vs_name env)
+      | _ ->
+          raise_internal_error fname "function applied to non-integer argument"
 
+    let extract_term = function
+      | Vterm term ->
+          term
+      | _ ->
+          raise_internal_error "primitive:extract_term" "Expected a term"
+
+    let make_std config eval_expr =
+      let eval_arg = eval_arg eval_expr in
+      let _halt _env = function
+        | [] ->
+            halt_execution ()
+        | l ->
+            raise_bad_arity ~hname:"Stdlib.halt" 0 (List.length l)
+      in
+      let _fail _env = function
+        | [] ->
+            halt_execution_with Term.t_false
+        | l ->
+            raise_bad_arity ~hname:"Stdlib.fail" 0 (List.length l)
+      in
+      let rec _if env = function
+        | cond :: _then :: _else :: [] ->
+            let t =
+              Env.normalize_term (extract_term (eval_arg env cond)) env
+            in
+            if t_equal t t_bool_true
+            then eval_arg env _then
+            else if t_equal t t_bool_false
+                then eval_arg env _else
+                else cannot_decide "condition of `if` handler" t
+        | l when List.length l < 3 ->
+            Vprimitive (fun env args -> _if env (l @ args))
+        | l ->
+            raise_bad_arity ~hname:"Stdlib.if" 3 (List.length l)
+      in
+      let _exit env = function
+        | [e] ->
+            let i =
+              extract_int_from_term "Stdlib.exit" env @@ eval_arg env e
+            in
+            halt_execution_with (Term.t_int_const i)
+        | l ->
+            raise_bad_arity ~hname:"Stdlib.exit" 1 (List.length l)
+      in
+      let rec _print_term hname =
+        fun env -> function
+          | n :: cont :: [] ->
+              let i =
+                Env.normalize_term (extract_term (eval_arg env n)) env
+              in
+              if Debug.test_flag Env.debug_coma_prim then
+                Debug.dprintf Env.debug_coma_prim "@[(%s):@ %a@ %a@]@." hname Env.dprint_env env Pretty.print_term i
+              else
+                Format.printf "@[%a@]" Pretty.print_term i;
+              eval_arg env cont
+          | n :: [] ->
+              Vprimitive (fun env cont -> _print_term hname env (n :: cont))
+          | l ->
+              raise_bad_arity ~hname 2 (List.length l)
+      in
+      let _print_newline env = function
+        | [cont] ->
+            if Debug.test_flag Env.debug_coma_prim then
+              Debug.dprintf Env.debug_coma_prim "@[(print_newline):@ %a@]@." Env.dprint_env env
+            else
+              Format.printf "@.";
+            eval_arg env cont
+        | l ->
+            raise_bad_arity ~hname:"Stdlib.print_newline" 1 (List.length l)
+      in
+      List.fold_left
+        (fun acc (name,prim) ->
+           let hs = Coma_typing.find_hs config.conf_pm_std [name] in
+           Ident.Mid.add hs.hs_name prim acc)
+        Ident.Mid.empty
+        [
+          ("halt", Vprimitive _halt);
+          ("fail", Vprimitive _fail);
+          ("if", Vprimitive _if);
+          ("exit", Vprimitive _exit);
+          ("print_int", Vprimitive (_print_term "print_int"));
+          ("print_bool", Vprimitive (_print_term "print_bool"));
+          ("print_string", Vprimitive (_print_term "print_string"));
+          ("print_any", Vprimitive (_print_term "print_any"));
+          ("print_newline", Vprimitive _print_newline);
+        ]
+
+    let merge_args_params params args env=
+      List.fold_left2
+        (fun env p a ->
+            match p with
+            | Pv vsym ->
+                Env.add_term vsym a env
+            | _ ->
+                raise_internal_error "merge_args_params" "Expected Pv")
+        env
+        params
+        args
+
+    let make_list config eval_expr =
+      let rec _unList env = function
+        | [_; lst; onCons; onNil] ->
+            let lst = extract_term (eval_arg eval_expr env lst) in
+            begin
+              (* Beware: the following magic trick only works because
+                 we know the shape of lists. It won't work for arbitrary
+                 ADT's. *)
+              match (Env.normalize_term lst env).t_node with
+              | Tapp (_, [h; t]) ->
+                let (e, p, b) = extract_closure eval_expr env onCons in
+                assert (List.length p = 2);
+                let e = merge_args_params p [h; t] !e in
+                eval_expr b e
+              | Tapp (_, []) ->
+                let (e, p, b) = extract_closure eval_expr env onNil in
+                assert (List.is_empty p);
+                eval_expr b !e
+              | _ ->
+                raise_internal_error "unList" "Wrong shape"
+            end
+
+        | l when List.length l < 4 ->
+            Vprimitive (fun env cont -> _unList env (l@cont))
+        | l ->
+            raise_bad_arity ~hname:"List.unList" 4 (List.length l)
+      in
+      List.fold_left
+        (fun acc (name,prim) ->
+          let hs = Coma_typing.find_hs config.conf_pm_lst [name] in
+          Ident.Mid.add hs.hs_name prim acc)
+        Ident.Mid.empty
+        [
+          ("unList", Vprimitive _unList);
+        ]
+  end
 
 let print_state expr env =
   if Debug.test_flag Env.debug_coma_state then
@@ -444,18 +488,23 @@ and eval_app ?(hname = "<closure>") expr arg env =
       | hd :: [] ->
           (* Total application, compute result *)
           let env' = update_env arg hd !env' in
-          (* Debug.dprintf Env.debug_coma_env "eval body `%a` in env {%a}@." Coma_syntax.PPraw.pp_expr body Env.print_terms env'; *)
+          Debug.dprintf Env.debug_coma_state "eval body `%a` in env {%a}@."
+            (if Debug.test_flag Env.debug_coma_raw
+              then Coma_syntax.PPraw.pp_expr
+              else Coma_syntax.PP.pp_expr)
+            body
+            Env.dprint_env env';
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
-          (* Debug.dprintf Env.debug_coma_env "eval app : partial app@."; *)
+          Debug.dprintf Env.debug_coma_state "eval app : partial app@.";
           let env' = update_env arg hd !env' in
           Vclosure (ref env', tl, body)
       | _ ->
           raise_internal_error "eval_app" "Applied 0-arity closure"
       end
   | Vprimitive closure ->
-      (* Debug.dprintf Env.debug_coma_env "eval app : primitive@."; *)
+      Debug.dprintf Env.debug_coma_state "eval app : primitive@.";
       closure env [arg]
   | _ ->
       raise_bad_arity ~hname 0 1
@@ -531,8 +580,8 @@ and eval_assign env (vsym, term) =
 *)
 
 let env_from_defns why3_env config defns =
-  let std_prims = make_std_primitives config eval_expr in
-  let list_prims = make_list_primitives config eval_expr in
+  let std_prims = Primitives.make_std config eval_expr in
+  let list_prims = Primitives.make_list config eval_expr in
   let prims = Ident.Mid.union (fun _ _ a -> Some a) list_prims std_prims in
   let env_glob = ref (Env.make why3_env prims config) in
   let env =
