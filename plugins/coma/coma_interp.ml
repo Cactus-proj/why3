@@ -370,7 +370,7 @@ module Primitives =
                 eval_expr b e
               | Tapp (_, []) ->
                 let (e, p, b) = extract_closure eval_expr env onNil in
-                assert (List.is_empty p);
+                assert (p <> []);
                 eval_expr b !e
               | _ ->
                 raise_internal_error "unList" "Wrong shape"
