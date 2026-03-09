@@ -16,7 +16,7 @@ module Fact
   = if {n >= 0 } (-> factorial {n} o)
                  (-> halt)
 
-  let print_result (n:int) = print_int {n} halt
+  let print_result (n:int) = print_int {n} (print_newline halt)
 
   let main = factorial {42} print_result
 
