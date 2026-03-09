@@ -152,7 +152,7 @@ module Env = struct
       Pretty.print_term term
 
   let print_terms fmt { t_env; _ } =
-    Format.fprintf fmt "@[{%a}@]"
+    Format.fprintf fmt "@[<hv 2>{ %a }@]"
       (Pp.print_list Pp.comma pp_binding)
       (TEnv.bindings t_env)
 
@@ -173,9 +173,11 @@ module Env = struct
         raise_unbound_identifier ?hname ident
 
   let normalize_term term env =
-    let res = Reduction_engine.normalize ~limit:10 env.r_eng env.t_env term in
-    Debug.dprintf debug_coma_normalize "@[Normalizing term (%a) in env %a: %a.@]@."
-                  Pretty.print_term term print_terms env Pretty.print_term res;
+    Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in env @[%a@].@."
+      Pretty.print_term term print_terms env;
+    let res = Reduction_engine.normalize ~limit:1000 env.r_eng env.t_env term in
+    Debug.dprintf debug_coma_normalize "@[Normalized term is @[%a@]@]@."
+      Pretty.print_term res;
     res
 
   let add ident value env  =

@@ -1286,6 +1286,10 @@ and reduce_func_app ~orig _ty rem_st t1 t2 rem_cont =
     | _ -> raise Undetermined
 
 and reduce_app_no_equ engine st ls ~orig ty rem_cont =
+(*
+  Format.eprintf "@[[reduce_app_no_equ] @[ls = %a@],@ @[orig = %a@],@ @[ty = %a@]@]@."
+    Pretty.print_ls ls Pretty.print_term orig (Pp.print_option Pretty.print_ty) ty;
+*)
   let arity = List.length ls.ls_args in
   let args,rem_st = extract_first arity [] st in
   try
@@ -1342,6 +1346,10 @@ and reduce_app_no_equ engine st ls ~orig ty rem_cont =
           in c
         with Irreducible ->
           let c=
+(*
+            Format.eprintf "@[ty =@ @[%a@]@." (Pp.print_option Pretty.print_ty) ty;
+            Format.eprintf "@[ls =@ @[%a@]@." Pretty.print_ls ls;
+*)
             mk_config (Term (t_attr_copy orig (t_app ls args ty)) :: rem_st) rem_cont
           in c
       in
