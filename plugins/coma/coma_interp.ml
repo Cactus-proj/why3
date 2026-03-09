@@ -590,23 +590,20 @@ and update_env arg param global_env local_env =
     | `A (Ar _) | `P (Pr _) -> "reference argument"
     | `A (Ac _) | `P (Pc _) -> "continuation argument"
   in
-  let local_env =
-    match param, arg with
-    | Pt _, At _ ->
-        local_env
-    | Pv vsym, Av term ->
-        Env.add_term vsym term local_env
-    | Pr psym, Ar asym ->
-        Env.add psym.vs_name (Vmut asym) local_env   (* TODO: check this *)
-    | Pc (hsym, _, params), Ac cont ->
-        Env.add hsym.hs_name (Vclosure (ref local_env, params, cont)) local_env
+  let env = Env.union global_env local_env in
+  match param, arg with
+  | Pt _, At _ ->
+      env
+  | Pv vsym, Av term ->
+      Env.add_term vsym term env
+  | Pr psym, Ar asym ->
+      Env.add psym.vs_name (Vmut asym) env   (* TODO: check this *)
+  | Pc (hsym, _, params), Ac cont ->
+      Env.add hsym.hs_name (Vclosure (ref env, params, cont)) env
 
-    | _, _ ->
-        raise_internal_error "update_env"
-          (Format.sprintf "Expected %s, got %s" (string_of_arg (`P param)) (string_of_arg (`A arg)))
-  in
-  Env.union global_env local_env
-
+  | _, _ ->
+      raise_internal_error "update_env"
+        (Format.sprintf "Expected %s, got %s" (string_of_arg (`P param)) (string_of_arg (`A arg)))
 (*
 and eval_binding env (vsym, term, is_mut) =
   let value =
