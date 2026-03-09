@@ -71,6 +71,7 @@ lemma concat_split: forall w: word. forall r1 r2: regexp. forall i j k: int.
     mem w[i..k] r1 ->
     mem w[k..j] r2 ->
     mem w[i..j] (Concat r1 r2)
+    (* by w[i..j] = w[i..k] ++ w[k..j] *)
 
 lemma extseq: forall w: word. w[0..length w] = w
 
@@ -146,3 +147,29 @@ let accept_terminates (r: regexp) (w: word) {} (ret (b: bool) {b <-> mem w r})
         -> { v n i__ i_ r__ r_ } a {r_} {i_} {ck_} k_ o_ ]) {r} {i}
   ]
   [ n: int = length w ]
+
+
+(* tests *)
+
+constant a : char
+constant b : char
+
+axiom diff: a <> b
+
+constant aaa : word = Seq.create 3 [| a ; a ; a |]
+
+constant abab : word = Seq.create 4 [| a ; b ; a ; b |]
+
+constant a_star : regexp = Star (Char a)
+
+constant ab_star : regexp = Star (Concat (Char a) (Char b))
+
+let p (b:bool) = print_any <bool> {b} halt
+
+let test1 = accept_terminates {a_star} {aaa} p
+
+let test2 = accept_terminates {a_star} {abab} p
+
+let test3 = accept_terminates {ab_star} {aaa} p
+
+let test4 = accept_terminates {ab_star} {abab} p
