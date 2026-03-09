@@ -495,7 +495,7 @@ and eval_app ?(hname = "<closure>") expr arg env =
       begin match params with
       | hd :: [] ->
           (* Total application, compute result *)
-          let env' = update_env arg hd !env' in
+          let env' = update_env arg hd env !env' in
           Debug.dprintf Env.debug_coma_state "eval body `%a` in env {%a}@."
             (if Debug.test_flag Env.debug_coma_raw
               then Coma_syntax.PPraw.pp_expr
@@ -506,7 +506,7 @@ and eval_app ?(hname = "<closure>") expr arg env =
       | hd :: tl ->
           (* Partial application, generate new closure *)
           Debug.dprintf Env.debug_coma_state "eval app : partial app@.";
-          let env' = update_env arg hd !env' in
+          let env' = update_env arg hd env !env' in
           Vclosure (ref env', tl, body)
       | _ ->
           raise_internal_error "eval_app" "Applied 0-arity closure"
@@ -538,26 +538,29 @@ and eval_binding env (vsym, term, mut) =
   else
     Env.add vsym.vs_name (Vterm term) env
 
-and update_env arg param env =
+and update_env arg param global_env local_env =
   let string_of_arg = function
     | `A (At _) | `P (Pt _) -> "type argument"
     | `A (Av _) | `P (Pv _) -> "data argument"
     | `A (Ar _) | `P (Pr _) -> "reference argument"
     | `A (Ac _) | `P (Pc _) -> "continuation argument"
   in
-  match param, arg with
-  | Pt _, At _ ->
-      env
-  | Pv vsym, Av term ->
-      Env.add_term vsym term env
-  | Pr psym, Ar asym ->
-      Env.add psym.vs_name (Vmut asym) env   (* TODO: check this *)
-  | Pc (hsym, _, params), Ac cont ->
-      Env.add hsym.hs_name (Vclosure (ref env, params, cont)) env
+  let local_env =
+    match param, arg with
+    | Pt _, At _ ->
+        local_env
+    | Pv vsym, Av term ->
+        Env.add_term vsym term local_env
+    | Pr psym, Ar asym ->
+        Env.add psym.vs_name (Vmut asym) local_env   (* TODO: check this *)
+    | Pc (hsym, _, params), Ac cont ->
+        Env.add hsym.hs_name (Vclosure (ref local_env, params, cont)) local_env
 
-  | _, _ ->
-      raise_internal_error "update_env"
-        (Format.sprintf "Expected %s, got %s" (string_of_arg (`P param)) (string_of_arg (`A arg)))
+    | _, _ ->
+        raise_internal_error "update_env"
+          (Format.sprintf "Expected %s, got %s" (string_of_arg (`P param)) (string_of_arg (`A arg)))
+  in
+  Env.union global_env local_env
 
 (*
 and eval_binding env (vsym, term, is_mut) =
