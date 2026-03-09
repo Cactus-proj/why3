@@ -232,7 +232,7 @@ type value = Env.value =
 
 module Primitives =
   struct
-    let eval_arg eval_expr env = function
+    let eval_arg eval_cont env = function
         | At _ ->
             failwith "internal error: primitive applied to type argument (At)"
         | Av term ->
@@ -240,7 +240,7 @@ module Primitives =
         | Ar vsym ->
             Env.find vsym.vs_name env
         | Ac expr ->
-            eval_expr expr env
+            eval_cont expr env
 
     let extract_closure eval_expr env arg =
       match eval_arg eval_expr env arg with
@@ -263,8 +263,8 @@ module Primitives =
       | _ ->
           raise_internal_error "primitive:extract_term" "Expected a term"
 
-    let make_std config eval_expr =
-      let eval_arg = eval_arg eval_expr in
+    let make_std config eval_cont =
+      let eval_arg = eval_arg eval_cont in
       let _halt _env = function
         | [] ->
             halt_execution ()
@@ -356,24 +356,24 @@ module Primitives =
         params
         args
 
-    let make_list config eval_expr =
+    let make_list config eval_cont =
       let rec _unList env = function
         | [_; lst; onCons; onNil] ->
-            let lst = extract_term (eval_arg eval_expr env lst) in
+            let lst = extract_term (eval_arg eval_cont env lst) in
             begin
               (* Beware: the following magic trick only works because
                  we know the shape of lists. It won't work for arbitrary
                  ADT's. *)
               match (Env.normalize_term lst env).t_node with
               | Tapp (_, [h; t]) ->
-                let (e, p, b) = extract_closure eval_expr env onCons in
+                let (e, p, b) = extract_closure eval_cont env onCons in
                 assert (List.length p = 2);
                 let e = merge_args_params p [h; t] !e in
-                eval_expr b e
+                eval_cont b e
               | Tapp (_, []) ->
-                let (e, p, b) = extract_closure eval_expr env onNil in
+                let (e, p, b) = extract_closure eval_cont env onNil in
                 assert (p <> []);
-                eval_expr b !e
+                eval_cont b !e
               | _ ->
                 raise_internal_error "unList" "Wrong shape"
             end
@@ -591,8 +591,8 @@ and eval_assign env (vsym, term) =
 *)
 
 let env_from_defns why3_env config defns =
-  let std_prims = Primitives.make_std config eval_expr in
-  let list_prims = Primitives.make_list config eval_expr in
+  let std_prims = Primitives.make_std config eval_cont in
+  let list_prims = Primitives.make_list config eval_cont in
   let prims = Ident.Mid.union (fun _ _ a -> Some a) list_prims std_prims in
   let env_glob = ref (Env.make why3_env prims config) in
   let env =
