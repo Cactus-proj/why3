@@ -187,6 +187,12 @@ module Env = struct
     let t_env = TEnv.add vsym term env.t_env in
     { env with v_env; t_env }
 
+  let update_term vsym term env =
+    let t_env = TEnv.remove vsym env.t_env in
+    let t_env = TEnv.add vsym term t_env in
+    let v_env = VEnv.add vsym.vs_name (Vterm term) env.v_env in
+    { env with v_env; t_env }
+
   let _fold f { v_env; _ } a =
     VEnv.fold f v_env a
 
@@ -512,7 +518,7 @@ and eval_app ?(hname = "<closure>") expr arg env =
 and eval_assign env (vsym, term) =
   match Env.find vsym.vs_name env with
   | Vmut vsym ->
-      Env.add_term vsym term env
+      Env.update_term vsym term env
   | _ ->
       raise_internal_error "eval_assign" "Assignation over non-ref value"
 
