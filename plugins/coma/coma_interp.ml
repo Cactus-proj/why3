@@ -85,6 +85,10 @@ module Env = struct
     Debug.register_flag
             "coma_ienv"
             ~desc:"Coma@ debug@ logs@ also@ prints@ interpreter@ environment@ informations."
+  let debug_coma_closures =
+    Debug.register_flag
+            "coma_iclosures"
+            ~desc:"Coma@ debug@ logs@ also@ prints@ known@ closures@."
   let debug_coma_state =
     Debug.register_flag
             "coma_istate"
@@ -115,6 +119,7 @@ module Env = struct
    if Debug.test_flag debug_coma_verbose || Debug.test_flag debug_coma_verbose2 then
       begin
         Debug.set_flag debug_coma_env;
+        Debug.set_flag debug_coma_closures;
         Debug.set_flag debug_coma_state;
         Debug.set_flag debug_coma_prim;
         Debug.set_flag debug_coma_normalize
@@ -146,21 +151,57 @@ module Env = struct
       t_env = TEnv.empty;
       r_eng = make_engine why3_env config }
 
+  let get_closures { v_env } =
+    List.filter_map
+      (function
+        | (id, Vclosure (env, params, body)) ->
+            Some (id, `Closure (env, params, body))
+        | (id, Vprimitive _) ->
+            Some (id, `Primitive)
+        | _ ->
+            None)
+      (VEnv.bindings v_env)
+
   let pp_binding fmt (vsym, term) =
     Format.fprintf fmt "@[%a ->@ %a@]"
       Pretty.print_vs vsym
       Pretty.print_term term
 
+  let pp_vclosure fmt id _env params body =
+    Format.fprintf fmt "@[<hv 4> (let %s @[%a@] = %a)@]@."
+      id.Ident.id_string
+      (Pp.print_list Pp.space Coma_syntax.PP.pp_param) params
+      Coma_syntax.PP.pp_expr body
+
+  let pp_closure fmt = function
+    | (id, `Closure (env, params, body)) ->
+        pp_vclosure fmt id env params body
+    | (id, `Primitive) ->
+        Format.fprintf fmt "@[<hv 4> (let %s = <primitive>@]@." id.Ident.id_string
+
   let print_terms fmt { t_env; _ } =
-    Format.fprintf fmt "@[<hv 2>{ %a }@]"
+    Format.fprintf fmt "@[(terms): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.comma pp_binding)
       (TEnv.bindings t_env)
 
+  let print_closures fmt env =
+    Format.fprintf fmt "@[<hv 2>(closures): {@ @[<hv 4>%a@]@]@.}@."
+      (Pp.print_list Pp.space pp_closure)
+      (get_closures env)
+
   let dprint_env fmt env =
-    if Debug.test_flag debug_coma_env then
-      print_terms fmt env
-    else
+    begin
+      if Debug.test_flag debug_coma_env then
+        print_terms fmt env
+      else
+        Format.fprintf fmt ""
+    end;
+    begin
+      if Debug.test_flag debug_coma_closures then
+        print_closures fmt env
+      else
       Format.fprintf fmt ""
+    end
 
   let mem ident { v_env ; _ } =
     VEnv.mem ident v_env
@@ -501,7 +542,11 @@ and eval_app ?(hname = "<closure>") expr arg env =
               then Coma_syntax.PPraw.pp_expr
               else Coma_syntax.PP.pp_expr)
             body
-            Env.dprint_env env';
+            (if Debug.test_flag Env.debug_coma_env then
+              fun fmt env -> Env.dprint_env fmt env
+            else
+              fun fmt _ -> Format.fprintf fmt "..."
+            ) env';
           eval_expr body env'
       | hd :: tl ->
           (* Partial application, generate new closure *)
