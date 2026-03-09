@@ -532,6 +532,10 @@ and eval_cont expr env =
 and eval_app ?(hname = "<closure>") expr arg env =
   (* Debug.dprintf Env.debug_coma_env "eval_app handler `%s` in env {%a}@." hname Env.print_terms env; *)
   match eval_expr expr env with
+  | Vclosure (env', _params, (Esym(sym, _) as cont)) ->
+      (* _params are supposted to be the same as the ones of `sym`. *)
+      (* TODO: This is ugly as hell *)
+      eval_app ~hname:sym.hs_name.Ident.id_string cont arg (Env.union !env' env)
   | Vclosure (env', params, body) ->
       begin match params with
       | hd :: [] ->
