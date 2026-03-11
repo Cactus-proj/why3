@@ -163,12 +163,15 @@ let pp_defs fmt (hs,d) =
     hs.hs_name.Ident.id_string PPraw.pp_def d
 
 
+let debug_coma_print_asts =
+  Debug.register_flag "coma_print_ast"
+    ~desc:"Display internal ASTs of coma handlers"
 
 let coma_run_handler why3_env mm modu handler =
   try
     let ctx_mod,defs,_pmod = Mstr.find modu mm in
     let config = make_config why3_env ctx_mod in
-    Format.eprintf
+    Debug.dprintf debug_coma_print_asts
       "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
       pp_context ctx_mod

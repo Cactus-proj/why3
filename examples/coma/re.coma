@@ -166,10 +166,10 @@ constant ab_star : regexp = Star (Concat (Char a) (Char b))
 
 let p (b:bool) = print_any <bool> {b} halt
 
-let test1 = accept_terminates {a_star} {aaa} p
+let test1 {} = accept_terminates {a_star} {aaa} p
 
-let test2 = accept_terminates {a_star} {abab} p
+let test2 {} = accept_terminates {a_star} {abab} p
 
-let test3 = accept_terminates {ab_star} {aaa} p
+let test3 {} = accept_terminates {ab_star} {aaa} p
 
-let test4 = accept_terminates {ab_star} {abab} p
+let test4 {} = accept_terminates {ab_star} {abab} p

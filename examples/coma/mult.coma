@@ -14,4 +14,4 @@ let product (a b: int) {b >= 0} (return (c: int) { c = a * b })
 
 let print_result (n:int) = print_int {n} (print_newline halt)
 
-let test1 = product {6} {7} print_result
+let test1 {} = product {6} {7} print_result

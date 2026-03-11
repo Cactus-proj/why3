@@ -17,7 +17,7 @@
  <proof prover="0"><result status="valid" time="0.013883" steps="6"/></proof>
  </goal>
  <goal name="vc_main" proved="true">
- <proof prover="0"><result status="valid" time="0.003915" steps="6"/></proof>
+ <proof prover="0"><result status="valid" time="0.003915" steps="10"/></proof>
  </goal>
 </theory>
 </file>

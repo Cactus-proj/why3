@@ -13,11 +13,11 @@ module Fact
                     (-> return {r}) )]
 
   let test (n: int) {} (o (m: int) { m = fact n })
-  = if {n >= 0 } (-> factorial {n} o)
-                 (-> halt)
+  = if {n >= 0} (-> factorial {n} o)
+                (-> halt)
 
   let print_result (n:int) = print_int {n} (print_newline halt)
 
-  let main = factorial {42} print_result
+  let main {} = factorial {42} print_result
 
 end
