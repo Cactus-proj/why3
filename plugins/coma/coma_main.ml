@@ -139,13 +139,6 @@ let read_channel_coma env path file c =
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
 
-let _pp_context fmt _c =
-  Format.fprintf fmt "@[ <context?> @]"
-
-let _pp_defs fmt (hs,d) =
-  Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
-    hs.hs_name.Ident.id_string PPraw.pp_def d
-
 let make_config env ctx_mod =
   let (ctx_std, _, conf_pm_std) = read_coma_module env ["coma"] "Std" in
   let (ctx_lst, _, conf_pm_lst) = read_coma_module env ["coma"] "List" in
@@ -162,30 +155,40 @@ let make_config env ctx_mod =
     conf_kn_mod;
   }
 
+let pp_context fmt _c =
+  Format.fprintf fmt "@[ <context?> @]"
+
+let pp_defs fmt (hs,d) =
+  Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
+    hs.hs_name.Ident.id_string PPraw.pp_def d
+
+
+
 let coma_run_handler why3_env mm modu handler =
   try
     let ctx_mod,defs,_pmod = Mstr.find modu mm in
     let config = make_config why3_env ctx_mod in
-    (* Format.eprintf "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+    Format.eprintf
+      "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
-      pp_context c
-      (Pp.print_list Pp.newline pp_defs) (Mhs.bindings defs); *)
-      let env = Coma_interp.env_from_defns why3_env config defs in
-      try
-        let v = Coma_interp.find_from_name handler env defs in
-        match v with
-        | Coma_interp.Vclosure (env,[],body) ->
-            begin
-              try
+      pp_context ctx_mod
+      (Pp.print_list Pp.newline pp_defs) (Mhs.bindings defs);
+    let env = Coma_interp.env_from_defns why3_env config defs in
+    try
+      let v = Coma_interp.find_from_name handler env defs in
+      match v with
+      | Coma_interp.Vclosure (env,[],body) ->
+          begin
+            try
               let _v = Coma_interp.eval_expr body !env in
               ()
             with Coma_interp.Eval_error (hname, e) ->
               Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
           end
-        | Coma_interp.Vclosure (_env,_params,_body) -> assert false
-        | _ -> assert false
-      with Not_found ->
-        Format.eprintf "Could not find handler `%s`@." handler
+      | Coma_interp.Vclosure (_env,_params,_body) -> assert false
+      | _ -> assert false
+    with Not_found ->
+      Format.eprintf "Could not find handler `%s`@." handler
 
   with Not_found ->
     Format.eprintf "Could not find module `%s`@." modu
