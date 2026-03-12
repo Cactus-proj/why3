@@ -24,7 +24,6 @@ type pty =
   | PTtup of pty list                  (** n-tuple                            *)
   | PTmap of pty * pty                 (** mapping (arrow)                    *)
   | PTscp of qualid * pty              (** local scope                        *)
-  | PTpar of pty                       (** parentheses                        *)
 
 (** expressions *)
 type pexpr =
@@ -39,12 +38,11 @@ and pexpr_desc =
   | PEident  of qualid                 (** (qualified) identifiers            *)
   | PEif     of pcond * pexpr * pexpr  (** if-then-else                       *)
   | PEapp    of pexpr * pexpr          (** application                        *)
-  | PEwhere  of pexpr * pfun list      (** where-definition                   *)
-  | PEfunin  of pfun list * pexpr      (** local function definition          *)
-  | PEletin  of poutdefs * pexpr       (** local outcome definition           *)
+  | PEwhere  of pexpr * pintr list     (** where-definition                   *)
+  | PEletin  of pintr list * pexpr     (** local definition                   *)
   | PEcast   of pexpr * pcast          (** type cast                          *)
   | PEqual   of qualid * pexpr         (** expression under scope             *)
-  | PEout    of ident * pexpr list     (** empty string is normal outcome     *)
+  | PEout    of ident                  (** empty string is normal outcome     *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pcond * pspec list * pexpr
@@ -53,6 +51,12 @@ and pexpr_desc =
   | PEexists of ppat list * pexpr      (** existential quantifier             *)
   | PEassert of pcond * pexpr          (** assertion                          *)
   | PEassume of pcond * pexpr          (** hypothesis                         *)
+  | PEfun    of pproto * pexpr         (** anonymous/incognito function       *)
+
+(** let/def/with introductions *)
+and pintr =
+  | PIpatexp of ppat * pexpr           (** pattern = expression               *)
+  | PIfundef of pproto * pexpr         (** prototype : body                   *)
 
 (** outcome definition list *)
 and poutdefs = (pout * pexpr) list
@@ -61,29 +65,23 @@ and poutdefs = (pout * pexpr) list
 and pcond =
   | PBunsupported                      (* FIXME: remove constructor           *)
   | PBexpr  of pexpr                   (** boolean expression                 *)
-  | PBwhere of pcond * pfun list       (** local function definition          *)
 
 (** function prototype *)
 and pproto =
-  { pp_ident : ident;                  (** function name                      *)
+  { pp_ident : ident option;           (** function name                      *)
     pp_params: parg list;              (** parameters                         *)
     pp_cast  : pcast;                  (** return type                        *)
     pp_spec  : pspec list; }           (** function contract                  *)
-
-(** function definition *)
-and pfun =
-  { pf_proto: pproto;                  (** function prototype                 *)
-    pf_body : pexpr; }                 (** function body                      *)
 
 (** function parameters *)
 and parg =
   | PAunsupported                      (* FIXME: remove constructor           *)
   | PApat  of ppat                     (** pattern                            *)
-  | PAtup  of ppat list * pty * ppat_spec list
-  | PAinit of pout * pexpr             (** initial argument                   *)
-  | PAqual of qualid * parg            (** argument under scope               *)
-  (* TODO: let-binding *)                         
-  (* TODO: HO parameter with(out) initial value *)
+  | PAlist of ppat list * pty * ppat_spec list
+  | PAinit of ppat * pexpr             (** initial argument                   *)
+  | PAfun  of pproto                   (** HO parameter                       *)
+  | PAlet  of pintr list               (** let-binding                        *)
+  (* TODO: HO initial parameter *)
 
 (** outcomes *)
 and pout =
@@ -109,7 +107,7 @@ and ppat =
 (** pattern specification *)
 and ppat_spec =
   | PWwhen of pcond                    (** when-clause                        *)
-  | PWwith of (pout * pexpr) list      (** local outcome definition           *)
+  | PWwith of pintr list               (** local outcome definition           *)
 
 (** type casts *)
 and pcast =
@@ -133,8 +131,9 @@ and ploop_spec =
 (** top-level declarations *)
 type pdecl =
   | PDunsupported                      (* FIXME: remove constructor           *)
-  | PDfun of pfun list                 (** mutually recursive function defs   *)
+  | PDdef of pintr list                (** mutually recursive function defs   *)
   | PDabs of pproto                    (** function declaration               *)
+  | PDval of ppat * pty                (** constant declaration               *)
   | PDmod of ident * pdecl list        (** module                             *)
 
 (** source file *)

@@ -18,12 +18,12 @@
   let keywords = Hstr.create 97
 
   let () = List.iter (fun (x,y) -> Hstr.add keywords x y) [
-    "abstract", ABSTRACT;
     "and", AND;
     "any", ANY;
     "as", AS;
     "assert", ASSERT;
     "assume", ASSUME;
+    "def", DEF;
     "do", DO;
     "else", ELSE;
     "end", END;
@@ -41,19 +41,21 @@
     "module", MODULE;
     "not", NOT;
     "out", OUT;
+    "rec", REC;
     "replies", REPLIES;
     "return", RETURN;
     "returns", RETURNS;
-    "sub", SUB;
     "then", THEN;
     "true", TRUE;
     "try", TRY;
+    "val", VAL;
     "variant", VARIANT;
     "when", WHEN;
     "where", WHERE;
     "while", WHILE;
     "with", WITH;
 (*
+    "abstract", ABSTRACT;
     "alias", ALIAS;
     "at", AT;
     "axiom", AXIOM;
@@ -99,7 +101,6 @@
     "to", TO;
     "type", TYPE;
     "use", USE;
-    "val", VAL;
     "writes", WRITES;
 *)
   ]
@@ -273,9 +274,9 @@ rule token = parse
       { BAR }
   | "="
       { EQUAL }
+(*
   | ":="
       { EQDEF }
-(*
   | "~"
       { TILDE }
   | "<"
@@ -285,6 +286,8 @@ rule token = parse
 *)
   | "<<"
       { LTLT }
+  | "<<:"
+      { Lexlib.backjump lexbuf 1; LTLT }
   | ">>"
       { GTGT }
   | "-"
