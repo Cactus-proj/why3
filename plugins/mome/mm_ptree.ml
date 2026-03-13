@@ -41,17 +41,19 @@ and pexpr_desc =
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
   | PEcast   of pexpr * pcast          (** type cast                          *)
-  | PEqual   of qualid * pexpr         (** expression under scope             *)
+  | PEscope  of qualid * pexpr         (** expression under scope             *)
   | PEout    of ident                  (** empty string is normal outcome     *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
-  | PEwhile  of pcond * pspec list * pexpr
+  | PEwhile  of pcond * ploop          (** while loop                         *)
   | PEtry    of pexpr * poutdefs       (** try-with                           *)
   | PEforall of ppat list * pexpr      (** universal quantifier               *)
   | PEexists of ppat list * pexpr      (** existential quantifier             *)
   | PEassert of pcond * pexpr          (** assertion                          *)
   | PEassume of pcond * pexpr          (** hypothesis                         *)
   | PEfun    of pproto * pexpr         (** anonymous/incognito function       *)
+
+and ploop = pspec list * pexpr         (** invariant + variant + body         *)
 
 (** let/def/with introductions *)
 and pintr =

@@ -133,10 +133,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %%
 
 top_level:
-| l=top_level_decl* EOF
-  { l }
-| l=coma_module+ EOF
-  { l }
+| l=top_level_decl* EOF   { l }
+| l=coma_module+ EOF      { l }
 
 coma_module:
 | MODULE i=attrs(uident_nq) d=top_level_decl* END
@@ -155,10 +153,8 @@ top_level_decl:
   { PDabs p }
 
 defn_list:
-| d=defn_single AND l=defn_list
-  { d :: l }
-| d=defn_single %prec below_AND
-  { [d] }
+| d=defn_single AND l=defn_list   { d :: l }
+| d=defn_single %prec below_AND   { [d] }
 
 defn_single:
 | p=pat_tuple EQUAL e=expr_where
@@ -215,10 +211,8 @@ expr_seq:
   { e }
 
 expr_line:
-| e=expr_let_line
-  { e }
-| e=expr_tuple
-  { e }
+| e=expr_let_line   { e }
+| e=expr_tuple      { e }
 
 expr_let_line:
 | p=expr_prefix e=expr_line %prec below_SEMI
@@ -241,18 +235,18 @@ expr_tuple:
   { e }
 
 expr_tuple_tail:
-| e=expr COMMA l=expr_tuple_tail
-  { e::l }
-| e=expr %prec below_COMMA
-  { [e] }
-| e=expr_let_line
-  { [e] }
+| e=expr COMMA l=expr_tuple_tail    { e::l }
+| e=expr %prec below_COMMA          { [e] }
+| e=expr_let_line                   { [e] }
 
 expr:
-| IF c=condition t=expr_then f=expr_else
+| IF c=condition t=expr_block_over(THEN) f=expr_line_after(ELSE)
   { mk_pexpr (PEif (c, t, f)) $startpos $endpos }
-| WHILE c=condition s=loop_spec* e=expr_do
-  { mk_pexpr (PEwhile (c, s, e)) $startpos $endpos }
+| IF c=condition t=expr_block_over(THEN) %prec below_ELSE
+  { let f = mk_pexpr (PEtup []) $endpos $endpos in
+    mk_pexpr (PEif (c, t, f)) $startpos $endpos }
+| WHILE c=condition s=loop_spec* e=expr_block_over(DO)
+  { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
 | TRY e=expr_where l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
 | FORALL v=quant_vars DOT e=expr_line (* TODO: colon? block? *)
@@ -300,49 +294,35 @@ expr:
 | a=attr e=expr %prec above_infix
   { add_attr_pexpr e [a] }
 
-expr_then:
-| THEN e=expr_line        { e }
-| THEN e=expr_block       { e }
-| THEN COLON e=expr_seq   { e }
+expr_block_over(X):
+| e=expr_line_after(X)    { e }
 | e=expr_block            { e }
 
-expr_else:
-| ELSE e=expr_line        { e }
-| ELSE e=expr_block       { e }
-| ELSE COLON e=expr_seq   { e }
-| %prec below_ELSE        { mk_pexpr (PEtup []) $startpos $endpos }
-
-expr_do:
-| DO e=expr_line          { e }
-| DO e=expr_block         { e }
-| DO COLON e=expr_seq     { e }
-| e=expr_block            { e }
+expr_line_after(X):
+| X e=expr_line           { e }
+| X e=expr_block          { e }
+| X COLON e=expr_seq      { e }
 
 expr_with:
-| ioption(WITH) LCBR BAR? b=expr_branches RCBR
-  { b }
-| WITH BAR? b=expr_branches
-  { b }
+| ioption(WITH) LCBR BAR? b=expr_branches RCBR  { b }
+| WITH BAR? b=expr_branches                     { b }
 
 expr_branches:
-| o=outcome RDARROW e=expr_seq BAR l=expr_branches
-  { (o, e) :: l }
-| o=outcome RDARROW e=expr_seq %prec below_BAR
-  { [o, e] }
+| o=outcome RDARROW e=expr_seq BAR l=expr_branches    { (o, e) :: l }
+| o=outcome RDARROW e=expr_seq %prec below_BAR        { [o, e] }
 
 %inline expr_right:
-| e=expr_let_line
-  { e }
-| e=expr
-  { e }
+| e=expr_let_line   { e }
+| e=expr            { e }
 
 expr_args:
-| e=expr_arg l=expr_args
-  { (e, $endpos(e)) :: l }
-| e=expr_ltt
-  { [e, $endpos] }
-| (* epsilon *)
-  { [] }
+| e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
+| e=expr_ltt                { [e, $endpos] }
+| (* epsilon *)             { [] }
+
+expr_args_only:
+| e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
+| (* epsilon *)             { [] }
 
 expr_ltt:
 | o=prefix_op_0 e=expr_ltt
@@ -380,19 +360,15 @@ expr_gtt:
 expr_lambda:
 | FUN p=proto_signature e=expr_lambda_body
   { PEfun (p, e) }
-| REC UNDERSCORE p=proto_signature e=expr_lambda_body
-  { PEfun (p, e) }
-| REC i=attrs(lident_rich_nq) s=proto_signature e=expr_lambda_body
-  { PEfun ({ s with pp_ident = Some i }, e) }
+| REC i=proto_ident s=proto_signature e=expr_lambda_body
+  { PEfun ({ s with pp_ident = i }, e) }
 
 expr_lambda_body:
-| RDARROW e=expr_seq
-  { e }
+| RDARROW e=expr_seq  { e }
 (* TODO: : ... | { ... } | { ... } where ... *)
 
 expr_arg:
-| e=expr_head
-  { e }
+| e=expr_head   { e }
 (* TODO: rename outcomes
 | qualifier LCBR expr_outs RCBR
   { dummy_expr }
@@ -432,7 +408,7 @@ expr_sub:
 | qualifier LPAR RPAR
   { PEtup [] }
 | q=qualifier LPAR e=expr_cast RPAR
-  { match q with None -> PEtup [e] | Some q -> PEqual (q, e) }
+  { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
 (*
 | qualifier LCBR expr_fields RCBR
   { dummy_expr }
@@ -480,16 +456,10 @@ expr_cast:
 
 (* TODO: admit arbitrary exprs? *)
 expr_cast_lhs:
-| o=expr_head a=expr_args_no_ltt
+| o=expr_head a=expr_args_only
   { mk_peapp $startpos o a }
 | a=attr e=expr_cast_lhs
   { add_attr_pexpr e [a] }
-
-expr_args_no_ltt:
-| e=expr_arg l=expr_args_no_ltt
-  { (e, $endpos(e)) :: l }
-| (* epsilon *)
-  { [] }
 
 (* Quantified variables *)
 
@@ -559,13 +529,18 @@ variant_single:
 | expr_cast WITH qualid(lident_op)
   { dummy_expr }
 *)
+
 (* Prototypes *)
 
 prototype:
-| UNDERSCORE p=proto_param s=proto_signature
-  { { s with pp_params = p::s.pp_params } }
-| i=attrs(lident_rich_nq) p=proto_param s=proto_signature
-  { { s with pp_ident = Some i; pp_params = p::s.pp_params } }
+| i=proto_ident p=proto_param s=proto_signature
+  { { s with pp_ident = i; pp_params = p::s.pp_params } }
+
+proto_ident:
+| i=attrs(lident_rich_nq)
+  { Some i }
+| UNDERSCORE
+  { None }
 
 proto_signature:
 | p=proto_param* c=proto_cast? s=proto_spec*
