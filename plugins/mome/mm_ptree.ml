@@ -36,7 +36,7 @@ and pexpr_desc =
   | PEunsupported                      (* FIXME: remove constructor           *)
   | PEconst  of Constant.constant      (** constants                          *)
   | PEident  of qualid                 (** (qualified) identifiers            *)
-  | PEif     of pcond * pexpr * pexpr  (** if-then-else                       *)
+  | PEif     of pexpr * pexpr * pexpr  (** if-then-else                       *)
   | PEapp    of pexpr * pexpr          (** application                        *)
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
@@ -45,15 +45,26 @@ and pexpr_desc =
   | PEout    of ident                  (** empty string is normal outcome     *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
-  | PEwhile  of pcond * ploop          (** while loop                         *)
+  | PEwhile  of pexpr * ploop          (** while loop                         *)
   | PEtry    of pexpr * poutdefs       (** try-with                           *)
   | PEforall of ppat list * pexpr      (** universal quantifier               *)
   | PEexists of ppat list * pexpr      (** existential quantifier             *)
-  | PEassert of pcond * pexpr          (** assertion                          *)
-  | PEassume of pcond * pexpr          (** hypothesis                         *)
+  | PEassert of pexpr * pexpr          (** assertion                          *)
+  | PEassume of pexpr * pexpr          (** hypothesis                         *)
   | PEfun    of pproto * pexpr         (** anonymous/incognito function       *)
+  | PEany    of ppat * pexpr           (** condition introduction             *)
+  | PEeps    of ppat list * pexpr      (** condition Hilbert epsilon          *)
+  | PEconj   of pexpr * pexpr          (** condition conjunction              *)
+  | PEand    of pexpr * pexpr          (** conjunction                        *)
+  | PEor     of pexpr * pexpr          (** disjunction                        *)
+  | PEimply  of pexpr * pexpr          (** implication                        *)
+  | PEequiv  of pexpr * pexpr          (** equivalence                        *)
+  | PEnot    of pexpr                  (** negation                           *)
+  | PEtrue                             (** true                               *)
+  | PEfalse                            (** false                              *)
+  | PEhole                             (** specification fallthrough          *)
 
-and ploop = pspec list * pexpr         (** invariant + variant + body         *)
+and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
 
 (** let/def/with introductions *)
 and pintr =
@@ -62,11 +73,6 @@ and pintr =
 
 (** outcome definition list *)
 and poutdefs = (pout * pexpr) list
-
-(** binding boolean expressions *)
-and pcond =
-  | PBunsupported                      (* FIXME: remove constructor           *)
-  | PBexpr  of pexpr                   (** boolean expression                 *)
 
 (** function prototype *)
 and pproto =
@@ -108,21 +114,24 @@ and ppat =
 
 (** pattern specification *)
 and ppat_spec =
-  | PWwhen of pcond                    (** when-clause                        *)
+  | PWwhen of pexpr                    (** when-clause                        *)
   | PWwith of pintr list               (** local outcome definition           *)
 
 (** type casts *)
 and pcast =
   | PCunsupported                      (* FIXME: remove constructor           *)
   | PCnone                             (** inferred                           *)
+  | PCvoid                             (** no normal outcome                  *)
   | PCtype of pty                      (** types only                         *)
   | PCbind of (ppat * pty) list        (** identifiers and types              *)
 
 (** function contracts *)
 and pspec =
   | PSunsupported                      (* FIXME: remove constructor           *)
-  | PSexpects of pcond                 (** precondition                       *)
-  | PSensures of pcond                 (** postcondition                      *)
+  | PSexpects of pexpr                 (** precondition                       *)
+  | PSensures of pexpr                 (** postcondition                      *)
+  | PSreturns of pexpr                 (** "result equals" postcondition      *)
+  | PSreplies of poutdefs              (** general outcome postcondition      *)
   | PSvariant of pexpr                 (** recursive function variant         *)
 
 (** loop specification *)

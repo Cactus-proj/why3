@@ -24,7 +24,6 @@
     "assert", ASSERT;
     "assume", ASSUME;
     "def", DEF;
-    "do", DO;
     "else", ELSE;
     "end", END;
     "ensures", ENSURES;
@@ -68,6 +67,7 @@
     "constant", CONSTANT;
     "continue", CONTINUE;
     "diverges", DIVERGES;
+    "do", DO;
     "done", DONE;
     "downto", DOWNTO;
     "epsilon", EPSILON;
