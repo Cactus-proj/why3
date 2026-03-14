@@ -196,9 +196,9 @@ expr_let_line:
 expr_prefix(X):
 | LET d=defn_list IN e=X
   { mk_pexpr (PEletin  (d, e)) $startpos $endpos }
-| ASSERT c=spec_condition IN e=X
+| ASSERT c=condition IN e=X
   { mk_pexpr (PEassert (c, e)) $startpos $endpos }
-| ASSUME c=spec_condition IN e=X
+| ASSUME c=condition IN e=X
   { mk_pexpr (PEassume (c, e)) $startpos $endpos }
 | a=attr e=expr_prefix(X)
   { add_attr_pexpr e [a] }
@@ -447,12 +447,6 @@ quant_suffix:
 
 (* Conditions for "if", "while", "when" *)
 
-spec_condition:
-| LCBR c=condition RCBR AND d=spec_condition
-  { mk_pexpr (PEconj (c, d)) $startpos $endpos }
-| LCBR c=condition RCBR               { c }
-| c=condition                         { c }
-
 condition:
 | c=condition_single                  { c }
 | c=expr_prefix(condition)            { c }
@@ -478,13 +472,11 @@ condition_any:
 (* Loop invariants and variants *)
 
 loop_spec:
-| INVARIANT c=spec_condition  { PLinvariant c }
-| VARIANT v=variant           { PLvariant v }
+| INVARIANT c=condition   { PLinvariant c }
+| VARIANT v=variant       { PLvariant v }
 
 variant:
 | l=comma_list(variant_single)
-  { mk_pexpr (PEtup l) $startpos $endpos }
-| LCBR l=comma_list(variant_single) RCBR
   { mk_pexpr (PEtup l) $startpos $endpos }
 
 variant_single:
@@ -544,20 +536,16 @@ proto_var_cast:
   { f @@ match p with None -> PPwild | Some i -> PPident i }
 
 proto_spec:
-| EXPECTS c=spec_condition
+| EXPECTS c=condition
   { PSexpects c }
-| ENSURES c=spec_condition
+| ENSURES c=condition
   { PSensures c }
 | RETURNS e=expr_where
   { PSreturns e }
-| RETURNS e=expr_block
-  { PSreturns e }
-| REPLIES LCBR RCBR
-  { PSreplies [] }
-| REPLIES LCBR BAR? o=separated_nonempty_list(BAR, proto_outcome) RCBR
-  { PSreplies o }
 | REPLIES BAR? o=separated_nonempty_list(BAR, proto_outcome)
   { PSreplies o }
+| REPLIES LCBR RCBR
+  { PSreplies [] }
 | VARIANT v=variant
   { PSvariant v }
 
