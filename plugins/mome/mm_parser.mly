@@ -119,9 +119,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %left OP1
 %nonassoc above_infix
 %nonassoc INTEGER REAL (* stronger than MINUS *)
-(*
 %nonassoc LSQB
-*)
 %nonassoc OP0
 
 %start <Mm_ptree.pfile> top_level
@@ -220,9 +218,9 @@ expr:
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
 | TRY e=expr_where l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
-| FORALL v=quant_vars DOT e=expr_right
+| FORALL v=quant_prefix DOT e=expr_right
   { mk_pexpr (PEforall (v, e)) $startpos $endpos }
-| EXISTS v=quant_vars DOT e=expr_right
+| EXISTS v=quant_prefix DOT e=expr_right
   { mk_pexpr (PEexists (v, e)) $startpos $endpos }
 | RETURN e=expr_line
   { let i = mk_id "" $endpos($1) $endpos($1) in
@@ -370,39 +368,23 @@ expr_dot:
 
 expr_sub:
 | e=expr_dot DOT o=qualid(lident)
-  { PEapp (mk_pexpr (PEident o) $startpos(o) $endpos, e) }
+  { PEfield (e, o) }
 | qualifier LPAR RPAR
   { PEtup [] }
 | q=qualifier LPAR e=expr_cast RPAR
   { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
-(*
-| qualifier LCBR expr_fields RCBR
-  { dummy_expr }
-| qualifier LCBR expr WITH expr_fields RCBR
-  { () }
-| expr_head LSQB expr_fields RSQB
-  { dummy_expr }
-| expr_head LSQB expr_updates rsqb
-  { dummy_expr }
+| expr_head LSQB pair_list(qualid(lident), COLON, expr_tuple) RSQB
+  { PEunsupported }
+| expr_head LSQB pair_list(expr, LARROW, expr_tuple) rsqb
+  { PEunsupported }
 | expr_head LSQB expr rsqb
-  { dummy_expr }
+  { PEunsupported }
 | expr_head LSQB expr DOTDOT expr rsqb
-  { dummy_expr }
+  { PEunsupported }
 | expr_head LSQB expr DOTDOT rsqb
-  { dummy_expr }
+  { PEunsupported }
 | expr_head LSQB DOTDOT expr rsqb
-  { dummy_expr }
-*)
-
-(*
-expr_fields:
-| pair_list(qualid(lident), COLON, expr_line)
   { PEunsupported }
-
-expr_updates:
-| pair_list(expr, LARROW, expr_line)
-  { PEunsupported }
-*)
 
 (* TODO: rename outcomes
 expr_outs:
@@ -426,23 +408,24 @@ expr_cast_lhs:
 
 (* Quantified variables *)
 
-quant_vars:
-| binder_flags pat_var ty_cast COMMA quant_vars
-  { [] }
-| proto_var proto_var+ ty_cast COMMA quant_vars
-  { [] }
-| binder_flags pat_var ty_cast quant_suffix*
-  { [] }
-| proto_var proto_var+ ty_cast quant_suffix*
-  { [] }
+quant_prefix:
+| v=quant_vars t=quant_trigs
+  { { qq_vars=v; qq_trigs=t; qq_guards=[] } }
 
-quant_suffix:
-| LSQB separated_list(BAR, comma_list(expr_cast)) RSQB
-  { PEunsupported }
-(* TODO: do we want a domain? avoid braces *)
-(*
-| LCBR expr_where RCBR (* domain *)
-  { PEunsupported }
+quant_vars:
+| binder_flags pat_var ty_cast COMMA quant_vars       { [] }
+| proto_var proto_var+ ty_cast COMMA quant_vars       { [] }
+| binder_flags pat_var ty_cast                        { [] }
+| proto_var proto_var+ ty_cast                        { [] }
+
+quant_trigs:
+| LSQB l=separated_list(BAR, comma_list(expr)) RSQB   { l }
+| (* epsilon *)                                       { [] }
+
+(* TODO:
+quant_guards:
+| expr_right COLON quant_guards
+| (* epsilon *)
 *)
 
 (* Conditions for "if", "while", "when" *)
@@ -464,7 +447,7 @@ condition_single:
 condition_any:
 | ANY p=pat_tuple EQUAL e=expr_seq
   { mk_pexpr (PEany (p, e)) $startpos $endpos }
-| ANY v=quant_vars DOT e=expr_seq
+| ANY v=quant_prefix DOT e=expr_seq
   { mk_pexpr (PEeps (v, e)) $startpos $endpos }
 | a=attr c=condition_any
   { add_attr_pexpr c [a] }
@@ -483,11 +466,11 @@ variant_single:
 | e=expr
   { e }
 (* TODO: elaborate
-| e=expr_cast
+| e=expr
   { e }
-| expr_cast WITH qualid(lident)
+| expr WITH qualid(lident)
   { dummy_expr }
-| expr_cast WITH qualid(lident_op)
+| expr WITH qualid(lident_op)
   { dummy_expr }
 *)
 
@@ -591,25 +574,23 @@ pat_as:
 pat_arg:
 | f=binder_flags p=pat_head     { f p }
 
+(* TODO: admit qualifiers *)
 %inline pat_head:
 | v=pat_var           { match v with Some i -> PPident i | None -> PPwild }
 | i=qualid(uident)    { PPapp (i, []) }
-| p=pat_block         { p }
+| LPAR RPAR           { PPtup [] }
+| LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
+  { match l with [p] -> p | _ -> PPor l }
+| qualid(uident) LSQB pair_list(qualid(lident), COLON, pat_tuple) RSQB
+  { PPunsupported }
+(* type patterns (?)
+| LCBR ty_tuple RCBR
+  { PPunsupported }
+*)
 
 pat_var:
 | i=attrs(lident_nq)  { Some i }
 | UNDERSCORE          { None }
-
-pat_block:
-| LPAR RPAR           { PPtup [] }
-| LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
-  { match l with [p] -> p | _ -> PPor l }
-(* TODO: records, type patterns (?)
-| LCBR pair_list(qualid(lident), COLON, pat_tuple) RCBR
-  { PPunsupported }
-| LCBR ty_tuple RCBR
-  { PPunsupported }
-*)
 
 (* Type annotations *)
 

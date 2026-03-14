@@ -38,6 +38,7 @@ and pexpr_desc =
   | PEident  of qualid                 (** (qualified) identifiers            *)
   | PEif     of pexpr * pexpr * pexpr  (** if-then-else                       *)
   | PEapp    of pexpr * pexpr          (** application                        *)
+  | PEfield  of pexpr * qualid         (** field access                       *)
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
   | PEcast   of pexpr * pcast          (** type cast                          *)
@@ -47,13 +48,13 @@ and pexpr_desc =
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pexpr * ploop          (** while loop                         *)
   | PEtry    of pexpr * poutdefs       (** try-with                           *)
-  | PEforall of ppat list * pexpr      (** universal quantifier               *)
-  | PEexists of ppat list * pexpr      (** existential quantifier             *)
+  | PEforall of quant_vars * pexpr     (** universal quantifier               *)
+  | PEexists of quant_vars * pexpr     (** existential quantifier             *)
   | PEassert of pexpr * pexpr          (** assertion                          *)
   | PEassume of pexpr * pexpr          (** hypothesis                         *)
   | PEfun    of pproto * pexpr         (** anonymous/incognito function       *)
   | PEany    of ppat * pexpr           (** condition introduction             *)
-  | PEeps    of ppat list * pexpr      (** condition Hilbert epsilon          *)
+  | PEeps    of quant_vars * pexpr     (** condition Hilbert epsilon          *)
   | PEconj   of pexpr * pexpr          (** condition conjunction              *)
   | PEand    of pexpr * pexpr          (** conjunction                        *)
   | PEor     of pexpr * pexpr          (** disjunction                        *)
@@ -65,6 +66,11 @@ and pexpr_desc =
   | PEhole                             (** specification fallthrough          *)
 
 and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
+
+and quant_vars =
+  { qq_vars   : ppat list;             (** bound variables                    *)
+    qq_trigs  : pexpr list list;       (** triggers                           *)
+    qq_guards : pexpr list; }          (** conditions                         *)
 
 (** let/def/with introductions *)
 and pintr =
