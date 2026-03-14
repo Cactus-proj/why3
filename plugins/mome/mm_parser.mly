@@ -526,7 +526,7 @@ proto_spec:
   { PSreturns e }
 | REPLIES BAR? o=separated_nonempty_list(BAR, proto_outcome)
   { PSreplies o }
-| REPLIES LCBR RCBR
+| REPLIES LSQB RSQB
   { PSreplies [] }
 | VARIANT v=variant
   { PSvariant v }
