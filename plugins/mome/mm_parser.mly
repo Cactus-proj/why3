@@ -23,10 +23,6 @@ let mk_id s b e = { id_str = s; id_ats = []; id_loc = floc b e }
 let mk_pexpr d b e = { pe_desc = d; pe_loc = floc b e; pe_ats = [] }
 let mk_pprot i p c s = { pp_ident = i; pp_params = p; pp_cast = c; pp_spec = s }
 
-let mk_pexpr d b e = match d with
-  | PEtup [d] -> { d with pe_loc = floc b e }
-  | _ -> mk_pexpr d b e
-
 let mk_peseq h t b e =
   let l = match t.pe_desc with
     | PEseq l -> h :: l
@@ -48,10 +44,9 @@ let core_ident_error = format_of_string
 let bad_semi_error = format_of_string
   "This instruction cannot be followed by a semi-colon."
 
-(*
-let top_level_error = format_of_string
-  "Top-level definitions cannot contain in-place computations."
-*)
+let equiv_imply_error = format_of_string
+  "An implication to the right of an equivalence must be put \
+    in parentheses."
 
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
@@ -113,7 +108,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right AMPAMP
 %nonassoc NOT
 %left GTGT
-%left OP4 EQUAL (*TILDE LT GT*)
+%right OP4 EQUAL (*TILDE LT GT*)
 %left OP3 MINUS
 %left OP2
 %left OP1
@@ -238,7 +233,10 @@ expr:
 | e=expr GTGT a=attr+ c=expr_gtt
   { add_attr_pexpr (mk_pexpr (c e) $startpos $endpos) a }
 | e=expr LRARROW r=expr_right
-  { mk_pexpr (PEequiv (e, r)) $startpos $endpos }
+  { let c = match r.pe_desc with
+      | PEimply _ -> Loc.errorm ~loc:r.pe_loc equiv_imply_error
+      | PEequiv c -> e::c | _ -> [e;r] in
+    mk_pexpr (PEequiv c) $startpos $endpos }
 | e=expr RARROW r=expr_right
   { mk_pexpr (PEimply (e, r)) $startpos $endpos }
 | e=expr AMPAMP r=expr_right
@@ -249,8 +247,9 @@ expr:
   { mk_pexpr (PEnot r) $startpos $endpos }
 | l=expr o=infix_op_4 r=expr_right
   { let o = mk_pexpr (PEident (Qident o)) $startpos(o) $endpos(o) in
-    let l = mk_pexpr (PEapp (o, l)) $startpos $endpos(o) in
-    mk_pexpr (PEapp (l, r)) $startpos $endpos }
+    let c = match r.pe_desc with
+      | PEchain c -> l::o::c | _ -> [l;o;r] in
+    mk_pexpr (PEchain c) $startpos $endpos }
 | l=expr o=infix_op_123 r=expr_right
   { let o = mk_pexpr (PEident (Qident o)) $startpos(o) $endpos(o) in
     let l = mk_pexpr (PEapp (o, l)) $startpos $endpos(o) in
@@ -371,7 +370,7 @@ expr_sub:
   { PEfield (e, o) }
 | qualifier LPAR RPAR
   { PEtup [] }
-| q=qualifier LPAR e=expr_cast RPAR
+| q=qualifier LPAR e=expr_cast RPAR (* PEtup[e] breaks chains *)
   { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
 | expr_head LSQB pair_list(qualid(lident), COLON, expr_tuple) RSQB
   { PEunsupported }

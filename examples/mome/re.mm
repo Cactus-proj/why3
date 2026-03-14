@@ -16,7 +16,7 @@ def accept (r: regexp) (w: word) (n = length w) -> bool
   false
   where
     a (r: regexp) (i: int) (ck: int -> bool)
-      (k: fun (j: int) expects i <= j <= n /\ mem w[=i..j=] r
+      (k: fun (j: int) expects i <= j <= n /\ mem w[i..j] r
                       ensures not ck j)
       expects 0 <= i <= n
       variant n - j
@@ -24,7 +24,7 @@ def accept (r: regexp) (w: word) (n = length w) -> bool
     : try r {
       | Empty   => ()
       | Epsilon => k i
-      | Char x  => if i < n and w[=i=] = x then k (i+1)
+      | Char x  => if i < n and w[i] = x then k (i+1)
       | Alt p q => a p i ck k; a q i ck k
       | Star p  => k i; a p i (fun j => i < j && cons w r ck j)
                               (fun j => if i < j { a r j ck k }) }
