@@ -34,12 +34,12 @@ def pigeonhole (n m: int) (f: int -> int) ->
       and forall i [f i]. 0 <= i < n -> 0 <= f i < m
   replies i1, i2 => 0 <= i1 < i2 < n and f i1 = f i2
         | out not_found => ..
-: while 0 <= i < n
+: for i in 0 .. n
     invariant forall k. 0 <= k < i -> f k < m - 1
           and any j . j < k
     variant i -- with (<), j
   { if f i = m - 1 then:
-      while i + 1 <= j < n -- for j in i + 1 .. n
+      for j in i +.. n
         invariant forall k. i < k < j -> f k < m - 1
       { if f j = m - 1 then return i,j };
       pigeonhole (n - 1) (m - 1) (fun k => if k < i then f k else f (k + 1)) };

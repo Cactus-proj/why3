@@ -16,6 +16,12 @@ type attr   = Ptree.attr
 type ident  = Ptree.ident
 type qualid = Ptree.qualid
 
+(** slices *)
+type slice =
+  { sl_linc: bool;                     (** LHS included (if false, excluded)  *)
+    sl_rise: bool;                     (** step is +1   (if false, -1)        *)
+    sl_rexc: bool; }                   (** RHS excluded (if false, included)  *)
+
 (** type expressions *)
 type pty =
   | PTunsupported                      (* FIXME: remove constructor           *)
@@ -48,6 +54,7 @@ and pexpr_desc =
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pexpr * ploop          (** while loop                         *)
+  | PEfor    of ident * pfor * ploop   (** for loop                           *)
   | PEtry    of pexpr * poutdefs       (** try-with                           *)
   | PEforall of quant_vars * pexpr     (** universal quantifier               *)
   | PEexists of quant_vars * pexpr     (** existential quantifier             *)
@@ -65,6 +72,8 @@ and pexpr_desc =
   | PEtrue                             (** true                               *)
   | PEfalse                            (** false                              *)
   | PEhole                             (** specification fallthrough          *)
+
+and pfor = pexpr * slice * pexpr       (** from - slice - to                  *)
 
 and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
 

@@ -30,7 +30,7 @@
     "exists", EXISTS;
     "expects", EXPECTS;
     "false", FALSE;
-(*     "for", FOR; *)
+    "for", FOR;
     "forall", FORALL;
     "fun", FUN;
     "if", IF;
@@ -206,6 +206,8 @@ rule token = parse
       { UIDENT id }
   | core_uident as id
       { CORE_UIDENT id }
+  | quote (lalpha suffix as id)
+      { QUOTE_LIDENT id }
   | dec dec_sep* as s
       { INTEGER (Number.(int_literal ILitDec ~neg:false (remove_usc s))) }
   | '0' ['x' 'X'] (hex hex_sep* as s)
@@ -230,72 +232,44 @@ rule token = parse
   | '0' ['x' 'X'] (hex* as i) '.' (hex+ as f) (['p' 'P'] (['-' '+']? dec+ as e))?
       { let e = Option.map Lexlib.remove_leading_plus e in
         REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e) }
-  | quote (lalpha suffix as id)
-      { QUOTE_LIDENT id }
-  | "_"
-      { UNDERSCORE }
-  | ","
-      { COMMA }
-  | "("
-      { LPAR }
-  | ")"
-      { RPAR }
-  | "{"
-      { LCBR }
-  | "}"
-      { RCBR }
-  | ":"
-      { COLON }
-  | ";"
-      { SEMI }
-  | "=>"
-      { RDARROW }
-  | "->"
-      { RARROW }
-  | "->'"
-      { Lexlib.backjump lexbuf 1; RARROW }
-  | "<-"
-      { LARROW }
-  | "<->"
-      { LRARROW }
-  | "&&"
-      { AMPAMP }
-  | "||"
-      { BARBAR }
-  | "."
-      { DOT }
-  | ".."
-      { DOTDOT }
-  | "@"
-      { AT }
-  | "&"
-      { AMP }
-  | "|"
-      { BAR }
-  | "="
-      { EQUAL }
+  | "_"   { UNDERSCORE }
+  | ","   { COMMA }
+  | "("   { LPAR }
+  | ")"   { RPAR }
+  | "{"   { LCBR }
+  | "}"   { RCBR }
+  | ":"   { COLON }
+  | ";"   { SEMI }
+  | "=>"  { RDARROW }
+  | "->"  { RARROW }
+  | "->'" { Lexlib.backjump lexbuf 1; RARROW }
+  | "<-"  { LARROW }
+  | "<->" { LRARROW }
+  | "&&"  { AMPAMP }
+  | "||"  { BARBAR }
+  | "."   { DOT }
+  | ".."  { DOTDOT }  (* include left, rise, exclude right == ".." *)
+  | "..+" { DTDTPL }  (* include left, rise, include right == "to" *)
+  | "..-" { DTDTMN }  (* include left, fall, include right == "downto" *)
+  | ".+." { DTPLDT }  (* exclude left, rise, include right *)
+  | ".-." { DTMNDT }  (* exclude left, fall, include right *)
+  | "-.." { PLDTDT }  (* exclude left, rise, exclude right *)
+  | "+.." { PLDTDT }  (* exclude left, fall, exclude right *)
+  | "@"   { AT }
+  | "&"   { AMP }
+  | "|"   { BAR }
+  | "="   { EQUAL }
 (*
-  | ":="
-      { EQDEF }
-  | "~"
-      { TILDE }
-  | "<"
-      { LT }
-  | ">"
-      { GT }
+  | "~"   { TILDE }
+  | "<"   { LT }
+  | ">"   { GT }
 *)
-  | "<<"
-      { LTLT }
-  | "<<:"
-      { Lexlib.backjump lexbuf 1; LTLT }
-  | ">>"
-      { GTGT }
-  | "-"
-      { MINUS }
-  | "["
-      { LSQB }
-  | "]"
-      { RSQB }
+  | "<<"  { LTLT }
+  | "<<:" { Lexlib.backjump lexbuf 1; LTLT }
+  | ">>"  { GTGT }
+  | "-"   { MINUS }
+  | "["   { LSQB }
+  | "]"   { RSQB }
   | "]" (quote+ as s)
       { RSQB_QUOTE s }
   | ")" (quote alpha suffix core_suffix* as s)
