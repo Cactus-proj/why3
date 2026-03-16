@@ -64,6 +64,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_USCORE (* )_spec *)
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
+%token <Mm_ptree.slice> SLICE
 
 %token  AND ANY AS ASSERT ASSUME
         DEF ELSE END ENSURES EXISTS EXPECTS
@@ -77,15 +78,12 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         BAR BARBAR
         COLON COMMA
         DOT DOTDOT
-        DTDTMN DTDTPL
-        DTMNDT DTPLDT
         EQUAL
         (*GT*) GTGT
         LARROW LCBR LPAR LRARROW
         LSQB (*LT*) LTLT
-        MINUS MNDTDT
+        MINUS
         (*QM*)
-        PLDTDT
         RARROW RCBR RDARROW RPAR RSQB
         SEMI (*TILDE*)
         UNDERSCORE
@@ -100,6 +98,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc BAR
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
+%nonassoc below_SLICE
+%nonassoc DOTDOT LARROW SLICE
 %nonassoc below_COMMA
 %nonassoc COMMA
 (*
@@ -177,14 +177,14 @@ expr_block:
 
 expr_seq:
 | e=expr_prefix(expr_seq)         { e }
-| e=expr_tuple %prec below_SEMI   { e }
-| e=expr_tuple SEMI s=expr_seq    { mk_peseq e s $startpos $endpos }
+| e=expr_short %prec below_SEMI   { e }
+| e=expr_short SEMI s=expr_seq    { mk_peseq e s $startpos $endpos }
 
 expr_line:
-| e=expr_let_line   { e }
-| e=expr_tuple      { e }
+| e=expr_let        { e }
+| e=expr_short      { e }
 
-expr_let_line:
+expr_let:
 | e=expr_prefix(expr_line) %prec below_SEMI   { e }
 | expr_prefix(expr_line) SEMI
   { Loc.errorm ~loc:(floc $startpos $endpos) bad_semi_error }
@@ -199,6 +199,15 @@ expr_prefix(X):
 | a=attr e=expr_prefix(X)
   { add_attr_pexpr e [a] }
 
+expr_short:
+| l=expr_tuple s=slice r=expr_tuple
+  { mk_pexpr (PEslice (Some l, s, Some r)) $startpos $endpos }
+| s=slice r=expr_tuple
+  { mk_pexpr (PEslice (None, s, Some r)) $startpos $endpos }
+| l=expr_tuple LARROW r=expr_tuple
+  { mk_pexpr (PEassign (l, r)) $startpos $endpos }
+| e=expr_tuple %prec below_SLICE          { e }
+
 expr_tuple:
 | e=expr %prec below_COMMA                { e }
 | e=expr COMMA l=expr_tuple_tail
@@ -207,15 +216,15 @@ expr_tuple:
 expr_tuple_tail:
 | e=expr COMMA l=expr_tuple_tail    { e::l }
 | e=expr %prec below_COMMA          { [e] }
-| e=expr_let_line                   { [e] }
+| e=expr_let                        { [e] }
 
 expr:
 | IF c=condition t=expr_then f=expr_else
   { mk_pexpr (PEif (c, t, f)) $startpos $endpos }
 | WHILE c=condition s=loop_spec* e=expr_block
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
-| FOR i=ident IN f=expr_line h=slice t=expr_line s=loop_spec* e=expr_block
-  { mk_pexpr (PEfor (i, (f, h, t), (s, e))) $startpos $endpos }
+| FOR i=ident IN c=expr_short s=loop_spec* e=expr_block
+  { mk_pexpr (PEfor (i, c, (s, e))) $startpos $endpos }
 | TRY e=expr_where l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
 | FORALL v=quant_prefix DOT e=expr_right
@@ -288,7 +297,7 @@ expr_branches:
 | o=outcome RDARROW e=expr_seq %prec below_BAR        { [o, e] }
 
 %inline expr_right:
-| e=expr_let_line           { e }
+| e=expr_let                { e }
 | e=expr                    { e }
 
 expr_args:
@@ -377,27 +386,23 @@ expr_sub:
   { PEtup [] }
 | q=qualifier LPAR e=expr_cast RPAR (* PEtup[e] breaks chains *)
   { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
-| expr_head LSQB pair_list(qualid(lident), COLON, expr_tuple) RSQB
-  { PEunsupported }
-| expr_head LSQB pair_list(expr_tuple, LARROW, expr_tuple) rsqb
-  { PEunsupported }
-| expr_head LSQB expr_line rsqb
-  { PEunsupported }
-| expr_head LSQB expr_line slice expr_line rsqb
-  { PEunsupported }
-| expr_head LSQB expr_line slice rsqb
-  { PEunsupported }
-| expr_head LSQB slice expr_line rsqb
-  { PEunsupported }
+| e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_tuple) RSQB
+  { PEupdate (e, l) }
+| e=expr_head LSQB l=semi_list(expr_short_or_half_slice) rb=rsqb
+  { let i = mk_id rb $startpos($2) $endpos in
+    let o = mk_pexpr (PEident (Qident i)) $startpos($2) $endpos in
+    PEaccess (e, o, l) }
+
+expr_short_or_half_slice:
+| e=expr_short          { e }
+| l=expr_tuple s=slice
+  { mk_pexpr (PEslice (Some l, s, None)) $startpos $endpos }
+| s=slice
+  { mk_pexpr (PEslice (None, s, None)) $startpos $endpos }
 
 slice:
-| DOTDOT  { { sl_linc = true;  sl_rise = true;  sl_rexc = true } }
-| DTDTPL  { { sl_linc = true;  sl_rise = true;  sl_rexc = false } }
-| DTDTMN  { { sl_linc = true;  sl_rise = false; sl_rexc = false } }
-| DTPLDT  { { sl_linc = false; sl_rise = true;  sl_rexc = false } }
-| DTMNDT  { { sl_linc = false; sl_rise = false; sl_rexc = false } }
-| PLDTDT  { { sl_linc = false; sl_rise = true;  sl_rexc = true } }
-| MNDTDT  { { sl_linc = false; sl_rise = false; sl_rexc = true } }
+| DOTDOT    { { sl_linc = true;  sl_rise = true;  sl_rexc = true } }
+| s=SLICE   { s }
 
 (* TODO: rename outcomes
 expr_outs:
@@ -446,7 +451,7 @@ quant_guards:
 condition:
 | c=condition_single                  { c }
 | c=expr_prefix(condition)            { c }
-| e=expr_tuple SEMI s=condition
+| e=expr_short SEMI s=condition
   { mk_peseq e s $startpos $endpos }
 | s=condition_single AND c=condition
   { mk_pexpr (PEconj (s, c)) $startpos $endpos }
@@ -454,7 +459,7 @@ condition:
   { mk_pexpr PEhole $startpos $endpos }
 
 condition_single:
-| c=expr_tuple      { c }
+| c=expr_short      { c }
 | c=condition_any   { c }
 
 condition_any:
@@ -479,8 +484,6 @@ variant_single:
 | e=expr
   { e }
 (* TODO: elaborate
-| e=expr
-  { e }
 | expr WITH qualid(lident)
   { dummy_expr }
 | expr WITH qualid(lident_op)
@@ -551,9 +554,9 @@ proto_outcome:
 (* Outcomes and patterns *)
 
 outcome:
-| l=separated_nonempty_list(BAR, outcome_line)  { POor l }
+| l=separated_nonempty_list(BAR, outcome_single)  { POor l }
 
-outcome_line:
+outcome_single:
 | i=named_out p=proto_param* s=pat_spec*  { POnamed (i, p, s) }
 | p=pat_line                              { POpat p }
 
@@ -796,6 +799,10 @@ attr:
 comma_list(X):
 | X (*%prec below_COMMA*)     { [$1] } (* FIXME *)
 | X COMMA comma_list(X)       { ($1) :: $3 }
+
+semi_list(X):
+| X ioption(SEMI)             { [$1] }
+| X SEMI semi_list(X)         { ($1) :: $3 }
 
 pair_list(L,E,R):
 | L E R ioption(SEMI)         { [$1, $3] }

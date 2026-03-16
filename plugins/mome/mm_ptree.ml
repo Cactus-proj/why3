@@ -48,13 +48,17 @@ and pexpr_desc =
   | PEfield  of pexpr * qualid         (** field access                       *)
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
+  | PEupdate of pexpr * (qualid * pexpr) list  (** record construction/update *)
+  | PEslice  of pexpr option * slice * pexpr option  (** from, slice, to      *)
+  | PEaccess of pexpr * pexpr * pexpr list  (** container,accessor,index list *)
+  | PEassign of pexpr * pexpr          (** assignment                         *)
   | PEcast   of pexpr * pcast          (** type cast                          *)
   | PEscope  of qualid * pexpr         (** expression under scope             *)
   | PEout    of ident                  (** empty string is normal outcome     *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pexpr * ploop          (** while loop                         *)
-  | PEfor    of ident * pfor * ploop   (** for loop                           *)
+  | PEfor    of ident * pexpr * ploop  (** for-in loop                        *)
   | PEtry    of pexpr * poutdefs       (** try-with                           *)
   | PEforall of quant_vars * pexpr     (** universal quantifier               *)
   | PEexists of quant_vars * pexpr     (** existential quantifier             *)
@@ -72,8 +76,6 @@ and pexpr_desc =
   | PEtrue                             (** true                               *)
   | PEfalse                            (** false                              *)
   | PEhole                             (** specification fallthrough          *)
-
-and pfor = pexpr * slice * pexpr       (** from - slice - to                  *)
 
 and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
 

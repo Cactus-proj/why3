@@ -13,6 +13,7 @@
   open Lexing
   open Why3
   open Wstdlib
+  open Mm_ptree
   open Mm_parser
 
   let keywords = Hstr.create 97
@@ -248,13 +249,13 @@ rule token = parse
   | "&&"  { AMPAMP }
   | "||"  { BARBAR }
   | "."   { DOT }
-  | ".."  { DOTDOT }  (* include left, rise, exclude right == ".." *)
-  | "..+" { DTDTPL }  (* include left, rise, include right == "to" *)
-  | "..-" { DTDTMN }  (* include left, fall, include right == "downto" *)
-  | ".+." { DTPLDT }  (* exclude left, rise, include right *)
-  | ".-." { DTMNDT }  (* exclude left, fall, include right *)
-  | "-.." { PLDTDT }  (* exclude left, rise, exclude right *)
-  | "+.." { PLDTDT }  (* exclude left, fall, exclude right *)
+  | ".."  { DOTDOT } (* not a SLICE since overloaded *)
+  | "..+" { SLICE { sl_linc = true;  sl_rise = true;  sl_rexc = false } }
+  | "..-" { SLICE { sl_linc = true;  sl_rise = false; sl_rexc = false } }
+  | ".+." { SLICE { sl_linc = false; sl_rise = true;  sl_rexc = false } }
+  | ".-." { SLICE { sl_linc = false; sl_rise = false; sl_rexc = false } }
+  | "-.." { SLICE { sl_linc = false; sl_rise = true;  sl_rexc = true } }
+  | "+.." { SLICE { sl_linc = false; sl_rise = false; sl_rexc = true } }
   | "@"   { AT }
   | "&"   { AMP }
   | "|"   { BAR }
