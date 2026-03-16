@@ -169,7 +169,8 @@ expr_where:
   { mk_pexpr (PEwhere (e, l)) $startpos $endpos }
 
 expr_block:
-| LCBR e=expr_cast RCBR               { e }
+| LCBR e=expr_where RCBR  (* PEtup [e] breaks chains *)
+  { mk_pexpr (PEtup [e]) $startpos $endpos }
 | LCBR RCBR
   { mk_pexpr (PEtup []) $startpos $endpos }
 
@@ -202,8 +203,6 @@ expr_prefix(X):
 expr_short:
 | l=expr_tuple s=slice r=expr_tuple
   { mk_pexpr (PEslice (Some l, s, Some r)) $startpos $endpos }
-| s=slice r=expr_tuple
-  { mk_pexpr (PEslice (None, s, Some r)) $startpos $endpos }
 | l=expr_tuple LARROW r=expr_tuple
   { mk_pexpr (PEassign (l, r)) $startpos $endpos }
 | e=expr_tuple %prec below_SLICE          { e }
@@ -223,7 +222,7 @@ expr:
   { mk_pexpr (PEif (c, t, f)) $startpos $endpos }
 | WHILE c=condition s=loop_spec* e=expr_block
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
-| FOR i=ident IN c=expr_short s=loop_spec* e=expr_block
+| FOR i=ident IN c=expr_line s=loop_spec* e=expr_block
   { mk_pexpr (PEfor (i, c, (s, e))) $startpos $endpos }
 | TRY e=expr_where l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
@@ -285,8 +284,7 @@ expr_else:
 | ELSE e=expr_line                { e }
 | ELSE e=expr_block               { e }
 | ELSE COLON e=expr_seq           { e }
-| (* epsilon *) %prec below_ELSE
-  { mk_pexpr (PEtup []) $endpos $endpos }
+| (* epsilon *) %prec below_ELSE  { mk_pexpr (PEtup []) $endpos $endpos }
 
 expr_with:
 | ioption(WITH) LCBR BAR? b=expr_branches RCBR  { b }
@@ -309,9 +307,9 @@ expr_args_only:
 | e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
 | (* epsilon *)             { [] }
 
-expr_ltt:
-| LTLT e=expr_line          { e }
-| LTLT COLON e=expr_seq     { e }
+expr_ltt:                   (* PEtup [e] breaks chains *)
+| LTLT e=expr_line          { mk_pexpr (PEtup [e]) $startpos $endpos }
+| LTLT COLON e=expr_seq     { mk_pexpr (PEtup [e]) $startpos $endpos }
 | o=prefix_op_0 e=expr_ltt
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
@@ -386,17 +384,19 @@ expr_sub:
   { PEtup [] }
 | q=qualifier LPAR e=expr_cast RPAR (* PEtup[e] breaks chains *)
   { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
-| e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_tuple) RSQB
+| e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_line) RSQB
   { PEupdate (e, l) }
-| e=expr_head LSQB l=semi_list(expr_short_or_half_slice) rb=rsqb
+| e=expr_head LSQB l=semi_list(expr_line_or_half_slice) rb=rsqb
   { let i = mk_id rb $startpos($2) $endpos in
     let o = mk_pexpr (PEident (Qident i)) $startpos($2) $endpos in
     PEaccess (e, o, l) }
 
-expr_short_or_half_slice:
-| e=expr_short          { e }
+expr_line_or_half_slice:
+| e=expr_line           { e }
 | l=expr_tuple s=slice
   { mk_pexpr (PEslice (Some l, s, None)) $startpos $endpos }
+| s=slice r=expr_tuple
+  { mk_pexpr (PEslice (None, s, Some r)) $startpos $endpos }
 | s=slice
   { mk_pexpr (PEslice (None, s, None)) $startpos $endpos }
 
