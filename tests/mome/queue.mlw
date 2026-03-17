@@ -1,0 +1,255 @@
+
+module Heap
+
+  use map.Map
+
+  type adr
+  type ofs = int
+  type loc 'a = Loc adr ofs
+
+  type heap 'a = {
+    dom: loc 'a -> bool;
+    map: loc 'a -> 'a;
+  }
+
+  let function get (h: heap 'a) (l: loc 'a) : 'a
+    requires { h.dom l }
+  = h.map l
+
+  val function set (h: heap 'a) (l: loc 'a) (v: 'a) : (r: heap 'a)
+    requires { h.dom l }
+    ensures  { r.dom = h.dom }
+    ensures  { r.map = Map.set h.map l v }
+
+  val new_heap () : (h: heap 'a)
+    ensures { forall l. not (h.dom l) }
+
+  val alloc (h: heap 'a) : (l: loc 'a, r: heap 'a)
+    ensures { not (h.dom l) }
+    ensures { r.dom = Map.set h.dom l True }
+    ensures { r.map = h.map }
+
+  val fusion (h1 h2: heap 'a) : (r: heap 'a)
+    ensures { forall l. r.dom l <-> h1.dom l \/ h2.dom l }
+    ensures { forall l. h1.dom l -> r.map l = h1.map l }
+    ensures { forall l. h2.dom l -> r.map l = h2.map l }
+
+  (* val predicate eq (loc 'a) (loc 'b) *)
+
+end
+
+module Queue
+
+  use int.Int
+  use Heap
+
+  type elt
+
+  (*
+  type cell =
+  | Nil
+  | Cons [ value: elt; & next: cell; ]
+  *)
+  type cell =
+  | Nil
+  | Cons elt (loc cell)
+
+  (*
+           front   +-+--+-+    rear
+          +---------o|sz|o------------+
+          |        +-+--+-+           |
+          v                           v
+        +-+-+   +-+-+       +-+-+   +-+-+
+        |_|o--->|_|o--->... |_|o--->|_|N|
+        +-+-+   +-+-+       +-+-+   +-+-+
+  *)
+
+  (*
+  def @llist (x y: cell) (len: int) -> bool
+    variant len
+  : match x with
+    | Nil => y = Nil && len = 0
+    | Cons _ n when len > 1 => llist n y (len - 1)
+    | Cons _ n => len = 1 && n = Nil && x == y
+
+  type queue = Queue [
+    & front: cell;
+    &  size: int;
+    &  rear: cell;
+    &@model: seq elt;
+  ]
+  alias front.next+, rear.next+
+  invariant llist front rear size
+  invariant match rear with Nil => true | Cons _ n => n = Nil (* lemma? *)
+  invariant TODO "model and linked list coincide"
+  *)
+  type queue = {
+    front: loc cell;
+       sz: loc int;
+     rear: loc cell;
+   (* TODO ghost model: seq elt; *)
+  }
+  (* TODO invariant { ... } *)
+  (* TODO invariant { ... } *)
+  (* TODO invariant { ... } *)
+
+  val acc_sz (hfront: heap cell)
+             (hsz   : heap int )
+             (hrear : heap cell)
+             (hnext : heap cell)
+             (q: queue) : unit
+    ensures { hsz.dom q.sz }
+  val acc_front (hfront: heap cell)
+                (hsz   : heap int )
+                (hrear : heap cell)
+                (hnext : heap cell)
+                (q: queue) : unit
+    ensures { hfront.dom q.front }
+  val acc_rear (hfront: heap cell)
+               (hsz   : heap int )
+               (hrear : heap cell)
+               (hnext : heap cell)
+               (q: queue) : unit
+    ensures { hrear.dom q.rear }
+  val acc_next (hnext : heap cell)
+               (c: cell) : unit
+    ensures { match c with Nil -> true | Cons _ l -> hnext.dom l end }
+
+  (*
+  def create () -> queue
+  : Queue [ front: Nil; sz: 0; rear: Nil; ]
+  *)
+  let create () : (q: queue, hfront: heap cell,
+                             hsz   : heap int,
+                             hrear : heap cell,
+                             hnext : heap cell)
+    ensures { true } (* TODO *)
+  = let hfront = new_heap () in
+    let loc1, hfront = alloc hfront in
+    let hsz = new_heap () in
+    let loc2, hsz = alloc hsz in
+    let hrear = new_heap () in
+    let loc3, hrear = alloc hrear in
+    let hnext = new_heap () in
+    { front = loc1; sz = loc2; rear = loc3; }, hfront, hsz, hrear, hnext
+
+  (*
+  def size (q: queue) -> int
+  : q.size
+  *)
+  let size (hfront: heap cell)
+           (hsz   : heap int )
+           (hrear : heap cell)
+           (hnext : heap cell)
+           (q: queue) : (s: int)
+    ensures { s = get hsz q.sz }
+  = acc_sz hfront hsz hrear hnext q; get hsz q.sz
+
+  (*
+  def is_empty (q: queue) -> bool
+  : q.size = 0
+  *)
+  let is_empty (hfront: heap cell)
+               (hsz   : heap int)
+               (hrear : heap cell)
+               (hnext : heap cell)
+               (q: queue) : (b: bool)
+    ensures  { b <-> get hsz q.sz = 0 }
+  = acc_sz hfront hsz hrear hnext q; get hsz q.sz = 0
+
+  (*
+  def clear (q: queue) -> ()
+  : q.sz, q.front, q.rear <- 0, Nil, Nil
+  *)
+  let clear (hfront: heap cell)
+            (hsz   : heap int)
+            (hrear : heap cell)
+            (hnext : heap cell)
+            (q: queue) :
+            (hfront': heap cell,
+             hsz'   : heap int,
+             hrear' : heap cell)
+    ensures { get hsz' q.sz = 0 }
+  = acc_front hfront hsz hrear hnext q;
+    acc_rear hfront hsz hrear hnext q;
+    acc_sz hfront hsz hrear hnext q;
+    let hfront' = set hfront q.front Nil in
+    let hrear'  = set hrear  q.rear  Nil in
+    let hsz'    = set hsz    q.sz    0   in
+    hfront', hsz', hrear'
+
+  (*
+  def push (q: queue) (v: elt) -> ()
+  : let c = Cons v Nil in
+    if q.sz = 0 then
+      q.front, q.rear, q.sz <- c, c, 1
+    else
+      let Cons _ n = q.rear in
+      n, q.rear, q.sz <- c, c, q.sz + 1
+  *)
+  let push (hfront: heap cell)
+           (hsz   : heap int)
+           (hrear : heap cell)
+           (hnext : heap cell)
+           (q: queue) (v: elt) :
+           (hfront': heap cell,
+            hsz'   : heap int,
+            hrear' : heap cell,
+            hnext' : heap cell)
+    ensures { true } (* TODO *)
+  =
+(* let c = Cons v Nil in *)
+    let hcnext = new_heap () in
+    let loc, hcnext = alloc hcnext in
+    let hcnext = set hcnext loc Nil in
+    let c = Cons v loc in
+(*  if q.sz = 0 then
+      q.front, q.rear, q.sz <- c, c, 1  *)
+    acc_sz hfront hsz hrear hnext q;
+    if get hsz q.sz = 0 then (
+      acc_front hfront hsz hrear hnext q;
+      let hfront  = set hfront q.front c in
+      acc_rear hfront hsz hrear hnext q;
+      let hrear   = set hrear q.rear c in
+      let hsz     = set hsz q.sz 1 in
+      hfront, hsz, hrear, hcnext
+(*  else
+      let Cons _ n = q.rear in
+      n, q.rear, q.sz <- c, c, q.sz + 1  *)
+    ) else (
+      acc_rear hfront hsz hrear hnext q;
+      let Cons _ n as c = get hrear q.rear in
+      (* the assignment n <- c triggers the fusion *)
+      let hnext = fusion hnext hcnext in
+      acc_next hnext c;
+      let hnext = set hnext n c in
+      (* q.rear <- c *)
+      acc_rear hfront hsz hrear hnext q;
+      let hrear = set hrear q.rear c in
+      (* q.sz <- s.qz + 1 *)
+      let hsz   = set hsz q.sz (get hsz q.sz + 1) in
+      hfront, hsz, hrear, hnext
+    )
+
+  (*
+  peek
+  pop
+  transfer
+  *)
+
+  (*
+  def client ()
+  : let q = create () in
+    clear q
+  *)
+  let client (x y z: elt) =
+    let q, hfront, hsz, hrear, hnext = create () in
+    (* push q x; *)
+    (* let s = size q in *)
+    (* assert { s = 1 }; *)
+    let hfront, hsz, hrear = clear hfront hsz hrear hnext q in
+    (* let s = size q in *)
+    (* assert { s = 0 }; *)
+    ()
+
+end
