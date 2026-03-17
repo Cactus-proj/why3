@@ -117,24 +117,11 @@ let read_module env path (cenv, menv) (nm, dl) =
   *)
   Mstr.add nm (c,defs,m) cenv, Mstr.add nm m menv
 
-let _count = ref 0
-
 let read_channel_coma env path file c =
-  incr _count;
-  Format.printf "read_channel_coma(%d, %s)@." !_count file;
   let ast = Coma_lexer.parse_channel file c in
   if Debug.test_flag Typing.debug_parse_only then Mstr.empty else
-    let res = fst (List.fold_left (read_module env path) (Mstr.empty, Mstr.empty) ast) in
-(*
-    Format.printf "Begin MM@.";
-      Mstr.iter (fun id (_, defns, _) -> Format.printf "\tBegin module %s@." id;
-        List.iter (fun (_, defns) ->
-          List.iter (fun (hsym, _, _, _) -> Format.printf "\t\t%s.%s@." id hsym.hs_name.id_string) defns) defns;
-        Format.printf "\tEnd module %s@." id
-      ) res;
-      Format.printf "End MM@.";
-*)
-    res
+  fst (List.fold_left (read_module env path) (Mstr.empty, Mstr.empty) ast)
+
 
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
@@ -178,9 +165,9 @@ let coma_run_handler why3_env mm modu handler =
       (Pp.print_list Pp.newline pp_defs) (Mhs.bindings defs);
     let env = Coma_interp.env_from_defns why3_env config defs in
     try
-      let v = Coma_interp.find_from_name handler env defs in
+      let v = Coma_interp.find_from_name handler env in
       match v with
-      | Coma_interp.Vclosure (env,[],body) ->
+      | Coma_interp.Vlam (env,[], [],body) ->
           begin
             try
               let _v = Coma_interp.eval_expr body !env in
@@ -188,7 +175,7 @@ let coma_run_handler why3_env mm modu handler =
             with Coma_interp.Eval_error (hname, e) ->
               Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
           end
-      | Coma_interp.Vclosure (_env,_params,_body) -> assert false
+      | Coma_interp.Vlam (_env,_args, _params,_body) -> assert false
       | _ -> assert false
     with Not_found ->
       Format.eprintf "Could not find handler `%s`@." handler

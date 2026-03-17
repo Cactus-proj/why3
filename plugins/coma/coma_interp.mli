@@ -10,21 +10,16 @@ type config = {
   conf_kn_mod : Decl.known_map;
 }
 
+
 type eval_error =
   | EvalAny
   | Internal of string * string
   | BadArity of int * int
-  | UnboundIdentifier of Ident.ident
+  | UnboundRef of vsymbol
+  | UnboundTerm of vsymbol
+  | UnboundHandler of hsymbol
+  | BadApplication of string * string
   | Stuck of string
-
-and value =
-  | Vmut of vsymbol
-  | Vterm of term
-  | Vclosure of env ref * param list * expr
-  | Vprimitive of (env -> argument list -> value)
-
-and env
-
 
 exception Eval_error of string option * eval_error
 
@@ -32,7 +27,19 @@ val string_of_error : string option -> eval_error -> string
 
 
 
-val find_from_name : string -> env -> defn Mhs.t -> value
+type env
+
+type value =
+  | Vlog of term
+  | Vref of term ref
+  | Vlam of env ref * (param * argument) list * param list * expr
+  | Vfun of (env -> argument list -> value)
+
+
+
+
+
+val find_from_name : string -> env -> value
 
 val env_from_defns :
 (*
