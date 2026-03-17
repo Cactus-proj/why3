@@ -54,6 +54,7 @@ and pexpr_desc =
   | PEassign of pexpr * pexpr          (** assignment                         *)
   | PEcast   of pexpr * pcast          (** type cast                          *)
   | PEscope  of qualid * pexpr         (** expression under scope             *)
+  | PEoutdef of ident * ident          (** out ident : ident (only in args)   *)
   | PEout    of ident                  (** empty string is normal outcome     *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
@@ -81,12 +82,12 @@ and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
 
 and quant_vars =
   { qq_vars   : ppat list;             (** bound variables                    *)
-    qq_trigs  : pexpr list list;       (** triggers                           *)
-    qq_guards : pexpr list; }          (** conditions                         *)
+    qq_trigs  : pexpr list list; }     (** triggers                           *)
 
 (** let/def/with introductions *)
 and pintr =
   | PIpatexp of ppat * pexpr           (** pattern = expression               *)
+  | PIoutdef of ident * ident          (** out ident [=|:] ident              *)
   | PIfundef of pproto * pexpr         (** prototype : body                   *)
 
 (** outcome definition list *)
@@ -107,7 +108,6 @@ and parg =
   | PAinit of ppat * pexpr             (** initial argument                   *)
   | PAfun  of pproto                   (** HO parameter                       *)
   | PAlet  of pintr list               (** let-binding                        *)
-  (* TODO: HO initial parameter *)
 
 (** outcomes *)
 and pout =

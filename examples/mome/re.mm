@@ -1,8 +1,7 @@
 [=
 - TODO: named expressions, syntax and priority
 - TODO: write effects, global vs per-outcome
-- TODO: assignments, parallel assignments
-- TODO: for-loops, foreach-loops, comprehension terms
+- TODO: comprehension terms ?
 
 - TODO: a different syntax for first-order mappings (binder-based or {x => ...}?)
 - TODO: admit ": ret-type | out name param-types ..."? what about functional results?

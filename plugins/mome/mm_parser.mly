@@ -48,6 +48,12 @@ let equiv_imply_error = format_of_string
   "An implication to the right of an equivalence must be put \
     in parentheses."
 
+let bad_rec_error = format_of_string
+  "This function definition cannot appear in a flat definition group"
+
+let bad_flat_error = format_of_string
+  "This flat definition cannot appear in a function definition group"
+
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
   | _ -> raise exn)
@@ -68,7 +74,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 %token  AND ANY AS ASSERT ASSUME
         DEF ELSE END ENSURES EXISTS EXPECTS
-        FALSE FUN FOR FORALL IF IN INVARIANT
+        FALSE FUN FOR FORALL
+        IF IMPORT IN INVARIANT
         LET MODULE NOT OUT
         REC REPLIES RETURN RETURNS
         THEN TRUE TRY VAL VARIANT
@@ -144,37 +151,56 @@ top_level_decl:
 | VAL p=prototype
   { PDabs p }
 
-defn_list:
-| d=defn_single AND l=defn_list   { d :: l }
-| d=defn_single %prec below_AND   { [d] }
+(* Definitions *)
 
-defn_single:
-| p=pat_tuple EQUAL e=expr_where
-  { PIpatexp (p, e) }
-| i=attrs(lident_op_nq) EQUAL e=expr_where
-  { PIpatexp (PPident i, e) }
-| p=prototype e=fun_defn_body
-  { PIfundef (p, e) }
+defn_list:
+| d=defn_flat l=defn_list_flat  { d :: l }
+| d=defn_rec  l=defn_list_rec   { d :: l }
+
+defn_flat:
+| p=pat_tuple EQUAL e=expr_where            { PIpatexp (p, e) }
+| i=attrs(lident_op_nq) EQUAL e=expr_where  { PIpatexp (PPident i, e) }
+| OUT i=attrs(ident_nq) EQUAL o=ident       { PIoutdef (i, o) }
+| OUT i=attrs(ident_nq) COLON o=ident       { PIoutdef (i, o) }
+
+defn_rec:
+| p=prototype e=fun_defn_body               { PIfundef (p, e) }
+
+defn_mix: d=defn_flat | d=defn_rec  { d }
+
+defn_list_flat:
+| (* epsilon *)                     { [] }
+| AND d=defn_flat l=defn_list_flat  { d :: l }
+| AND defn_rec
+  { Loc.errorm ~loc:(floc $startpos($2) $endpos($2)) bad_rec_error }
+
+defn_list_rec:
+| (* epsilon *)                     { [] }
+| AND d=defn_rec l=defn_list_rec    { d :: l }
+| AND defn_flat
+  { Loc.errorm ~loc:(floc $startpos($2) $endpos($2)) bad_flat_error }
+
+defn_list_mix:
+| d=defn_mix %prec below_AND        { [d] }
+| d=defn_mix AND l=defn_list_mix    { d :: l }
+
+(* Expressions *)
 
 fun_defn_body:
 | RDARROW e=expr_where                { e }
 | COLON e=expr_where                  { e }
 | e=expr_block %prec below_WHERE      { e }
-| e=expr_block WHERE d=defn_list
-  { mk_pexpr (PEwhere (e, d)) $startpos $endpos }
+| e=expr_block WHERE d=defn_list_mix
+    { mk_pexpr (PEwhere (e, d)) $startpos $endpos }
 
 expr_where:
 | e=expr_seq %prec below_WHERE        { e }
-| e=expr_seq WHERE l=defn_list
-  { mk_pexpr (PEwhere (e, l)) $startpos $endpos }
+| e=expr_seq WHERE l=defn_list_mix
+    { mk_pexpr (PEwhere (e, l)) $startpos $endpos }
 
-expr_block:
-| LCBR e=expr_where RCBR  (* PEtup [e] breaks chains *)
-  { mk_pexpr (PEtup [e]) $startpos $endpos }
-| LCBR RCBR
-  { mk_pexpr (PEtup []) $startpos $endpos }
-
-(* Expressions *)
+expr_block:              (* PEtup [e] breaks chains *)
+| LCBR e=expr_where RCBR { mk_pexpr (PEtup [e]) $startpos $endpos }
+| LCBR RCBR              { mk_pexpr (PEtup []) $startpos $endpos }
 
 expr_seq:
 | e=expr_prefix(expr_seq)         { e }
@@ -197,6 +223,8 @@ expr_prefix(X):
   { mk_pexpr (PEassert (c, e)) $startpos $endpos }
 | ASSUME c=condition IN e=X
   { mk_pexpr (PEassume (c, e)) $startpos $endpos }
+| IMPORT q=qualid(uident) IN e=X
+  { mk_pexpr (PEscope (q, e)) $startpos $endpos }
 | a=attr e=expr_prefix(X)
   { add_attr_pexpr e [a] }
 
@@ -344,10 +372,9 @@ expr_lambda:
 
 expr_arg:
 | e=expr_head   { e }
-(* TODO: rename outcomes
-| qualifier LCBR expr_outs RCBR
-  { dummy_expr }
-*)
+| qualifier LPAR OUT i=attrs(ident_nq) COLON o=ident RPAR
+  { mk_pexpr (PEoutdef (i, o)) $startpos $endpos }
+  (* TODO: warning if a qualifier is given *)
 
 expr_head:
 | q=qualid(uident)
@@ -381,7 +408,7 @@ expr_sub:
 | e=expr_dot DOT o=qualid(lident)
   { PEfield (e, o) }
 | qualifier LPAR RPAR
-  { PEtup [] }
+  { PEtup [] }  (* TODO: warning if a qualifier is given *)
 | q=qualifier LPAR e=expr_cast RPAR (* PEtup[e] breaks chains *)
   { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
 | e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_line) RSQB
@@ -404,14 +431,6 @@ slice:
 | DOTDOT    { { sl_linc = true;  sl_rise = true;  sl_rexc = true } }
 | s=SLICE   { s }
 
-(* TODO: rename outcomes
-expr_outs:
-| pair_list(named_out, COLON, ident)
-  { PEunsupported }
-(* FIXME: EQDEF or RDARROW instead of COLON?
-          Admit inside LPAR-RPAR? *)
-*)
-
 (* Type-cast expressions *)
 
 expr_cast:
@@ -428,7 +447,7 @@ expr_cast_lhs:
 
 quant_prefix:
 | v=quant_vars t=quant_trigs
-  { { qq_vars=v; qq_trigs=t; qq_guards=[] } }
+  { { qq_vars=v; qq_trigs=t } }
 
 quant_vars:
 | binder_flags pat_var ty_cast COMMA quant_vars       { [] }
@@ -439,12 +458,6 @@ quant_vars:
 quant_trigs:
 | LSQB l=separated_list(BAR, comma_list(expr)) RSQB   { l }
 | (* epsilon *)                                       { [] }
-
-(* TODO:
-quant_guards:
-| expr_right COLON quant_guards
-| (* epsilon *)
-*)
 
 (* Conditions for "if", "while", "when" *)
 

@@ -37,6 +37,7 @@
     "if", IF;
     "in", IN;
     "invariant", INVARIANT;
+    "import", IMPORT;
     "let", LET;
     "module", MODULE;
     "not", NOT;
@@ -79,7 +80,6 @@
     "function", FUNCTION;
     "ghost", GHOST;
     "goal", GOAL;
-    "import", IMPORT;
     "inductive", INDUCTIVE;
     "label", LABEL;
     "lemma", LEMMA;
