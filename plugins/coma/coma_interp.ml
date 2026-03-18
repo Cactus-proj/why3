@@ -92,6 +92,9 @@ let expected_data ?hname arg =
 let expected_cont ?hname arg =
   raise (Eval_error (hname, BadApplication ("continuation", arg_kind arg)))
 
+let expected_ty ?hname arg =
+  raise (Eval_error (hname, BadApplication ("type", arg_kind arg)))
+
 let cannot_decide msg t =
   Format.kasprintf
     (fun s -> raise (Eval_error (None, Stuck s)))
@@ -473,24 +476,26 @@ module Primitives =
         | l ->
             raise_bad_arity ~hname 2 (List.length l)
       in
-      let rec _print_any hname env = function
-        | [At ty; Av term; Ac cont] ->
+      let rec _print_any env = function
+        | [At _; Av term; Ac cont] ->
             let term' = Env.normalize_term term env in
             if Debug.test_flag debug_coma_prim then
-              Debug.dprintf debug_coma_prim "@[(%s):@ %a@ %a@]@." hname
+              Debug.dprintf debug_coma_prim "@[(print_any):@ %a@ %a@]@."
                 Env.dprint_env env Pretty.print_term term'
             else
               Format.printf "%a" Pretty.print_term term';
 
             eval_cont cont env
-        | [ Av _; c] ->
+        | [ At _; Av _; c] ->
             expected_cont c
-        | [c; _] ->
+        | [At _; c; _] ->
             expected_data c
-        | [n] ->
-            Vfun (fun env cont -> _print_any hname env (n :: cont))
+        | [c; _; _ ] ->
+            expected_ty c
+        | l when List.length l < 3 ->
+            Vfun (fun env args -> _print_any env (l@args))
         | l ->
-            raise_bad_arity ~hname 3 (List.length l)
+            raise_bad_arity ~hname:"Std.print_any" 3 (List.length l)
       in
       let _print_newline env = function
         | [Ac cont] ->
@@ -512,7 +517,7 @@ module Primitives =
         ("print_int",     _print_term "print_int"   );
         ("print_bool",    _print_term "print_bool"  );
         ("print_string",  _print_term "print_string");
-        ("print_any",     _print_any "print_any"   );
+        ("print_any",     _print_any                );
         ("print_newline", _print_newline            );
       ]
 
