@@ -22,6 +22,7 @@ type eval_error =
   | Stuck of string
 
 exception Eval_error of string option * eval_error
+exception Eval_finished of term option
 
 val string_of_error : string option -> eval_error -> string
 

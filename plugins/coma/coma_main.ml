@@ -172,8 +172,14 @@ let coma_run_handler why3_env mm modu handler =
             try
               let _v = Coma_interp.eval_expr body !env in
               ()
-            with Coma_interp.Eval_error (hname, e) ->
-              Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
+            with
+              | Coma_interp.Eval_error (hname, e) ->
+                  Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
+              | Coma_interp.Eval_finished (Some term) ->
+                  Format.eprintf "Evaluation finished with term : %a@." Pretty.print_term term
+              | Coma_interp.Eval_finished None ->
+                  Format.eprintf "Evaluation finished.@."
+
           end
       | Coma_interp.Vlam (_env,_args, _params,_body) -> assert false
       | _ -> assert false
