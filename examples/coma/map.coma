@@ -35,10 +35,16 @@ module Map
          {fun (x:int) -> x + 1}
          return
 
+  let print_result (l:list int) = print_any <list int> {l} (print_newline halt)
+
+  let main2 = test2 print_result
+
   let test3 {} (return (r: list int) {r = Cons 1 (Cons 1 (Cons 1 Nil))})
   = map3 {Cons 0 (Cons 0 (Cons 0 Nil))}
          {fun (x:int) -> x + 1}
          return
+
+  let main3 = test3 print_result
 
   -- let test4 (l: list int) (f : int -> int) (return (r: list int))
   -- =
