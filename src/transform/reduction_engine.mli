@@ -106,10 +106,13 @@ val add_rule : Term.term -> engine -> engine
     according to the general rules given above.
 *)
 
+type substitution = Ty.ty Ty.Mtv.t * Term.term Term.Mvs.t
+
+val empty_subst : substitution
 
 val normalize :
   ?max_growth:int -> ?step_limit:int -> limit:int -> engine ->
-  Term.term Term.Mvs.t -> Term.term -> Term.term
+  substitution -> Term.term -> Term.term
 (** [normalize e sigma t] normalizes the term [t] with respect to the
    engine [e] with an initial variable environment [sigma].
 
@@ -135,6 +138,4 @@ exception NoMatch of (term * term * term option) option
 
 exception NoMatchpat of (pattern * pattern) option
 
-type substitution = term Mvs.t
-
-val first_order_matching: Svs.t -> term list -> term list -> Ty.ty Ty.Mtv.t * substitution
+val first_order_matching: Svs.t -> term list -> term list -> substitution

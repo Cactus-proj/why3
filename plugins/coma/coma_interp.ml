@@ -299,7 +299,8 @@ module Env = struct
     Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a]@ in env @[%a@]@."
       Pretty.print_term term print_terms env;
 
-    let res = Reduction_engine.normalize ~limit:1000 env.r_eng (get_terms env) term in
+    (* FIXME: next line the type variable substitution should not be empty in general *)
+    let res = Reduction_engine.normalize ~limit:1000 env.r_eng (Ty.Mtv.empty,get_terms env) term in
     Debug.dprintf debug_coma_normalize "@[Normalized term is @[%a@]@]@."
       Pretty.print_term res;
     res

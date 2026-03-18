@@ -456,7 +456,13 @@ type engine =
 
 *)
 
-type substitution = term Mvs.t
+type substitution = Ty.ty Ty.Mtv.t * term Mvs.t
+
+let empty_subst = (Ty.Mtv.empty,Mvs.empty)
+
+let subst_add_vs vs t (mt,mv) = (mt, Mvs.add vs t mv)
+
+let do_subst (mt,mv) t = Term.t_ty_subst mt mv t
 
 (* The size of an element of type [cont] is then defined by:
    1 (for the constructor) + the size of each term (this
@@ -495,7 +501,7 @@ let cont_stack_size (c:(cont * term * int) list) : int =
   | (_, _, n)::_ -> n
 
 let subst_size sigma =
-  Mvs.fold (fun _ t acc -> acc + Term.term_size t) sigma 0
+  Mvs.fold (fun _ t acc -> acc + Term.term_size t) (snd sigma) 0
 
 let cont_size (c:cont) : int =
   match c with
@@ -597,7 +603,7 @@ let _pp_subst fmt s =
   Format.eprintf "]@]"
 
 let first_order_matching (vars : Svs.t) (largs : term list)
-    (args : term list) : Ty.ty Ty.Mtv.t * substitution =
+    (args : term list) : substitution =
   let rec loop bound_vars ((mt,mv) as sigma) largs args =
     match largs,args with
       | [],[] -> sigma
@@ -744,7 +750,7 @@ let first_order_matching (vars : Svs.t) (largs : term list)
         end
       | _ -> raise (NoMatch None)
   in
-  loop Mvs.empty (Ty.Mtv.empty, Mvs.empty) largs args
+  loop Mvs.empty empty_subst largs args
 
 exception Irreducible
 
@@ -873,11 +879,11 @@ let reduce_bounded_quant ls_lt limit t nt sigma st rem =
               if BigInt.gt i a then
                 let n1 = n + nt + 1 in
                 let n2 = n1 + 1  in
-                (Keval (t, Mvs.add vs t_i sigma), t_true, n2) ::
+                (Keval (t, subst_add_vs vs t_i sigma), t_true, n2) ::
                   (Kbinop binop, t_true, n1) :: rem
               else
                 let n' = n + nt + 1 in
-                (Keval (t, Mvs.add vs t_i sigma), t_true, n') :: rem
+                (Keval (t, subst_add_vs vs t_i sigma), t_true, n') :: rem
             in
             loop rem (BigInt.pred i) in
         let r = loop rem b in
@@ -920,7 +926,7 @@ let rec reduce engine c =
                 mk_config
                   (Term
                      (t_attr_copy orig
-                        (t_if t1 (t_subst sigma t2) (t_subst sigma t3))) :: st)
+                        (t_if t1 (do_subst sigma t2) (do_subst sigma t3))) :: st)
                   rem
               in c
         end
@@ -935,7 +941,7 @@ let rec reduce engine c =
     *)
     let n = n + Term.term_size t1 in
     let c =
-      mk_config st ((Keval(t2, Mvs.add v t1 sigma), t_attr_copy orig t2, n) :: rem)
+      mk_config st ((Keval(t2, subst_add_vs v t1 sigma), t_attr_copy orig t2, n) :: rem)
     in c
   | [], (Kcase _, _, _) :: _ -> assert false
   | (Int _ | Real _) :: _, (Kcase _, _, _) :: _ -> assert false
@@ -977,7 +983,7 @@ and reduce_match st u ~orig tbl sigma cont =
     | b::rem ->
       let p,t = t_open_branch b in
       try
-        let (mt',mv') = matching (Ty.Mtv.empty,sigma) u p in
+        let (mt',mv') = matching sigma u p in
 (*
         Format.eprintf "Pattern-matching succeeded:@\nmt' = @[";
         Ty.Mtv.iter
@@ -1005,17 +1011,17 @@ and reduce_match st u ~orig tbl sigma cont =
 *)
         incr(rec_step_limit);
         let n_t = Term.term_size t in
-        let n_mv = subst_size mv'' in
+        let n_mv = subst_size (mt',mv'') in
         let n' = cont_stack_size cont + n_t + 1 + n_mv in
         let c =
-          mk_config st ((Keval(t,mv''), t_attr_copy orig t, n') :: cont)
+          mk_config st ((Keval(t,(mt',mv'')), t_attr_copy orig t, n') :: cont)
         in c
       with NoMatch _ -> iter rem
   in
   try iter tbl with Undetermined ->
     let dmy = t_var (create_vsymbol (Ident.id_fresh "__dmy") (t_type u)) in
     let tbls =
-      match t_subst sigma (t_case dmy tbl) with
+      match do_subst sigma (t_case dmy tbl) with
       | { t_node = Tcase (_,tbls) } -> tbls
       | _ -> assert false
     in
@@ -1053,7 +1059,7 @@ and reduce_eval eng st t ~orig sigma rem =
         in c
       | _ -> assert false
       | exception Not_found ->
-        match Mvs.find v sigma with
+        match Mvs.find v (snd sigma) with
         | t ->
           incr(rec_step_limit);
           let c =
@@ -1138,7 +1144,7 @@ and reduce_eval eng st t ~orig sigma rem =
     let n_quant = n_rem + 1 in
     let n_sigma = subst_size sigma in
     let n_eval = n_quant + n1 + 1 + n_sigma in
-    let tr = List.map (List.map (t_subst sigma)) tr in
+    let tr = List.map (List.map (do_subst sigma)) tr in
     let c =
       mk_config st ((Keval(t1,sigma),t1,n_eval) ::
                     (Kquant(q,vl,tr),orig,n_quant) :: rem)
@@ -1240,7 +1246,7 @@ and reduce_func_app ~orig _ty rem_st t1 t2 rem_cont =
               let n2 = Term.term_size t2 in
               let n = n_body + 1 + n2 + cont_stack_size rem_cont in
               let c =
-                mk_config rem_st ((Keval(body,Mvs.add vh t2 Mvs.empty),
+                mk_config rem_st ((Keval(body,subst_add_vs vh t2 empty_subst),
                                    t_attr_copy orig body,n) :: rem_cont)
               in c
             end
@@ -1256,7 +1262,7 @@ and reduce_func_app ~orig _ty rem_st t1 t2 rem_cont =
               let n2 = Term.term_size t2 in
               let n = n_body + 1 + n2 + cont_stack_size rem_cont in
               let c =
-                mk_config rem_st ((Keval(body,Mvs.add vh t2 Mvs.empty),
+                mk_config rem_st ((Keval(body,subst_add_vs vh t2 empty_subst),
                                    t_attr_copy orig body,n) :: rem_cont)
               in c
             in
@@ -1274,7 +1280,7 @@ and reduce_func_app ~orig _ty rem_st t1 t2 rem_cont =
               let n2 = Term.term_size t2 in
               let n = n_body + 1 + n2 + cont_stack_size rem_cont in
               let c =
-                mk_config rem_st ((Keval(body,Mvs.add vh t2 Mvs.empty),
+                mk_config rem_st ((Keval(body,subst_add_vs vh t2 empty_subst),
                                    t_attr_copy orig body,n) :: rem_cont)
               in c
             in
@@ -1338,11 +1344,11 @@ and reduce_app_no_equ engine st ls ~orig ty rem_cont =
           Format.eprintf "mv after t_subst_types = %a@." pp_subst mv;
           *)
           let n_rhs = Term.term_size rhs in
-          let n_mv = subst_size mv in
+          let n_mv = subst_size (mt,mv) in
           let n = Term.term_size orig + n_rhs + n_mv + 1 + cont_stack_size rem_cont in
           incr(rec_step_limit);
           let c=
-            mk_config rem_st ((Keval(rhs,mv),orig,n) :: rem_cont)
+            mk_config rem_st ((Keval(rhs,(mt,mv)),orig,n) :: rem_cont)
           in c
         with Irreducible ->
           let c=
@@ -1365,14 +1371,15 @@ and reduce_app_no_equ engine st ls ~orig ty rem_cont =
           let add (mt,mv) x y =
             Ty.ty_match mt x.vs_ty (t_type y), Mvs.add x y mv
           in
-          let (mt,mv) = List.fold_left2 add (Ty.Mtv.empty, Mvs.empty) vl args in
+          let (mt,mv) = List.fold_left2 add empty_subst vl args in
           let mt = Ty.oty_match mt e.t_ty ty in
           let mv,e = t_subst_types mt mv e in
+          let sigma = (mt,mv) in
           let n_e = Term.term_size e in
-          let n_mv = subst_size mv in
+          let n_mv = subst_size sigma in
           let n = n_e + 1 + n_mv + cont_stack_size rem_cont in
           let c=
-            mk_config rem_st ((Keval(e,mv),orig,n) :: rem_cont)
+            mk_config rem_st ((Keval(e,sigma),orig,n) :: rem_cont)
           in c
         end else rewrite ()
       | Decl.Dparam _ | Decl.Dind _ ->
@@ -1497,13 +1504,13 @@ and reduce_term_equ ~orig st t1 t2 cont =
           let v1 = create_vsymbol (Ident.id_fresh "") ty in
           let v2 = create_vsymbol (Ident.id_fresh "") ty in
           aux
-            (Mvs.add v1 t1 (Mvs.add v2 t2 sigma))
+            (subst_add_vs v1 t1 (subst_add_vs v2 t2 sigma))
             (t_and_simp (t_equ (t_var v1) (t_var v2)) t)
             tyl tl1 tl2
         | _ ->  assert false
       in
       let sigma,t =
-        aux Mvs.empty t_true ls1.ls_args tl1 tl2
+        aux empty_subst t_true ls1.ls_args tl1 tl2
       in
       let () = incr(rec_step_limit) in
       let n_sigma = subst_size sigma in
@@ -1536,18 +1543,18 @@ let rec reconstruct c =
       match c.config_value_stack, k with
       | st, Keval (t,sigma) ->
           (* Format.eprintf "Keval before t_subst@."; *)
-          let t = t_subst sigma t in
+          let t = do_subst sigma t in
           (* Format.eprintf "Keval after t_subst@."; *)
           t, st
       | [], Kif _ -> assert false
       | v :: st, Kif(t2,t3,sigma) ->
-        (t_if (term_of_value v) (t_subst sigma t2) (t_subst sigma t3)), st
+        (t_if (term_of_value v) (do_subst sigma t2) (do_subst sigma t3)), st
       | [], Klet _ -> assert false
       | t1 :: st, Klet(v,t2,sigma) ->
-        (t_let_close v (term_of_value t1) (t_subst sigma t2)), st
+        (t_let_close v (term_of_value t1) (do_subst sigma t2)), st
       | [], Kcase _ -> assert false
       | v :: st, Kcase(tbl,sigma) ->
-        (t_subst sigma (t_case (term_of_value v) tbl)), st
+        (do_subst sigma (t_case (term_of_value v) tbl)), st
       | ([] | [_]), Kbinop _ -> assert false
       | t1 :: t2 :: st, Kbinop op ->
         (t_binary_simp op (term_of_value t2) (term_of_value t1)), st
