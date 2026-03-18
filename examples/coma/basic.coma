@@ -19,6 +19,8 @@ let main_with_exit {} = incr {2}
 
 end
 
+
+
 module Strings
 
 use coma.Std
@@ -26,5 +28,40 @@ use coma.Std
 let hello (s:string) = print_string {s} (print_newline halt)
 
 let main {} = hello {"Hello World"}
+
+end
+
+module Assert
+
+use int.Int
+use coma.Std
+
+let f (n:int) { n >= 0 } (return (m:int) { m <= 42 })
+ = return {n}
+
+let print_result (n:int) = print_int {n} (print_newline halt)
+
+let ok {} = f {17} print_result
+
+let failed_pre {} = f {-1} print_result
+
+let failed_post {} = f {57} print_result
+
+end
+
+
+
+module Incr
+
+use int.Int
+use coma.Std
+
+let post_incr (&x:int) [old_x: int = x] {} (return (n:int) { n = old_x /\ x = n+1 })
+= [ &x <- x+1 ] (-> return {t})
+  [ t : int = x ]
+
+let test {} =
+  post_incr &r exit
+  [&r : int = 42]
 
 end

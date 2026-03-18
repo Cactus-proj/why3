@@ -670,6 +670,7 @@ and eval_app expr arg env =
   match eval_expr expr env with
   | Vlam (local_env, args, [p], body) ->
       (* Total application, compute result *)
+      Debug.dprintf debug_coma_state "eval app : total app@.";
       let args' = Env.normalize_args ((p, arg) :: args) env in
       let new_env = Env.extend_with_args args' !local_env in
       Debug.dprintf debug_coma_state "eval body `%a` in env {%a}@."
