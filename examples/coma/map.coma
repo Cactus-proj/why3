@@ -76,7 +76,7 @@ module MapS
            (-> return {res})
            (-> [ &res <- set res i (f l[i]) ] loop {i+1})
     ]
-    [ &res: seq int = create (length l) (fun x -> 0) ]
+    [ &res: seq int = create (length l) (fun _ -> 0) ]
 
   -- predicate pre_f (x: int)
 

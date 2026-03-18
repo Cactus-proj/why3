@@ -602,6 +602,9 @@ let _pp_subst fmt s =
     s;
   Format.eprintf "]@]"
 
+let _pp_subst fmt (mt,mv) =
+  Format.fprintf fmt "@[%a@ %a@]" _pp_ty_subst mt _pp_subst mv
+
 let first_order_matching (vars : Svs.t) (largs : term list)
     (args : term list) : substitution =
   let rec loop bound_vars ((mt,mv) as sigma) largs args =
@@ -1137,7 +1140,7 @@ and reduce_eval eng st t ~orig sigma rem =
   | Tquant(q,tq) ->
 (*
     Format.eprintf "reduce_eval Tquant %a@." Pretty.print_term t;
-    Format.eprintf "reduce_eval sigma %a@." pp_subst sigma;
+    Format.eprintf "reduce_eval sigma %a@." _pp_subst sigma;
 *)
     let vl,tr,t1 = t_open_quant tq in
     let n1 = Term.term_size t1 in
@@ -1152,7 +1155,13 @@ and reduce_eval eng st t ~orig sigma rem =
   | Tapp(ls,tl) ->
     let n_app = cont_stack_size rem + 1 in
     let nsigma = subst_size sigma in
-    let ct = (Kapp(ls,t.t_ty),orig,n_app) :: rem in
+    let ty = Option.map (Ty.ty_inst (fst sigma)) t.t_ty in
+    (*
+    Format.eprintf "@[reduce_eval Tapp@ @[%a@]@]@." Pretty.print_term t;
+    Format.eprintf "@[reduce_eval sigma@ @[%a@]@]@." pp_subst sigma;
+    Format.eprintf "@[reduce_eval ty@ @[%a@]@]@." (Pp.print_option Pretty.print_ty) ty;
+    *)
+    let ct = (Kapp(ls,ty),orig,n_app) :: rem in
     let _,args =
       List.fold_left
         (fun (n,acc) t ->
@@ -1292,10 +1301,10 @@ and reduce_func_app ~orig _ty rem_st t1 t2 rem_cont =
     | _ -> raise Undetermined
 
 and reduce_app_no_equ engine st ls ~orig ty rem_cont =
-(*
+  (*
   Format.eprintf "@[[reduce_app_no_equ] @[ls = %a@],@ @[orig = %a@],@ @[ty = %a@]@]@."
     Pretty.print_ls ls Pretty.print_term orig (Pp.print_option Pretty.print_ty) ty;
-*)
+  *)
   let arity = List.length ls.ls_args in
   let args,rem_st = extract_first arity [] st in
   try
@@ -1310,7 +1319,7 @@ and reduce_app_no_equ engine st ls ~orig ty rem_cont =
     | exception Not_found ->
       Format.eprintf "Reduction engine, ident not found: %s@."
         ls.ls_name.Ident.id_string ;
-      let c=
+      let c =
         mk_config (Term (t_attr_copy orig (t_app ls args ty)) :: rem_st) rem_cont
       in c
     | d ->
@@ -1347,15 +1356,15 @@ and reduce_app_no_equ engine st ls ~orig ty rem_cont =
           let n_mv = subst_size (mt,mv) in
           let n = Term.term_size orig + n_rhs + n_mv + 1 + cont_stack_size rem_cont in
           incr(rec_step_limit);
-          let c=
+          let c =
             mk_config rem_st ((Keval(rhs,(mt,mv)),orig,n) :: rem_cont)
           in c
         with Irreducible ->
-          let c=
-(*
+          let c =
+            (*
             Format.eprintf "@[ty =@ @[%a@]@." (Pp.print_option Pretty.print_ty) ty;
             Format.eprintf "@[ls =@ @[%a@]@." Pretty.print_ls ls;
-*)
+            *)
             mk_config (Term (t_attr_copy orig (t_app ls args ty)) :: rem_st) rem_cont
           in c
       in
