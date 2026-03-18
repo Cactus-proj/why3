@@ -27,4 +27,4 @@ let rev_append < 'a > (l0 r0: list 'a) {}
 
 
 let test {} = rev_append < int > {Cons 1 (Cons 2 Nil)} {Cons 3 (Cons 4 Nil)}
-  (fun (l:list int) -> print_any < list int > {l} halt)
+  (fun (l:list int) -> print < list int > {l} halt)

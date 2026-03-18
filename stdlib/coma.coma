@@ -9,13 +9,7 @@ module Std
 
   let exit (n:int) = any
 
-  let print_int (n:int) (cont {}) = cont
-
-  let print_bool (b:bool) (cont) = cont
-
-  let print_string (s:string) (cont) = cont
-
-  let print_any < 'a > (x : 'a) (cont) = cont
+  let print < 'a > (x : 'a) (cont) = cont
 
   let print_newline (cont) = cont
 

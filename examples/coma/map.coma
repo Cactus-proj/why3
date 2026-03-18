@@ -35,7 +35,7 @@ module Map
          {fun (x:int) -> x + 1}
          return
 
-  let print_result (l:list int) = print_any <list int> {l} (print_newline halt)
+  let print_result (l:list int) = print <list int> {l} (print_newline halt)
 
   let main2 = test2 print_result
 

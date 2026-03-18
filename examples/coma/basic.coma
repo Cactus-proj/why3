@@ -6,12 +6,12 @@ use coma.Std
 
 let incr (n:int) = exit {n+1}
 
-let incr2 (n:int) = print_int {n+1} (print_int {n+2} halt)
+let incr2 (n:int) = print <int> {n+1} (print <int> {n+2} halt)
 
-let incrbool (n:int) = print_int {n+1} (print_bool {n>=0} halt)
+let incrbool (n:int) = print <int> {n+1} (print <bool> {n>=0} halt)
 
 let incr_nl_bool (n:int) =
-  print_int {n+1} (print_newline (print_bool {n>=0} (print_newline halt)))
+  print <int> {n+1} (print_newline (print <bool> {n>=0} (print_newline halt)))
 
 let main {} = incr_nl_bool {1+2}
 
@@ -25,7 +25,7 @@ module Strings
 
 use coma.Std
 
-let hello (s:string) = print_string {s} (print_newline halt)
+let hello (s:string) = print <string> {s} (print_newline halt)
 
 let main {} = hello {"Hello World"}
 
@@ -39,7 +39,7 @@ use coma.Std
 let f (n:int) { n >= 0 } (return (m:int) { m <= 42 })
  = return {n}
 
-let print_result (n:int) = print_int {n} (print_newline halt)
+let print_result (n:int) = print <int> {n} (print_newline halt)
 
 let ok {} = f {17} print_result
 

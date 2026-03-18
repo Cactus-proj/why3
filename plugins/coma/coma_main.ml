@@ -174,11 +174,11 @@ let coma_run_handler why3_env mm modu handler =
               ()
             with
               | Coma_interp.Eval_error (hname, e) when not (Debug.test_flag Debug.stack_trace) ->
-                  Format.eprintf "Evaluation error : %s @." (Coma_interp.string_of_error hname e)
+                  Format.eprintf "@[Evaluation error:@ %s@]@." (Coma_interp.string_of_error hname e)
               | Coma_interp.Eval_finished (Some term) ->
-                  Format.eprintf "Evaluation finished with term : %a@." Pretty.print_term term
+                  Format.printf "@[Evaluation exited with value:@ @[%a@]@]@." Pretty.print_term term
               | Coma_interp.Eval_finished None ->
-                  Format.eprintf "Evaluation finished.@."
+                  Format.printf "@[Evaluation terminated with halt@]@."
 
           end
       | Coma_interp.Vlam (_env,_args, _params,_body) -> assert false

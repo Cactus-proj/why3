@@ -414,13 +414,13 @@ module Primitives =
     open Env
 
     let std_prims eval_cont =
-      let _halt _ = function
+      let _halt _env = function
         | [] ->
             halt_execution ()
         | l ->
             raise_bad_arity ~hname:"Std.halt" 0 (List.length l)
       in
-      let _fail _ = function
+      let _fail _env = function
         | [] ->
             halt_execution_with Term.t_false
         | l ->
@@ -456,25 +456,6 @@ module Primitives =
             expected_data c
         | l ->
             raise_bad_arity ~hname:"Std.exit" 1 (List.length l)
-      in
-      let rec _print_term hname env = function
-        | [Av term; Ac cont] ->
-            let term' = Env.normalize_term term env in
-            if Debug.test_flag debug_coma_prim then
-              Debug.dprintf debug_coma_prim "@[(%s):@ %a@ %a@]@." hname
-                Env.dprint_env env Pretty.print_term term'
-            else
-              Format.printf "%a" Pretty.print_term term';
-
-            eval_cont cont env
-        | [ Av _; c] ->
-            expected_cont c
-        | [c; _] ->
-            expected_data c
-        | [n] ->
-            Vfun (fun env cont -> _print_term hname env (n :: cont))
-        | l ->
-            raise_bad_arity ~hname 2 (List.length l)
       in
       let rec _print_any env = function
         | [At _; Av term; Ac cont] ->
@@ -514,10 +495,7 @@ module Primitives =
         ("fail",          _fail                     );
         ("if"  ,          _if                       );
         ("exit",          _exit                     );
-        ("print_int",     _print_term "print_int"   );
-        ("print_bool",    _print_term "print_bool"  );
-        ("print_string",  _print_term "print_string");
-        ("print_any",     _print_any                );
+        ("print",         _print_any                );
         ("print_newline", _print_newline            );
       ]
 
