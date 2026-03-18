@@ -1,5 +1,6 @@
 open Why3
 open Term
+open Ty
 open Coma_logic
 
 type config = {
@@ -159,6 +160,7 @@ module Env = struct
 
   and env =
     { h_env : hvalue Mhs.t;               (* closures and primitives *)
+      t_env : ty Mtv.t;
       l_env : term Mvs.t;                 (* terms *)
       r_env : term ref Mvs.t;             (* references *)
       r_eng : Reduction_engine.engine }
@@ -198,6 +200,7 @@ module Env = struct
 
   let empty_env why3_env config = {
     h_env = Mhs.empty;
+    t_env = Mtv.empty;
     l_env = Mvs.empty;
     r_env = Mvs.empty;
     r_eng = make_engine why3_env config;
@@ -208,6 +211,7 @@ module Env = struct
     let dummy = ref (empty_env why3_env config) in
     let res = {
       h_env = make_henv dummy defns prims;
+      t_env = Mtv.empty;
       l_env = Mvs.empty;
       r_env = Mvs.empty;
       r_eng = make_engine why3_env config
@@ -216,6 +220,11 @@ module Env = struct
     res
 
 
+
+  let pp_type_bindings fmt (tvsym, ty) =
+    Format.fprintf fmt "@[%a ->@ %a@]"
+      Pretty.print_tv tvsym
+      Pretty.print_ty ty
 
   let pp_bindings fmt (vsym, term) =
     Format.fprintf fmt "@[%a ->@ %a@]"
@@ -247,6 +256,11 @@ module Env = struct
         Format.fprintf fmt "@[<hv 4> (let %a = <primitive>)@]@."
           Coma_syntax.PP.pp_hs id
 
+  let print_types fmt { t_env; _ } =
+    Format.fprintf fmt "@[(types): {@ @[<hv 4>%a@]@]@.}@."
+      (Pp.print_list Pp.comma pp_type_bindings)
+      (Mtv.bindings t_env)
+
   let print_terms fmt { l_env; _ } =
     Format.fprintf fmt "@[(terms): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.comma pp_bindings)
@@ -265,8 +279,9 @@ module Env = struct
   let dprint_env fmt env =
     begin
       if Debug.test_flag debug_coma_env then
-        (print_terms fmt env;
-        print_refs fmt env)
+        (print_types fmt env;
+         print_terms fmt env;
+         print_refs fmt env)
       else
         Format.fprintf fmt ""
     end;
@@ -289,23 +304,28 @@ module Env = struct
           dprint_env env
       end
 
-  let get_terms { l_env; r_env } =
+  let get_subst { t_env; l_env; r_env } =
+    t_env,
     Mvs.union
-      (fun _ _ _ -> raise_internal_error "get_terms" "Symbol appears both in l_env and r_env")
+      (fun _ _ _ -> raise_internal_error "get_subst" "Symbol appears both in l_env and r_env")
       l_env
       (Mvs.map (!) r_env)
 
   let normalize_term term env =
-    Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a]@ in env @[%a@]@."
-      Pretty.print_term term print_terms env;
-
-    (* FIXME: next line the type variable substitution should not be empty in general *)
-    let res = Reduction_engine.normalize ~limit:1000 env.r_eng (Ty.Mtv.empty,get_terms env) term in
+    Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in type env @[%a@]@ and env @[%a@]@ and ref env @[%a@]@."
+      Pretty.print_term term print_types env print_terms env print_refs env;
+    let res = Reduction_engine.normalize ~limit:1000 env.r_eng (get_subst env) term in
     Debug.dprintf debug_coma_normalize "@[Normalized term is @[%a@]@]@."
       Pretty.print_term res;
     res
 
   let normalize_args args env =
+    let extend env = function
+      | Pt tvsym, At ty ->
+          { env with t_env = Mtv.add tvsym ty env.t_env }
+      | _ -> env
+    in
+    let env = List.fold_left extend env args in
     let norm_arg = function
       | (Pt _, At _) as pa ->
           pa
@@ -323,8 +343,8 @@ module Env = struct
 
   let extend_with_args args env =
     let extend env = function
-      | Pt _, At _ ->
-          env
+      | Pt tvsym, At ty ->
+          { env with t_env = Mtv.add tvsym ty env.t_env }
       | Pv vsym, Av term ->
           { env with
             l_env = Mvs.add vsym term env.l_env }
@@ -453,6 +473,25 @@ module Primitives =
         | l ->
             raise_bad_arity ~hname 2 (List.length l)
       in
+      let rec _print_any hname env = function
+        | [At ty; Av term; Ac cont] ->
+            let term' = Env.normalize_term term env in
+            if Debug.test_flag debug_coma_prim then
+              Debug.dprintf debug_coma_prim "@[(%s):@ %a@ %a@]@." hname
+                Env.dprint_env env Pretty.print_term term'
+            else
+              Format.printf "%a" Pretty.print_term term';
+
+            eval_cont cont env
+        | [ Av _; c] ->
+            expected_cont c
+        | [c; _] ->
+            expected_data c
+        | [n] ->
+            Vfun (fun env cont -> _print_any hname env (n :: cont))
+        | l ->
+            raise_bad_arity ~hname 3 (List.length l)
+      in
       let _print_newline env = function
         | [Ac cont] ->
             if Debug.test_flag debug_coma_prim then
@@ -473,7 +512,7 @@ module Primitives =
         ("print_int",     _print_term "print_int"   );
         ("print_bool",    _print_term "print_bool"  );
         ("print_string",  _print_term "print_string");
-        ("print_any",     _print_term "print_any"   );
+        ("print_any",     _print_any "print_any"   );
         ("print_newline", _print_newline            );
       ]
 
