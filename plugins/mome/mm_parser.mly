@@ -143,6 +143,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %left OP1
 %nonassoc above_infix
 %nonassoc INTEGER REAL (* stronger than MINUS *)
+%nonassoc AMP
 %nonassoc LSQB
 %nonassoc OP0
 
@@ -357,6 +358,7 @@ expr_args_only:
 expr_ltt:                   (* PEscope breaks chains *)
 | LTLT e=expr_line          { mk_pescope None e }
 | LTLT COLON e=expr_seq     { mk_pescope None e }
+| AMP e=expr_ltt            { mk_pexpr (PEptr e) $startpos $endpos }
 | o=prefix_op_0 e=expr_ltt
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
@@ -376,6 +378,8 @@ expr_gtt:
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
 | NOT
   { fun e -> PEnot e }
+| AMP
+  { fun e -> PEptr e }
 | o=prefix_op
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos in
     fun e -> PEapp (o, e) }
@@ -408,6 +412,8 @@ expr_head:
   { mk_pexpr PEtrue $startpos $endpos }
 | FALSE
   { mk_pexpr PEfalse $startpos $endpos }
+| AMP e=expr_head
+  { mk_pexpr (PEptr e) $startpos $endpos }
 | o=prefix_op_0 e=expr_head
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }

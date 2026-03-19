@@ -59,6 +59,7 @@ and pexpr_desc =
   | PEcast   of pexpr * pty            (** type cast                          *)
   | PEoutdef of ident * ident          (** out ident : ident (only in args)   *)
   | PEout    of ident                  (** empty string is normal outcome     *)
+  | PEptr    of pexpr                  (** pointer to an l-value              *)
   | PEtup    of pexpr list             (** tuples                             *)
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pexpr * ploop          (** while loop                         *)
