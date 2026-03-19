@@ -20,6 +20,7 @@ type eval_error =
   | UnboundHandler of hsymbol
   | BadApplication of string * string
   | Stuck of string
+  | AssertionFailed of string
 
 exception Eval_error of string option * eval_error
 exception Eval_finished of term option

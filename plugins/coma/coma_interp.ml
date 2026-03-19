@@ -20,6 +20,7 @@ type eval_error =
   | UnboundHandler of hsymbol
   | BadApplication of string * string
   | Stuck of string
+  | AssertionFailed of string
 
 exception Eval_error of string option * eval_error
 exception Eval_finished of term option
@@ -61,6 +62,8 @@ let string_of_error hname error =
         prefix param arg
   | Stuck s ->
       Format.sprintf "Evaluation stuck: %s" s
+  | AssertionFailed s ->
+      Format.sprintf "Interpretation stopped: %s" s
 
 let halt_execution () =
   raise (Eval_finished None)
@@ -94,6 +97,11 @@ let expected_cont ?hname arg =
 
 let expected_ty ?hname arg =
   raise (Eval_error (hname, BadApplication ("type", arg_kind arg)))
+
+let assertion_failed t =
+  Format.kasprintf
+    (fun s -> raise (Eval_error (None, AssertionFailed s)))
+   "@[Assertion failed on term@ @[%a@]@]" Pretty.print_term t
 
 let cannot_decide msg t =
   Format.kasprintf
@@ -620,9 +628,14 @@ let rec eval_expr expr env =
       in
       eval_cont cont env'
 
-  | Ecut (_term, _assumes, next) ->
-      (* Need to handle this case when dealing with rac *)
-      eval_expr next env
+  | Ecut (term, _assumes, next) ->
+      let t = Env.normalize_term term env in
+      if t_equal t t_true then 
+        eval_expr next env      
+      else if t_equal t t_false then
+        assertion_failed term
+      else
+        raise_eval_any ()
 
   | Ebox exp ->
       (* Need to handle this case when dealing with rac *)
