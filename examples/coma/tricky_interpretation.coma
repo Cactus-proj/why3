@@ -5,16 +5,15 @@ use list.Append
 use coma.Std
 use coma.List
 
-let append < 'a > (l1 l2: list 'a) {}
-      (out (l: list 'a) { l = l1 ++ l2 })
+let append < 'a > (l1 l2: list 'a) {} (out (l: list 'a) { l = l1 ++ l2 })
 = loop {l1} out
-  [ loop (l:list 'a) { } (return (r:list 'a))
+  [ loop (l:list 'a) {} (ret (r:list 'a) { r = l ++ l2 })
     = unList < 'a > {l}
         (fun (h: 'a) (t: list 'a) ->
-          loop {t} (fun (r:list 'a) -> return {Cons h r}))
-        (return {Nil:list 'a})
+          (! loop {t} . (fun (r:list 'a) -> ret {Cons h r})))
+        (ret {l2})
   ]
 
 
-let test {} = append < int > {Cons 1 (Cons 2 Nil)} {Cons 3 (Cons 4 Nil)}
-  (fun (l:list int) -> print_any < list int > {l} halt)
+let test {} = append <int> {Cons 1 (Cons 2 Nil)} {Cons 3 (Cons 4 Nil)}
+  (fun (l:list int) -> print <list int> {l} halt)

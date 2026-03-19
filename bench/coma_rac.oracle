@@ -14,7 +14,7 @@ Evaluation error: Interpretation stopped: Assertion failed on term m <= 42
 === examples/coma/basic.coma Incr.test
 Evaluation error:  Unbound ref r.
 === examples/coma/tricky_interpretation.coma Coma.test
-this outcome must have a closed specification
+Evaluation error: Internal error (in "List.unList(Nil)"): Wrong shape
 === examples/coma/mult.coma Coma.test1
 42
 === examples/coma/fact.coma Fact.main
