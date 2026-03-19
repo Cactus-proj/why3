@@ -21,7 +21,10 @@ let add_attr_pexpr e l = { e with pe_ats = List.rev_append e.pe_ats l }
 
 let mk_id s b e = { id_str = s; id_ats = []; id_loc = floc b e }
 let mk_pexpr d b e = { pe_desc = d; pe_loc = floc b e; pe_ats = [] }
-let mk_pprot i p c s = { pp_ident = i; pp_params = p; pp_cast = c; pp_spec = s }
+let mk_ppat  d b e = { pp_desc = d; pp_loc = floc b e }
+
+let mk_pescope q e = { e with pe_desc = PEscope (q, e.pe_desc) }
+let mk_ppscope q p = { p with pp_desc = PPscope (q, p.pp_desc) }
 
 let mk_peseq h t b e =
   let l = match t.pe_desc with
@@ -32,10 +35,25 @@ let mk_peseq h t b e =
 let mk_peapp sp e al =
   List.fold_left (fun e (a,ep) -> mk_pexpr (PEapp (e, a)) sp ep) e al
 
-let id_of_proto_var = function
-  | PPident i -> Some i
-  | PPwild -> None
-  | _ -> assert false (* TODO: proper error message *)
+let rec update_psig p s = match p.pp_desc with
+  | PPwild    -> s
+  | PPident i -> { s with ps_name = Some i }
+  | PPghost _ when s.ps_ghost -> Loc.errorm ~loc:p.pp_loc
+      "this function is already marked as ghost"
+  | PPptr _ when s.ps_lval -> Loc.errorm ~loc:p.pp_loc
+      "this function is already marked as an accessor"
+  | PPghost p -> update_psig p { s with ps_ghost = true }
+  | PPptr p   -> update_psig p { s with ps_lval = true }
+  | _ -> Loc.errorm ~loc:p.pp_loc "invalid function name"
+
+let rec qv_of_pat t p = match p.pp_desc with
+  | PPident i -> { qv_ident = i; qv_cast = t }
+  | PPghost p -> qv_of_pat t p
+  | PPptr p ->
+         Loc.errorm ~loc:p.pp_loc "quantified variables cannot be mutable"
+  | _ -> Loc.errorm ~loc:p.pp_loc "invalid quantified variable"
+
+let pp_tuple = function [p] -> p.pp_desc | l -> PPtup l
 
 let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
@@ -48,11 +66,13 @@ let equiv_imply_error = format_of_string
   "An implication to the right of an equivalence must be put \
     in parentheses."
 
+(*
 let bad_rec_error = format_of_string
   "This function definition cannot appear in a flat definition group"
 
 let bad_flat_error = format_of_string
   "This flat definition cannot appear in a function definition group"
+*)
 
 let () = Exn_printer.register (fun fmt exn -> match exn with
   | Error -> Format.pp_print_string fmt "syntax error"
@@ -67,10 +87,10 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> STRING
 %token <string> ATTRIBUTE
 %token <Why3.Loc.position> POSITION
+%token <Mm_ptree.range> RANGE
 %token <string> RPAR_USCORE (* )_spec *)
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
-%token <Mm_ptree.slice> SLICE
 
 %token  AND ANY AS ASSERT ASSUME
         DEF ELSE END ENSURES EXISTS EXPECTS
@@ -90,7 +110,6 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         LARROW LCBR LPAR LRARROW
         LSQB (*LT*) LTLT
         MINUS
-        (*QM*)
         RARROW RCBR RDARROW RPAR RSQB
         SEMI (*TILDE*)
         UNDERSCORE
@@ -105,8 +124,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc BAR
 %nonassoc below_SEMI below_ELSE
 %nonassoc DOT ELSE SEMI
-%nonassoc below_SLICE
-%nonassoc DOTDOT LARROW SLICE
+%nonassoc below_RANGE
+%nonassoc DOTDOT LARROW RANGE
 %nonassoc below_COMMA
 %nonassoc COMMA
 (*
@@ -143,30 +162,18 @@ top_level_decl:
 | DEF l=defn_list
   { PDdef l }
 | VAL v=proto_var COLON t=ty
-  { PDval (v, t) }
-| VAL v=proto_var COLON FUN s=proto_signature
-  { PDabs { s with pp_ident = id_of_proto_var v } }
-| VAL i=attrs(lident_op_nq) COLON FUN s=proto_signature
-  { PDabs { s with pp_ident = Some i } }
+  { PDval (mk_ppat (PPcast (v, t)) $startpos(v) $endpos) }
+| VAL v=proto_name COLON FUN s=proto_signature
+  { PDabs (update_psig v s) }
 | VAL p=prototype
   { PDabs p }
 
 (* Definitions *)
 
+(*
 defn_list:
 | d=defn_flat l=defn_list_flat  { d :: l }
 | d=defn_rec  l=defn_list_rec   { d :: l }
-
-defn_flat:
-| p=pat_tuple EQUAL e=expr_where            { PIpatexp (p, e) }
-| i=attrs(lident_op_nq) EQUAL e=expr_where  { PIpatexp (PPident i, e) }
-| OUT i=attrs(ident_nq) EQUAL o=ident       { PIoutdef (i, o) }
-| OUT i=attrs(ident_nq) COLON o=ident       { PIoutdef (i, o) }
-
-defn_rec:
-| p=prototype e=fun_defn_body               { PIfundef (p, e) }
-
-defn_mix: d=defn_flat | d=defn_rec  { d }
 
 defn_list_flat:
 | (* epsilon *)                     { [] }
@@ -179,10 +186,22 @@ defn_list_rec:
 | AND d=defn_rec l=defn_list_rec    { d :: l }
 | AND defn_flat
   { Loc.errorm ~loc:(floc $startpos($2) $endpos($2)) bad_flat_error }
+*)
+
+defn_list: d=defn_list_mix          { d }
 
 defn_list_mix:
 | d=defn_mix %prec below_AND        { [d] }
 | d=defn_mix AND l=defn_list_mix    { d :: l }
+
+defn_mix: d=defn_flat | d=defn_rec  { d }
+
+defn_flat:
+| p=defn_left_side EQUAL e=expr_where       { PIpatexp (p, e) }
+| i=named_out EQUAL o=ident                 { PIoutdef (i, o) }
+
+defn_rec:
+| p=prototype e=fun_defn_body               { PIfundef (p, e) }
 
 (* Expressions *)
 
@@ -198,8 +217,8 @@ expr_where:
 | e=expr_seq WHERE l=defn_list_mix
     { mk_pexpr (PEwhere (e, l)) $startpos $endpos }
 
-expr_block:              (* PEtup [e] breaks chains *)
-| LCBR e=expr_where RCBR { mk_pexpr (PEtup [e]) $startpos $endpos }
+expr_block:              (* PEscope breaks chains *)
+| LCBR e=expr_where RCBR { mk_pescope None e }
 | LCBR RCBR              { mk_pexpr (PEtup []) $startpos $endpos }
 
 expr_seq:
@@ -224,16 +243,16 @@ expr_prefix(X):
 | ASSUME c=condition IN e=X
   { mk_pexpr (PEassume (c, e)) $startpos $endpos }
 | IMPORT q=qualid(uident) IN e=X
-  { mk_pexpr (PEscope (q, e)) $startpos $endpos }
+  { mk_pescope (Some q) e }
 | a=attr e=expr_prefix(X)
   { add_attr_pexpr e [a] }
 
 expr_short:
-| l=expr_tuple s=slice r=expr_tuple
-  { mk_pexpr (PEslice (Some l, s, Some r)) $startpos $endpos }
+| l=expr_tuple s=range r=expr_tuple
+  { mk_pexpr (PErange (Some l, s, Some r)) $startpos $endpos }
 | l=expr_tuple LARROW r=expr_tuple
   { mk_pexpr (PEassign (l, r)) $startpos $endpos }
-| e=expr_tuple %prec below_SLICE          { e }
+| e=expr_tuple %prec below_RANGE          { e }
 
 expr_tuple:
 | e=expr %prec below_COMMA                { e }
@@ -335,9 +354,9 @@ expr_args_only:
 | e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
 | (* epsilon *)             { [] }
 
-expr_ltt:                   (* PEtup [e] breaks chains *)
-| LTLT e=expr_line          { mk_pexpr (PEtup [e]) $startpos $endpos }
-| LTLT COLON e=expr_seq     { mk_pexpr (PEtup [e]) $startpos $endpos }
+expr_ltt:                   (* PEscope breaks chains *)
+| LTLT e=expr_line          { mk_pescope None e }
+| LTLT COLON e=expr_seq     { mk_pescope None e }
 | o=prefix_op_0 e=expr_ltt
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
@@ -367,12 +386,12 @@ expr_gtt:
 expr_lambda:
 | FUN p=proto_signature e=fun_defn_body
   { PEfun (p, e) }
-| REC i=proto_ident s=proto_signature e=fun_defn_body
-  { PEfun ({ s with pp_ident = i }, e) }
+| REC p=proto_name s=proto_signature e=fun_defn_body
+  { PEfun (update_psig p s, e) }
 
 expr_arg:
 | e=expr_head   { e }
-| qualifier LPAR OUT i=attrs(ident_nq) COLON o=ident RPAR
+| qualifier LPAR i=named_out COLON o=ident RPAR
   { mk_pexpr (PEoutdef (i, o)) $startpos $endpos }
   (* TODO: warning if a qualifier is given *)
 
@@ -392,8 +411,7 @@ expr_head:
 | o=prefix_op_0 e=expr_head
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
-| e=expr_sub
-  { mk_pexpr e $startpos $endpos }
+| e=expr_sub { e }
 
 expr_dot:
 | q=qualid(lident)
@@ -401,44 +419,42 @@ expr_dot:
 | o=prefix_op_0 e=expr_dot
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
-| e=expr_sub
-  { mk_pexpr e $startpos $endpos }
+| e=expr_sub { e }
 
 expr_sub:
 | e=expr_dot DOT o=qualid(lident)
-  { PEfield (e, o) }
+  { mk_pexpr (PEfield (e, o)) $startpos $endpos }
 | qualifier LPAR RPAR
-  { PEtup [] }  (* TODO: warning if a qualifier is given *)
-| q=qualifier LPAR e=expr_cast RPAR (* PEtup[e] breaks chains *)
-  { match q with None -> PEtup [e] | Some q -> PEscope (q, e) }
+  { mk_pexpr (PEtup []) $startpos $endpos }
+| q=qualifier LPAR e=expr_cast RPAR (* PEscope breaks chains *)
+  { mk_pescope q e }
 | e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_line) RSQB
-  { PEupdate (e, l) }
-| e=expr_head LSQB l=semi_list(expr_line_or_half_slice) rb=rsqb
+  { mk_pexpr (PEupdate (e, l)) $startpos $endpos }
+| e=expr_head LSQB l=semi_list(expr_line_or_half_range) rb=rsqb
   { let i = mk_id rb $startpos($2) $endpos in
     let o = mk_pexpr (PEident (Qident i)) $startpos($2) $endpos in
-    PEaccess (e, o, l) }
+    mk_pexpr (PEaccess (e, o, l)) $startpos $endpos }
 
-expr_line_or_half_slice:
-| e=expr_line           { e }
-| l=expr_tuple s=slice
-  { mk_pexpr (PEslice (Some l, s, None)) $startpos $endpos }
-| s=slice r=expr_tuple
-  { mk_pexpr (PEslice (None, s, Some r)) $startpos $endpos }
-| s=slice
-  { mk_pexpr (PEslice (None, s, None)) $startpos $endpos }
+expr_line_or_half_range:
+| e=expr_line  { e }
+| l=expr_tuple s=range
+  { mk_pexpr (PErange (Some l, s, None)) $startpos $endpos }
+| s=range r=expr_tuple
+  { mk_pexpr (PErange (None, s, Some r)) $startpos $endpos }
+| s=range
+  { mk_pexpr (PErange (None, s, None)) $startpos $endpos }
 
-slice:
-| DOTDOT    { { sl_linc = true;  sl_rise = true;  sl_rexc = true } }
-| s=SLICE   { s }
+range:
+| DOTDOT    { { rg_linc = true; rg_rise = true; rg_rinc = false } }
+| s=RANGE   { s }
 
 (* Type-cast expressions *)
 
 expr_cast:
 | e=expr_where                { e }
 | e=expr_cast_lhs COLON t=ty
-  { mk_pexpr (PEcast (e, PCtype t)) $startpos $endpos }
+  { mk_pexpr (PEcast (e, t)) $startpos $endpos }
 
-(* TODO: admit arbitrary exprs? *)
 expr_cast_lhs:
 | o=expr_head a=expr_args_only  { mk_peapp $startpos o a }
 | a=attr e=expr_cast_lhs        { add_attr_pexpr e [a] }
@@ -446,14 +462,21 @@ expr_cast_lhs:
 (* Quantified variables *)
 
 quant_prefix:
-| v=quant_vars t=quant_trigs
-  { { qq_vars=v; qq_trigs=t } }
+| v=quant_vars t=quant_trigs    { { qp_vars = v; qp_trigs = t } }
 
 quant_vars:
-| binder_flags pat_var ty_cast COMMA quant_vars       { [] }
-| proto_var proto_var+ ty_cast COMMA quant_vars       { [] }
-| binder_flags pat_var ty_cast                        { [] }
-| proto_var proto_var+ ty_cast                        { [] }
+| v=proto_var              c=quant_vars_cast t=quant_vars_tail
+  { c v :: t }
+| v=proto_var l=proto_var+ c=quant_vars_cast t=quant_vars_tail
+  { c v :: List.map c l @ t }
+
+%inline quant_vars_cast:
+| COLON t=ty      { qv_of_pat (Some t) }
+| (* epsilon *)   { qv_of_pat None }
+
+%inline quant_vars_tail:
+| COMMA v=quant_vars    { v }
+| (* epsilon *)         { [] }
 
 quant_trigs:
 | LSQB l=separated_list(BAR, comma_list(expr)) RSQB   { l }
@@ -476,7 +499,7 @@ condition_single:
 | c=condition_any   { c }
 
 condition_any:
-| ANY p=pat_tuple EQUAL e=expr_seq
+| ANY p=defn_left_side EQUAL e=expr_seq
   { mk_pexpr (PEany (p, e)) $startpos $endpos }
 | ANY v=quant_prefix DOT e=expr_seq
   { mk_pexpr (PEeps (v, e)) $startpos $endpos }
@@ -506,46 +529,56 @@ variant_single:
 (* Prototypes *)
 
 prototype:
-| i=proto_ident p=proto_param s=proto_signature
-  { { s with pp_ident = i; pp_params = p::s.pp_params } }
+| v=proto_name p=proto_param s=proto_signature
+  { update_psig v { s with ps_params = p @ s.ps_params } }
 
-proto_ident:
-| i=attrs(lident_rich_nq)   { Some i }
-| UNDERSCORE                { None }
+%inline proto_name:     p=proto_var | p=proto_op  { p }
+%inline defn_left_side: p=pat_short | p=proto_op  { p }
+%inline proto_var:      b=binder_flags p=pat_var  { b p }
+%inline proto_op:       b=binder_flags p=pat_op   { b p }
 
 proto_signature:
 | p=proto_param* c=proto_cast s=proto_spec*
-  { mk_pprot None p c s }
+  { { ps_name = None; ps_lval = false; ps_ghost = false;
+      ps_params = List.concat p; ps_cast = c; ps_spec = s } }
 
 proto_param:
 | p=pat_arg
-  { PApat p }
+  { [PApat p] }
 | LPAR v=proto_var l=proto_var+ COLON t=ty s=pat_spec* RPAR
-  { PAlist (v :: l, t, s) }
-| LPAR v=proto_var COLON FUN s=proto_signature RPAR
-  { PAfun { s with pp_ident = id_of_proto_var v } }
-| LPAR i=attrs(lident_op_nq) COLON FUN s=proto_signature RPAR
-  { PAfun { s with pp_ident = Some i } }
-| LPAR p=pat_tuple EQUAL e=expr_where RPAR (* initial argument *)
-  { PAinit (p, e) }
-| LPAR i=attrs(lident_op_nq) EQUAL e=expr_where RPAR (* HO initial *)
-  { PAinit (PPident i, e) }
-| LPAR LET d=defn_list RPAR (* let-bindings *)
-  { PAlet d }
+  { let cast p = PApat { p with pp_desc = PPcast (p, t) } in
+    List.map cast (v::l) @ List.map (fun s -> PAspec s) s }
+| LPAR v=proto_name COLON FUN s=proto_signature RPAR
+  { [PAfun (update_psig v s)] }
+| LPAR p=defn_left_side EQUAL e=expr_where RPAR
+  { [PAinit (p, e)] }
+| LPAR LET d=defn_list RPAR
+  { [PAlet d] }
 
 proto_cast:
-| RARROW LPAR c=comma_list(proto_var_cast) pat_as RPAR
-  { PCbind c (* TODO: handle AS *) }
-| RARROW t=ty_tuple         { PCtype t }
-| RARROW                    { PCvoid }
-| (* epsilon *)             { PCnone }
+| RARROW d=proto_cast_desc   { mk_ppat d $startpos(d) $endpos(d) }
+| (* epsilon *)              { mk_ppat PPwild $startpos $endpos  }
+
+proto_cast_desc:
+| LPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
+  { PPas (mk_ppat (pp_tuple l) $startpos(l) $endpos(l), a) }
+| LPAR l=comma_list(proto_var_cast) RPAR      { pp_tuple l }
+| l=comma_list(proto_ret_ty)                  { pp_tuple l }
+| (* epsilon *)                               { PPfail }
 
 proto_var_cast:
-| p=proto_var COLON t=ty    { (p, t) }
+| AMP p=proto_var_cast  { mk_ppat (PPptr p) $startpos $endpos }
+| AT p=proto_var_cast   { mk_ppat (PPghost p) $startpos $endpos }
+| p=pat_var COLON t=ty  { mk_ppat (PPcast (p, t)) $startpos $endpos }
 
-%inline proto_var:
-| f=binder_flags p=pat_var
-  { f @@ match p with None -> PPwild | Some i -> PPident i }
+proto_ret_ty:
+| AT t=ty
+  { let p = mk_ppat PPwild $startpos $endpos in
+    let p = mk_ppat (PPcast (p, t)) $startpos $endpos in
+    mk_ppat (PPghost p) $startpos $endpos }
+| t=ty
+  { let p = mk_ppat PPwild $startpos $endpos in
+    mk_ppat (PPcast (p, t)) $startpos $endpos }
 
 proto_spec:
 | EXPECTS c=condition
@@ -567,107 +600,104 @@ proto_outcome:
 (* Outcomes and patterns *)
 
 outcome:
-| l=separated_nonempty_list(BAR, outcome_single)  { POor l }
+| l=separated_nonempty_list(BAR, outcome_single)  { l }
 
 outcome_single:
-| i=named_out p=proto_param* s=pat_spec*  { POnamed (i, p, s) }
-| p=pat_line                              { POpat p }
+| i=named_out p=proto_param* s=pat_spec*
+              { POnamed (i, List.concat p @ List.map (fun s -> PAspec s) s) }
+| p=pat_line  { POpat p }
 
 named_out:
 | OUT i=attrs(ident_nq)     { i }
 
 pat_line:
-| p=pat_tuple s=pat_spec*   { PPspec (p, s) }
+| p=pat_short               { p }
+| p=pat_line s=pat_spec     { mk_ppat (PPspec (p,s)) $startpos $endpos }
 
 pat_spec:
 | WHEN c=condition          { PWwhen c }
 | WITH l=defn_list          { PWwith l }
-(* TODO: writes *)
+
+pat_short:
+| p=pat_tuple AS a=pat_as   { mk_ppat (PPas (p, a)) $startpos $endpos }
+| p=pat_tuple               { p }
 
 pat_tuple:
-| l=comma_list(pattern) pat_as
-  { match l with [p] -> p | _ -> PPtup l (* TODO: handle AS *) }
+| l=comma_list(pattern)     { mk_ppat (pp_tuple l) $startpos $endpos }
 
 pat_as:
-| AS proto_var ty_cast    { PCunsupported }
-| (* epsilon *)           { PCnone }
+| v=proto_var COLON t=ty    { mk_ppat (PPcast (v,t)) $startpos $endpos }
+| v=proto_var               { v }
 
 %inline pattern:
-| f=binder_flags p=pat_app c=ty_cast
-  { f @@ match c with None -> p | Some t -> PPcast (p, t) }
+| b=binder_flags p=pat_app COLON t=ty
+                                { mk_ppat (PPcast (b p, t)) $startpos $endpos }
+| b=binder_flags p=pat_app      { b p }
 
 %inline pat_app:
-| c=qualid(uident) a=pat_arg+   { PPapp (c, a) }
+| c=qualid(uident) a=pat_arg+   { mk_ppat (PPapp (c, a)) $startpos $endpos }
 | p=pat_head                    { p }
 
 pat_arg:
-| f=binder_flags p=pat_head     { f p }
+| b=binder_flags p=pat_head     { b p }
 
-(* TODO: admit qualifiers *)
 %inline pat_head:
-| v=pat_var           { match v with Some i -> PPident i | None -> PPwild }
-| i=qualid(uident)    { PPapp (i, []) }
-| LPAR RPAR           { PPtup [] }
-| LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
-  { match l with [p] -> p | _ -> PPor l }
-| qualid(uident) LSQB pair_list(qualid(lident), COLON, pat_tuple) RSQB
-  { PPunsupported }
-(* type patterns (?)
-| LCBR ty_tuple RCBR
-  { PPunsupported }
-*)
+| v=pat_var
+  { v }
+| i=qualid(uident)
+  { mk_ppat (PPapp (i, [])) $startpos $endpos }
+| qualifier LPAR RPAR
+  { mk_ppat (PPtup []) $startpos $endpos }
+| q=qualifier LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
+  { mk_ppscope q @@ match l with [p] -> p
+      | _ -> mk_ppat (PPor l) $startpos(l) $endpos(l) }
+| c=qualid(uident) LSQB l=pair_list(qualid(lident), COLON, pat_short) RSQB
+  { mk_ppat (PPfield (c, l)) $startpos $endpos }
 
 pat_var:
-| i=attrs(lident_nq)  { Some i }
-| UNDERSCORE          { None }
+| UNDERSCORE                    { mk_ppat PPwild $startpos $endpos }
+| i=attrs(lident_nq)            { mk_ppat (PPident i) $startpos $endpos }
+
+pat_op: i=attrs(lident_op_nq)   { mk_ppat (PPident i) $startpos $endpos }
+
+%inline binder_flags:
+| l=binder_flag+
+  { let flag (f,b) p = { pp_loc  = Loc.join (floc b $endpos) p.pp_loc;
+                         pp_desc = if f then PPptr p else PPghost p } in
+    fun p -> List.fold_right flag l p }
+| (* epsilon *)        { fun p -> p }
+
+binder_flag:
+| AMP   { true, $startpos }
+| AT   { false, $startpos }
 
 (* Type annotations *)
 
-(*
-%inline expr_ty_cast:
-| COLON binder_flags ty       { PCunsupported }
-| (* epsilon *)               { PCnone }
-*)
-
-%inline ty_cast:
-| COLON t=ty                  { Some t }
-| (* epsilon *)               { None }
-
 ty:
-| l=ty RARROW r=ty            { PTmap (l, r) }
-| i=qualid(lident) l=ty_arg+  { PTapp (i, l) }
-| t=ty_arg                    { t }
+| l=ty_ptr RARROW r=ty        { PTmap (l, r) }
+| t=ty_ptr                    { t }
 
-ty_arg:
-| i=qualid(lident)            { PTapp (i, []) }
-| v=quote_lident              { PTvar v }
-| LPAR t=ty_tuple RPAR        { t }
-| LPAR RPAR                   { PTtup [] }
-
-ty_tuple:
-| l=comma_list(ty_single)     { match l with [t] -> t | _ -> PTtup l }
+ty_ptr:
+| AMP t=ty_ptr                { PTptr t }
+| t=ty_single                 { t }
 
 ty_single:
-| binder_flags t=ty           { t (* TODO: annotate with flags *) }
+| i=qualid(lident) l=ty_arg+  { PTapp (i, l) }
+| t=ty_head                   { t }
 
-%inline binder_flags:
-| AMP AT | AT AMP   { fun p -> PPghost (PPref p) }
-| AMP               { fun p -> PPref p }
-| AT                { fun p -> PPghost p }
-| (* epsilon *)     { fun p -> p }
+ty_arg:
+| AMP t=ty_arg                { PTptr t }
+| t=ty_head                   { t }
 
-(* TODO: with nullable (question mark)
-%inline binder_flags:
-| AMP AT QM | AMP QM AT | QM AMP AT
-| AT AMP QM | AT QM AMP | QM AT AMP   { () }
-| AMP AT | AT AMP                     { () }
-| AMP QM | QM AMP                     { () }
-| AT  QM | QM AT                      { () }
-| AMP                                 { () }
-| AT                                  { () }
-| QM                                  { () }
-| (* epsilon *)                       { () }
-*)
+ty_head:
+| i=qualid(lident)            { PTapp (i, []) }
+| v=quote_lident              { PTvar v }
+| qualifier LPAR RPAR         { PTtup [] }
+| q=qualifier LPAR t=ty_tuple RPAR
+  { match q with Some q -> PTscp (q, t) | None -> t }
+
+ty_tuple:
+| l=comma_list(ty)            { match l with [t] -> t | _ -> PTtup l }
 
 (* Literals *)
 
@@ -717,11 +747,11 @@ ident_nq:
 ident_rich_nq:
 | uident_nq       { $1 }
 | lident_rich_nq  { $1 }
-*)
 
 %inline lident_rich_nq:
 | lident_nq       { $1 }
 | lident_op_nq    { $1 }
+*)
 
 lident_nq:
 | LIDENT          { mk_id $1 $startpos $endpos }
@@ -810,7 +840,7 @@ attr:
 (* Lists and options *)
 
 comma_list(X):
-| X (*%prec below_COMMA*)     { [$1] } (* FIXME *)
+| X (*%prec below_COMMA*)     { [$1] }
 | X COMMA comma_list(X)       { ($1) :: $3 }
 
 semi_list(X):

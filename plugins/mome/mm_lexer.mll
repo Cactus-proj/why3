@@ -249,13 +249,21 @@ rule token = parse
   | "&&"  { AMPAMP }
   | "||"  { BARBAR }
   | "."   { DOT }
-  | ".."  { DOTDOT } (* not a SLICE since overloaded *)
-  | "..+" { SLICE { sl_linc = true;  sl_rise = true;  sl_rexc = false } }
-  | "..-" { SLICE { sl_linc = true;  sl_rise = false; sl_rexc = false } }
-  | ".+." { SLICE { sl_linc = false; sl_rise = true;  sl_rexc = false } }
-  | ".-." { SLICE { sl_linc = false; sl_rise = false; sl_rexc = false } }
-  | "-.." { SLICE { sl_linc = false; sl_rise = true;  sl_rexc = true } }
-  | "+.." { SLICE { sl_linc = false; sl_rise = false; sl_rexc = true } }
+  | ".."  { DOTDOT } (* not a RANGE since overloaded *)
+  | "..+" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true } }
+  | ".+." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = true } }
+  | "+.." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = false } }
+(*
+  | "..+" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true  } }
+  | "+.." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = false } } (* 11 / 13 *)
+*)
+  | "..-" { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = true } }
+  | ".-." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true } }
+  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = false } }
+(*
+  | "..-" { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = false } } (* 2 / 2 *)
+  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true  } } (* 7 / 9 *)
+*)
   | "@"   { AT }
   | "&"   { AMP }
   | "|"   { BAR }
