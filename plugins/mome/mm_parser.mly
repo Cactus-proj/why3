@@ -49,11 +49,16 @@ let rec update_psig p s = match p.pp_desc with
 let rec qv_of_pat t p = match p.pp_desc with
   | PPident i -> { qv_ident = i; qv_cast = t }
   | PPghost p -> qv_of_pat t p
-  | PPptr p ->
+  | PPptr   p ->
          Loc.errorm ~loc:p.pp_loc "quantified variables cannot be mutable"
   | _ -> Loc.errorm ~loc:p.pp_loc "invalid quantified variable"
 
 let pp_tuple = function [p] -> p.pp_desc | l -> PPtup l
+
+let rec cast_ppat t p = match p.pp_desc with
+  | PPghost q -> { p with pp_desc = PPghost (cast_ppat t q) }
+  | PPptr q   -> { p with pp_desc = PPptr   (cast_ppat t q) }
+  | _ ->         { p with pp_desc = PPcast  (p, t) }
 
 let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
@@ -163,7 +168,7 @@ top_level_decl:
 | DEF l=defn_list
   { PDdef l }
 | VAL v=proto_var COLON t=ty
-  { PDval (mk_ppat (PPcast (v, t)) $startpos(v) $endpos) }
+  { PDval (cast_ppat t v) }
 | VAL v=proto_name COLON FUN s=proto_signature
   { PDabs (update_psig v s) }
 | VAL p=prototype
@@ -558,7 +563,7 @@ proto_param:
 | p=pat_arg
   { [PApat p] }
 | LPAR v=proto_var l=proto_var+ COLON t=ty s=pat_spec* RPAR
-  { let cast p = PApat { p with pp_desc = PPcast (p, t) } in
+  { let cast p = PApat (cast_ppat t p) in
     List.map cast (v::l) @ List.map (fun s -> PAspec s) s }
 | LPAR v=proto_name COLON FUN s=proto_signature RPAR
   { [PAfun (update_psig v s)] }
@@ -581,16 +586,13 @@ proto_cast_desc:
 proto_var_cast:
 | AMP p=proto_var_cast  { mk_ppat (PPptr p) $startpos $endpos }
 | AT p=proto_var_cast   { mk_ppat (PPghost p) $startpos $endpos }
-| p=pat_var COLON t=ty  { mk_ppat (PPcast (p, t)) $startpos $endpos }
+| p=pat_var COLON t=ty  { cast_ppat t p }
 
 proto_ret_ty:
-| AT t=ty
-  { let p = mk_ppat PPwild $startpos $endpos in
-    let p = mk_ppat (PPcast (p, t)) $startpos $endpos in
-    mk_ppat (PPghost p) $startpos $endpos }
-| t=ty
-  { let p = mk_ppat PPwild $startpos $endpos in
-    mk_ppat (PPcast (p, t)) $startpos $endpos }
+| AT t=ty_ptr
+  { let p = cast_ppat t @@ mk_ppat PPwild $startpos(t) $endpos(t)
+    in  mk_ppat (PPghost p) $startpos $endpos }
+| t=ty    { cast_ppat t @@ mk_ppat PPwild $startpos(t) $endpos(t) }
 
 proto_spec:
 | EXPECTS c=condition
@@ -638,13 +640,14 @@ pat_tuple:
 | l=comma_list(pattern)     { mk_ppat (pp_tuple l) $startpos $endpos }
 
 pat_as:
-| v=proto_var COLON t=ty    { mk_ppat (PPcast (v,t)) $startpos $endpos }
-| v=proto_var               { v }
+| v=proto_var t=pat_cast    { t v }
 
 %inline pattern:
-| b=binder_flags p=pat_app COLON t=ty
-                                { mk_ppat (PPcast (b p, t)) $startpos $endpos }
-| b=binder_flags p=pat_app      { b p }
+| b=binder_flags p=pat_app t=pat_cast   { b (t p) }
+
+%inline pat_cast:
+| COLON t=ty    { fun p -> cast_ppat t p }
+| (* epsilon *) { fun p -> p }
 
 %inline pat_app:
 | c=qualid(uident) a=pat_arg+   { mk_ppat (PPapp (c, a)) $startpos $endpos }
