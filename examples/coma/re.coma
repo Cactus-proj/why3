@@ -164,7 +164,7 @@ constant a_star : regexp = Star (Char a)
 
 constant ab_star : regexp = Star (Concat (Char a) (Char b))
 
-let p (b:bool) = print_any <bool> {b} halt
+let p (b:bool) = print <bool> {b} halt
 
 let test1 {} = accept_terminates {a_star} {aaa} p
 

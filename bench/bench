@@ -16,7 +16,7 @@ shopt -s nullglob
 
 suffix=
 
-categories="badfiles bddinfer drivers execution extraction_ocaml extraction_c extraction_java goodfiles inferloop invalidgoals list mlwprinter rac realizations replay replay-without-shapes stdlib steplimit memlimit validgoals validsplitgoals stackify"
+categories="badfiles bddinfer drivers execution extraction_ocaml extraction_c extraction_java goodfiles inferloop invalidgoals list mlwprinter rac coma_rac realizations replay replay-without-shapes stdlib steplimit memlimit validgoals validsplitgoals stackify"
 
 enabled_categories=""
 
@@ -541,6 +541,15 @@ rac () {
     echo >&2
 }
 
+coma_rac () {
+    main=$2
+    echo "Coma exec: $1 $main" >&2
+    file="examples/coma/"$1.coma
+    shift 2
+    echo "=== $file $main"
+    bin/why3"$suffix" execute "$file" "$main" 2>&1
+}
+
 if enabled stdlib; then
 echo "=== Checking stdlib ==="
 goods stdlib
@@ -741,6 +750,39 @@ else
     echo "MPFR not installed, skipping tests"
 fi
 echo ""
+fi
+
+if enabled coma_rac; then
+    echo "=== Coma RAC ==="
+    output="bench/coma_rac.out"
+    oracle="bench/coma_rac.oracle"
+    (
+        coma_rac basic Basic.main
+        coma_rac basic Basic.main_with_exit
+        coma_rac basic Strings.main
+        coma_rac basic Assert.ok
+        coma_rac basic Assert.failed_pre
+        coma_rac basic Assert.failed_post
+        coma_rac basic Incr.test
+        coma_rac tricky_interpretation Coma.test
+        coma_rac mult Coma.test1
+        coma_rac fact Fact.main
+        coma_rac map Map.main2
+        coma_rac map Map.main3
+        coma_rac rev_append Coma.test
+        coma_rac re Coma.test1
+        coma_rac re Coma.test2
+        coma_rac re Coma.test3
+        coma_rac re Coma.test4
+    ) > "$output"
+    if diff "$oracle" "$output"; then
+        echo "Coma RAC: ok"
+    else
+        echo "Coma RAC: differences detected as shown above"
+        echo "To validate the differences, please manually copy file $output to $oracle"
+        exit 1
+    fi
+    echo ""
 fi
 
 if enabled extraction_ocaml; then

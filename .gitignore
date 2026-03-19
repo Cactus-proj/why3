@@ -73,6 +73,7 @@ why3.conf
 /bench/cvc5_no_remove_unused
 
 /examples/tests/*.out
+/examples/coma/coma_rac.out
 /bench/java/Makefile
 /bench/java/generated
 
