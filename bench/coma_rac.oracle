@@ -4,7 +4,7 @@ True
 === examples/coma/basic.coma Basic.main_with_exit
 Evaluation exited with value: 3
 === examples/coma/basic.coma Strings.main
-("Hello World":string)
+"Hello World"
 === examples/coma/basic.coma Assert.ok
 17
 === examples/coma/basic.coma Assert.failed_pre
