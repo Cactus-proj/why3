@@ -434,12 +434,18 @@ expr_sub:
   { mk_pexpr (PEtup []) $startpos $endpos }
 | q=qualifier LPAR e=expr_cast RPAR (* PEscope breaks chains *)
   { mk_pescope q e }
-| e=expr_head LSQB l=pair_list(qualid(lident), COLON, expr_line) RSQB
+| q=qualid(uident) DOT LCBR l=loption(field_list(expr_line)) RCBR
+  { mk_pexpr (PErecord (q, l)) $startpos $endpos }
+| e=expr_head LSQB l=field_list(expr_line) RSQB
   { mk_pexpr (PEupdate (e, l)) $startpos $endpos }
 | e=expr_head LSQB l=semi_list(expr_line_or_half_range) rb=rsqb
   { let i = mk_id rb $startpos($2) $endpos in
     let o = mk_pexpr (PEident (Qident i)) $startpos($2) $endpos in
     mk_pexpr (PEaccess (e, o, l)) $startpos $endpos }
+
+field_list(X):
+| i=qualid(lident) COLON r=X ioption(SEMI)          { [i, r] }
+| i=qualid(lident) COLON r=X SEMI l=field_list(X)   { (i, r) :: l }
 
 expr_line_or_half_range:
 | e=expr_line  { e }
@@ -657,7 +663,7 @@ pat_arg:
 | q=qualifier LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
   { mk_ppscope q @@ match l with [p] -> p
       | _ -> mk_ppat (PPor l) $startpos(l) $endpos(l) }
-| c=qualid(uident) LSQB l=pair_list(qualid(lident), COLON, pat_short) RSQB
+| c=qualid(uident) DOT LCBR l=loption(field_list(pat_short)) RCBR
   { mk_ppat (PPfield (c, l)) $startpos $endpos }
 
 pat_var:
@@ -852,7 +858,3 @@ comma_list(X):
 semi_list(X):
 | X ioption(SEMI)             { [$1] }
 | X SEMI semi_list(X)         { ($1) :: $3 }
-
-pair_list(L,E,R):
-| L E R ioption(SEMI)         { [$1, $3] }
-| L E R SEMI pair_list(L,E,R) { ($1, $3) :: $5 }
