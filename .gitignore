@@ -71,6 +71,8 @@ why3.conf
 /bench/z3_nombqi/bench_z3_nombqi/sessions
 /bench-sessions
 /bench/cvc5_no_remove_unused
+/bench/coma_rac/*.output
+/bench/coma_rac/tmp_log
 
 /examples/tests/*.out
 /examples/coma/coma_rac.out

@@ -1,0 +1,4 @@
+=== examples/coma/basic.coma  Assert.failed_pre
+assertion failed: false
+assertion passed: true
+(- 1)

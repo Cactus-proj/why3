@@ -1,0 +1,15 @@
+#########################################################################################################################
+# Beware: this file is needed for "bench coma_rac". Do not modify its layout or remove it                               #
+# Rules:                                                                                                                #
+#   - lines starting with a '#' are ignored                                                                             #
+#   - the first item of a line should be the name of a file in examples/coma (without the ".coma" extension)            #
+#   - remaining items should be handlers name in the file, prefixed with the name of the module their are defined in    #
+#     (in case the handler is defined at toplevel, the default module name is Coma)                                     #
+#########################################################################################################################
+basic Basic.main Basic.main_with_exit Strings.main Assert.ok Assert.failed_pre Assert.failed_post Incr.test
+tricky_interpretation Coma.test
+mult Coma.test1
+fact Fact.main
+map Map.main2 Map.main3
+rev_append Coma.test
+re Coma.test1 Coma.test2 Coma.test3 Coma.test4

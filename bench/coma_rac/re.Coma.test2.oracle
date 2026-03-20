@@ -1,0 +1,17 @@
+=== examples/coma/re.coma  Coma.test2
+could not decide:
+0
+< length
+  (create 4
+   (fun (x'x:int) ->
+     if x'x = 0 then a
+     else if x'x = 1 then b
+          else if x'x = 2 then a else if x'x = 3 then b else b)) \/
+0 =
+length
+(create 4
+ (fun (x'x:int) ->
+   if x'x = 0 then a
+   else if x'x = 1 then b
+        else if x'x = 2 then a else if x'x = 3 then b else b)).Evaluation error:
+                                                                Tried to evaluate "any".

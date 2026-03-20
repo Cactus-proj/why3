@@ -1,0 +1,100 @@
+=== examples/coma/fact.coma  Fact.main
+assertion passed: true
+assertion passed: true
+assertion passed: true
+assertion passed: true
+could not decide: (42 * fact 41) = fact 42.assertion passed: true
+could not decide: (1722 * fact 40) = fact 42.assertion passed: true
+could not decide: (68880 * fact 39) = fact 42.assertion passed: true
+could not decide: (2686320 * fact 38) = fact 42.assertion passed: true
+could not decide: (102080160 * fact 37) = fact 42.assertion passed: true
+could not decide: (3776965920 * fact 36) = fact 42.assertion passed: true
+could not decide: (135970773120 * fact 35) = fact 42.assertion passed: true
+could not decide: (4758977059200 * fact 34) = fact 42.assertion passed: true
+could not decide: (161805220012800 * fact 33) = fact 42.assertion passed:
+                                                        true
+could not decide: (5339572260422400 * fact 32) = fact 42.assertion passed:
+                                                         true
+could not decide: (170866312333516800 * fact 31) = fact 42.assertion passed:
+                                                           true
+could not decide: (5296855682339020800 * fact 30) = fact 42.assertion passed:
+                                                            true
+could not decide: (158905670470170624000 * fact 29) = fact 42.assertion passed:
+                                                              true
+could not decide: (4608264443634948096000 * fact 28) = fact 42.assertion passed:
+                                                               true
+could not decide: (129031404421778546688000 * fact 27) = fact 42.assertion passed:
+                                                                 true
+could not decide: (3483847919388020760576000 * fact 26) = fact 42.assertion passed:
+                                                                  true
+could not decide: (90580045904088539774976000 * fact 25) = fact 42.assertion passed:
+                                                                   true
+could not decide: (2264501147602213494374400000 * fact 24) = fact 42.
+assertion passed: true
+could not decide: (54348027542453123864985600000 * fact 23) = fact 42.
+assertion passed: true
+could not decide: (1250004633476421848894668800000 * fact 22) = fact 42.
+assertion passed: true
+could not decide: (27500101936481280675682713600000 * fact 21) = fact 42.
+assertion passed: true
+could not decide: (577502140666106894189336985600000 * fact 20) = fact 42.
+assertion passed: true
+could not decide: (11550042813322137883786739712000000 * fact 19) = fact 42.
+assertion passed: true
+could not decide: (219450813453120619791948054528000000 * fact 18) = fact 42.
+assertion passed: true
+could not decide: (3950114642156171156255064981504000000 * fact 17) = fact 42.
+assertion passed: true
+could not decide:
+(67151948916654909656336104685568000000 * fact 16) = fact 42.assertion passed:
+                                                             true
+could not decide:
+(1074431182666478554501377674969088000000 * fact 15) = fact 42.assertion passed:
+                                                               true
+could not decide:
+(16116467739997178317520665124536320000000 * fact 14) = fact 42.assertion passed:
+                                                                true
+could not decide:
+(225630548359960496445289311743508480000000 * fact 13) = fact 42.assertion passed:
+                                                                 true
+could not decide:
+(2933197128679486453788761052665610240000000 * fact 12) = fact 42.assertion passed:
+                                                                  true
+could not decide:
+(35198365544153837445465132631987322880000000 * fact 11) = fact 42.assertion passed:
+                                                                   true
+could not decide:
+(387182020985692211900116458951860551680000000 * fact 10) = fact 42.assertion passed:
+                                                                    true
+could not decide:
+(3871820209856922119001164589518605516800000000 * fact 9) = fact 42.assertion passed:
+                                                                    true
+could not decide:
+(34846381888712299071010481305667449651200000000 * fact 8) = fact 42.
+assertion passed: true
+could not decide:
+(278771055109698392568083850445339597209600000000 * fact 7) = fact 42.
+assertion passed: true
+could not decide:
+(1951397385767888747976586953117377180467200000000 * fact 6) = fact 42.
+assertion passed: true
+could not decide:
+(11708384314607332487859521718704263082803200000000 * fact 5) = fact 42.
+assertion passed: true
+could not decide:
+(58541921573036662439297608593521315414016000000000 * fact 4) = fact 42.
+assertion passed: true
+could not decide:
+(234167686292146649757190434374085261656064000000000 * fact 3) = fact 42.
+assertion passed: true
+could not decide:
+(702503058876439949271571303122255784968192000000000 * fact 2) = fact 42.
+assertion passed: true
+could not decide:
+(1405006117752879898543142606244511569936384000000000 * fact 1) = fact 42.
+assertion passed: true
+could not decide:
+(1405006117752879898543142606244511569936384000000000 * fact 0) = fact 42.
+could not decide:
+1405006117752879898543142606244511569936384000000000
+1405006117752879898543142606244511569936384000000000 = fact 42.

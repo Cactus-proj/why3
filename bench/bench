@@ -16,6 +16,8 @@ shopt -s nullglob
 
 suffix=
 
+blessing=
+
 categories="badfiles bddinfer drivers execution extraction_ocaml extraction_c extraction_java goodfiles inferloop invalidgoals list mlwprinter rac coma_rac realizations replay replay-without-shapes stdlib steplimit memlimit validgoals validsplitgoals stackify"
 
 enabled_categories=""
@@ -24,6 +26,10 @@ while [ $# != 0 ]; do
     case "$1" in
         "-suffix")
             suffix="$2"
+            shift 2
+            ;;
+        "-bless")
+            blessing="$blessing $2"
             shift 2
             ;;
         *)
@@ -39,6 +45,10 @@ while [ $# != 0 ]; do
             ;;
     esac
 done
+
+if [[ "$blessing" == *"all"* ]]; then
+  blessing="all"
+fi
 
 enabled () {
     [[ -z "$enabled_categories" || " $enabled_categories " =~ " $1 " ]]
@@ -542,12 +552,53 @@ rac () {
 }
 
 coma_rac () {
-    main=$2
-    echo "Coma exec: $1 $main" >&2
-    file="examples/coma/"$1.coma
-    shift 2
-    echo "=== $file $main"
-    bin/why3"$suffix" execute "$file" "$main" 2>&1
+  name="$1"
+  file="examples/coma/$name.coma"
+
+  echo "Coma exec: $1" >&2
+  shift 1
+
+  while [ $# != 0 ]; do
+    oracle="bench/coma_rac/$name.$1.oracle"
+    output="bench/coma_rac/$name.$1.output"
+    log_file="bench/coma_rac/tmp_log"
+    do_bless="no"
+    new_file="no"
+
+    echo -n "=== Testing $1 -- "
+    echo "=== $file $main $1" > $output
+    (bin/why3"$suffix" execute "$file" "$1" 2>&1) >> "$output"
+
+    if [ ! -f "$oracle" ]; then
+      touch "$oracle"
+      new_file="yes"
+    fi
+
+    if [[ "$blessing" == *"$name-all"* ]] || \
+       [[ "$blessing" == *"$name.$1"* ]]  || \
+       [ "$blessing" = "all" ];
+    then
+      log_file="/dev/null"
+      do_bless="yes"
+    fi
+
+    if diff "$oracle" "$output" > "$log_file"; then
+      echo "ok"
+    elif [ "$new_file" = "yes" ]; then
+      rm -f "$oracle"
+      cp "$output" "$oracle"
+      echo "created"
+    elif [ "$do_bless" = "yes" ]; then
+      rm -f "$oracle"
+      cp "$output" "$oracle"
+      echo "blessed"
+    else
+      echo "failed"
+      cat "$log_file"
+    fi
+
+    shift 1
+  done
 }
 
 if enabled stdlib; then
@@ -752,7 +803,7 @@ fi
 echo ""
 fi
 
-if enabled coma_rac; then
+if [ "$1" = "$0" ]; then
     echo "=== Coma RAC ==="
     output="bench/coma_rac.out"
     oracle="bench/coma_rac.oracle"
@@ -783,6 +834,14 @@ if enabled coma_rac; then
         exit 1
     fi
     echo ""
+fi
+
+if enabled coma_rac; then
+  while read -r line; do
+    if [[ "$line" != *"#"* ]]; then
+      coma_rac $line
+    fi
+  done < "bench/coma_rac.tests"
 fi
 
 if enabled extraction_ocaml; then

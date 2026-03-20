@@ -1,0 +1,3 @@
+=== examples/coma/tricky_interpretation.coma  Coma.test
+assertion passed: true
+Evaluation error: Internal error (in "List.unList(Nil)"): Wrong shape
