@@ -32,12 +32,27 @@ while [ $# != 0 ]; do
             blessing="$blessing $2"
             shift 2
             ;;
+        "--help-bless")
+            echo "usage: $0 [-suffix s] [categories...] -bless [all|file|file.test...]"
+            echo "'all'          updates every test in coma_rac"
+            echo "'file'         is a file name in examples/coma (without the .coma extension)"
+            echo "''file.test'  'test' is of the form [moduleName.handlerName]"
+            echo ""
+            echo "examples:"
+            echo "$0 coma_rac -bless all                  # every test in coma_rac are update"
+            echo "$0 coma_rac -bless basic                # every test in examples/coma/basic.coma are updated"
+            echo "$0 coma_rac -bless basic.Strings.main   # only Strings.main in examples/coma/basic.coma is updated"
+            echo ""
+            echo "Warning: This currently only work with coma_rac."
+            exit 1
+            ;;
         *)
             if [[ ! " $categories " =~ " $1 " ]]; then
                 echo "Usage: $0 [-suffix s] [categories...]"
                 echo "The suffix for calling bin/why3 is either '.opt' or '.byte' or ''."
                 echo "Specific tests can be selected using some of the following categories:"
                 echo "  $categories"
+                echo "In coma_rac, you can update a test using the flag '-bless' (try $0 --help-bless for more info)"
                 exit 1
             fi
             enabled_categories="$enabled_categories $1"
