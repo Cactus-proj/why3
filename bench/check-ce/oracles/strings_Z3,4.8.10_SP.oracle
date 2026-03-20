@@ -12,17 +12,17 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 6:
-    s = ("\x00":string)
-    s = ("\x00":string)
+    s = "\x00"
+    s = "\x00"
     Execution of main function `T1'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00":string) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = "\x00" ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 6:
     Property failure at postcondition of `T1'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00":string), result = () ]; rsenv = [];
-        idenv = [ s = ("\x00":string) ] }
+      { lsenv = []; vsenv = [ s = "\x00", result = () ]; rsenv = [];
+        idenv = [ s = "\x00" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -38,18 +38,18 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 7:
-    s = ("\x00\x00\x00\x00":string)
-    s = ("\x00\x00\x00\x00":string)
+    s = "\x00\x00\x00\x00"
+    s = "\x00\x00\x00\x00"
     Execution of main function `T2'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00\x00\x00\x00":string) ]; rsenv = [];
+      { lsenv = []; vsenv = [ s = "\x00\x00\x00\x00" ]; rsenv = [];
         idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 7:
     Property failure at postcondition of `T2'goal` with env:
-      { lsenv = []; vsenv = [ s = ("\x00\x00\x00\x00":string), result = () ];
-        rsenv = []; idenv = [ s = ("\x00\x00\x00\x00":string) ] }
+      { lsenv = []; vsenv = [ s = "\x00\x00\x00\x00", result = () ];
+        rsenv = []; idenv = [ s = "\x00\x00\x00\x00" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -65,21 +65,20 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 8:
-    s1 = ("\x00":string)
-    s2 = ("\x02":string)
-    s1 = ("\x00":string)
-    s2 = ("\x02":string)
+    s1 = "\x00"
+    s2 = "\x02"
+    s1 = "\x00"
+    s2 = "\x02"
     Execution of main function `T3'goal` with env:
-      { lsenv = []; vsenv = [ s2 = ("\x02":string), s1 = ("\x00":string) ];
-        rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s2 = "\x02", s1 = "\x00" ]; rsenv = [];
+        idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 8:
     Property failure at postcondition of `T3'goal` with env:
-      { lsenv = [];
-        vsenv = [ s2 = ("\x02":string), s1 = ("\x00":string), result = () ];
-        rsenv = []; idenv = [ s2 = ("\x02":string), s1 = ("\x00":string) ] }
+      { lsenv = []; vsenv = [ s2 = "\x02", s1 = "\x00", result = () ];
+        rsenv = []; idenv = [ s2 = "\x02", s1 = "\x00" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: BAD_CE
@@ -283,20 +282,19 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 20:
-    s = ("":string)
+    s = ""
     i = (- 1)
-    s = ("":string)
+    s = ""
     i = (- 1)
     Execution of main function `T15'goal` with env:
-      { lsenv = []; vsenv = [ i = (- 1), s = ("":string) ]; rsenv = [];
-        idenv = [] }
+      { lsenv = []; vsenv = [ i = (- 1), s = "" ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 20:
     Property failure at postcondition of `T15'goal` with env:
-      { lsenv = []; vsenv = [ i = (- 1), s = ("":string), result = () ];
-        rsenv = []; idenv = [ i = (- 1), s = ("":string) ] }
+      { lsenv = []; vsenv = [ i = (- 1), s = "", result = () ]; rsenv = [];
+        idenv = [ i = (- 1), s = "" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -312,17 +310,17 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 21:
-    s = ("":string)
-    s = ("":string)
+    s = ""
+    s = ""
     Execution of main function `T16'goal` with env:
-      { lsenv = []; vsenv = [ s = ("":string) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = "" ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 21:
     Property failure at postcondition of `T16'goal` with env:
-      { lsenv = []; vsenv = [ s = ("":string), result = () ]; rsenv = [];
-        idenv = [ s = ("":string) ] }
+      { lsenv = []; vsenv = [ s = "", result = () ]; rsenv = [];
+        idenv = [ s = "" ] }
 
 <check_ce:categorization>Categorizations of models:
 - Selected model 0: NC
@@ -338,15 +336,15 @@ The program does not comply to the verification goal, for example during the
   following execution:
 File strings.mlw:
   Line 22:
-    s = ("abc":string)
-    s = ("abc":string)
+    s = "abc"
+    s = "abc"
     Execution of main function `T17'goal` with env:
-      { lsenv = []; vsenv = [ s = ("abc":string) ]; rsenv = []; idenv = [] }
+      { lsenv = []; vsenv = [ s = "abc" ]; rsenv = []; idenv = [] }
 Unknown location:
     Normal execution of function `Tuple0` with args: []
 File strings.mlw:
   Line 22:
     Property failure at postcondition of `T17'goal` with env:
-      { lsenv = []; vsenv = [ s = ("abc":string), result = () ]; rsenv = [];
-        idenv = [ s = ("abc":string) ] }
+      { lsenv = []; vsenv = [ s = "abc", result = () ]; rsenv = [];
+        idenv = [ s = "abc" ] }
 
