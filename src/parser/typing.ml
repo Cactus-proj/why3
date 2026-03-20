@@ -35,6 +35,9 @@ let warn_useless_at = Loc.register_warning "useless_at"
 let warn_unused_expression = Loc.register_warning "unused_expression"
   "Warn about unused expressions"
 
+let warn_no_ghost_produced = Loc.register_warning "missing_ghost"
+  "A lemma or an inductive could not be converted to a ghost val"
+
 (** symbol lookup *)
 
 
@@ -1554,7 +1557,64 @@ let add_inductives muc s dl =
       create_prsymbol (create_user_id id), f in
     ps, List.map clause d.in_def in
   let loc_of_id id = Option.get id.Ident.id_loc in
-  try add_decl muc (create_ind_decl s (List.map type_decl dl))
+  let ind_decl = List.map type_decl dl in
+  let muc = add_decl muc (create_ind_decl s ind_decl) in
+  try
+    (* adding, for each clause of the form
+       ```
+       inductive pr (y1:u1) ... (ym:um) =
+       | ...
+       | C : forall x1:ty1,.. xn:tyn. P1 -> .. -> Pk -> pr t1 .. tm
+       | ...
+       ```
+       a ghost function
+       ```
+       val ghost pr'C (x1:ty1) .. (xn:tyn)
+          requires { P1 } .. requires { Pk }
+          ensures { pr t1 .. tm }
+       ```
+       that function is thus able to build an inductive proof of `pr t1 .. tm` from
+       the premises `P1` .. `Pk`
+    *)
+    let muc = List.fold_left
+        (fun muc (pr,clauses) ->
+           let prid = pr.ls_name.id_string in
+           List.fold_left
+             (fun muc (id,f) ->
+                let clause_name = id.pr_name.id_string in
+                match Expr.cty_from_formula f with
+                | cty ->
+                    let cexp = c_any cty in
+                    let id = id_derive (prid ^ "'" ^ clause_name) id.pr_name in
+                    let ld, _ = let_sym id ~ghost:true cexp in
+                    add_pdecl ~vc:false muc (create_let_decl ld)
+                | exception UnboundTypeVar tv ->
+                  Loc.warning warn_no_ghost_produced
+                    "no val ghost produced from clause `%s` of inductive predicate `%s`: unbound type variable `%a`"
+                    clause_name prid Pretty.print_tv tv;
+                  muc
+             )
+           muc clauses)
+      muc ind_decl
+    in
+    (* we also add an inversion function. This needs to introduce a new algebraic type
+       ```
+       type pr'case = ... | pr'case'C ty1 .. tyn | ...
+       ```
+       and then the ghost val
+       ```
+       val ghost pr'inversion (y1:u1) ... (ym:um) : pr'case
+         requires { pr y1 .. ym }
+         returns {
+           | ...
+           | pr'case'C x1 .. xn ->
+                y1 = t1 /\ .. /\ ym = tm /\ P1 /\ .. /\ Pk
+           | ...
+       ```
+       calling this function thus allows one to pattern-match against the proof
+       of a known formula `pr e1 .. em`.
+    *)
+    muc
   with
   | ClashSymbol s ->
       Loc.error ~loc:(Hstr.find propsyms s) (ClashSymbol s)
@@ -1563,20 +1623,27 @@ let add_inductives muc s dl =
   | NonPositiveIndDecl (ls,pr,s) ->
       Loc.error ~loc:(loc_of_id pr.pr_name) (NonPositiveIndDecl (ls,pr,s))
 
-(* turn a lemma into a lemma function *)
-let create_val muc id f =
-  let id = id_derive (id.id_string ^ "'lemma") id in
-  match c_any (Expr.cty_from_formula f) with
-  | cexp ->
+(* turn an axiom or lemma into a `val ghost` function *)
+let create_val_ghost muc id f =
+  let name = id.id_string in
+  let id = id_derive (name ^ "'lemma") id in
+  match Expr.cty_from_formula f with
+  | cty ->
+      let cexp = c_any cty in
       let ld, _ = let_sym id ~ghost:true cexp in
       add_pdecl ~vc:false muc (create_let_decl ld)
-  | exception UnboundTypeVar _ ->
+  | exception UnboundTypeVar _tv  ->
+      (* no warning because occurs often
+         Loc.warning warn_no_ghost_produced
+         "unable to extract contract from hypothesis `%s`: unbound type variable `%a`"
+         name Pretty.print_tv _tv;
+      *)
       muc
 
 let add_prop muc k s f =
   let pr = create_prsymbol (create_user_id s) in
   let f = type_fmla_pure muc Mstr.empty Dterm.denv_empty f in
-  let muc = if k = Pgoal then muc else create_val muc pr.pr_name f in
+  let muc = if k = Pgoal then muc else create_val_ghost muc pr.pr_name f in
   add_decl muc (create_prop_decl k pr f)
 
 (* parse declarations *)

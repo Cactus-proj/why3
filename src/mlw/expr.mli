@@ -25,10 +25,10 @@ type rsymbol = private {
 }
 
 and rs_logic =
-  | RLnone            (* non-pure symbol *)
-  | RLpv of pvsymbol  (* local let-function *)
-  | RLls of lsymbol   (* top-level let-function or let-predicate *)
-  | RLlemma           (* top-level or local let-lemma *)
+  | RLnone            (** non-pure symbol *)
+  | RLpv of pvsymbol  (** local let-function *)
+  | RLls of lsymbol   (** top-level let-function or let-predicate *)
+  | RLlemma           (** top-level or local let-lemma *)
 
 module Mrs : Extmap.S with type key = rsymbol
 module Srs : Extset.S with module M = Mrs
@@ -40,12 +40,13 @@ val rs_equal : rsymbol -> rsymbol -> bool
 val rs_hash : rsymbol -> int
 
 type rs_kind =
-  | RKnone    (* non-pure symbol *)
-  | RKlocal   (* local let-function *)
-  | RKfunc    (* top-level let-function *)
-  | RKpred    (* top-level let-predicate *)
-  | RKlemma   (* top-level or local let-lemma *)
+  | RKnone    (** non-pure symbol *)
+  | RKlocal   (** local let-function *)
+  | RKfunc    (** top-level let-function *)
+  | RKpred    (** top-level let-predicate *)
+  | RKlemma   (** top-level or local let-lemma *)
 [@@deriving sexp]
+(** sexp parser and printer for the type above *)
 
 val rs_kind : rsymbol -> rs_kind
 
@@ -78,15 +79,15 @@ val fd_of_rs : rsymbol -> pvsymbol
 (** {2 Program patterns} *)
 
 type pat_ghost =
-  | PGfail  (* refutable ghost subpattern before "|" *)
-  | PGlast  (* refutable ghost subpattern otherwise  *)
-  | PGnone  (* every ghost subpattern is irrefutable *)
+  | PGfail  (** refutable ghost subpattern before "|" *)
+  | PGlast  (** refutable ghost subpattern otherwise  *)
+  | PGnone  (** every ghost subpattern is irrefutable *)
 
 type prog_pattern = private {
-  pp_pat  : pattern;    (* pure pattern *)
-  pp_ity  : ity;        (* type of the matched value *)
-  pp_mask : mask;       (* mask of the matched value *)
-  pp_fail : pat_ghost;  (* refutable ghost subpattern *)
+  pp_pat  : pattern;    (** pure pattern *)
+  pp_ity  : ity;        (** type of the matched value *)
+  pp_mask : mask;       (** mask of the matched value *)
+  pp_fail : pat_ghost;  (** refutable ghost subpattern *)
 }
 
 type pre_pattern =
@@ -113,7 +114,8 @@ type for_bounds = pvsymbol * for_direction * pvsymbol
 
 type invariant = term
 
-type variant = term * lsymbol option (** tau * (tau -> tau -> prop) *)
+type variant = term * lsymbol option
+(** a pair of type `tau * (tau -> tau -> prop)` *)
 
 type assign = pvsymbol * rsymbol * pvsymbol (* region * field * value *)
 
@@ -196,7 +198,7 @@ val let_rec :
   (rsymbol * cexp * variant list * rs_kind) list -> let_defn * rec_defn list
 
 val ls_decr_of_rec_defn : rec_defn -> lsymbol option
-(* returns the dummy predicate symbol used in the precondition of
+(** returns the dummy predicate symbol used in the precondition of
    the rec_rsym rsymbol to store the instantiated variant list *)
 
 (** {2 Callable expressions} *)
@@ -206,11 +208,6 @@ val c_pur : lsymbol -> pvsymbol list -> ity list -> ity -> cexp
 
 val c_fun : ?mask:mask -> pvsymbol list ->
   pre list -> post list -> post list Mxs.t -> pvsymbol Mpv.t -> expr -> cexp
-
-val cty_from_formula : Term.term -> cty
-(* [cty_from_formula f] creates a computation type whose parameters are
-   quantified variables of [f], preconditions are the premises of [f]
-   and postconditions are the conclusions of [f] *)
 
 val c_any : cty -> cexp
 
@@ -323,3 +320,23 @@ val print_rs   : Format.formatter -> rsymbol -> unit  (* program symbol *)
 val print_expr : Format.formatter -> expr -> unit     (* expression *)
 val print_cexp : bool -> int -> Format.formatter -> cexp -> unit
 val print_let_defn : Format.formatter -> let_defn -> unit
+
+(** {2 Formula to computation} *)
+
+val formula_to_contract :
+  Term.term -> pvsymbol list * vsymbol list * Term.term list * Term.term
+(** [formula_to_contract f] returns a tuple [(pvl,vl,prel,post)] where
+    [pvl] are the prenex universally quantified variables of [f],
+    [prel] are the premises of [f] and [exists vl . post] is the
+    conclusion of [f]. In other words, the input formula [f] has the
+    shape [forall pvl. prel1 -> ... -> prelk -> exists vl. post]
+*)
+
+val cty_from_formula : Term.term -> cty
+(** [cty_from_formula f] creates a computation type with the contract
+    from `f` as computed above. Its return type is the tuple of
+    existentially quantified variables of the conclusion of [f]. In
+    other words, if [f] has the shape [forall pvl. prel1 -> ... ->
+    prelk -> exists vl. post] then [cty] is [fun pvl -> vl requires
+    { prel1 } ... requires { prelk } returns {vl -> post}]
+*)
