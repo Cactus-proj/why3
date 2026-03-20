@@ -584,38 +584,30 @@ proto_cast_desc:
 | l=comma_list(proto_ret)                     { pp_tuple l }
 | (* epsilon *)                                   { PPfail }
 
+proto_ret_with_ghost:
+| t=pat_ty(ty)  COMMA l=proto_ret_with_ghost      { t :: l }
+| t=proto_ghost COMMA l=comma_list(proto_ret)     { t :: l }
+| t=proto_ghost                                   { [t] }
+
+proto_ret: t=proto_ghost | t=pat_ty(ty)           { t }
+
+proto_ghost: AT t=pat_ty(ty_ptr)  { mk_ppat (PPghost t) $startpos $endpos }
+
+%inline pat_ty(X): t=X  { cast_ppat t @@ mk_ppat PPwild $startpos $endpos }
+
 proto_var_cast:
 | AMP p=proto_var_cast  { mk_ppat (PPptr p) $startpos $endpos }
 | AT p=proto_var_cast   { mk_ppat (PPghost p) $startpos $endpos }
 | p=pat_var COLON t=ty  { cast_ppat t p }
 
-proto_ret_with_ghost:
-| t=pat_ty      COMMA l=proto_ret_with_ghost    { t :: l }
-| t=proto_ghost COMMA l=comma_list(proto_ret)   { t :: l }
-| t=proto_ghost                                 { [t] }
-
-proto_ret: t=proto_ghost | t=pat_ty             { t }
-
-proto_ghost: AT t=pat_ty       { mk_ppat (PPghost t) $startpos $endpos }
-
-%inline pat_ty: t=ty  { cast_ppat t (mk_ppat PPwild $startpos $endpos) }
-
 proto_spec:
-| EXPECTS c=condition
-  { PSexpects c }
-| ENSURES c=condition
-  { PSensures c }
-| RETURNS e=expr_where
-  { PSreturns e }
-| REPLIES BAR? o=separated_nonempty_list(BAR, proto_outcome)
-  { PSreplies o }
-| REPLIES LSQB RSQB
-  { PSreplies [] }
-| VARIANT v=variant
-  { PSvariant v }
-
-proto_outcome:
-| o=outcome RDARROW c=condition   { (o, c) }
+| EXPECTS c=condition                             { PSexpects c }
+| ENSURES c=condition                             { PSensures c }
+| REPLIES LSQB RSQB                               { PSreplies [] }
+| REPLIES BAR? o=separated_nonempty_list(BAR,
+    separated_pair(outcome, RDARROW, condition))  { PSreplies o }
+| RETURNS e=expr_where                            { PSreturns e }
+| VARIANT v=variant                               { PSvariant v }
 
 (* Outcomes and patterns *)
 
@@ -624,8 +616,8 @@ outcome:
 
 outcome_single:
 | i=named_out p=proto_param* s=pat_spec*
-              { POnamed (i, List.concat p @ List.map (fun s -> PAspec s) s) }
-| p=pat_line  { POpat p }
+  { POnamed (i, List.concat p @ List.map (fun s -> PAspec s) s) }
+| p=pat_line                { POpat p }
 
 named_out:
 | OUT i=attrs(ident_nq)     { i }
