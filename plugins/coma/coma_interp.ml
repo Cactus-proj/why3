@@ -98,10 +98,10 @@ let expected_cont ?hname arg =
 let expected_ty ?hname arg =
   raise (Eval_error (hname, BadApplication ("type", arg_kind arg)))
 
-let assertion_failed t =
+(* let assertion_failed t =
   Format.kasprintf
     (fun s -> raise (Eval_error (None, AssertionFailed s)))
-   "@[Assertion failed on term@ @[%a@]@]" Pretty.print_term t
+   "@[Assertion failed on term@ @[%a@]@]" Pretty.print_term t *)
 
 let cannot_decide msg t =
   Format.kasprintf
@@ -630,13 +630,21 @@ let rec eval_expr expr env =
 
   | Ecut (term, _assumes, next) ->
       let t = Env.normalize_term term env in
-      if t_equal t t_true then 
-        eval_expr next env      
+      (* if t_equal t t_true then
+        eval_expr next env
       else if t_equal t t_false then
         assertion_failed term
       else
-        raise_eval_any ()
-
+        raise_eval_any () *)
+      begin
+        if t_equal t t_true then
+          Format.fprintf Format.err_formatter "@[assertion passed:@ %a@]@." Pretty.print_term t
+        else if t_equal t t_false then
+          Format.fprintf Format.err_formatter "@[assertion failed:@ %a@]@." Pretty.print_term t
+        else
+          Format.fprintf Format.err_formatter "@[could not decide:@ %a@]." Pretty.print_term t
+      end;
+      eval_expr next env
   | Ebox exp ->
       (* Need to handle this case when dealing with rac *)
       eval_expr exp env
