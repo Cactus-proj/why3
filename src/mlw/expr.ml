@@ -1593,7 +1593,7 @@ let formula_to_contract f =
         decompose_pre vl (f1 :: prel) f2
     | _ ->
         let pv_of_v sbs vs =
-          let pv = create_pvsymbol (id_clone vs.vs_name) (ity_of_ty vs.vs_ty) in
+          let pv = create_pvsymbol ~ghost:true (id_clone vs.vs_name) (ity_of_ty vs.vs_ty) in
           Mvs.add vs (t_var pv.pv_vs) sbs, pv in
         let sbs, pvl = Lists.rev_map_fold_left pv_of_v Mvs.empty vl in
         let prel = List.rev_map (t_subst sbs) prel in

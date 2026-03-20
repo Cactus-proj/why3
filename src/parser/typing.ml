@@ -1560,6 +1560,8 @@ let add_inductives muc s dl =
   let ind_decl = List.map type_decl dl in
   let muc = add_decl muc (create_ind_decl s ind_decl) in
   try
+    let muc = List.fold_left
+        (fun muc (pr,clauses) ->
     (* adding, for each clause of the form
        ```
        inductive pr (y1:u1) ... (ym:um) =
@@ -1576,27 +1578,6 @@ let add_inductives muc s dl =
        that function is thus able to build an inductive proof of `pr t1 .. tm` from
        the premises `P1` .. `Pk`
     *)
-    let muc = List.fold_left
-        (fun muc (pr,clauses) ->
-           let prid = pr.ls_name.id_string in
-           List.fold_left
-             (fun muc (id,f) ->
-                let clause_name = id.pr_name.id_string in
-                match Expr.cty_from_formula f with
-                | cty ->
-                    let cexp = c_any cty in
-                    let id = id_derive (prid ^ "'" ^ clause_name) id.pr_name in
-                    let ld, _ = let_sym id ~ghost:true cexp in
-                    add_pdecl ~vc:false muc (create_let_decl ld)
-                | exception UnboundTypeVar tv ->
-                  Loc.warning warn_no_ghost_produced
-                    "no val ghost produced from clause `%s` of inductive predicate `%s`: unbound type variable `%a`"
-                    clause_name prid Pretty.print_tv tv;
-                  muc
-             )
-           muc clauses)
-      muc ind_decl
-    in
     (* we also add an inversion function. This needs to introduce a new algebraic type
        ```
        type pr'case = ... | pr'case'C ty1 .. tyn | ...
@@ -1605,15 +1586,56 @@ let add_inductives muc s dl =
        ```
        val ghost pr'inversion (y1:u1) ... (ym:um) : pr'case
          requires { pr y1 .. ym }
-         returns {
+         returns { res ->
+           match res with
            | ...
            | pr'case'C x1 .. xn ->
                 y1 = t1 /\ .. /\ ym = tm /\ P1 /\ .. /\ Pk
            | ...
+           end
        ```
        calling this function thus allows one to pattern-match against the proof
        of a known formula `pr e1 .. em`.
     *)
+           let prid = pr.ls_name.id_string in
+           let (constructors,muc) =
+             List.fold_left
+               (fun (constructors,muc) (id,f) ->
+                  let clause_name = id.pr_name.id_string in
+                  let pvl,_vl,_prel,_post = Expr.formula_to_contract f in
+                  let case_id = id_derive ("Case'" ^ prid ^ "'" ^ clause_name) id.pr_name in
+                  let constructors = (case_id, List.map (fun pv -> false,pv) pvl) :: constructors in
+                  match Expr.cty_from_formula f with
+                  | cty ->
+                      let cexp = c_any cty in
+                      let id = id_derive (prid ^ "'" ^ clause_name) id.pr_name in
+                      let ld, _ = let_sym id ~ghost:true cexp in
+                      constructors, add_pdecl ~vc:false muc (create_let_decl ld)
+                  | exception UnboundTypeVar tv ->
+                      Loc.warning warn_no_ghost_produced
+                        "no val ghost produced from clause `%s` of inductive predicate `%s`: unbound type variable `%a`"
+                        clause_name prid Pretty.print_tv tv;
+                      (constructors,muc)
+             )
+             ([],muc) clauses
+           in
+           let constructors = List.rev constructors in
+           let type_id = id_derive (prid ^ "'cases") pr.ls_name in
+           (* FIXME: one may need a non-empty list of type variables *)
+           match create_plain_variant_decl type_id [] constructors with
+           | its_def ->
+               begin
+                 match create_type_decl [its_def] with
+                 | [type_def] -> add_pdecl ~vc:false muc type_def
+                 | _ -> assert false
+               end
+           | exception UnboundTypeVar tv ->
+               Loc.warning warn_no_ghost_produced
+                 "no algebraic type produced from inductive predicate `%s`: unbound type variable `%a`"
+                 prid Pretty.print_tv tv;
+               muc)
+      muc ind_decl
+    in
     muc
   with
   | ClashSymbol s ->
