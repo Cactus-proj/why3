@@ -250,20 +250,9 @@ rule token = parse
   | "||"  { BARBAR }
   | "."   { DOT }
   | ".."  { DOTDOT } (* not a RANGE since overloaded *)
-  | "..+" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true } }
-  | ".+." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = true } }
-  | "+.." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = false } }
-(*
-  | "..+" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true  } }
-  | "+.." { RANGE { rg_linc = false; rg_rise = true;  rg_rinc = false } } (* 11 / 13 *)
-*)
-  | "..-" { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = true } }
-  | ".-." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true } }
-  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = false } }
-(*
-  | "..-" { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = false } } (* 2 / 2 *)
-  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true  } } (* 7 / 9 *)
-*)
+  | "..=" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true } }
+  | "=.." { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = true } }
+  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true } }
   | "@"   { AT }
   | "&"   { AMP }
   | "|"   { BAR }

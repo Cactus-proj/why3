@@ -580,19 +580,25 @@ proto_cast_desc:
 | LPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
   { PPas (mk_ppat (pp_tuple l) $startpos(l) $endpos(l), a) }
 | LPAR l=comma_list(proto_var_cast) RPAR      { pp_tuple l }
-| l=comma_list(proto_ret_ty)                  { pp_tuple l }
-| (* epsilon *)                               { PPfail }
+| LPAR l=proto_ret_with_ghost RPAR            { pp_tuple l }
+| l=comma_list(proto_ret)                     { pp_tuple l }
+| (* epsilon *)                                   { PPfail }
 
 proto_var_cast:
 | AMP p=proto_var_cast  { mk_ppat (PPptr p) $startpos $endpos }
 | AT p=proto_var_cast   { mk_ppat (PPghost p) $startpos $endpos }
 | p=pat_var COLON t=ty  { cast_ppat t p }
 
-proto_ret_ty:
-| AT t=ty_ptr
-  { let p = cast_ppat t @@ mk_ppat PPwild $startpos(t) $endpos(t)
-    in  mk_ppat (PPghost p) $startpos $endpos }
-| t=ty    { cast_ppat t @@ mk_ppat PPwild $startpos(t) $endpos(t) }
+proto_ret_with_ghost:
+| t=pat_ty      COMMA l=proto_ret_with_ghost    { t :: l }
+| t=proto_ghost COMMA l=comma_list(proto_ret)   { t :: l }
+| t=proto_ghost                                 { [t] }
+
+proto_ret: t=proto_ghost | t=pat_ty             { t }
+
+proto_ghost: AT t=pat_ty       { mk_ppat (PPghost t) $startpos $endpos }
+
+%inline pat_ty: t=ty  { cast_ppat t (mk_ppat PPwild $startpos $endpos) }
 
 proto_spec:
 | EXPECTS c=condition
