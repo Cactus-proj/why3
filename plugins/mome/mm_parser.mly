@@ -277,7 +277,7 @@ expr:
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
 | FOR i=ident IN c=expr_line s=loop_spec* e=expr_block
   { mk_pexpr (PEfor (i, c, (s, e))) $startpos $endpos }
-| TRY e=expr_where l=expr_with
+| TRY e=expr_seq l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
 | FORALL v=quant_prefix DOT e=expr_right
   { mk_pexpr (PEforall (v, e)) $startpos $endpos }
@@ -606,7 +606,7 @@ proto_spec:
 | REPLIES LSQB RSQB                               { PSreplies [] }
 | REPLIES BAR? o=separated_nonempty_list(BAR,
     separated_pair(outcome, RDARROW, condition))  { PSreplies o }
-| RETURNS e=expr_where                            { PSreturns e }
+| RETURNS e=expr_seq                              { PSreturns e }
 | VARIANT v=variant                               { PSvariant v }
 
 (* Outcomes and patterns *)
