@@ -1612,7 +1612,7 @@ let helpers_for_inductive (muc:pmodule_uc) (pr:lsymbol)
          let constructors = (case_id, List.map (fun pv -> false,pv) pvl) :: constructors in
          let new_clause =
            List.fold_right
-             (fun pre acc -> t_and_simp acc pre) prel t_true
+             (fun pre acc -> t_and_simp pre acc) prel t_true
          in
          let clauses =
            try

@@ -1589,6 +1589,10 @@ let formula_to_contract f =
     | Tquant (Tforall, f) when not stop ->
         let vlf,_,f = t_open_quant f in
         decompose_pre (List.rev_append vlf vl) prel f
+    | Tlet (t1,tb) when not stop ->
+        let v,f = t_open_bound tb in
+        let f1 = t_app ps_equ [t_var v; t1] None in
+        decompose_pre (v :: vl) (f1 :: prel) f
     | Tbinop (Timplies, f1, f2) when not stop ->
         decompose_pre vl (f1 :: prel) f2
     | _ ->
