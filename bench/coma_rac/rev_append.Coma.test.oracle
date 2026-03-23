@@ -3,4 +3,4 @@ assertion passed: true
 assertion passed: true
 assertion passed: true
 assertion passed: true
-Evaluation error: Internal error (in "List.unList(Nil)"): Wrong shape
+Cons 2 (Cons 1 (Cons 3 (Cons 4 (Nil: list int))))

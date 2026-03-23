@@ -1,1 +1,8 @@
 === examples/coma/map.coma  Map.main2
+assertion passed: true
+assertion passed: true
+assertion passed: true
+assertion passed: true
+assertion passed: true
+assertion passed: true
+Cons 1 (Cons 1 (Cons 1 (Nil: list int)))

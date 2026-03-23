@@ -1,2 +1,3 @@
 === examples/coma/basic.coma  Incr.test
-Evaluation error:  Unbound ref r.
+assertion passed: true
+Evaluation exited with value: 42

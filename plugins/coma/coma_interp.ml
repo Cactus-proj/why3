@@ -525,18 +525,21 @@ module Primitives =
                       let new_env = Env.add_log vh h !local_env
                         |> Env.add_log vt t
                       in
-                      eval_cont body new_env
+                      begin match eval_cont body new_env with
+                      | Vlam (local_env, [], [Pv ph; Pv pt], body) ->
+                          let env' = Env.extend_with_args [(Pv ph, Av h); (Pv pt, Av t)] !local_env in
+                          eval_cont body env'
+                      | Vlam _ ->
+                          raise_internal_error "unList" "sub-lambda with wrong arity"
+                      | e ->
+                          e
+                      end
 
                   | _ ->
                       raise_internal_error "List.unList(Cons h t)" "Wrong shape"
                 end
               | Tapp (_, []) ->     (* Nil *)
-                  begin match eval_cont onNil env with
-                  | Vlam (local_env, [], [], body) ->
-                      eval_cont body !local_env
-                  | _ ->
-                      raise_internal_error "List.unList(Nil)" "Wrong shape"
-                  end
+                  eval_cont onNil env
               | _ ->
                   cannot_decide "In List.unList: Cannot destruct term" term
             end
@@ -661,7 +664,7 @@ and eval_cont expr env =
   | Vlam (local_env, [], [], body) ->
       (* Corner case: for continuation of arity 0, evaluate the body
       instead of returning a closure. *)
-      eval_expr body !local_env
+      eval_cont body !local_env
   | v ->
       v
 
@@ -670,20 +673,7 @@ and eval_app expr arg env =
   | Vlam (local_env, args, [p], body) ->
       (* Total application, compute result *)
       Debug.dprintf debug_coma_state "eval app : total app@.";
-      let args' = Env.normalize_args ((p, arg) :: args) env in
-      let new_env = Env.extend_with_args args' !local_env in
-      Debug.dprintf debug_coma_state "eval body `%a` in env {%a}@."
-        (if Debug.test_flag debug_coma_raw
-          then Coma_syntax.PPraw.pp_expr
-          else Coma_syntax.PP.pp_expr)
-        body
-        (if Debug.test_flag debug_coma_env then
-          fun fmt env -> Env.dprint_env fmt env
-        else
-          fun fmt _ -> Format.fprintf fmt "..."
-        ) new_env;
-      (* eval_expr body new_env *)
-      eval_app_body !local_env args' body new_env
+      eval_app_body !local_env ((p, arg) :: args) body env
 
   | Vlam (local_env, args, ph::pt, body) ->
       (* Partial application, compute new closure *)
@@ -697,15 +687,29 @@ and eval_app expr arg env =
   | _ ->
       raise_bad_arity 0 1
 
-and eval_app_body local_env args body new_env =
+and eval_app_body local_env args body env =
+  let args' = Env.normalize_args args env in
+  let new_env = Env.extend_with_args args' env in
+  Debug.dprintf debug_coma_state "eval body `%a` in env {%a}@."
+    (if Debug.test_flag debug_coma_raw
+      then Coma_syntax.PPraw.pp_expr
+      else Coma_syntax.PP.pp_expr)
+    body
+    (if Debug.test_flag debug_coma_env then
+      fun fmt env -> Env.dprint_env fmt env
+    else
+      fun fmt _ -> Format.fprintf fmt "..."
+    ) new_env;
+
   match body with
   | Esym (hs, _) ->
       begin match Env.hfind hs new_env with
       | Vlam (local_env2, [], params, body2) ->
+          Debug.dprintf debug_coma_state "eval_app_body : lambda@.";
           let args2 = List.map2 (fun (_, a) p -> (p, a)) args params in
-          let args2' = Env.normalize_args args2 local_env in
+          let args2' = Env.normalize_args args2 new_env in
           let env' = Env.extend_with_args args2' !local_env2 in
-          eval_expr body2 env'
+          eval_app_body !local_env2 args2' body2 env'
 
       | Vlam _ ->
           raise_internal_error "eval_app_body" "sub-lambda with args"
@@ -718,11 +722,14 @@ and eval_app_body local_env args body new_env =
       | _ ->
           raise_bad_arity 1 0
       end
+  | Elam (params, body') ->
+      let args2 = List.map2 (fun p (_, a) -> (p, a)) params args in
+      let args2' = Env.normalize_args args2 new_env in
+      let env' = Env.extend_with_args args2' local_env in
+      eval_cont body' env'
 
   | _ ->
-      eval_expr body new_env
-
-
+      eval_cont body new_env
 
 
 let env_from_defns why3_env config defns =
