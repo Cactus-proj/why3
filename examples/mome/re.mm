@@ -5,13 +5,29 @@
 
 - TODO: a different syntax for first-order mappings (binder-based or {x => ...}?)
 - TODO: admit ": ret-type | out name param-types ..."? what about functional results?
+
+- should we drop "try ... with ..." and only use "try ... { ... }" (like with loops)?
+  I think "try ... with ..." is used ofthen enough just before "}", ")" or "in" to
+  not enforce an additional pair of brackets.
+
+- should we forbid one "try with" inside another or always require a "try { }" inside
+  branches to avoid ambiguity?
+
+- should we allow omitting semicolons after blocks, like in C?
+
+- should we forbid writing "=> fun_body" after a "replies" clause? This would make
+  it look "fun ... replies outcome => postcondition => function_body" which is awful.
+
+- should we accept writing "expects" (and maybe also "requires"?) instead of "invariant"
+  in loops?
+
 =]
 
 def accept (r: regexp) (w: word) (n = length w) -> bool
   returns mem w r
   replies Cons _ _ => post1 and post2 and ..
         | Nil => dfdf
-: a r 0 ((=) n) (fun j => if j = n then out accept'return true); false
+: a r 0 ((=) n) (fun j => if j = n then out accept true); false
   where
     a (r: regexp) (i: int) (ck: int -> bool)
       (k: fun (j: int) expects i <= j <= n /\ mem w[i..j] r
@@ -37,7 +53,7 @@ def pigeonhole (n m: int) (f: int -> int) -> (@int, @int)
           and any j . j < k
     variant i -- with (<), j
   { if f i = m - 1 then:
-    for j in i +.. n
+    for j in i+1 .. n
       invariant forall k. i < k < j -> f k < m - 1
     { if f j = m - 1 then return i,j };
     pigeonhole (n - 1) (m - 1) (fun k => if k < i then f k else f (k + 1)) };

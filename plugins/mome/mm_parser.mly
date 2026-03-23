@@ -203,11 +203,11 @@ defn_list_mix:
 defn_mix: d=defn_flat | d=defn_rec  { d }
 
 defn_flat:
-| p=defn_left_side EQUAL e=expr_where       { PIpatexp (p, e) }
-| i=named_out EQUAL o=ident                 { PIoutdef (i, o) }
+| p=defn_left_side EQUAL e=expr_where   { PIpatexp (p, e) }
+| i=named_out EQUAL o=ident             { PIoutdef (i, o) }
 
 defn_rec:
-| p=prototype e=fun_defn_body               { PIfundef (p, e) }
+| p=prototype e=fun_defn_body           { PIfundef (p, e) }
 
 (* Expressions *)
 
