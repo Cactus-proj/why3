@@ -1581,7 +1581,7 @@ let formula_to_contract f =
         decompose_post pvl prel rvl (f1 :: postl) f2
     | _ ->
         let f = List.fold_left (fun acc f -> t_and f acc) f postl in
-        (pvl,List.rev rvl,prel,f)
+        (pvl,prel,List.rev rvl,f)
   in
   let rec decompose_pre vl prel f =
     let stop = Sattr.mem stop_split f.t_attrs in
@@ -1601,8 +1601,7 @@ let formula_to_contract f =
   decompose_pre [] [] f
 
 
-let cty_from_formula f =
-  let pvl,rvl,prel,f = formula_to_contract f in
+let contract_to_cty pvl prel rvl f =
   let post = match rvl with
     | [] ->
         let res = create_vsymbol (id_fresh "result") ty_unit in
@@ -1623,3 +1622,7 @@ let cty_from_formula f =
   in
   let ity = ity_of_ty (t_type post) in
   create_cty pvl prel [post] Mxs.empty Mpv.empty eff_empty ity
+
+let cty_from_formula f =
+  let pvl,prel,vl,post = formula_to_contract f in
+  contract_to_cty pvl prel vl post

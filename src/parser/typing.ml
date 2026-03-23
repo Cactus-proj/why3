@@ -1537,6 +1537,186 @@ let add_logics muc dl =
   let muc = List.fold_left add_param muc abst in
   if defn = [] then muc else add_logic muc defn
 
+
+(* {2 Adding helpers for inductive predicates}
+
+   Assume a predicate [pr] is defined inductively by clauses of the form
+   [
+   inductive pr (y1:u1) ... (ym:um) =
+   | ...
+   | C : forall x1:ty1,.. xn:tyn. P1 -> .. -> Pk -> pr t1 .. tm
+   | ...
+   ]
+   We add first *constructors*, that is for each clause as above, a ghost function
+   [
+   val ghost pr'C (x1:ty1) .. (xn:tyn)
+     requires { P1 } .. requires { Pk }
+     ensures { pr t1 .. tm }
+   ]
+   That function is thus able to build an inductive proof of [pr t1 .. tm] from
+   the premises [P1] .. [Pk].
+
+   We also add an *inversion* function. This needs to introduce first a new algebraic type
+   [
+   type pr'case = ... | Case'pr'C ty1 .. tyn | ...
+   ]
+   and then the ghost val
+   [
+   val ghost pr'inversion (y1:u1) ... (ym:um) : pr'case
+     requires { pr y1 .. ym }
+     returns { res ->
+       match res with
+       | ...
+       | pr'case'C x1 .. xn ->
+           y1 = t1 /\ .. /\ ym = tm /\ P1 /\ .. /\ Pk
+       | ...
+       end
+   ]
+   Calling this function thus allows one to pattern-match against the proof
+   of a known formula of the form [pr e1 .. em] for some [e1] .. [em].
+*)
+let helpers_for_inductive (muc:pmodule_uc) (pr:lsymbol)
+    (clauses : (prsymbol * term) list) : pmodule_uc
+  =
+  let pr_id = pr.ls_name in
+  let pr_name = pr_id.id_string in
+  (* params is the list [y1:u1;..; ym:um] as above. They are named internally pr'0 .. pr'(m-1).
+    (FIXME: we could recover the names given by the user, if any.)
+  *)
+  let _,params =
+    List.fold_left
+      (fun (n,acc) ty ->
+         let preid = id_derive (pr_name ^ "'" ^ string_of_int n) pr.ls_name in
+         let pv = create_pvsymbol preid (ity_of_ty ty) in
+         (n+1,pv::acc))
+      (0,[]) pr.ls_args
+  in
+  let params = List.rev params in
+  (* iterate on clauses to build:
+    - [constructors] : a list of type constructors for the type [pr'case]
+    - [clauses] : a list of tuples
+        [ ([x1 .. xn], f) corresponding to each case of the inversion, of the form
+        [
+        | pr'case'C x1 .. xn -> f
+        ]
+        where [f] is [ y1 = t1 /\ .. /\ ym = tm /\ P1 /\ .. /\ Pk]
+    - and the constructors functions, added in [muc]
+  *)
+  let (constructors,clauses,muc) =
+    List.fold_left
+      (fun (constructors,clauses,muc) (clause_sym,f) ->
+         let clause_id = clause_sym.pr_name in
+         let clause_name = clause_id.id_string in
+         let pvl,prel,vl,post = Expr.formula_to_contract f in
+         let case_id = id_derive ("Case'" ^ pr_name ^ "'" ^ clause_name) clause_id in
+         let constructors = (case_id, List.map (fun pv -> false,pv) pvl) :: constructors in
+         let new_clause =
+           List.fold_right
+             (fun pre acc -> t_and_simp acc pre) prel t_true
+         in
+         let clauses =
+           try
+             match post.t_node with
+             | Tapp(pr',el) when ls_equal pr' pr ->
+                 begin
+                   assert (vl = []);
+                   let new_clause =
+                     List.fold_right2
+                       (fun y e cl ->
+                          let vs = y.pv_vs in
+                          let y = t_var vs in
+                          let eq = t_app ps_equ [y;e] None in
+                          t_and_simp eq cl)
+                       params el new_clause
+                   in
+                   let patl = List.map (fun x -> pat_var (x.pv_vs)) pvl in
+                   (patl,new_clause) :: clauses
+                 end
+             | _ -> raise Exit
+           with
+           | Exit when not Debug.(test_flag stack_trace) ->
+             Loc.warning warn_no_ghost_produced
+               "no val ghost produced for inversion of inductive predicate `%s`: unexpected shape of conclusion for clause `%s`: `%a`" pr_name clause_name Pretty.print_term post;
+             clauses
+           | e when not Debug.(test_flag stack_trace) ->
+             Loc.warning warn_no_ghost_produced
+               "no val ghost produced for inversion of inductive predicate `%s`: unexpected error `%a` for clause `%s`" pr_name Exn_printer.exn_printer e clause_name;
+             clauses
+         in
+         (* adding constructor functions in the muc *)
+         match Expr.contract_to_cty pvl prel vl post with
+         | cty ->
+             let cexp = c_any cty in
+             let id = id_derive (pr_name ^ "'" ^ clause_name) clause_id in
+             let ld, _ = let_sym id ~ghost:true cexp in
+             constructors, clauses,  add_pdecl ~vc:false muc (create_let_decl ld)
+         | exception UnboundTypeVar tv ->
+             Loc.warning warn_no_ghost_produced
+               "no val ghost produced from clause `%s` of inductive predicate `%s`: unbound type variable `%a`"
+               clause_name pr_name Pretty.print_tv tv;
+             (constructors,clauses,muc)
+      )
+      ([],[],muc) clauses
+  in
+  let constructors = List.rev constructors in
+  let clauses = List.rev clauses in
+  let type_id = id_derive (pr_name ^ "'case") pr.ls_name in
+(*
+  let pp fmt (preid, l) =
+    Format.fprintf fmt
+    "@[preid = %s, args = @[%a@]@]@." preid.pre_name
+    (Pp.print_list Pp.comma Pretty.print_vs) (List.map (fun (_,pv) -> pv.pv_vs) l)
+  in
+  Format.eprintf
+    "@[building type with constructors @[%a@]@]@."
+    (Pp.print_list Pp.comma pp) constructors;
+*)
+  (* FIXME: one may need a non-empty list of type variables *)
+  match create_plain_variant_decl type_id [] constructors with
+  | its_def ->
+      begin
+        let ts = its_def.itd_its.its_ts in
+        let ty = ty_app ts [] in
+        match create_type_decl [its_def] with
+        | [type_def] ->
+            let muc = add_pdecl ~vc:false muc type_def in
+            (* finalizing the definition of inversion function *)
+            let branches =
+              List.fold_left2
+                (fun acc rs (patl,cl) ->
+(*
+                   Format.eprintf
+                     "@[building branch for rs = %s,@ patl = @[%a@],@ clause = @[%a@]@]@."
+                     rs.rs_name.id_string
+                     (Pp.print_list Pp.comma Pretty.print_pat) patl
+                     Pretty.print_term cl;
+*)
+                   match rs.rs_logic with
+                   | RLls ls ->
+                       let pat = pat_app ls patl ty in
+                       let br = t_close_branch pat cl in
+                       br :: acc
+                   | _ -> assert false)
+                [] its_def.itd_constructors clauses
+            in
+            let branches = List.rev branches in
+            let logic_params = List.map (fun pv -> t_var pv.pv_vs) params in
+            let res = create_vsymbol (id_fresh "result") ty in
+            let post = t_case (t_var res) branches in
+            let pre = t_app pr logic_params None in
+            let cty = Expr.contract_to_cty params [pre] [res] post in
+            let cexp = c_any cty in
+            let id = id_derive (pr_name ^ "'inversion") pr_id in
+            let ld, _ = let_sym id ~ghost:true cexp in
+            add_pdecl ~vc:false muc (create_let_decl ld)
+        | _ -> assert false
+      end
+  | exception UnboundTypeVar tv ->
+      Loc.warning warn_no_ghost_produced
+        "no algebraic type produced from inductive predicate `%s`: unbound type variable `%a`"
+        pr_name Pretty.print_tv tv;
+      muc
+
 let add_inductives muc s dl =
   (* 1. create all symbols and make an environment with these symbols *)
   let psymbols = Hstr.create 17 in
@@ -1558,85 +1738,11 @@ let add_inductives muc s dl =
     ps, List.map clause d.in_def in
   let loc_of_id id = Option.get id.Ident.id_loc in
   let ind_decl = List.map type_decl dl in
-  let muc = add_decl muc (create_ind_decl s ind_decl) in
   try
-    let muc = List.fold_left
-        (fun muc (pr,clauses) ->
-    (* adding, for each clause of the form
-       ```
-       inductive pr (y1:u1) ... (ym:um) =
-       | ...
-       | C : forall x1:ty1,.. xn:tyn. P1 -> .. -> Pk -> pr t1 .. tm
-       | ...
-       ```
-       a ghost function
-       ```
-       val ghost pr'C (x1:ty1) .. (xn:tyn)
-          requires { P1 } .. requires { Pk }
-          ensures { pr t1 .. tm }
-       ```
-       that function is thus able to build an inductive proof of `pr t1 .. tm` from
-       the premises `P1` .. `Pk`
-    *)
-    (* we also add an inversion function. This needs to introduce a new algebraic type
-       ```
-       type pr'case = ... | pr'case'C ty1 .. tyn | ...
-       ```
-       and then the ghost val
-       ```
-       val ghost pr'inversion (y1:u1) ... (ym:um) : pr'case
-         requires { pr y1 .. ym }
-         returns { res ->
-           match res with
-           | ...
-           | pr'case'C x1 .. xn ->
-                y1 = t1 /\ .. /\ ym = tm /\ P1 /\ .. /\ Pk
-           | ...
-           end
-       ```
-       calling this function thus allows one to pattern-match against the proof
-       of a known formula `pr e1 .. em`.
-    *)
-           let prid = pr.ls_name.id_string in
-           let (constructors,muc) =
-             List.fold_left
-               (fun (constructors,muc) (id,f) ->
-                  let clause_name = id.pr_name.id_string in
-                  let pvl,_vl,_prel,_post = Expr.formula_to_contract f in
-                  let case_id = id_derive ("Case'" ^ prid ^ "'" ^ clause_name) id.pr_name in
-                  let constructors = (case_id, List.map (fun pv -> false,pv) pvl) :: constructors in
-                  match Expr.cty_from_formula f with
-                  | cty ->
-                      let cexp = c_any cty in
-                      let id = id_derive (prid ^ "'" ^ clause_name) id.pr_name in
-                      let ld, _ = let_sym id ~ghost:true cexp in
-                      constructors, add_pdecl ~vc:false muc (create_let_decl ld)
-                  | exception UnboundTypeVar tv ->
-                      Loc.warning warn_no_ghost_produced
-                        "no val ghost produced from clause `%s` of inductive predicate `%s`: unbound type variable `%a`"
-                        clause_name prid Pretty.print_tv tv;
-                      (constructors,muc)
-             )
-             ([],muc) clauses
-           in
-           let constructors = List.rev constructors in
-           let type_id = id_derive (prid ^ "'cases") pr.ls_name in
-           (* FIXME: one may need a non-empty list of type variables *)
-           match create_plain_variant_decl type_id [] constructors with
-           | its_def ->
-               begin
-                 match create_type_decl [its_def] with
-                 | [type_def] -> add_pdecl ~vc:false muc type_def
-                 | _ -> assert false
-               end
-           | exception UnboundTypeVar tv ->
-               Loc.warning warn_no_ghost_produced
-                 "no algebraic type produced from inductive predicate `%s`: unbound type variable `%a`"
-                 prid Pretty.print_tv tv;
-               muc)
+    let muc = add_decl muc (create_ind_decl s ind_decl) in
+    List.fold_left
+      (fun muc (pr,clauses) -> helpers_for_inductive muc pr clauses)
       muc ind_decl
-    in
-    muc
   with
   | ClashSymbol s ->
       Loc.error ~loc:(Hstr.find propsyms s) (ClashSymbol s)

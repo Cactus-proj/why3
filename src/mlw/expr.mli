@@ -324,7 +324,7 @@ val print_let_defn : Format.formatter -> let_defn -> unit
 (** {2 Formula to computation} *)
 
 val formula_to_contract :
-  Term.term -> pvsymbol list * vsymbol list * Term.term list * Term.term
+  Term.term -> pvsymbol list * Term.term list * vsymbol list * Term.term
 (** [formula_to_contract f] returns a tuple [(pvl,vl,prel,post)] where
     [pvl] are the prenex universally quantified variables of [f],
     [prel] are the premises of [f] and [exists vl . post] is the
@@ -332,11 +332,22 @@ val formula_to_contract :
     shape [forall pvl. prel1 -> ... -> prelk -> exists vl. post]
 *)
 
-val cty_from_formula : Term.term -> cty
-(** [cty_from_formula f] creates a computation type with the contract
-    from `f` as computed above. Its return type is the tuple of
-    existentially quantified variables of the conclusion of [f]. In
-    other words, if [f] has the shape [forall pvl. prel1 -> ... ->
-    prelk -> exists vl. post] then [cty] is [fun pvl -> vl requires
-    { prel1 } ... requires { prelk } returns {vl -> post}]
+val contract_to_cty :
+  pvsymbol list -> Term.term list -> vsymbol list -> Term.term -> cty
+(** [constract_to_cty pvl prel vl post] creates a computation type
+    with the contract from `f` as computed above. Its return type is
+    the tuple of existentially quantified variables of the conclusion
+    of [f]. In other words, if [f] has the shape
+    [
+    forall pvl. prel1 -> ... -> prelk -> exists vl. post
+    ]
+    then [cty] is [
+    fun pvl -> vl
+      requires { prel1 } ... requires { prelk } returns {vl -> post}
+    ]
 *)
+
+
+
+val cty_from_formula : Term.term -> cty
+(** [cty_from_formula f] just composes the two function above *)
