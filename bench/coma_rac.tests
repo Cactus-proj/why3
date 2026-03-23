@@ -13,3 +13,4 @@ fact Fact.main
 map Map.main2 Map.main3
 rev_append Coma.test
 re Coma.test1 Coma.test2 Coma.test3 Coma.test4
+ce Call.test
