@@ -468,12 +468,9 @@ module Primitives =
       let rec _print_any env = function
         | [At _; Av term; Ac cont] ->
             let term' = Env.normalize_term term env in
-            if Debug.test_flag debug_coma_prim then
-              Debug.dprintf debug_coma_prim "@[(print_any):@ %a@ %a@]@."
-                Env.dprint_env env Pretty.print_term term'
-            else
-              Format.printf "%a" Pretty.print_term term';
-
+            Debug.dprintf debug_coma_prim "@[(print_any)@ %a@ in env @[{ %a }@]@]@."
+              Pretty.print_term term' Env.dprint_env env;
+            Format.printf "%a" Pretty.print_term term';
             eval_cont cont env
         | [ At _; Av _; c] ->
             expected_cont c
@@ -488,10 +485,8 @@ module Primitives =
       in
       let _print_newline env = function
         | [Ac cont] ->
-            if Debug.test_flag debug_coma_prim then
-              Debug.dprintf debug_coma_prim "@[(print_newline):@ %a@]@." Env.dprint_env env
-            else
-              Format.printf "@.";
+            Debug.dprintf debug_coma_prim "@[(print_newline)@ in env @[{ %a }@]@]@." Env.dprint_env env;
+            Format.printf "@.";
             eval_cont cont env
         | [c] ->
             expected_cont c
@@ -633,19 +628,16 @@ let rec eval_expr expr env =
 
   | Ecut (term, _assumes, next) ->
       let t = Env.normalize_term term env in
-      (* if t_equal t t_true then
-        eval_expr next env
-      else if t_equal t t_false then
-        assertion_failed term
-      else
-        raise_eval_any () *)
       begin
         if t_equal t t_true then
-          Debug.dprintf debug_coma_state "@[assertion passed:@ %a@]@." Pretty.print_term t
+          Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
+            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
         else if t_equal t t_false then
-          Format.fprintf Format.err_formatter "@[assertion failed:@ %a@]@." Pretty.print_term t
+          Format.printf "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
+            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
         else
-          Format.fprintf Format.err_formatter "@[could not decide:@ %a@]." Pretty.print_term t
+          Format.printf "@[<hov 2>File %a,@ assertion undecided:@ @[{ %a }@]@]@."
+            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
       end;
       eval_expr next env
   | Ebox exp ->

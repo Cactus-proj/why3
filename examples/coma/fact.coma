@@ -18,6 +18,6 @@ module Fact
 
   let print_result (n:int) = print <int> {n} (print_newline halt)
 
-  let main {} = factorial {42} print_result
+  let main {} = print <string> {"fact 42 = "} (factorial {42} print_result)
 
 end

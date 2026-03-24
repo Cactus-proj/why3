@@ -1,3 +1,4 @@
 === examples/coma/basic.coma  Assert.failed_pre
-assertion failed: false
+File "examples/coma/basic.coma", line 39, characters 16-22, assertion failed:
+  { n >= 0 }
 (- 1)
