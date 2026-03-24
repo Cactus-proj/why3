@@ -1,6 +1,2 @@
 === examples/coma/tricky_interpretation.coma  Coma.test
-assertion passed: true
-assertion passed: true
-assertion passed: true
-assertion passed: true
 Cons 1 (Cons 2 (Cons 3 (Cons 4 (Nil: list int))))

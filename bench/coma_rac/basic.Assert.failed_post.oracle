@@ -1,4 +1,3 @@
 === examples/coma/basic.coma  Assert.failed_post
-assertion passed: true
 assertion failed: false
 57

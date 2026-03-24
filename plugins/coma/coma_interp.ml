@@ -641,7 +641,7 @@ let rec eval_expr expr env =
         raise_eval_any () *)
       begin
         if t_equal t t_true then
-          Format.fprintf Format.err_formatter "@[assertion passed:@ %a@]@." Pretty.print_term t
+          Debug.dprintf debug_coma_state "@[assertion passed:@ %a@]@." Pretty.print_term t
         else if t_equal t t_false then
           Format.fprintf Format.err_formatter "@[assertion failed:@ %a@]@." Pretty.print_term t
         else
