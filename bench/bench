@@ -40,7 +40,7 @@ while [ $# != 0 ]; do
             echo ""
             echo "examples:"
             echo "$0 coma_rac -bless all                  # every test in coma_rac are update"
-            echo "$0 coma_rac -bless basic                # every test in examples/coma/basic.coma are updated"
+            echo "$0 coma_rac -bless basic-all            # every test in examples/coma/basic.coma are updated"
             echo "$0 coma_rac -bless basic.Strings.main   # only Strings.main in examples/coma/basic.coma is updated"
             echo ""
             echo "Warning: This currently only work with coma_rac."
