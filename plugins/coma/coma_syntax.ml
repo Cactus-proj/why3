@@ -199,33 +199,33 @@ module PPraw = struct
     fprintf fmt "@[(%a,@ %a,@ %b)@]" pp_vs vs pp_term t b
 
   let rec pp_expr fmt = function
-    | Eany           -> fprintf fmt "@[Eany@]"
-    | Esym (i, _l)   -> fprintf fmt "@[Esym(%a,_)@]"  pp_hs i
-    | Ebox e         -> fprintf fmt "@[Ebox(%a)@]"    pp_expr e
-    | Ewox e         -> fprintf fmt "@[Ewox(%a)@]"    pp_expr e
+    | Eany           -> fprintf fmt "@[<hov 1>Eany@]"
+    | Esym (i, _l)   -> fprintf fmt "@[<hov 1>Esym(%a,_)@]"  pp_hs i
+    | Ebox e         -> fprintf fmt "@[<hov 1>Ebox(%a)@]"    pp_expr e
+    | Ewox e         -> fprintf fmt "@[<hov 1>Ewox(%a)@]"    pp_expr e
     | Eset (e, l)    ->
-        fprintf fmt "@[Eset(%a,@ [%a])@]"
+        fprintf fmt "@[<hov 1>Eset(%a,@ [%a])@]"
           pp_expr e (Pp.print_list Pp.comma pp_set) l
     | Elet (e, l)    ->
-        fprintf fmt "@[Elet(%a,@ %a)@]"
+        fprintf fmt "@[<hov 1>Elet(%a,@ %a)@]"
           pp_expr e (Pp.print_list Pp.comma pp_let) l
     | Eapp (e, arg)  ->
-        fprintf fmt "@[Eapp(%a,@ %a)@]"
+        fprintf fmt "@[<hov 1>Eapp(%a,@ %a)@]"
           pp_expr e pp_arg arg
     | Ecut (t, b, e) ->
-        fprintf fmt "@[Ecut(%a,@ %b,@ %a)@]"  pp_term t b pp_expr e
+        fprintf fmt "@[<hov 1>Ecut(%a,@ %b,@ %a)@]"  pp_term t b pp_expr e
     | Edef (e, b, l) ->
-        fprintf fmt "@[Edef(%a,%b,%a)@]"
+        fprintf fmt "@[<hov 1>Edef(%a,@ %b,@ %a)@]"
           pp_expr e b (Pp.print_list Pp.comma pp_def) l
     | Elam (p, e)    ->
-        fprintf fmt "@[Elam([%a],%a)@]"
+        fprintf fmt "@[<hov 1>Elam([%a],@ %a)@]"
           (Pp.print_list Pp.comma pp_param) p pp_expr e
 
   and pp_arg fmt = function
-    | At t -> fprintf fmt "At(%a)" pp_ty t
-    | Av v -> fprintf fmt "Av(%a)" pp_term v
-    | Ar r -> fprintf fmt "Ar(%a)" pp_vs r
-    | Ac e -> fprintf fmt "Ac(%a)" pp_expr e
+    | At t -> fprintf fmt "@[At(%a)@]" pp_ty t
+    | Av v -> fprintf fmt "@[Av(%a)@]" pp_term v
+    | Ar r -> fprintf fmt "@[Ar(%a)@]" pp_vs r
+    | Ac e -> fprintf fmt "@[Ac(%a)@]" pp_expr e
 
   and pp_param fmt = function
     | Pt tvs -> fprintf fmt "Pt(%a)" pp_tvs tvs
@@ -238,7 +238,7 @@ module PPraw = struct
           (Pp.print_list Pp.comma pp_param) pl
 
   and pp_def fmt (hs,vsl,pl,e) =
-    fprintf fmt "@[<hv 2>{ hsymbol = %a;@ @[<hov 2>vsymb list =@ [%a]@];@ @[<hov 2>param list =@ [%a]@];@ @[<hov 2>body =@ %a@] }@]"
+    fprintf fmt "@[<hv 2>{ hsymbol = %a;@ @[<hov 1>vsymb list =@ [%a]@];@ @[<hov 1>param list =@ [%a]@];@ @[<hov 1>body =@ %a@] }@]"
       pp_hs hs
       (Pp.print_list Pp.comma pp_vs) vsl
       (Pp.print_list Pp.comma pp_param) pl
