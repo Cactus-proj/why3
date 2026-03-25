@@ -1570,7 +1570,7 @@ let () = Exn_printer.register (fun fmt e -> match e with
 
 (** {2 Formula to computation} *)
 
-let formula_to_contract f =
+let formula_to_contract ~also_introduce_let f =
   let rec decompose_post pvl prel rvl postl f =
     let stop = Sattr.mem stop_split f.t_attrs in
     match f.t_node with
@@ -1589,7 +1589,7 @@ let formula_to_contract f =
     | Tquant (Tforall, f) when not stop ->
         let vlf,_,f = t_open_quant f in
         decompose_pre (List.rev_append vlf vl) prel f
-    | Tlet (t1,tb) when not stop ->
+    | Tlet (t1,tb) when also_introduce_let && not stop ->
         let v,f = t_open_bound tb in
         let f1 = t_app ps_equ [t_var v; t1] None in
         decompose_pre (v :: vl) (f1 :: prel) f
@@ -1628,5 +1628,5 @@ let contract_to_cty pvl prel rvl f =
   create_cty pvl prel [post] Mxs.empty Mpv.empty eff_empty ity
 
 let cty_from_formula f =
-  let pvl,prel,vl,post = formula_to_contract f in
+  let pvl,prel,vl,post = formula_to_contract ~also_introduce_let:false f in
   contract_to_cty pvl prel vl post

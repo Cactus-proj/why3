@@ -324,12 +324,18 @@ val print_let_defn : Format.formatter -> let_defn -> unit
 (** {2 Formula to computation} *)
 
 val formula_to_contract :
+  also_introduce_let:bool ->
   Term.term -> pvsymbol list * Term.term list * vsymbol list * Term.term
 (** [formula_to_contract f] returns a tuple [(pvl,vl,prel,post)] where
     [pvl] are the prenex universally quantified variables of [f],
     [prel] are the premises of [f] and [exists vl . post] is the
     conclusion of [f]. In other words, the input formula [f] has the
-    shape [forall pvl. prel1 -> ... -> prelk -> exists vl. post]
+    shape [forall pvl. prel1 -> ... -> prelk -> exists vl. post].
+
+    When [also_introduce_let] is [true], then a formula of the form
+    [let x = e in f] is seen as [forall x. x=e -> f] so that [x] is
+    also introduced in [pvl] and [x=e] as added as a pre-condition.
+
 *)
 
 val contract_to_cty :
@@ -350,4 +356,5 @@ val contract_to_cty :
 
 
 val cty_from_formula : Term.term -> cty
-(** [cty_from_formula f] just composes the two function above *)
+(** [cty_from_formula f] just composes the two function above. The
+    [let] bindings are not introduced. *)

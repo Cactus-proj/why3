@@ -1578,6 +1578,7 @@ let add_logics muc dl =
 let helpers_for_inductive (muc:pmodule_uc) (pr:lsymbol)
     (clauses : (prsymbol * term) list) : pmodule_uc
   =
+  let ty_vars = Term.ls_ty_freevars pr in
   let pr_id = pr.ls_name in
   let pr_name = pr_id.id_string in
   (* params is the list [y1:u1;..; ym:um] as above. They are named internally pr'0 .. pr'(m-1).
@@ -1607,7 +1608,7 @@ let helpers_for_inductive (muc:pmodule_uc) (pr:lsymbol)
       (fun (constructors,clauses,muc) (clause_sym,f) ->
          let clause_id = clause_sym.pr_name in
          let clause_name = clause_id.id_string in
-         let pvl,prel,vl,post = Expr.formula_to_contract f in
+         let pvl,prel,vl,post = Expr.formula_to_contract ~also_introduce_let:true f in
          let case_id = id_derive ("Case'" ^ pr_name ^ "'" ^ clause_name) clause_id in
          let constructors = (case_id, List.map (fun pv -> false,pv) pvl) :: constructors in
          let new_clause =
@@ -1671,12 +1672,12 @@ let helpers_for_inductive (muc:pmodule_uc) (pr:lsymbol)
     "@[building type with constructors @[%a@]@]@."
     (Pp.print_list Pp.comma pp) constructors;
 *)
-  (* FIXME: one may need a non-empty list of type variables *)
-  match create_plain_variant_decl type_id [] constructors with
+  let type_vars = Stv.elements ty_vars in
+  match create_plain_variant_decl type_id type_vars constructors with
   | its_def ->
       begin
         let ts = its_def.itd_its.its_ts in
-        let ty = ty_app ts [] in
+        let ty = ty_app ts (List.map ty_var type_vars) in
         match create_type_decl [its_def] with
         | [type_def] ->
             let muc = add_pdecl ~vc:false muc type_def in
