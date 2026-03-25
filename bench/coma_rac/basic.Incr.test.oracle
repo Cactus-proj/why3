@@ -1,2 +1,4 @@
 === examples/coma/basic.coma  Incr.test
-Evaluation exited with value: 42
+
+Execution terminated, the log of execution is as follows:
+execution terminated: exit 42

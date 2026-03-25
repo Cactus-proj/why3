@@ -1,2 +1,6 @@
 === examples/coma/basic.coma  Assert.ok
 17
+
+Execution terminated, the log of execution is as follows:
+Printing term: { 17 }
+execution terminated: Execution terminated unexpectedly on value Vfun(...)

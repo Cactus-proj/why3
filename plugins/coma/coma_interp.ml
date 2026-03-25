@@ -11,19 +11,18 @@ type config = {
   conf_kn_mod : Decl.known_map;
 }
 
+
+(** {2 Error reporting} *)
+
 type eval_error =
-  | EvalAny
   | Internal of string * string
   | BadArity of int * int
   | UnboundRef of vsymbol
   | UnboundTerm of vsymbol
   | UnboundHandler of hsymbol
   | BadApplication of string * string
-  | Stuck of string
-  | AssertionFailed of string
 
 exception Eval_error of string option * eval_error
-exception Eval_finished of term option
 
 let param_kind = function
   | Pt _ -> "type"
@@ -45,8 +44,6 @@ let string_of_error hname error =
         ""
   in
   match error with
-  | EvalAny ->
-      Format.sprintf "%s Tried to evaluate \"any\"." prefix
   | BadArity (expected, given) ->
       Format.sprintf "%s Handler with arity %d called with %d arguments." prefix expected given
   | Internal (fname, msg) ->
@@ -60,19 +57,6 @@ let string_of_error hname error =
   | BadApplication (param, arg) ->
       Format.sprintf "%s Bad application expected %s param, got %s argument"
         prefix param arg
-  | Stuck s ->
-      Format.sprintf "Evaluation stuck: %s" s
-  | AssertionFailed s ->
-      Format.sprintf "Interpretation stopped: %s" s
-
-let halt_execution () =
-  raise (Eval_finished None)
-
-let halt_execution_with term =
-  raise (Eval_finished (Some term))
-
-let raise_eval_any ?hname () =
-  raise (Eval_error (hname, EvalAny))
 
 let raise_bad_arity ?hname expected given =
   raise (Eval_error (hname, BadArity (expected, given)))
@@ -97,17 +81,6 @@ let expected_cont ?hname arg =
 
 let expected_ty ?hname arg =
   raise (Eval_error (hname, BadApplication ("type", arg_kind arg)))
-
-(* let assertion_failed t =
-  Format.kasprintf
-    (fun s -> raise (Eval_error (None, AssertionFailed s)))
-   "@[Assertion failed on term@ @[%a@]@]" Pretty.print_term t *)
-
-let cannot_decide msg t =
-  Format.kasprintf
-    (fun s -> raise (Eval_error (None, Stuck s)))
-    "@[cannot decide@ %s@ on term@ @[%a@]@]" msg Pretty.print_term t
-
 
 let debug_coma_env =
   Debug.register_flag
@@ -157,6 +130,44 @@ let init_debug_flags () =
       Debug.set_flag debug_coma_raw;
     end
 
+
+(** {2 Execution log} *)
+
+type log_event =
+  | Log_terminate of string
+  | Log_assertion_undecided of Term.term
+  | Log_output of Term.term
+  | Log_info of string
+
+let pp_log_event fmt ev =
+  match ev with
+  | Log_terminate s ->
+      Format.fprintf fmt "@[execution terminated:@ %s@]" s
+  | Log_assertion_undecided t ->
+      Format.fprintf fmt "@[<hov 2>Assertion undecided:@ file %a,@ @ @[{ %a }@]@]"
+        Loc.pp_position (List.hd t.t_locs) Pretty.print_term t
+  | Log_output t ->
+      Format.fprintf fmt "@[<hov 2>Printing term:@ @[{ %a }@]@]" Pretty.print_term t
+  | Log_info s ->
+      Format.fprintf fmt "@[miscellanous:@ %s@]" s
+
+let execution_log : log_event list ref = ref []
+
+exception Execution_terminated
+
+let record_event ev =
+  execution_log := ev :: !execution_log
+
+let execution_terminated fmt =
+  Format.kasprintf
+    (fun s ->
+       execution_log := List.rev (Log_terminate s :: !execution_log);
+       raise Execution_terminated)
+    fmt
+
+let get_log () = !execution_log
+
+(** {2 Execution environment} *)
 
 module Env = struct
   type hvalue =
@@ -230,6 +241,8 @@ module Env = struct
     dummy := res;
     res
 
+
+(** {2 Pretty-printing} *)
 
 
   let pp_type_bindings fmt (tvsym, ty) =
@@ -424,13 +437,14 @@ module Primitives =
     let std_prims eval_cont =
       let _halt _env = function
         | [] ->
-            halt_execution ()
+            Format.eprintf "ready to halt@.";
+            execution_terminated "halt"
         | l ->
             raise_bad_arity ~hname:"Std.halt" 0 (List.length l)
       in
       let _fail _env = function
         | [] ->
-            halt_execution_with Term.t_false
+            execution_terminated "fail"
         | l ->
             raise_bad_arity ~hname:"Std.fail" 0 (List.length l)
       in
@@ -442,7 +456,8 @@ module Primitives =
             else if t_equal t t_bool_false then
               eval_cont _else env
             else
-              cannot_decide "condition of `if` handler" t
+              execution_terminated "@[<hov 2>File %a,@ if condition undecided:@ @[{ %a }@]@]@."
+                Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
         | [(Av _); (Ac _); t] | [(Av _); t; _] ->
             expected_cont t
         | [t; _; _] ->
@@ -454,12 +469,8 @@ module Primitives =
       in
       let _exit env = function
         | [Av term] ->
-            begin match Env.normalize_term term env with
-            | { t_node = Tconst (Constant.ConstInt _); _ } as t ->
-                halt_execution_with t
-            | t ->
-                cannot_decide "return value of Std.exit" t
-            end
+            let t = Env.normalize_term term env in
+            execution_terminated "@[exit @[%a@]@]" Pretty.print_term t
         | [c] ->
             expected_data c
         | l ->
@@ -467,10 +478,11 @@ module Primitives =
       in
       let rec _print_any env = function
         | [At _; Av term; Ac cont] ->
-            let term' = Env.normalize_term term env in
+            let t = Env.normalize_term term env in
             Debug.dprintf debug_coma_prim "@[(print_any)@ %a@ in env @[{ %a }@]@]@."
-              Pretty.print_term term' Env.dprint_env env;
-            Format.printf "%a" Pretty.print_term term';
+              Pretty.print_term t Env.dprint_env env;
+            record_event (Log_output t);
+            Format.printf "%a" Pretty.print_term t;
             eval_cont cont env
         | [ At _; Av _; c] ->
             expected_cont c
@@ -536,7 +548,8 @@ module Primitives =
               | Tapp (_, []) ->     (* Nil *)
                   eval_cont onNil env
               | _ ->
-                  cannot_decide "In List.unList: Cannot destruct term" term
+                  execution_terminated "@[List.unList: Cannot destruct term@ @[%a@]@]"
+                    Pretty.print_term term
             end
         | l when List.length l < 4 ->
             Vfun (fun env cont -> _unList env (l@cont))
@@ -566,7 +579,7 @@ module Primitives =
 
 
 
-
+(** {2 Interpretation engine} *)
 
 
 type env = Env.t
@@ -581,6 +594,7 @@ let rec eval_expr expr env =
   Env.print_state expr env;
   match expr with
   | Esym (hsym, _) ->
+      (* FIXME: one should eval the obtained handler if it has no argument ? *)
       Env.hfind hsym env
 
   | Eapp (exp, arg) ->
@@ -633,23 +647,22 @@ let rec eval_expr expr env =
           Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
             Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
         else if t_equal t t_false then
-          Format.printf "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
+          execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
             Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
         else
-          Format.printf "@[<hov 2>File %a,@ assertion undecided:@ @[{ %a }@]@]@."
-            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
+          record_event (Log_assertion_undecided term)
       end;
       eval_expr next env
   | Ebox exp ->
-      (* Need to handle this case when dealing with rac *)
+      (*      record_event (Log_info "Entering black box");*)
       eval_expr exp env
 
   | Ewox exp ->
-      (* Need to handle this case when dealing with rac *)
+      (*      record_event (Log_info "Entering white box"); *)
       eval_expr exp env
 
   | Eany ->
-      raise_eval_any ()
+      execution_terminated "any"
 
 and eval_cont expr env =
   match eval_expr expr env with
@@ -737,3 +750,23 @@ let find_from_name name env =
   | None ->
       raise_internal_error "find_from_name"
         (Format.sprintf "Unknown handler `%s`." name)
+
+let pp_value fmt v =
+  match v with
+  | Vlog t ->
+      Format.fprintf fmt "@[Vlog(%a)@]" Pretty.print_term t
+  | Vref tref ->
+      Format.fprintf fmt "@[Vref(%a)@]" Pretty.print_term !tref
+  | Vlam (_env,_paramargs,_params,_e) ->
+      (* env ref * (param * argument) list * param list * expr *)
+      Format.fprintf fmt "@[Vlam(...)@]"
+  | Vfun _ ->
+      Format.fprintf fmt "@[Vfun(...)@]"
+
+let eval_main e env =
+  try
+    let v = eval_expr e env in
+    execution_terminated "@[Execution terminated unexpectedly on value@ @[%a@]@]"
+      pp_value v
+  with
+  | Execution_terminated -> get_log ()

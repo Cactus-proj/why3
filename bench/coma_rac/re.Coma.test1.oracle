@@ -1,4 +1,7 @@
 === examples/coma/re.coma  Coma.test1
-File "examples/coma/re.coma", line 127, characters 46-57,
-  assertion undecided: { 0 <= i /\ i <= n }
-Evaluation error:  Tried to evaluate "any".
+
+Execution terminated, the log of execution is as follows:
+Assertion undecided:
+  file "examples/coma/re.coma", line 127, characters 46-57, 
+  { 0 <= i /\ i <= n }
+execution terminated: any

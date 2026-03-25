@@ -1,88 +1,135 @@
 === examples/coma/fact.coma  Fact.main
-"fact 42 = "File "examples/coma/fact.coma", line 11, characters 8-27,
-              assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 11, characters 8-27,
-  assertion undecided: { (r * fact k) = fact n }
-File "examples/coma/fact.coma", line 7, characters 55-65,
-  assertion undecided: { m = fact n }
-1405006117752879898543142606244511569936384000000000
+"fact 42 = "1405006117752879898543142606244511569936384000000000
+
+Execution terminated, the log of execution is as follows:
+Printing term: { "fact 42 = " }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 11, characters 8-27, 
+  { (r * fact k) = fact n }
+Assertion undecided:
+  file "examples/coma/fact.coma", line 7, characters 55-65,  { m = fact n }
+Printing term: { 1405006117752879898543142606244511569936384000000000 }
+execution terminated: Execution terminated unexpectedly on value Vfun(...)

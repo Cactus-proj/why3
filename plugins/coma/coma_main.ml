@@ -170,16 +170,12 @@ let coma_run_handler why3_env mm modu handler =
       | Coma_interp.Vlam (env,[], [],body) ->
           begin
             try
-              let _v = Coma_interp.eval_expr body !env in
-              ()
+              let log = Coma_interp.eval_main body !env in
+              Format.printf "@.@[Execution terminated, the log of execution is as follows:@ @[<v 0>%a@]@]@."
+                (Pp.print_list Pp.newline Coma_interp.pp_log_event) log
             with
-              | Coma_interp.Eval_error (hname, e) when not (Debug.test_flag Debug.stack_trace) ->
-                  Format.eprintf "@[Evaluation error:@ %s@]@." (Coma_interp.string_of_error hname e)
-              | Coma_interp.Eval_finished (Some term) ->
-                  Format.printf "@[Evaluation exited with value:@ @[%a@]@]@." Pretty.print_term term
-              | Coma_interp.Eval_finished None ->
-                  Format.printf "@[Evaluation terminated with halt@]@."
-
+            | Coma_interp.Eval_error (hname, e) when not (Debug.test_flag Debug.stack_trace) ->
+                Format.eprintf "@[Evaluation error:@ %s@]@." (Coma_interp.string_of_error hname e)
           end
       | Coma_interp.Vlam (_env,_args, _params,_body) -> assert false
       | _ -> assert false

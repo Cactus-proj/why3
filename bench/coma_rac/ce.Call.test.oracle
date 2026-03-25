@@ -1,2 +1,4 @@
 === examples/coma/ce.coma  Call.test
-Evaluation exited with value: 3
+
+Execution terminated, the log of execution is as follows:
+execution terminated: exit 3

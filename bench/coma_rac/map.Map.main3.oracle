@@ -1,2 +1,6 @@
 === examples/coma/map.coma  Map.main3
 Cons 1 (Cons 1 (Cons 1 (Nil: list int)))
+
+Execution terminated, the log of execution is as follows:
+Printing term: { Cons 1 (Cons 1 (Cons 1 (Nil: list int))) }
+execution terminated: Execution terminated unexpectedly on value Vfun(...)

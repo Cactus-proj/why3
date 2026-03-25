@@ -1,4 +1,7 @@
 === examples/coma/basic.coma  Assert.failed_post
+
+Execution terminated, the log of execution is as follows:
+execution terminated:
 File "examples/coma/basic.coma", line 39, characters 43-50, assertion failed:
   { m <= 42 }
-57
+

@@ -180,11 +180,13 @@ module PPraw = struct
   open Format
   open Coma_logic
 
+  let pr = Ident.create_ident_printer []
+
   let pp_term fmt t =
     fprintf fmt "@[{%a}@]" Pretty.print_term t
 
   let pp_hs fmt hs =
-    fprintf fmt "%s" hs.hs_name.Ident.id_string
+    fprintf fmt "%s" (Ident.id_unique pr hs.hs_name)
 
   let pp_tvs = Pretty.print_tv
 

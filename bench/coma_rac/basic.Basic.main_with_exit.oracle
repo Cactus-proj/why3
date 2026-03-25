@@ -1,2 +1,4 @@
 === examples/coma/basic.coma  Basic.main_with_exit
-Evaluation exited with value: 3
+
+Execution terminated, the log of execution is as follows:
+execution terminated: exit 3

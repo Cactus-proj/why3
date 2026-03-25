@@ -1,2 +1,5 @@
 === examples/coma/tricky_interpretation.coma  Coma.test
 Cons 1 (Cons 2 (Cons 3 (Cons 4 (Nil: list int))))
+Execution terminated, the log of execution is as follows:
+Printing term: { Cons 1 (Cons 2 (Cons 3 (Cons 4 (Nil: list int)))) }
+execution terminated: Execution terminated unexpectedly on value Vfun(...)
