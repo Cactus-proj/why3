@@ -300,6 +300,8 @@ expr_left:
 | e=expr_common(expr_left,expr_left,expr_args_l,expr_gtt_l)
   { e }
 
+expr_right: e=expr_let | e=expr   { e }
+
 expr_common(E,R,A,C):
 | e=expr_head a=A
   { mk_peapp $startpos e a }
@@ -354,10 +356,6 @@ expr_branches:
 | o=outcome RDARROW e=expr_seq BAR l=expr_branches    { (o, e) :: l }
 | o=outcome RDARROW e=expr_seq %prec below_BAR        { [o, e] }
 
-expr_right:
-| e=expr_let                { e }
-| e=expr                    { e }
-
 expr_args:
 | e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
 | e=expr_ltt                { [e, $endpos] }
@@ -379,6 +377,8 @@ expr_gtt:
 | o=expr_lambda
   { let o = mk_pexpr o $startpos $endpos in
     fun e -> PEapp (o, e) }
+| o=expr_ltt (* rhs >> << lhs *)
+  { fun e -> PEapp (o, e) }
 | RETURN
   { let i = mk_id "" $endpos $endpos in
     let o = mk_pexpr (PEout i) $startpos $endpos in
@@ -386,12 +386,16 @@ expr_gtt:
 | OUT i=ident a=expr_args
   { let o = mk_pexpr (PEout i) $startpos $endpos(i) in
     fun e -> PEapp (mk_peapp $startpos o a, e) }
-| o=expr_gtt_l
+| o=expr_head a=expr_args (* TODO: do we really want `arg2 >> f << arg1`? *)
+  { fun e -> PEapp (mk_peapp $startpos o a, e) }
+| o=expr_gtt_common
   { o }
 
 expr_gtt_l:
 | o=expr_head a=expr_args_l
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
+
+expr_gtt_common:
 | NOT
   { fun e -> PEnot e }
 | AMP
