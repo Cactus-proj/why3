@@ -131,17 +131,17 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc DOT ELSE SEMI
 %nonassoc below_RANGE
 %nonassoc DOTDOT LARROW RANGE
+(*
 %nonassoc below_COMMA
 %nonassoc COMMA
-(*
 %nonassoc below_COLON
 %nonassoc COLON         (* disambiguate { f : s } *)
 *)
 %right LRARROW RARROW
 %right BARBAR
 %right AMPAMP
+%nonassoc GTGT
 %nonassoc NOT
-%left GTGT
 %right OP4 EQUAL (*TILDE LT GT*)
 %left OP3 MINUS
 %left OP2
@@ -261,14 +261,13 @@ expr_short:
 | e=expr_tuple %prec below_RANGE          { e }
 
 expr_tuple:
-| e=expr %prec below_COMMA                { e }
-| e=expr COMMA l=expr_tuple_tail
+| e=expr_left COMMA l=expr_tuple_tail
   { mk_pexpr (PEtup (e::l)) $startpos $endpos }
+| e=expr                                  { e }
 
 expr_tuple_tail:
-| e=expr COMMA l=expr_tuple_tail    { e::l }
-| e=expr %prec below_COMMA          { [e] }
-| e=expr_let                        { [e] }
+| e=expr_left COMMA l=expr_tuple_tail     { e::l }
+| e=expr_right                            { [e] }
 
 expr:
 | IF c=condition t=expr_then f=expr_else
@@ -290,42 +289,50 @@ expr:
 | OUT i=ident a=expr_args
   { let o = mk_pexpr (PEout i) $startpos $endpos(i) in
     mk_peapp $startpos o a }
-| e=expr_head a=expr_args
-  { mk_peapp $startpos e a }
 | e=expr_lambda
   { mk_pexpr e $startpos $endpos }
 | e=expr_ltt
   { e }
-| e=expr GTGT a=attr+ c=expr_gtt
+| e=expr_common(expr,expr_right,expr_args,expr_gtt)
+  { e }
+
+expr_left:
+| e=expr_common(expr_left,expr_left,expr_args_l,expr_gtt_l)
+  { e }
+
+expr_common(E,R,A,C):
+| e=expr_head a=A
+  { mk_peapp $startpos e a }
+| e=expr_left GTGT a=attr* c=C
   { add_attr_pexpr (mk_pexpr (c e) $startpos $endpos) a }
-| e=expr LRARROW r=expr_right
+| e=expr_left LRARROW r=R
   { let c = match r.pe_desc with
       | PEimply _ -> Loc.errorm ~loc:r.pe_loc equiv_imply_error
       | PEequiv c -> e::c | _ -> [e;r] in
     mk_pexpr (PEequiv c) $startpos $endpos }
-| e=expr RARROW r=expr_right
+| e=expr_left RARROW r=R
   { mk_pexpr (PEimply (e, r)) $startpos $endpos }
-| e=expr AMPAMP r=expr_right
+| e=expr_left AMPAMP r=R
   { mk_pexpr (PEand (e, r)) $startpos $endpos }
-| e=expr BARBAR r=expr_right
+| e=expr_left BARBAR r=R
   { mk_pexpr (PEor (e, r)) $startpos $endpos }
-| NOT r=expr_right
+| NOT r=R
   { mk_pexpr (PEnot r) $startpos $endpos }
-| l=expr o=infix_op_4 r=expr_right
+| l=expr_left o=infix_op_4 r=R
   { let o = mk_pexpr (PEident (Qident o)) $startpos(o) $endpos(o) in
     let c = match r.pe_desc with
       | PEchain c -> l::o::c | _ -> [l;o;r] in
     mk_pexpr (PEchain c) $startpos $endpos }
-| l=expr o=infix_op_123 r=expr_right
+| l=expr_left o=infix_op_123 r=R
   { let o = mk_pexpr (PEident (Qident o)) $startpos(o) $endpos(o) in
     let l = mk_pexpr (PEapp (o, l)) $startpos $endpos(o) in
     mk_pexpr (PEapp (l, r)) $startpos $endpos }
-| o=prefix_op e=expr_right %prec above_infix
+| o=prefix_op e=R %prec above_infix
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
     mk_pexpr (PEapp (o, e)) $startpos $endpos }
 | c=minus_numeral
   { mk_pexpr (PEconst c) $startpos $endpos }
-| a=attr e=expr %prec above_infix
+| a=attr e=E %prec above_infix
   { add_attr_pexpr e [a] }
 
 expr_then:
@@ -347,7 +354,7 @@ expr_branches:
 | o=outcome RDARROW e=expr_seq BAR l=expr_branches    { (o, e) :: l }
 | o=outcome RDARROW e=expr_seq %prec below_BAR        { [o, e] }
 
-%inline expr_right:
+expr_right:
 | e=expr_let                { e }
 | e=expr                    { e }
 
@@ -356,8 +363,8 @@ expr_args:
 | e=expr_ltt                { [e, $endpos] }
 | (* epsilon *)             { [] }
 
-expr_args_only:
-| e=expr_arg l=expr_args    { (e, $endpos(e)) :: l }
+expr_args_l:
+| e=expr_arg l=expr_args_l  { (e, $endpos(e)) :: l }
 | (* epsilon *)             { [] }
 
 expr_ltt:                   (* PEscope breaks chains *)
@@ -379,7 +386,11 @@ expr_gtt:
 | OUT i=ident a=expr_args
   { let o = mk_pexpr (PEout i) $startpos $endpos(i) in
     fun e -> PEapp (mk_peapp $startpos o a, e) }
-| o=expr_head a=expr_args
+| o=expr_gtt_l
+  { o }
+
+expr_gtt_l:
+| o=expr_head a=expr_args_l
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
 | NOT
   { fun e -> PEnot e }
@@ -473,7 +484,7 @@ expr_cast:
   { mk_pexpr (PEcast (e, t)) $startpos $endpos }
 
 expr_cast_lhs:
-| o=expr_head a=expr_args_only  { mk_peapp $startpos o a }
+| o=expr_head a=expr_args_l     { mk_peapp $startpos o a }
 | a=attr e=expr_cast_lhs        { add_attr_pexpr e [a] }
 
 (* Quantified variables *)
@@ -496,8 +507,8 @@ quant_vars:
 | (* epsilon *)         { [] }
 
 quant_trigs:
-| LSQB l=separated_list(BAR, comma_list(expr)) RSQB   { l }
-| (* epsilon *)                                       { [] }
+| LSQB l=separated_list(BAR, comma_list(expr_left)) RSQB  { l }
+| (* epsilon *)                                           { [] }
 
 (* Conditions for "if", "while", "when" *)
 
@@ -534,7 +545,7 @@ variant:
   { mk_pexpr (PEtup l) $startpos $endpos }
 
 variant_single:
-| e=expr
+| e=expr_left
   { e }
 (* TODO: elaborate
 | expr WITH qualid(lident)
