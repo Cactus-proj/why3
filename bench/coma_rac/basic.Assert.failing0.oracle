@@ -1,4 +1,4 @@
 === examples/coma/basic.coma  Assert.failing0
 
 Execution terminated, the log of execution is as follows:
-execution terminated: Execution terminated unexpectedly on value Vfun(...)
+execution terminated: fail

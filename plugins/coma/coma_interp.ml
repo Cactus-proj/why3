@@ -766,7 +766,7 @@ let pp_value fmt v =
 
 let eval_main e env =
   try
-    let v = eval_expr e env in
+    let v = eval_cont e env in
     execution_terminated "@[Execution terminated unexpectedly on value@ @[%a@]@]"
       pp_value v
   with
