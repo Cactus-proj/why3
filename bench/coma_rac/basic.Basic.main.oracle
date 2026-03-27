@@ -1,7 +1,6 @@
 === examples/coma/basic.coma  Basic.main
 4
 True
-ready to halt
 
 Execution terminated, the log of execution is as follows:
 Printing term: { 4 }

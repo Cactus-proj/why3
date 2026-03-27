@@ -437,7 +437,6 @@ module Primitives =
     let std_prims eval_cont =
       let _halt _env = function
         | [] ->
-            Format.eprintf "ready to halt@.";
             execution_terminated "halt"
         | l ->
             raise_bad_arity ~hname:"Std.halt" 0 (List.length l)
@@ -507,7 +506,7 @@ module Primitives =
       in
       [
         ( "halt",          _halt,          false );
-        ( "fail",          _fail,          true  );
+        ( "fail",          _fail,          false  );
         ( "if"  ,          _if,            true  );
         ( "exit",          _exit,          true  );
         ( "print",         _print_any,     true  );

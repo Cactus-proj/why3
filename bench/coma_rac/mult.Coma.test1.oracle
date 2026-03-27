@@ -1,6 +1,5 @@
 === examples/coma/mult.coma  Coma.test1
 42
-ready to halt
 
 Execution terminated, the log of execution is as follows:
 Printing term: { 42 }

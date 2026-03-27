@@ -6,7 +6,9 @@
 #   - remaining items should be handlers name in the file, prefixed with the name of the module their are defined in    #
 #     (in case the handler is defined at toplevel, the default module name is Coma)                                     #
 #########################################################################################################################
-basic Basic.main Basic.main_with_exit Strings.main Assert.ok Assert.failed_pre Assert.failed_post Incr.test
+basic Basic.main Basic.main_with_exit Strings.main Incr.test
+basic Assert.ok Assert.failed_pre Assert.failed_post
+basic Assert.failing0 Assert.failing1 Assert.failing2
 tricky_interpretation Coma.test
 mult Coma.test1
 fact Fact.main

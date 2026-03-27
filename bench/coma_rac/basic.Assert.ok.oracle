@@ -1,6 +1,5 @@
 === examples/coma/basic.coma  Assert.ok
 17
-ready to halt
 
 Execution terminated, the log of execution is as follows:
 Printing term: { 17 }

@@ -1,0 +1,6 @@
+=== examples/coma/basic.coma  Assert.failing2
+42
+
+Execution terminated, the log of execution is as follows:
+Printing term: { 42 }
+execution terminated: fail

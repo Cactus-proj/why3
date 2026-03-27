@@ -1,6 +1,5 @@
 === examples/coma/basic.coma  Strings.main
 "Hello World"
-ready to halt
 
 Execution terminated, the log of execution is as follows:
 Printing term: { "Hello World" }

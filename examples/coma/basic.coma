@@ -47,6 +47,12 @@ let failed_pre {} = f {-1} print_result
 
 let failed_post {} = f {57} print_result
 
+let failing0 {} = fail
+
+let failing1 {} = print_newline fail
+
+let failing2 {} = print <int> {42} (print_newline fail)
+
 end
 
 
