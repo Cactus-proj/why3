@@ -172,13 +172,13 @@ let get_log () = !execution_log
 module Env = struct
   type hvalue =
     | Hlam of env ref * (param * argument) list * param list * expr
-    | Hfun of (env -> argument list -> value)
+    | Hfun of bool * (env -> argument list -> value)
 
   and value =
     | Vlog of term
     | Vref of term ref
     | Vlam of env ref * (param * argument) list * param list * expr
-    | Vfun of (env -> argument list -> value)
+    | Vfun of bool * (env -> argument list -> value)
 
   and env =
     { h_env : hvalue Mhs.t;               (* closures and primitives *)
@@ -192,8 +192,8 @@ module Env = struct
   let hvalue_to_value = function
     | Hlam (e,a,p,b) ->
         Vlam (e,a,p,b)
-    | Hfun fn ->
-        Vfun fn
+    | Hfun (ha, fn) ->
+        Vfun (ha, fn)
 
 
   let reduction_engine_params =
@@ -408,8 +408,8 @@ module Env = struct
     match Mhs.find_opt hsym env.h_env with
     | Some (Hlam (lenv, args, params, body)) ->
         Vlam (lenv, args, params, body)
-    | Some (Hfun fn) ->
-        Vfun fn
+    | Some (Hfun (ha, fn)) ->
+        Vfun (ha, fn)
     | None ->
         raise_unbound_handler hsym
 
@@ -463,7 +463,7 @@ module Primitives =
         | [t; _; _] ->
             expected_data t
         | l when List.length l < 3 ->
-            Vfun (fun env args -> _if env (l @ args))
+            Vfun (true, (fun env args -> _if env (l @ args)))
         | l ->
             raise_bad_arity ~hname:"Std.if" 3 (List.length l)
       in
@@ -491,7 +491,7 @@ module Primitives =
         | [c; _; _ ] ->
             expected_ty c
         | l when List.length l < 3 ->
-            Vfun (fun env args -> _print_any env (l@args))
+            Vfun (true, (fun env args -> _print_any env (l@args)))
         | l ->
             raise_bad_arity ~hname:"Std.print_any" 3 (List.length l)
       in
@@ -506,12 +506,12 @@ module Primitives =
             raise_bad_arity ~hname:"Std.print_newline" 1 (List.length l)
       in
       [
-        ("halt",          _halt                     );
-        ("fail",          _fail                     );
-        ("if"  ,          _if                       );
-        ("exit",          _exit                     );
-        ("print",         _print_any                );
-        ("print_newline", _print_newline            );
+        ( "halt",          _halt,          false );
+        ( "fail",          _fail,          true  );
+        ( "if"  ,          _if,            true  );
+        ( "exit",          _exit,          true  );
+        ( "print",         _print_any,     true  );
+        ( "print_newline", _print_newline, true  );
       ]
 
     let list_prims eval_cont =
@@ -552,27 +552,27 @@ module Primitives =
                     Pretty.print_term term
             end
         | l when List.length l < 4 ->
-            Vfun (fun env cont -> _unList env (l@cont))
+            Vfun (true, (fun env cont -> _unList env (l@cont)))
         | l ->
             raise_bad_arity ~hname:"List.unList" 4 (List.length l)
       in
       [
-        ("unList", _unList);
+        ("unList", _unList, true);
       ]
 
     let make_std config eval_cont =
       List.fold_left
-        (fun acc (name, prim) ->
+        (fun acc (name, prim, has_args) ->
           let hs = Coma_typing.find_hs config.conf_pm_std [name] in
-          Mhs.add hs (Hfun prim) acc)
+          Mhs.add hs (Hfun (has_args, prim)) acc)
         Mhs.empty
         (std_prims eval_cont)
 
     let make_list config eval_cont =
       List.fold_left
-        (fun acc (name, prim) ->
+        (fun acc (name, prim, has_args) ->
           let hs = Coma_typing.find_hs config.conf_pm_lst [name] in
-          Mhs.add hs (Hfun prim) acc)
+          Mhs.add hs (Hfun (has_args, prim)) acc)
         Mhs.empty
         (list_prims eval_cont)
   end
@@ -588,7 +588,7 @@ and value = Env.value =
   | Vlog of term
   | Vref of term ref
   | Vlam of env ref * (param * argument) list * param list * expr
-  | Vfun of (env -> argument list -> value)
+  | Vfun of bool * (env -> argument list -> value)
 
 let rec eval_expr expr env =
   Env.print_state expr env;
@@ -665,11 +665,13 @@ let rec eval_expr expr env =
       execution_terminated "any"
 
 and eval_cont expr env =
+  (* Corner case: for continuation of arity 0, evaluate the body
+     instead of returning a closure. *)
   match eval_expr expr env with
   | Vlam (local_env, [], [], body) ->
-      (* Corner case: for continuation of arity 0, evaluate the body
-      instead of returning a closure. *)
       eval_cont body !local_env
+  | Vfun (false, fn) ->
+      fn env []
   | v ->
       v
 
@@ -685,7 +687,7 @@ and eval_app expr arg env =
       Debug.dprintf debug_coma_state "eval app : partial app@.";
       Vlam (local_env, (ph, arg) :: args, pt, body)
 
-  | Vfun fn ->
+  | Vfun (_, fn) ->
       Debug.dprintf debug_coma_state "eval app: primitive@.";
       fn env [arg]
 
@@ -719,7 +721,7 @@ and eval_app_body local_env args body env =
       | Vlam _ ->
           raise_internal_error "eval_app_body" "sub-lambda with args"
 
-      | Vfun fn ->
+      | Vfun (_, fn) ->
           Debug.dprintf debug_coma_state "eval app body : primitive@.";
           let args' = List.map (fun (_, a) -> a) args in
           fn new_env args'

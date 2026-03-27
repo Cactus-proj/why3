@@ -42,7 +42,7 @@ type value =
   | Vlog of term
   | Vref of term ref
   | Vlam of env ref * (param * argument) list * param list * expr
-  | Vfun of (env -> argument list -> value)
+  | Vfun of bool * (env -> argument list -> value)
 
 
 val find_from_name : string -> env -> value
