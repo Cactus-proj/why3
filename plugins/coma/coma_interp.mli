@@ -47,10 +47,6 @@ type env
 
 (** The values computed by the interpreter *)
 type value =
-  | Vlog of term
-      (** A logic term *)
-  | Vref of term ref
-      (** A reference to a logic term *)
   | Vlam of env ref * (param * argument) list * param list * expr
       (** [Vlam (local_env, args, params, body)] is a coma handler
           where [args] binds the already applied arguments to their corresponding parameters

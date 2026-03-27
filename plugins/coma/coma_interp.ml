@@ -170,31 +170,18 @@ let get_log () = !execution_log
 (** {2 Execution environment} *)
 
 module Env = struct
-  type hvalue =
-    | Hlam of env ref * (param * argument) list * param list * expr
-    | Hfun of bool * (env -> argument list -> value)
-
-  and value =
-    | Vlog of term
-    | Vref of term ref
+  type value =
     | Vlam of env ref * (param * argument) list * param list * expr
     | Vfun of bool * (env -> argument list -> value)
 
   and env =
-    { h_env : hvalue Mhs.t;               (* closures and primitives *)
+    { h_env : value Mhs.t;               (* closures and primitives *)
       t_env : ty Mtv.t;
       l_env : term Mvs.t;                 (* terms *)
       r_env : term ref Mvs.t;             (* references *)
       r_eng : Reduction_engine.engine }
 
   type t = env
-
-  let hvalue_to_value = function
-    | Hlam (e,a,p,b) ->
-        Vlam (e,a,p,b)
-    | Hfun (ha, fn) ->
-        Vfun (ha, fn)
-
 
   let reduction_engine_params =
     Reduction_engine.{
@@ -217,7 +204,7 @@ module Env = struct
       if Mhs.mem hs e then
         e
       else
-        Mhs.add hs (Hlam (env, [], pl, b)) e)
+        Mhs.add hs (Vlam (env, [], pl, b)) e)
     defns prims
 
   let empty_env why3_env config = {
@@ -274,9 +261,9 @@ module Env = struct
     body
 
   let pp_closure fmt = function
-    | (id, Hlam (_, args, params, body)) -> (* TODO: print env *)
+    | (id, Vlam (_, args, params, body)) -> (* TODO: print env *)
         pp_vclosure fmt id args params body
-    | (id, Hfun _) ->
+    | (id, Vfun _) ->
         Format.fprintf fmt "@[<hv 4> (let %a = <primitive>)@]@."
           Coma_syntax.PP.pp_hs id
 
@@ -382,7 +369,7 @@ module Env = struct
           end
       | (Pc (hsym, _, params), Ac expr) ->
           { env with
-            h_env = Mhs.add hsym (Hlam (ref env, [], params, expr)) env.h_env }
+            h_env = Mhs.add hsym (Vlam (ref env, [], params, expr)) env.h_env }
       | p, a ->
           raise_bad_application p a
     in
@@ -402,13 +389,13 @@ module Env = struct
 
   let add_lam local_env hsym args params body env =
     { env with
-      h_env = Mhs.add hsym (Hlam (local_env, args, params, body)) env.h_env }
+      h_env = Mhs.add hsym (Vlam (local_env, args, params, body)) env.h_env }
 
   let hfind hsym env =
     match Mhs.find_opt hsym env.h_env with
-    | Some (Hlam (lenv, args, params, body)) ->
+    | Some (Vlam (lenv, args, params, body)) ->
         Vlam (lenv, args, params, body)
-    | Some (Hfun (ha, fn)) ->
+    | Some (Vfun (ha, fn)) ->
         Vfun (ha, fn)
     | None ->
         raise_unbound_handler hsym
@@ -423,7 +410,7 @@ module Env = struct
   let find_hname name { h_env; _ } =
     Mhs.fold_left (fun acc hsym lam ->
       if hsym.hs_name.Ident.id_string = name then
-        Some (hvalue_to_value lam)
+        Some lam
       else
         acc)
     None h_env
@@ -563,7 +550,7 @@ module Primitives =
       List.fold_left
         (fun acc (name, prim, has_args) ->
           let hs = Coma_typing.find_hs config.conf_pm_std [name] in
-          Mhs.add hs (Hfun (has_args, prim)) acc)
+          Mhs.add hs (Vfun (has_args, prim)) acc)
         Mhs.empty
         (std_prims eval_cont)
 
@@ -571,7 +558,7 @@ module Primitives =
       List.fold_left
         (fun acc (name, prim, has_args) ->
           let hs = Coma_typing.find_hs config.conf_pm_lst [name] in
-          Mhs.add hs (Hfun (has_args, prim)) acc)
+          Mhs.add hs (Vfun (has_args, prim)) acc)
         Mhs.empty
         (list_prims eval_cont)
   end
@@ -584,8 +571,6 @@ module Primitives =
 type env = Env.t
 
 and value = Env.value =
-  | Vlog of term
-  | Vref of term ref
   | Vlam of env ref * (param * argument) list * param list * expr
   | Vfun of bool * (env -> argument list -> value)
 
@@ -725,8 +710,6 @@ and eval_app_body local_env args body env =
           let args' = List.map (fun (_, a) -> a) args in
           fn new_env args'
 
-      | _ ->
-          raise_bad_arity 1 0
       end
   | Elam (params, body') ->
       let args2 = List.map2 (fun p (_, a) -> (p, a)) params args in
@@ -754,10 +737,6 @@ let find_from_name name env =
 
 let pp_value fmt v =
   match v with
-  | Vlog t ->
-      Format.fprintf fmt "@[Vlog(%a)@]" Pretty.print_term t
-  | Vref tref ->
-      Format.fprintf fmt "@[Vref(%a)@]" Pretty.print_term !tref
   | Vlam (_env,_paramargs,_params,_e) ->
       (* env ref * (param * argument) list * param list * expr *)
       Format.fprintf fmt "@[Vlam(...)@]"
