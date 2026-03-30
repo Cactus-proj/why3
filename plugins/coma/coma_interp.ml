@@ -415,6 +415,11 @@ module Env = struct
         acc)
     None h_env
 
+  let fold_term fn acc { l_env; r_env } =
+    let acc' = Mvs.fold_left fn acc l_env in
+    Mvs.fold_left (fun a v r -> fn a v !r) acc' r_env
+  [@@ocaml.warning "-32"] (* TODO remove this *)
+
 end
 
 module Primitives =
