@@ -1,0 +1,9 @@
+
+use int.Int
+use bv.BV32
+
+let f (x: int -> int -> int) : unit
+= assert { x 1 2 < 42 }
+
+let g (x: BV32.t -> BV32.t -> BV32.t) : unit
+= assert { BV32.ult (x (1:BV32.t) (2:BV32.t)) (42:BV32.t) }
