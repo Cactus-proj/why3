@@ -374,21 +374,18 @@ and comment_alt = parse
     | _                                         ->              tk
 *)
 
-  let token q u lb =
+  let token q lb =
     let save tk = Queue.add (tk, lb.lex_start_p, lb.lex_curr_p) q in
-    let pass tk = match tk with
-      | UIDENT _ | CORE_UIDENT _ -> u := true;  tk
-      | _                        -> u := false; tk in
     let take () = let tk,sp,cp = Queue.take q in
-                  lb.lex_start_p <- sp; lb.lex_curr_p <- cp; pass tk in
+                  lb.lex_start_p <- sp; lb.lex_curr_p <- cp; tk in
     let rec seek c = let n = token lb in save n; match c, n with
       | DOT, (UIDENT _ | CORE_UIDENT _ | LIDENT _ | CORE_LIDENT _)
       | (UIDENT _ | CORE_UIDENT _), DOT -> seek n
       | (LIDENT _ | CORE_LIDENT _), (COLON | SEMI) -> take ()
-      | _ -> ignore (Queue.take q); take () in
+      | _ -> ignore (take ()); LCBR (* not a record *) in
     try take () with Queue.Empty -> match token lb with
-      | LCBR when !u -> save DOT; save LCBR; seek DOT
-      | tk -> pass tk
+      | LCBR -> save LCBR_RECORD; seek DOT
+      | tk -> tk
 
 (*
   let token lb =
@@ -409,8 +406,7 @@ and comment_alt = parse
   let parse_channel file c =
     let lb = Lexing.from_channel c in
     Loc.set_file file lb;
-(*     let token = next_token (ref true) (ref (-1)) in *)
-    let token = token (Queue.create ()) (ref false) in
+    let token = token (Queue.create ()) in
     try Mm_parser.top_level token lb with
     | ( Mm_parser.Error | Loc.Message _ ) as e ->
       raise (Loc.Located (Loc.extract (lb.lex_start_p, lb.lex_curr_p),e))

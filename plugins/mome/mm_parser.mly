@@ -53,6 +53,7 @@ let rec qv_of_pat t p = match p.pp_desc with
          Loc.errorm ~loc:p.pp_loc "quantified variables cannot be mutable"
   | _ -> Loc.errorm ~loc:p.pp_loc "invalid quantified variable"
 
+let pe_tuple = function [p] -> p.pe_desc | l -> PEtup l
 let pp_tuple = function [p] -> p.pp_desc | l -> PPtup l
 
 let rec cast_ppat t p = match p.pp_desc with
@@ -112,7 +113,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         DOT DOTDOT
         EQUAL
         (*GT*) GTGT
-        LARROW LCBR LPAR LRARROW
+        LARROW LCBR LCBR_RECORD
+        LPAR LRARROW
         LSQB (*LT*) LTLT
         MINUS
         RARROW RCBR RDARROW RPAR RSQB
@@ -261,12 +263,12 @@ expr_short:
 | e=expr_tuple %prec below_RANGE          { e }
 
 expr_tuple:
-| e=expr_left COMMA l=expr_tuple_tail
+| e=expr_left COMMA l=expr_tuple_list
   { mk_pexpr (PEtup (e::l)) $startpos $endpos }
 | e=expr                                  { e }
 
-expr_tuple_tail:
-| e=expr_left COMMA l=expr_tuple_tail     { e::l }
+expr_tuple_list:
+| e=expr_left COMMA l=expr_tuple_list     { e::l }
 | e=expr_right                            { [e] }
 
 expr:
@@ -386,7 +388,7 @@ expr_gtt:
 | OUT i=ident a=expr_args
   { let o = mk_pexpr (PEout i) $startpos $endpos(i) in
     fun e -> PEapp (mk_peapp $startpos o a, e) }
-| o=expr_head a=expr_args (* TODO: do we really want `arg2 >> f << arg1`? *)
+| o=expr_head a=expr_args
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
 | o=expr_gtt_common
   { o }
@@ -422,7 +424,7 @@ expr_arg:
 expr_head:
 | q=qualid(uident)
   { mk_pexpr (PEident q) $startpos $endpos }
-| q=qualid(lident) (*%prec below_COLON*)
+| q=qualid(lident)
   { mk_pexpr (PEident q) $startpos $endpos }
 | q=qualid(lident_op)
   { mk_pexpr (PEident q) $startpos $endpos }
@@ -452,12 +454,16 @@ expr_sub:
   { o e }
 | qualifier LPAR RPAR
   { mk_pexpr (PEtup []) $startpos $endpos }
-| q=qualifier LPAR e=expr_cast RPAR (* PEscope breaks chains *)
+| q=qualifier LPAR e=expr_paren RPAR (* PEscope breaks chains *)
   { mk_pescope q e }
-| q=qualid(uident) DOT LCBR l=loption(field_list(expr_line)) RCBR
+| q=qualid(uident) LCBR_RECORD l=field_list(expr_line) RCBR
   { mk_pexpr (PErecord (q, l)) $startpos $endpos }
 | e=expr_head o=expr_access
   { mk_pexpr (o e) $startpos $endpos }
+
+expr_paren:
+| l=expr_cast_list  { mk_pexpr (pe_tuple l) $startpos $endpos }
+| e=expr_where      { e }
 
 expr_field:
 | o=prefix_op_0 f=expr_field
@@ -495,14 +501,15 @@ range:
 
 (* Type-cast expressions *)
 
-expr_cast:
-| e=expr_where                { e }
-| e=expr_cast_lhs COLON t=ty
-  { mk_pexpr (PEcast (e, t)) $startpos $endpos }
+expr_cast_list:
+| e=expr_left COMMA l=expr_cast_list      { e::l }
+| e=expr_cast COMMA l=expr_cast_list      { e::l }
+| e=expr_cast COMMA l=expr_tuple_list     { e::l }
+| e=expr_cast                             { [e] }
 
-expr_cast_lhs:
-| o=expr_head a=expr_args_l     { mk_peapp $startpos o a }
-| a=attr e=expr_cast_lhs        { add_attr_pexpr e [a] }
+expr_cast:
+| e=expr_left COLON t=ty
+  { mk_pexpr (PEcast (e, t)) $startpos $endpos }
 
 (* Quantified variables *)
 
@@ -577,8 +584,9 @@ prototype:
 | v=proto_name p=proto_param s=proto_signature
   { update_psig v { s with ps_params = p @ s.ps_params } }
 
+%inline defn_left_side: p=pat_short | p=pat_short_cast
+                                    | p=proto_op  { p }
 %inline proto_name:     p=proto_var | p=proto_op  { p }
-%inline defn_left_side: p=pat_short | p=proto_op  { p }
 %inline proto_var:      b=binder_flags p=pat_var  { b p }
 %inline proto_op:       b=binder_flags p=pat_op   { b p }
 
@@ -663,17 +671,18 @@ pat_short:
 | p=pat_tuple               { p }
 
 pat_tuple:
-| l=comma_list(pattern)     { mk_ppat (pp_tuple l) $startpos $endpos }
+| l=pat_tuple_list          { mk_ppat (pp_tuple l) $startpos $endpos }
+
+pat_tuple_list:
+| p=pattern COMMA l=pat_tuple_list    { p::l }
+| p=pattern                           { [p] }
 
 pat_as:
-| v=proto_var t=pat_cast    { t v }
+| v=proto_var COLON t=ty    { cast_ppat t v }
+| v=proto_var               { v }
 
 %inline pattern:
-| b=binder_flags p=pat_app t=pat_cast   { b (t p) }
-
-%inline pat_cast:
-| COLON t=ty    { fun p -> cast_ppat t p }
-| (* epsilon *) { fun p -> p }
+| b=binder_flags p=pat_app  { b p }
 
 %inline pat_app:
 | c=qualid(uident) a=pat_arg+   { mk_ppat (PPapp (c, a)) $startpos $endpos }
@@ -689,17 +698,41 @@ pat_arg:
   { mk_ppat (PPapp (i, [])) $startpos $endpos }
 | qualifier LPAR RPAR
   { mk_ppat (PPtup []) $startpos $endpos }
-| q=qualifier LPAR l=separated_nonempty_list(BAR, pat_line) RPAR
-  { mk_ppscope q @@ match l with [p] -> p
-      | _ -> mk_ppat (PPor l) $startpos(l) $endpos(l) }
-| c=qualid(uident) DOT LCBR l=loption(field_list(pat_short)) RCBR
+| q=qualifier LPAR p=pat_paren RPAR
+  { mk_ppscope q p }
+| c=qualid(uident) LCBR_RECORD l=field_list(pat_short) RCBR
   { mk_ppat (PPfield (c, l)) $startpos $endpos }
+
+pat_paren:
+| p=pat_line BAR l=separated_nonempty_list(BAR, pat_line)
+  { mk_ppat (PPor (p::l)) $startpos $endpos }
+| p=pat_line | p=pat_short_cast         { p }
 
 pat_var:
 | UNDERSCORE                    { mk_ppat PPwild $startpos $endpos }
 | i=attrs(lident_nq)            { mk_ppat (PPident i) $startpos $endpos }
 
 pat_op: i=attrs(lident_op_nq)   { mk_ppat (PPident i) $startpos $endpos }
+
+(* Type-cast patterns *)
+
+pat_short_cast:
+| p=pat_cast_tuple AS a=pat_as  { mk_ppat (PPas (p, a)) $startpos $endpos }
+| p=pat_cast_tuple              { p }
+
+pat_cast_tuple:
+| l=pat_cast_list               { mk_ppat (pp_tuple l)  $startpos $endpos }
+
+pat_cast_list:
+| p=pattern  COMMA l=pat_cast_list      { p::l }
+| p=pat_cast COMMA l=pat_cast_list      { p::l }
+| p=pat_cast COMMA l=pat_tuple_list     { p::l }
+| p=pat_cast                            { [p] }
+
+%inline pat_cast:
+| p=pattern COLON t=ty  { cast_ppat t p }
+
+(* Binder flags *)
 
 %inline binder_flags:
 | l=binder_flag+
