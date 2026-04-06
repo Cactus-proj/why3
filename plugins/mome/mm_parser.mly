@@ -99,7 +99,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RSQB_QUOTE (* ]' *)
 
 %token  AND ANY AS ASSERT ASSUME
-        DEF ELSE END ENSURES EXISTS EXPECTS
+        DEF DO ELSE END ENSURES
+        EXISTS EXPECTS
         FALSE FUN FOR FORALL
         IF IMPORT IN INVARIANT
         LET MODULE NOT OUT
@@ -274,9 +275,9 @@ expr_tuple_list:
 expr:
 | IF c=condition t=expr_then f=expr_else
   { mk_pexpr (PEif (c, t, f)) $startpos $endpos }
-| WHILE c=condition s=loop_spec* e=expr_block
+| WHILE c=condition s=loop_spec* e=expr_do
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
-| FOR i=ident IN c=expr_line s=loop_spec* e=expr_block
+| FOR i=ident IN c=expr_line s=loop_spec* e=expr_do
   { mk_pexpr (PEfor (i, c, (s, e))) $startpos $endpos }
 | TRY e=expr_seq l=expr_with
   { mk_pexpr (PEtry (e, l)) $startpos $endpos }
@@ -349,6 +350,11 @@ expr_else:
 | ELSE e=expr_block               { e }
 | ELSE COLON e=expr_seq           { e }
 | (* epsilon *) %prec below_ELSE  { mk_pexpr (PEtup []) $endpos $endpos }
+
+expr_do:
+| DO e=expr_line                  { e }
+| DO COLON e=expr_seq             { e }
+| ioption(DO) e=expr_block        { e }
 
 expr_with:
 | ioption(WITH) LCBR BAR? b=expr_branches RCBR  { b }

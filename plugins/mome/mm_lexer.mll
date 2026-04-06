@@ -25,6 +25,7 @@
     "assert", ASSERT;
     "assume", ASSUME;
     "def", DEF;
+    "do", DO;
     "else", ELSE;
     "end", END;
     "ensures", ENSURES;
