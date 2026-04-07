@@ -665,8 +665,8 @@ named_out:
 | OUT i=attrs(ident_nq)     { i }
 
 pat_line:
-| p=pat_short               { p }
 | p=pat_line s=pat_spec     { mk_ppat (PPspec (p,s)) $startpos $endpos }
+| p=pat_short               { p }
 
 pat_spec:
 | WHEN c=condition          { PWwhen c }
@@ -712,7 +712,7 @@ pat_arg:
 pat_paren:
 | p=pat_line BAR l=separated_nonempty_list(BAR, pat_line)
   { mk_ppat (PPor (p::l)) $startpos $endpos }
-| p=pat_line | p=pat_short_cast         { p }
+| p=pat_line | p=pat_line_cast  { p }
 
 pat_var:
 | UNDERSCORE                    { mk_ppat PPwild $startpos $endpos }
@@ -721,6 +721,10 @@ pat_var:
 pat_op: i=attrs(lident_op_nq)   { mk_ppat (PPident i) $startpos $endpos }
 
 (* Type-cast patterns *)
+
+pat_line_cast:
+| p=pat_line_cast s=pat_spec    { mk_ppat (PPspec (p,s)) $startpos $endpos }
+| p=pat_short_cast              { p }
 
 pat_short_cast:
 | p=pat_cast_tuple AS a=pat_as  { mk_ppat (PPas (p, a)) $startpos $endpos }
