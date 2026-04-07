@@ -22,17 +22,17 @@ Require Import Lia.
 (* Why3 goal *)
 Lemma abs'def :
   forall (x:Numbers.BinNums.Z),
-  ((0%Z <= x)%Z -> ((ZArith.BinInt.Z.abs x) = x)) /\
-  (~ (0%Z <= x)%Z -> ((ZArith.BinInt.Z.abs x) = (-x)%Z)).
+  ((x >= 0%Z)%Z -> ((ZArith.BinInt.Z.abs x) = x)) /\
+  (~ (x >= 0%Z)%Z -> ((ZArith.BinInt.Z.abs x) = (-x)%Z)).
 Proof.
 intros x.
 split ; intros H.
-now apply Z.abs_eq.
+apply Z.abs_eq.
+lia.
 apply Zabs_non_eq.
 apply Znot_gt_le.
 contradict H.
-apply Zlt_le_weak.
-now apply Z.gt_lt.
+lia.
 Qed.
 
 (* Why3 goal *)
@@ -46,8 +46,10 @@ Qed.
 
 (* Why3 goal *)
 Lemma Abs_pos :
-  forall (x:Numbers.BinNums.Z), (0%Z <= (ZArith.BinInt.Z.abs x))%Z.
+  forall (x:Numbers.BinNums.Z), ((ZArith.BinInt.Z.abs x) >= 0%Z)%Z.
 Proof.
-exact Zabs_pos.
+intros x.
+generalize (Zabs_pos x).
+lia.
 Qed.
 

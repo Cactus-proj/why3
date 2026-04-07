@@ -65,7 +65,7 @@ Qed.
 (* Why3 goal *)
 Lemma Div_unique :
   forall (x:Numbers.BinNums.Z) (y:Numbers.BinNums.Z) (q:Numbers.BinNums.Z),
-  (0%Z < y)%Z -> ((q * y)%Z <= x)%Z /\ (x < ((q * y)%Z + y)%Z)%Z ->
+  (y > 0%Z)%Z -> ((q * y)%Z <= x)%Z /\ (x < ((q * y)%Z + y)%Z)%Z ->
   ((div x y) = q).
 Proof.
 intros x y q h1 (h2,h3).
@@ -88,23 +88,20 @@ Qed.
 (* Why3 goal *)
 Lemma Div_bound :
   forall (x:Numbers.BinNums.Z) (y:Numbers.BinNums.Z),
-  (0%Z <= x)%Z /\ (0%Z < y)%Z -> (0%Z <= (div x y))%Z /\ ((div x y) <= x)%Z.
+  (x >= 0%Z)%Z /\ (y > 0%Z)%Z -> (0%Z <= (div x y))%Z /\ ((div x y) <= x)%Z.
 Proof.
 intros x y (Hx,Hy).
 unfold div.
 case Z_le_dec ; intros H.
 split.
-apply Z_div_pos with (2 := Hx).
-now apply Z.lt_gt.
+generalize (Z_div_pos x y); auto with zarith.
 destruct (Z.eq_dec y 1) as [H'|H'].
 rewrite H', Zdiv_1_r.
 apply Z.le_refl.
 rewrite <- (Zdiv_1_r x) at 2.
-apply Zdiv_le_compat_l with (1 := Hx).
-lia.
+generalize (Zdiv_le_compat_l x 1 y); auto with zarith.
 elim H.
-apply Z_mod_lt.
-now apply Z.lt_gt.
+apply Z_mod_lt; auto with zarith.
 Qed.
 
 (* Why3 goal *)
@@ -184,7 +181,7 @@ Qed.
 
 (* Why3 goal *)
 Lemma Div_1_left :
-  forall (y:Numbers.BinNums.Z), (1%Z < y)%Z -> ((div 1%Z y) = 0%Z).
+  forall (y:Numbers.BinNums.Z), (y > 1%Z)%Z -> ((div 1%Z y) = 0%Z).
 Proof.
 intros y Hy.
 rewrite Div_inf; auto with zarith.
@@ -192,12 +189,12 @@ Qed.
 
 (* Why3 goal *)
 Lemma Div_minus1_left :
-  forall (y:Numbers.BinNums.Z), (1%Z < y)%Z -> ((div (-1%Z)%Z y) = (-1%Z)%Z).
+  forall (y:Numbers.BinNums.Z), (y > 1%Z)%Z -> ((div (-1%Z)%Z y) = (-1%Z)%Z).
 Proof.
 intros y Hy.
 unfold div.
 assert (h1: (1 mod y = 1)%Z).
-apply Zmod_1_l; auto.
+apply Zmod_1_l; auto with zarith.
 assert (h2: ((-(1)) mod y = y-1)%Z).
   rewrite Z_mod_nz_opp_full; auto with zarith.
 case Z_le_dec; auto with zarith.
@@ -208,7 +205,7 @@ Qed.
 
 (* Why3 goal *)
 Lemma Mod_1_left :
-  forall (y:Numbers.BinNums.Z), (1%Z < y)%Z -> ((mod1 1%Z y) = 1%Z).
+  forall (y:Numbers.BinNums.Z), (y > 1%Z)%Z -> ((mod1 1%Z y) = 1%Z).
 Proof.
 intros y Hy.
 unfold mod1.
@@ -217,7 +214,7 @@ Qed.
 
 (* Why3 goal *)
 Lemma Mod_minus1_left :
-  forall (y:Numbers.BinNums.Z), (1%Z < y)%Z ->
+  forall (y:Numbers.BinNums.Z), (y > 1%Z)%Z ->
   ((mod1 (-1%Z)%Z y) = (y - 1%Z)%Z).
 Proof.
 intros y Hy.
@@ -230,7 +227,7 @@ Open Scope Z_scope.
 (* Why3 goal *)
 Lemma Div_mult :
   forall (x:Numbers.BinNums.Z) (y:Numbers.BinNums.Z) (z:Numbers.BinNums.Z),
-  (0%Z < x)%Z -> ((div ((x * y)%Z + z)%Z x) = (y + (div z x))%Z).
+  (x > 0%Z)%Z -> ((div ((x * y)%Z + z)%Z x) = (y + (div z x))%Z).
 Proof.
 intros x y z h.
 unfold div.
@@ -245,7 +242,7 @@ Qed.
 (* Why3 goal *)
 Lemma Mod_mult :
   forall (x:Numbers.BinNums.Z) (y:Numbers.BinNums.Z) (z:Numbers.BinNums.Z),
-  (0%Z < x)%Z -> ((mod1 ((x * y)%Z + z)%Z x) = (mod1 z x)).
+  (x > 0%Z)%Z -> ((mod1 ((x * y)%Z + z)%Z x) = (mod1 z x)).
 Proof.
 intros x y z h.
 unfold mod1.
