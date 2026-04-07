@@ -110,7 +110,7 @@ and psig =
     ps_lval   : bool;                  (** true if produces an l-value        *)
     ps_ghost  : bool;                  (** true if ghost function             *)
     ps_params : parg list;             (** parameters                         *)
-    ps_cast   : ppat;                  (** normal outcome description         *)
+    ps_cast   : pout list option;      (** outcome description                *)
     ps_spec   : pspec list; }          (** function contract                  *)
 
 (** function parameters *)
@@ -128,7 +128,6 @@ and ppat =
 
 (** pattern kinds *)
 and ppat_desc =
-  | PPfail                             (** unmatchable                        *)
   | PPwild                             (** wildcard                           *)
   | PPident of ident                   (** variable                           *)
   | PPtup   of ppat list               (** tuple                              *)

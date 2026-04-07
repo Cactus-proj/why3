@@ -72,6 +72,9 @@ let equiv_imply_error = format_of_string
   "An implication to the right of an equivalence must be put \
     in parentheses."
 
+let no_ret_error = format_of_string
+  "Return type and/or outcomes must be specified here."
+
 (*
 let bad_rec_error = format_of_string
   "This function definition cannot appear in a flat definition group"
@@ -597,7 +600,7 @@ prototype:
 %inline proto_op:       b=binder_flags p=pat_op   { b p }
 
 proto_signature:
-| p=proto_param* c=proto_cast s=proto_spec*
+| p=proto_param* c=proto_cast? s=proto_spec*
   { { ps_name = None; ps_lval = false; ps_ghost = false;
       ps_params = List.concat p; ps_cast = c; ps_spec = s } }
 
@@ -615,16 +618,45 @@ proto_param:
   { [PAlet d] }
 
 proto_cast:
-| RARROW d=proto_cast_desc   { mk_ppat d $startpos(d) $endpos(d) }
-| (* epsilon *)              { mk_ppat PPwild $startpos $endpos  }
+| RARROW BAR? l=separated_nonempty_list(BAR, proto_cast_line)  { l }
+| RARROW                                                      { [] }
 
-proto_cast_desc:
+proto_cast_line:
+| p=proto_cast_normal               { POpat (mk_ppat p $startpos $endpos) }
+| i=named_out l=proto_out_param*    { POnamed (i, l) }
+
+proto_cast_normal:
 | LPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
   { PPas (mk_ppat (pp_tuple l) $startpos(l) $endpos(l), a) }
 | LPAR l=comma_list(proto_var_cast) RPAR      { pp_tuple l }
 | LPAR l=proto_ret_with_ghost RPAR            { pp_tuple l }
 | l=comma_list(proto_ret)                     { pp_tuple l }
-| (* epsilon *)                                   { PPfail }
+
+proto_out_param:
+| p=pat_ty(ty_arg)                  { PApat p }
+| LPAR p=proto_ghost RPAR           { PApat p }
+| AT p=pat_ty(ty_arg)
+  { PApat (mk_ppat (PPghost p) $startpos $endpos) }
+| LPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+  { PAfun { ps_name = None; ps_lval = false; ps_ghost = false;
+            ps_params = l; ps_cast = Some c; ps_spec = [] } }
+| LPAR AT FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+| AT LPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+  { PAfun { ps_name = None; ps_lval = false; ps_ghost = true;
+            ps_params = l; ps_cast = Some c; ps_spec = [] } }
+
+proto_out_param_cast:
+| RARROW BAR? l=separated_nonempty_list(BAR, proto_out_param_cast_line)  { l }
+| RARROW                                                                { [] }
+| (* epsilon *)      { Loc.errorm ~loc:(floc $startpos $endpos) no_ret_error }
+
+proto_out_param_cast_line:
+| p=proto_out_param_cast_normal     { POpat (mk_ppat p $startpos $endpos) }
+| i=named_out l=proto_out_param*    { POnamed (i, l) }
+
+proto_out_param_cast_normal:
+| LPAR l=proto_ret_with_ghost RPAR            { pp_tuple l }
+| l=comma_list(proto_ret)                     { pp_tuple l }
 
 proto_ret_with_ghost:
 | t=pat_ty(ty)  COMMA l=proto_ret_with_ghost      { t :: l }
@@ -645,7 +677,6 @@ proto_var_cast:
 proto_spec:
 | EXPECTS c=condition                             { PSexpects c }
 | ENSURES c=condition                             { PSensures c }
-| REPLIES LSQB RSQB                               { PSreplies [] }
 | REPLIES BAR? o=separated_nonempty_list(BAR,
     separated_pair(outcome, RDARROW, condition))  { PSreplies o }
 | RETURNS e=expr_seq                              { PSreturns e }
