@@ -126,13 +126,14 @@ let read_channel_coma env path file c =
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
 
-let make_config env ctx_mod =
+let make_config env ctx_mod pmod =
   let (ctx_std, _, conf_pm_std) = read_coma_module env ["coma"] "Std" in
   let (ctx_lst, _, conf_pm_lst) = read_coma_module env ["coma"] "List" in
 
   let conf_kn_std = Coma_logic.c_getkn ctx_std in
   let conf_kn_lst = Coma_logic.c_getkn ctx_lst in
   let conf_kn_mod = Coma_logic.c_getkn ctx_mod in
+  let conf_th_mod = Pmodule.mod_theory pmod in
 
   Coma_interp.{
     conf_pm_std;
@@ -140,6 +141,7 @@ let make_config env ctx_mod =
     conf_pm_lst;
     conf_kn_lst;
     conf_kn_mod;
+    conf_th_mod;
   }
 
 let pp_context fmt _c =
@@ -156,8 +158,8 @@ let debug_coma_print_asts =
 
 let coma_run_handler why3_env mm modu handler =
   try
-    let ctx_mod,defs,_pmod = Mstr.find modu mm in
-    let config = make_config why3_env ctx_mod in
+    let ctx_mod,defs,pmod = Mstr.find modu mm in
+    let config = make_config why3_env ctx_mod pmod in
     Debug.dprintf debug_coma_print_asts
       "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu

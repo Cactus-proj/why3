@@ -14,6 +14,7 @@ type config = {
     (** The definitions in coma.List *)
   conf_kn_mod : Decl.known_map;
     (** The definitions in input module *)
+  conf_th_mod : Theory.theory;
 }
 
 (** {2 Error handling} *)

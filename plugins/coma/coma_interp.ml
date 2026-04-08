@@ -9,6 +9,7 @@ type config = {
   conf_kn_std : Decl.known_map;
   conf_kn_lst : Decl.known_map;
   conf_kn_mod : Decl.known_map;
+  conf_th_mod : Theory.theory;
 }
 
 
@@ -94,6 +95,10 @@ let debug_coma_state =
   Debug.register_flag
           "coma_istate"
           ~desc:"Print@ Coma@ interpreter@ state."
+let debug_coma_task =
+  Debug.register_flag
+          "coma_itask"
+          ~desc:"Print@ Coma@ interpreter@ task."
 let debug_coma_prim =
   Debug.register_flag
           "coma_iprim"
@@ -179,7 +184,8 @@ module Env = struct
       t_env : ty Mtv.t;
       l_env : term Mvs.t;                 (* terms *)
       r_env : term ref Mvs.t;             (* references *)
-      r_eng : Reduction_engine.engine }
+      r_eng : Reduction_engine.engine;
+      th_env: Theory.theory }
 
   type t = env
 
@@ -213,6 +219,7 @@ module Env = struct
     l_env = Mvs.empty;
     r_env = Mvs.empty;
     r_eng = make_engine why3_env config;
+    th_env= config.conf_th_mod;
   }
 
   let make why3_env prims config defns =
@@ -223,7 +230,8 @@ module Env = struct
       t_env = Mtv.empty;
       l_env = Mvs.empty;
       r_env = Mvs.empty;
-      r_eng = make_engine why3_env config
+      r_eng = make_engine why3_env config;
+      th_env= config.conf_th_mod
     } in
     dummy := res;
     res
@@ -321,7 +329,9 @@ module Env = struct
       (fun _ _ _ -> raise_internal_error "get_subst" "Symbol appears both in l_env and r_env")
       l_env
       (Mvs.map (!) r_env)
+  
 
+  let get_theory {th_env} = th_env
   let normalize_term term env =
     Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in type env @[%a@]@ and env @[%a@]@ and ref env @[%a@]@."
       Pretty.print_term term print_types env print_terms env print_refs env;
@@ -641,7 +651,28 @@ let rec eval_expr expr env =
         else
           record_event (Log_assertion_undecided term)
       end;
+      let task = None in
+      let task = Task.use_export task (Env.get_theory env) in 
+      let type_subst, term_subst = Env.get_subst env in
+      let task, term_subst = Env.fold_term
+        (fun (task, term_subst) vsym t ->
+          let id = Ident.id_clone vsym.vs_name in
+          let lsym = Term.create_fsymbol id [] vsym.vs_ty in
+          let term_subst = Mvs.add vsym (Term.t_app lsym [] (Some vsym.vs_ty)) term_subst in
+          let t' =  Term.t_ty_subst type_subst term_subst t in
+          let task = Task.add_logic_decl task [Decl.make_ls_defn lsym [] t'] in
+          (task, term_subst)) (task, term_subst) env
+      in
+      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_task task;
+      let subst_goal = Term.t_ty_subst type_subst term_subst term in
+      Debug.dprintf debug_coma_task "@[The term: %a @became after substitution :%a @]@." 
+      Pretty.print_term term  Pretty.print_term subst_goal;
+      let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
+      let task = Task.add_prop_decl task Decl.Pgoal goal_id subst_goal in
+      Debug.dprintf debug_coma_task "@[task is:@ %a@]@." Pretty.print_task task;
+
       eval_expr next env
+
   | Ebox exp ->
       (*      record_event (Log_info "Entering black box");*)
       eval_expr exp env

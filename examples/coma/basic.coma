@@ -39,6 +39,10 @@ use coma.Std
 let f (n:int) { n >= 0 } (return (m:int) { m <= 42 })
  = return {n}
 
+
+let g (n:int) {forall x. x < 0 -> n >= x } (return (m:int) { m <= 42 })
+ = return {n}
+
 let print_result (n:int) = print <int> {n} (print_newline halt)
 
 let ok {} = f {17} print_result
@@ -46,6 +50,10 @@ let ok {} = f {17} print_result
 let failed_pre {} = f {-1} print_result
 
 let failed_post {} = f {57} print_result
+
+let ok_g {} = g {17} print_result
+
+let failed_pre_g {} = g {-1} print_result
 
 let failing0 {} = fail
 
