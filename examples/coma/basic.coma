@@ -40,7 +40,7 @@ let f (n:int) { n >= 0 } (return (m:int) { m <= 42 })
  = return {n}
 
 
-let g (n:int) {forall x. x < 0 -> n >= x } (return (m:int) { m <= 42 })
+let g (n:int) {forall x. x < 0 -> n > x } (return (m:int) { m <= 42 })
  = return {n}
 
 let print_result (n:int) = print <int> {n} (print_newline halt)
