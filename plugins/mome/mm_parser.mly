@@ -426,7 +426,7 @@ expr_lambda:
 
 expr_arg:
 | e=expr_head   { e }
-| qualifier LPAR i=named_out COLON o=ident RPAR
+| qLPAR i=named_out COLON o=ident RPAR
   { mk_pexpr (PEoutdef (i, o)) $startpos $endpos }
   (* TODO: warning if a qualifier is given *)
 
@@ -461,9 +461,9 @@ expr_dot:
 expr_sub:
 | e=expr_dot DOT o=expr_field
   { o e }
-| qualifier LPAR RPAR
+| qLPAR RPAR
   { mk_pexpr (PEtup []) $startpos $endpos }
-| q=qualifier LPAR e=expr_paren RPAR (* PEscope breaks chains *)
+| q=qLPAR e=expr_paren RPAR (* PEscope breaks chains *)
   { mk_pescope q e }
 | q=qualid(uident) LCBR_RECORD l=field_list(expr_line) RCBR
   { mk_pexpr (PErecord (q, l)) $startpos $endpos }
@@ -606,16 +606,16 @@ proto_signature:
 
 proto_param:
 | p=pat_arg
-  { [PApat p] }
-| LPAR v=proto_var l=proto_var+ COLON t=ty s=pat_spec* RPAR
-  { let cast p = PApat (cast_ppat t p) in
-    List.map cast (v::l) @ List.map (fun s -> PAspec s) s }
-| LPAR v=proto_name COLON FUN s=proto_signature RPAR
-  { [PAfun (update_psig v s)] }
-| LPAR p=defn_left_side EQUAL e=expr_where RPAR
-  { [PAinit (p, e)] }
-| LPAR LET d=defn_list RPAR
-  { [PAlet d] }
+  { [None, PApat p] }
+| q=qLPAR v=proto_var l=proto_var+ COLON t=ty s=pat_spec* RPAR
+  { let cast p = q, PApat (cast_ppat t p) in
+    List.map cast (v::l) @ List.map (fun s -> q, PAspec s) s }
+| q=qLPAR v=proto_name COLON FUN s=proto_signature RPAR
+  { [q, PAfun (update_psig v s)] }
+| q=qLPAR p=defn_left_side EQUAL e=expr_where RPAR
+  { [q, PAinit (p, e)] }
+| q=qLPAR LET d=defn_list RPAR
+  { [q, PAlet d] }
 
 proto_cast:
 | RARROW BAR? l=separated_nonempty_list(BAR, proto_cast_line)  { l }
@@ -626,24 +626,25 @@ proto_cast_line:
 | i=named_out l=proto_out_param*    { POnamed (i, l) }
 
 proto_cast_normal:
-| LPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
-  { PPas (mk_ppat (pp_tuple l) $startpos(l) $endpos(l), a) }
-| LPAR l=comma_list(proto_var_cast) RPAR      { pp_tuple l }
-| LPAR l=proto_ret_with_ghost RPAR            { pp_tuple l }
-| l=comma_list(proto_ret)                     { pp_tuple l }
+| q=qLPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
+  { let p = mk_ppat (pp_tuple l) $startpos(l) $endpos(l) in
+    PPas (mk_ppscope q p, mk_ppscope q a) }
+| q=qLPAR l=comma_list(proto_var_cast) RPAR
+| q=qLPAR l=proto_ret_with_ghost RPAR { pp_tuple (List.map (mk_ppscope q) l) }
+| l=comma_list(proto_ret)                                       { pp_tuple l }
 
 proto_out_param:
-| p=pat_ty(ty_arg)                  { PApat p }
-| LPAR p=proto_ghost RPAR           { PApat p }
+| p=pat_ty(ty_arg)              { None, PApat p }
+| q=qLPAR p=proto_ghost RPAR    { q,    PApat p }
 | AT p=pat_ty(ty_arg)
-  { PApat (mk_ppat (PPghost p) $startpos $endpos) }
-| LPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-  { PAfun { ps_name = None; ps_lval = false; ps_ghost = false;
-            ps_params = l; ps_cast = Some c; ps_spec = [] } }
-| LPAR AT FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-| AT LPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-  { PAfun { ps_name = None; ps_lval = false; ps_ghost = true;
-            ps_params = l; ps_cast = Some c; ps_spec = [] } }
+  { None, PApat (mk_ppat (PPghost p) $startpos $endpos) }
+| q=qLPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+  { q, PAfun { ps_name = None; ps_lval = false; ps_ghost = false;
+               ps_params = l; ps_cast = Some c; ps_spec = [] } }
+| q=qLPAR AT FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+| AT q=qLPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
+  { q, PAfun { ps_name = None; ps_lval = false; ps_ghost = true;
+               ps_params = l; ps_cast = Some c; ps_spec = [] } }
 
 proto_out_param_cast:
 | RARROW BAR? l=separated_nonempty_list(BAR, proto_out_param_cast_line)  { l }
@@ -655,8 +656,8 @@ proto_out_param_cast_line:
 | i=named_out l=proto_out_param*    { POnamed (i, l) }
 
 proto_out_param_cast_normal:
-| LPAR l=proto_ret_with_ghost RPAR            { pp_tuple l }
-| l=comma_list(proto_ret)                     { pp_tuple l }
+| q=qLPAR l=proto_ret_with_ghost RPAR { pp_tuple (List.map (mk_ppscope q) l) }
+| l=comma_list(proto_ret)                                       { pp_tuple l }
 
 proto_ret_with_ghost:
 | t=pat_ty(ty)  COMMA l=proto_ret_with_ghost      { t :: l }
@@ -689,7 +690,7 @@ outcome:
 
 outcome_single:
 | i=named_out p=proto_param* s=pat_spec*
-  { POnamed (i, List.concat p @ List.map (fun s -> PAspec s) s) }
+  { POnamed (i, List.concat p @ List.map (fun s -> None, PAspec s) s) }
 | p=pat_line                { POpat p }
 
 named_out:
@@ -733,9 +734,9 @@ pat_arg:
   { v }
 | i=qualid(uident)
   { mk_ppat (PPapp (i, [])) $startpos $endpos }
-| qualifier LPAR RPAR
+| qLPAR RPAR
   { mk_ppat (PPtup []) $startpos $endpos }
-| q=qualifier LPAR p=pat_paren RPAR
+| q=qLPAR p=pat_paren RPAR
   { mk_ppscope q p }
 | c=qualid(uident) LCBR_RECORD l=field_list(pat_short) RCBR
   { mk_ppat (PPfield (c, l)) $startpos $endpos }
@@ -807,9 +808,8 @@ ty_arg:
 ty_head:
 | i=qualid(lident)            { PTapp (i, []) }
 | v=quote_lident              { PTvar v }
-| qualifier LPAR RPAR         { PTtup [] }
-| q=qualifier LPAR t=ty_tuple RPAR
-  { match q with Some q -> PTscp (q, t) | None -> t }
+| qLPAR RPAR                  { PTtup [] }
+| q=qLPAR t=ty_tuple RPAR     { PTscp (q, t) }
 
 ty_tuple:
 | l=comma_list(ty)            { match l with [t] -> t | _ -> PTtup l }
@@ -831,9 +831,9 @@ qualid(I):
 | I                       { Qident $1 }
 | qualid(uident) DOT I    { Qdot ($1, $3) }
 
-%inline qualifier:
-| q=qualid(uident) DOT    { Some q }
-| (* epsilon *)           { None   }
+%inline qLPAR:
+| q=qualid(uident) DOT LPAR   { Some q }
+| LPAR                        { None }
 
 (* Idents *)
 

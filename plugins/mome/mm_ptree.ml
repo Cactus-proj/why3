@@ -29,7 +29,7 @@ type pty =
   | PTtup of pty list                  (** n-tuple                            *)
   | PTmap of pty * pty                 (** mapping (arrow)                    *)
   | PTptr of pty                       (** pointer type                       *)
-  | PTscp of qualid * pty              (** type under scope                   *)
+  | PTscp of qualid option * pty       (** type under scope                   *)
 
 (** logical variables *)
 type quant_var =
@@ -113,8 +113,11 @@ and psig =
     ps_cast   : pout list option;      (** outcome description                *)
     ps_spec   : pspec list; }          (** function contract                  *)
 
-(** function parameters *)
-and parg =
+(** function parameter under scope *)
+and parg = qualid option * parg_desc
+
+(** function parameter *)
+and parg_desc =
   | PApat  of ppat                     (** pattern                            *)
   | PAspec of ppat_spec                (** "with"/"when"                      *)
   | PAinit of ppat * pexpr             (** initial argument                   *)
