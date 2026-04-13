@@ -13,8 +13,11 @@ type config = {
   conf_kn_lst : Decl.known_map;
     (** The definitions in coma.List *)
   conf_kn_mod : Decl.known_map;
-    (** The definitions in input module *)
+    (** The definitions in the main input module *)
   conf_th_mod : Theory.theory;
+    (** The theory of the main input module *)
+  conf_why3_config : Whyconf.config;
+    (** The Why3 config *)
 }
 
 (** {2 Error handling} *)

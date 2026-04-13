@@ -126,7 +126,7 @@ let read_channel_coma env path file c =
 let () = Env.register_format coma_language "coma" ["coma"] read_channel_coma
   ~desc:"Continuation Machine language"
 
-let make_config env ctx_mod pmod =
+let make_config config env ctx_mod pmod =
   let (ctx_std, _, conf_pm_std) = read_coma_module env ["coma"] "Std" in
   let (ctx_lst, _, conf_pm_lst) = read_coma_module env ["coma"] "List" in
 
@@ -142,6 +142,7 @@ let make_config env ctx_mod pmod =
     conf_kn_lst;
     conf_kn_mod;
     conf_th_mod;
+    conf_why3_config = config;
   }
 
 let pp_context fmt _c =
@@ -156,10 +157,10 @@ let debug_coma_print_asts =
   Debug.register_flag "coma_print_ast"
     ~desc:"Display internal ASTs of coma handlers"
 
-let coma_run_handler why3_env mm modu handler =
+let coma_run_handler why3_config why3_env mm modu handler =
   try
     let ctx_mod,defs,pmod = Mstr.find modu mm in
-    let config = make_config why3_env ctx_mod pmod in
+    let config = make_config why3_config why3_env ctx_mod pmod in
     Debug.dprintf debug_coma_print_asts
       "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
       handler modu
@@ -187,12 +188,12 @@ let coma_run_handler why3_env mm modu handler =
   with Not_found ->
     Format.eprintf "Could not find module `%s`@." modu
 
-let coma_run env path f main_entry =
+let coma_run config env path f main_entry =
   let c = open_in f in
   let mm = read_channel_coma env path f c in
   match Strings.split '.' main_entry with
-  | [modu;handler] -> coma_run_handler env mm modu handler
-  | [handler] -> coma_run_handler env mm "Coma" handler
+  | [modu;handler] -> coma_run_handler config env mm modu handler
+  | [handler] -> coma_run_handler config env mm "Coma" handler
   | _ ->
       Format.eprintf "Expected <module name>.<handler name> as argument, got `%s`@." main_entry
 

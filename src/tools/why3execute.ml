@@ -184,7 +184,7 @@ let do_input f =
   | "coma" ->
       begin
         try
-          let interp = Whyconf.get_coma_interpreter () in interp env [] f !opt_exec
+          let interp = Whyconf.get_coma_interpreter () in interp config env [] f !opt_exec
         with Not_found ->
           eprintf "No info registered for executing coma files@."
       end

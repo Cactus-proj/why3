@@ -10,6 +10,7 @@ type config = {
   conf_kn_lst : Decl.known_map;
   conf_kn_mod : Decl.known_map;
   conf_th_mod : Theory.theory;
+  conf_why3_config : Whyconf.config;
 }
 
 
@@ -95,11 +96,11 @@ let debug_coma_state =
   Debug.register_flag
           "coma_istate"
           ~desc:"Print@ Coma@ interpreter@ state."
-let debug_coma_task = 
+let debug_coma_task =
   Debug.register_flag
           "coma_itask"
           ~desc:"Print@ Coma@ interpreter@ task."
-let debug_coma_prover = 
+let debug_coma_prover =
   Debug.register_flag
           "coma_iprover"
           ~desc:"Print@ Coma@ interpreter@ prover."
@@ -189,7 +190,7 @@ module Env = struct
       l_env : term Mvs.t;                 (* terms *)
       r_env : term ref Mvs.t;             (* references *)
       r_eng : Reduction_engine.engine;
-      th_env: Theory.theory;      
+      th_env: Theory.theory;
       why3_env : Why3.Env.env}
 
   type t = env
@@ -336,7 +337,7 @@ module Env = struct
       (fun _ _ _ -> raise_internal_error "get_subst" "Symbol appears both in l_env and r_env")
       l_env
       (Mvs.map (!) r_env)
-  
+
 
   let get_theory {th_env} = th_env
   let get_why3env {why3_env} = why3_env
@@ -591,7 +592,7 @@ module Primitives =
 (** {2 Interpretation engine} *)
 let build_task env term =
       let task = None in
-      let task = Task.use_export task (Env.get_theory env) in 
+      let task = Task.use_export task (Env.get_theory env) in
       let type_subst, term_subst = Env.get_subst env in
       let task, term_subst = Env.fold_term
         (fun (task, term_subst) vsym t ->
@@ -604,7 +605,7 @@ let build_task env term =
       in
       Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_task task;
       let subst_goal = Term.t_ty_subst type_subst term_subst term in
-      Debug.dprintf debug_coma_task "@[The term: %a @became after substitution :%a @]@." 
+      Debug.dprintf debug_coma_task "@[The term: %a @became after substitution :%a @]@."
       Pretty.print_term term  Pretty.print_term subst_goal;
       let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
       let task = Task.add_prop_decl task Decl.Pgoal goal_id subst_goal in
@@ -623,7 +624,7 @@ let call_provers task subst_goal env =
       let limits =
         Call_provers.{empty_limits with
                       limit_time = Whyconf.timelimit main;
-                      limit_mem = Whyconf.memlimit main } in      
+                      limit_mem = Whyconf.memlimit main } in
       let fp = Whyconf.parse_filter_prover "Alt-Ergo" in
       let provers = Whyconf.filter_provers config fp in
       if Whyconf.Mprover.is_empty provers then
