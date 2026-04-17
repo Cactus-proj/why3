@@ -50,6 +50,8 @@
     "then", THEN;
     "true", TRUE;
     "try", TRY;
+    "type", TYPE;
+    "use", USE;
     "val", VAL;
     "variant", VARIANT;
     "when", WHEN;
@@ -101,8 +103,6 @@
     "so", SO;
     "theory", THEORY;
     "to", TO;
-    "type", TYPE;
-    "use", USE;
     "writes", WRITES;
 *)
   ]
@@ -114,6 +114,9 @@
   let resolve_file lb fn = Lexlib.resolve_file lb.lex_curr_p.pos_fname fn
 
   let remove_usc = Lexlib.remove_underscores
+
+  let mk_range rg_linc rg_rise rg_rinc =
+    { rg_lexp = None; rg_linc; rg_rise; rg_rinc; rg_rexp = None }
 
   exception UnterminatedComment
 }
@@ -251,9 +254,9 @@ rule token = parse
   | "||"  { BARBAR }
   | "."   { DOT }
   | ".."  { DOTDOT } (* not a RANGE since overloaded *)
-  | "..=" { RANGE { rg_linc = true;  rg_rise = true;  rg_rinc = true } }
-  | "=.." { RANGE { rg_linc = true;  rg_rise = false; rg_rinc = true } }
-  | "-.." { RANGE { rg_linc = false; rg_rise = false; rg_rinc = true } }
+  | "..=" { RANGE (mk_range true  true  true) }
+  | "=.." { RANGE (mk_range true  false true) }
+  | "-.." { RANGE (mk_range false false true) }
   | "@"   { AT }
   | "&"   { AMP }
   | "|"   { BAR }

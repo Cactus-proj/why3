@@ -32,6 +32,9 @@ let mk_peseq h t b e =
     | _       -> [h; t] in
   mk_pexpr (PEseq l) b e
 
+let mk_pefield n t =
+  { pf_name = n; pf_ghst = false; pf_muta = false; pf_type = t }
+
 let mk_peapp sp e al =
   List.fold_left (fun e (a,ep) -> mk_pexpr (PEapp (e, a)) sp ep) e al
 
@@ -108,8 +111,8 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
         IF IMPORT IN INVARIANT
         LET MODULE NOT OUT
         REC REPLIES RETURN RETURNS
-        THEN TRUE TRY VAL VARIANT
-        WHEN WHERE WHILE WITH
+        THEN TRUE TRY TYPE USE VAL
+        VARIANT WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP AT
         BAR BARBAR
@@ -164,9 +167,9 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 
 top_level:
 | l=top_level_decl* EOF   { l }
-| l=coma_module+ EOF      { l }
+| l=mome_module+ EOF      { l }
 
-coma_module:
+mome_module:
 | MODULE i=attrs(uident_nq) d=top_level_decl* END
   { PDmod (i, d) }
 
@@ -179,6 +182,33 @@ top_level_decl:
   { PDabs (update_psig v s) }
 | VAL p=prototype
   { PDabs p }
+| USE m=qualid(uident) i=module_name?
+  { PDuse (m, i) }
+| TYPE t=separated_nonempty_list(AND, type_decl)
+  { PDtyp t }
+
+module_name:
+| AS i=uident
+  { i }
+
+(* Types *)
+type_decl:
+| n=attrs(lident_nq) a=quote_lident* t=type_defn? i=type_invariant*
+  { { pt_name = n; pt_args = a; pt_defn = t; pt_invt = i; } }
+
+type_defn:
+| EQUAL ioption(BAR) l=separated_nonempty_list(BAR, type_case) { PTadt l }
+| EQUAL t=ty                                                   { PTexp t }
+
+type_case: i=attrs(uident_nq) b=type_case_body { i, b }
+
+type_case_body:
+| p = ty_head*                            { PBarg p }
+| LCBR f=field_list_flags(ty) RCBR        { PBrec f }
+| LCBR_RECORD f=field_list_flags(ty) RCBR { PBrec f }
+
+type_invariant:
+| INVARIANT e=expr { e }
 
 (* Definitions *)
 
@@ -261,7 +291,7 @@ expr_prefix(X):
 
 expr_short:
 | l=expr_tuple s=range r=expr_tuple
-  { mk_pexpr (PErange (Some l, s, Some r)) $startpos $endpos }
+  { mk_pexpr (PErange { s with rg_lexp = Some l; rg_rexp = Some r }) $startpos $endpos }
 | l=expr_tuple LARROW r=expr_tuple
   { mk_pexpr (PEassign (l, r)) $startpos $endpos }
 | e=expr_tuple %prec below_RANGE          { e }
@@ -495,17 +525,24 @@ field_list(X):
 | i=qualid(lident) COLON r=X ioption(SEMI)          { [i, r] }
 | i=qualid(lident) COLON r=X SEMI l=field_list(X)   { (i, r) :: l }
 
+field_list_flags(X):
+| b=field_binder_flags n=lident COLON r=X ioption(SEMI)
+  { [b n r] }
+| b=field_binder_flags n=lident COLON r=X SEMI l=field_list_flags(X)
+  { b n r :: l }
+
 expr_line_or_half_range:
 | e=expr_line  { e }
 | l=expr_tuple s=range
-  { mk_pexpr (PErange (Some l, s, None)) $startpos $endpos }
+  { mk_pexpr (PErange { s with rg_lexp = Some l }) $startpos $endpos }
 | s=range r=expr_tuple
-  { mk_pexpr (PErange (None, s, Some r)) $startpos $endpos }
+  { mk_pexpr (PErange { s with rg_rexp = Some r }) $startpos $endpos }
 | s=range
-  { mk_pexpr (PErange (None, s, None)) $startpos $endpos }
+  { mk_pexpr (PErange s) $startpos $endpos }
 
 range:
-| DOTDOT    { { rg_linc = true; rg_rise = true; rg_rinc = false } }
+| DOTDOT    { { rg_lexp = None; rg_linc = true; rg_rise = true;
+                rg_rinc = false; rg_rexp = None } }
 | s=RANGE   { s }
 
 (* Type-cast expressions *)
@@ -596,8 +633,8 @@ prototype:
 %inline defn_left_side: p=pat_short | p=pat_short_cast
                                     | p=proto_op  { p }
 %inline proto_name:     p=proto_var | p=proto_op  { p }
-%inline proto_var:      b=binder_flags p=pat_var  { b p }
-%inline proto_op:       b=binder_flags p=pat_op   { b p }
+%inline proto_var:      b=pattern_binder_flags p=pat_var  { b p }
+%inline proto_op:       b=pattern_binder_flags p=pat_op   { b p }
 
 proto_signature:
 | p=proto_param* c=proto_cast? s=proto_spec*
@@ -720,14 +757,14 @@ pat_as:
 | v=proto_var               { v }
 
 %inline pattern:
-| b=binder_flags p=pat_app  { b p }
+| b=pattern_binder_flags p=pat_app  { b p }
 
 %inline pat_app:
 | c=qualid(uident) a=pat_arg+   { mk_ppat (PPapp (c, a)) $startpos $endpos }
 | p=pat_head                    { p }
 
 pat_arg:
-| b=binder_flags p=pat_head     { b p }
+| b=pattern_binder_flags p=pat_head     { b p }
 
 %inline pat_head:
 | v=pat_var
@@ -740,6 +777,10 @@ pat_arg:
   { mk_ppscope q p }
 | c=qualid(uident) LCBR_RECORD l=field_list(pat_short) RCBR
   { mk_ppat (PPfield (c, l)) $startpos $endpos }
+(*
+| c=qualid(uident) LCBR l=field_list(pat_short) RCBR
+  { mk_ppat (PPfield (c, l)) $startpos $endpos }
+*)
 
 pat_paren:
 | p=pat_line BAR l=separated_nonempty_list(BAR, pat_line)
@@ -776,12 +817,19 @@ pat_cast_list:
 
 (* Binder flags *)
 
-%inline binder_flags:
+%inline pattern_binder_flags:
 | l=binder_flag+
   { let flag (f,b) p = { pp_loc  = Loc.join (floc b $endpos) p.pp_loc;
                          pp_desc = if f then PPptr p else PPghost p } in
     fun p -> List.fold_right flag l p }
 | (* epsilon *)        { fun p -> p }
+
+%inline field_binder_flags:
+| l = binder_flag+
+  { let flag (f, _) d = if f then { d with pf_muta = true }
+                             else { d with pf_ghst = true } in
+    fun n t -> List.fold_right flag l @@ mk_pefield n t }
+| (* epsilon *)        { mk_pefield }
 
 binder_flag:
 | AMP   { true, $startpos }

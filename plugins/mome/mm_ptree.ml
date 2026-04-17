@@ -16,28 +16,46 @@ type attr   = Ptree.attr
 type ident  = Ptree.ident
 type qualid = Ptree.qualid
 
-(** ranges *)
-type range =
-  { rg_linc: bool;                     (** LHS included (if false, excluded)  *)
-    rg_rise: bool;                     (** step is +1   (if false, -1)        *)
-    rg_rinc: bool; }                   (** RHS included (if false, excluded)  *)
-
 (** type expressions *)
-type pty =
+type ptexp =
   | PTvar of ident                     (** type variable                      *)
-  | PTapp of qualid * pty list         (** type constuctor                    *)
-  | PTtup of pty list                  (** n-tuple                            *)
-  | PTmap of pty * pty                 (** mapping (arrow)                    *)
-  | PTptr of pty                       (** pointer type                       *)
-  | PTscp of qualid option * pty       (** type under scope                   *)
+  | PTapp of qualid * ptexp list       (** type constuctor                    *)
+  | PTtup of ptexp list                (** n-tuple                            *)
+  | PTmap of ptexp * ptexp             (** mapping (arrow)                    *)
+  | PTptr of ptexp                     (** pointer type                       *)
+  | PTscp of qualid option * ptexp     (** type under scope                   *)
+
+(** record field definitions *)
+type ptfield =
+  { pf_name: ident;                    (** field name                         *)
+    pf_ghst: bool;                     (** ghost status                       *)
+    pf_muta: bool;                     (** mutable status                     *)
+    pf_type: ptexp; }                  (** field type                         *)
+
+(** ADT constructor payloads *)
+type ptbody =
+  | PBrec of ptfield list              (** record                             *)
+  | PBarg of ptexp list                (** simple types                       *)
+
+(** type definition body *)
+type ptdef =
+  | PTadt of (ident * ptbody) list     (** algebraic data type                *)
+  | PTexp of ptexp                     (** type alias                         *)
 
 (** logical variables *)
 type quant_var =
   { qv_ident: ident;                   (** name with location and attributes  *)
-    qv_cast:  pty option; }            (** type, if given *)
+    qv_cast:  ptexp option; }          (** type, if given                     *)
+
+(** type definition *)
+type ptype =
+  { pt_name : ident;                   (** type name                          *)
+    pt_args : ident list;              (** type arguments                     *)
+    pt_defn : ptdef option;            (** type definition                    *)
+    pt_invt : pexpr list; }            (** type invariants                    *)
 
 (** expressions *)
-type pexpr =
+and pexpr =
   { pe_desc : pexpr_desc;              (** expression kind                    *)
     pe_loc  : loc;                     (** location in source file            *)
     pe_ats  : attr list; }             (** attributes                         *)
@@ -52,12 +70,12 @@ and pexpr_desc =
   | PEfield  of pexpr * qualid         (** field access                       *)
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
-  | PErecord of qualid * (qualid * pexpr) list  (** record construction       *)
-  | PEupdate of pexpr * (qualid * pexpr) list   (** record update             *)
-  | PErange  of pexpr option * range * pexpr option  (** from, range, to      *)
+  | PErecord of qualid * pfields       (** record construction                *)
+  | PEupdate of pexpr * pfields        (** record update                      *)
+  | PErange  of range                  (** from, range, to                    *)
   | PEaccess of pexpr * pexpr * pexpr list  (** container,accessor,index list *)
   | PEassign of pexpr * pexpr          (** assignment                         *)
-  | PEcast   of pexpr * pty            (** type cast                          *)
+  | PEcast   of pexpr * ptexp          (** type cast                          *)
   | PEoutdef of ident * ident          (** out ident : ident (only in args)   *)
   | PEout    of ident                  (** empty string is normal outcome     *)
   | PEptr    of pexpr                  (** pointer to an l-value              *)
@@ -71,7 +89,7 @@ and pexpr_desc =
   | PEassert of pexpr * pexpr          (** assertion                          *)
   | PEassume of pexpr * pexpr          (** hypothesis                         *)
   | PEfun    of psig * pexpr           (** anonymous/incognito function       *)
-  | PEany    of ppat * pexpr           (** condition introduction             *)
+  | PEany    of ppatt * pexpr          (** condition introduction             *)
   | PEeps    of quant_prefix * pexpr   (** condition Hilbert epsilon          *)
   | PEconj   of pexpr * pexpr          (** condition conjunction              *)
   | PEand    of pexpr * pexpr          (** conjunction                        *)
@@ -82,10 +100,23 @@ and pexpr_desc =
   | PEtrue                             (** true                               *)
   | PEfalse                            (** false                              *)
   | PEhole                             (** specification fallthrough          *)
-  | PEscope  of qualid option * pexpr_desc    (** expression under scope      *)
+  | PEscope  of qualid option * pexpr_desc  (** expression under scope        *)
 
+(** ranges *)
+and range =
+  { rg_lexp: pexpr option;             (** LHS expression                     *)
+    rg_linc: bool;                     (** LHS included (if false, excluded)  *)
+    rg_rise: bool;                     (** step is +1   (if false, -1)        *)
+    rg_rinc: bool;                     (** RHS included (if false, excluded)  *)
+    rg_rexp: pexpr option; }           (** RHS expression                     *)
+
+(** record fields *)
+and pfields = (qualid * pexpr) list
+
+(** loop bodies *)
 and ploop = ploop_spec list * pexpr    (** invariant + variant + body         *)
 
+(** quantified variables *)
 and quant_prefix =
   { qp_vars   : quant_var list;        (** bound variables                    *)
     qp_trigs  : pexpr list list; }     (** triggers                           *)
@@ -95,12 +126,12 @@ and poutdefs = (pout list * pexpr) list
 
 (** outcomes *)
 and pout =
-  | POpat   of ppat                    (** normal outcome                     *)
+  | POpat   of ppatt                   (** normal outcome                     *)
   | POnamed of ident * parg list       (** named outcome                      *)
 
 (** let/def/with introductions *)
 and pintr =
-  | PIpatexp of ppat * pexpr           (** pattern = expression               *)
+  | PIpatexp of ppatt * pexpr          (** pattern = expression               *)
   | PIoutdef of ident * ident          (** out ident [=|:] ident              *)
   | PIfundef of psig * pexpr           (** prototype : body                   *)
 
@@ -118,14 +149,14 @@ and parg = qualid option * parg_desc
 
 (** function parameter *)
 and parg_desc =
-  | PApat  of ppat                     (** pattern                            *)
+  | PApat  of ppatt                    (** pattern                            *)
   | PAspec of ppat_spec                (** "with"/"when"                      *)
-  | PAinit of ppat * pexpr             (** initial argument                   *)
+  | PAinit of ppatt * pexpr            (** initial argument                   *)
   | PAfun  of psig                     (** HO parameter                       *)
   | PAlet  of pintr list               (** let-binding                        *)
 
 (** patterns *)
-and ppat =
+and ppatt =
   { pp_desc : ppat_desc;               (** pattern kind                       *)
     pp_loc  : loc; }                   (** location in source file            *)
 
@@ -133,15 +164,15 @@ and ppat =
 and ppat_desc =
   | PPwild                             (** wildcard                           *)
   | PPident of ident                   (** variable                           *)
-  | PPtup   of ppat list               (** tuple                              *)
-  | PPor    of ppat list               (** alternatives                       *)
-  | PPcast  of ppat * pty              (** type cast                          *)
-  | PPas    of ppat * ppat             (** "as" pattern                       *)
-  | PPapp   of qualid * ppat list      (** constructor                        *)
-  | PPspec  of ppat * ppat_spec        (** specification                      *)
-  | PPghost of ppat                    (** ghost pattern                      *)
-  | PPptr   of ppat                    (** pointer pattern                    *)
-  | PPfield of qualid * (qualid * ppat) list   (** record pattern             *)
+  | PPtup   of ppatt list              (** tuple                              *)
+  | PPor    of ppatt list              (** alternatives                       *)
+  | PPcast  of ppatt * ptexp           (** type cast                          *)
+  | PPas    of ppatt * ppatt           (** "as" pattern                       *)
+  | PPapp   of qualid * ppatt list     (** constructor                        *)
+  | PPspec  of ppatt * ppat_spec       (** specification                      *)
+  | PPghost of ppatt                   (** ghost pattern                      *)
+  | PPptr   of ppatt                   (** pointer pattern                    *)
+  | PPfield of qualid * (qualid * ppatt) list   (** record pattern             *)
   | PPscope of qualid option * ppat_desc  (** pattern under scope             *)
 
 (** pattern specification *)
@@ -166,8 +197,10 @@ and ploop_spec =
 type pdecl =
   | PDdef of pintr list                (** mutually recursive function defs   *)
   | PDabs of psig                      (** function declaration               *)
-  | PDval of ppat                      (** constant declaration               *)
-  | PDmod of ident * pdecl list        (** module                             *)
+  | PDval of ppatt                      (** constant declaration               *)
+  | PDmod of ident * pdecl list        (** module definition                  *)
+  | PDuse of qualid * ident option     (** module use                         *)
+  | PDtyp of ptype list
 
 (** source file *)
 type pfile =
