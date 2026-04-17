@@ -4,7 +4,7 @@ module Int
   val (==) (x y: int) -> (res: bool)
     ensures res <-> x = y
 
-  [= val (-_) (x:   int) -> int =]
+  [= FIXME: syntax error on `val (-_) (x:   int) -> int` =]
   val (+)  (x y: int) -> int
   val (*)  (x y: int) -> int
 
@@ -82,7 +82,7 @@ module Queue
   use Seq as Seq [= `use Seq`?  =]
 
   [= Linked list predicate on model =]
-  def @llist(cells: Seq.t (cell 'a), len: int) -> bool:
+  def @llist (cells: Seq.t (cell 'a)) (len: int) -> bool:
     Seq.length cells = size + 1 && cells[size] = Nil &&
     forall i. 0 <= i < size [= i in 0..size =] ->
       let Cons { next: &next } = cells[i] in cells[i + 1] = next
@@ -97,10 +97,10 @@ module Queue
     |_|o--->|_|o--->...->|_|o--->|_|N|
     +-+-+   +-+-+        +-+-+   +-+-+ =]
   type queue 'a = Queue {
-    &head: cell 'a;
-    &size: int;
-    &tail: cell 'a;
-    @cells: Seq.t (cell 'a);
+     &head: cell 'a;
+     &size: int;
+     &tail: cell 'a;
+     [= FIXME: syntax error on `@&cells: Seq.t (cell 'a);` =]
   } [= alias head.next+, tail.next+ =]
     invariant llist cells size
     invariant head == cells[0]

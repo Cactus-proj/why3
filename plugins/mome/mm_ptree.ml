@@ -172,7 +172,7 @@ and ppat_desc =
   | PPspec  of ppatt * ppat_spec       (** specification                      *)
   | PPghost of ppatt                   (** ghost pattern                      *)
   | PPptr   of ppatt                   (** pointer pattern                    *)
-  | PPfield of qualid * (qualid * ppatt) list   (** record pattern             *)
+  | PPfield of qualid * (qualid * ppatt) list   (** record pattern            *)
   | PPscope of qualid option * ppat_desc  (** pattern under scope             *)
 
 (** pattern specification *)
@@ -197,10 +197,10 @@ and ploop_spec =
 type pdecl =
   | PDdef of pintr list                (** mutually recursive function defs   *)
   | PDabs of psig                      (** function declaration               *)
-  | PDval of ppatt                      (** constant declaration               *)
+  | PDval of ppatt                     (** constant declaration               *)
   | PDmod of ident * pdecl list        (** module definition                  *)
   | PDuse of qualid * ident option     (** module use                         *)
-  | PDtyp of ptype list
+  | PDtyp of ptype list                (** type definitions                   *)
 
 (** source file *)
 type pfile =
