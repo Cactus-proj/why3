@@ -32,8 +32,7 @@ let mk_peseq h t b e =
     | _       -> [h; t] in
   mk_pexpr (PEseq l) b e
 
-let mk_pefield n t =
-  { pf_name = n; pf_ghst = false; pf_muta = false; pf_type = t }
+let mk_pefield g m n t = { pf_name = n; pf_ghst = g; pf_muta = m; pf_type = t }
 
 let mk_peapp sp e al =
   List.fold_left (fun e (a,ep) -> mk_pexpr (PEapp (e, a)) sp ep) e al
@@ -63,6 +62,24 @@ let rec cast_ppat t p = match p.pp_desc with
   | PPghost q -> { p with pp_desc = PPghost (cast_ppat t q) }
   | PPptr q   -> { p with pp_desc = PPptr   (cast_ppat t q) }
   | _ ->         { p with pp_desc = PPcast  (p, t) }
+
+let is_core_ident id =
+  List.exists (fun s -> s <> String.empty && Char.Ascii.is_letter s.[0])
+              (List.tl @@ String.split_on_char '\'' id.id_str)
+
+let pat_var_of_qualid loc = function
+  | Qident i when is_core_ident i -> Loc.error ~loc Error
+  | Qident i -> { pp_desc = PPident i; pp_loc = i.id_loc }
+  | Qdot _ -> Loc.error ~loc Error
+
+let rec pat_var_of_pty loc ploc = function
+  | PTptr t -> { pp_desc = PPptr (pat_var_of_pty loc ploc t); pp_loc = ploc }
+  | PTapp (q, []) -> pat_var_of_qualid loc q
+  | _ -> Loc.error ~loc Error
+
+let pat_var_of_pp_cast loc p = match p.pp_desc with
+  | PPcast (_, t) -> pat_var_of_pty loc p.pp_loc t
+  | _ -> p
 
 let core_ident_error = format_of_string
   "Symbol %s cannot be user-defined. User-defined symbols cannot use ' \
@@ -633,8 +650,8 @@ prototype:
 %inline defn_left_side: p=pat_short | p=pat_short_cast
                                     | p=proto_op  { p }
 %inline proto_name:     p=proto_var | p=proto_op  { p }
-%inline proto_var:      b=pattern_binder_flags p=pat_var  { b p }
-%inline proto_op:       b=pattern_binder_flags p=pat_op   { b p }
+%inline proto_var:      b=binder_flags p=pat_var  { b p }
+%inline proto_op:       b=binder_flags p=pat_op   { b p }
 
 proto_signature:
 | p=proto_param* c=proto_cast? s=proto_spec*
@@ -660,7 +677,7 @@ proto_cast:
 
 proto_cast_line:
 | p=proto_cast_normal               { POpat (mk_ppat p $startpos $endpos) }
-| i=named_out l=proto_out_param*    { POnamed (i, l) }
+| i=named_out l=proto_out_param*    { POnamed (i, List.concat l) }
 
 proto_cast_normal:
 | q=qLPAR l=comma_list(proto_var_cast) AS a=pat_as RPAR
@@ -671,30 +688,55 @@ proto_cast_normal:
 | l=comma_list(proto_ret)                                       { pp_tuple l }
 
 proto_out_param:
-| p=pat_ty(ty_arg)              { None, PApat p }
-| q=qLPAR p=proto_ghost RPAR    { q,    PApat p }
+| p=pat_ty(ty_arg)                      { [None, PApat p] }
+| q=qLPAR p=proto_ghost RPAR            { [   q, PApat p] }
 | AT p=pat_ty(ty_arg)
-  { None, PApat (mk_ppat (PPghost p) $startpos $endpos) }
-| q=qLPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-  { q, PAfun { ps_name = None; ps_lval = false; ps_ghost = false;
-               ps_params = l; ps_cast = Some c; ps_spec = [] } }
-| q=qLPAR AT FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-| AT q=qLPAR FUN l=proto_out_param+ c=proto_out_param_cast RPAR
-  { q, PAfun { ps_name = None; ps_lval = false; ps_ghost = true;
-               ps_params = l; ps_cast = Some c; ps_spec = [] } }
+  { [None, PApat (mk_ppat (PPghost p) $startpos $endpos)] }
+| q=qLPAR s=proto_out_param_fun RPAR       { [q, PAfun s] }
+| q=qLPAR AT s=proto_out_param_fun RPAR
+| AT q=qLPAR s=proto_out_param_fun RPAR
+  { [q, PAfun { s with ps_ghost = true }] }
+| q=qLPAR v=proto_name COLON s=proto_out_param_fun RPAR
+  { [q, PAfun (update_psig v s)] }
+| q=qLPAR v=proto_var COLON t=ty RPAR
+  { [q, PApat (cast_ppat t v)] }
+| q=qLPAR l=proto_out_params t=ty RPAR
+  { List.map (fun p -> q, PApat (cast_ppat t p)) l }
+
+proto_out_params:
+| b=binder_flags i=qualid(lident) l=proto_out_param_tail
+  { let p = pat_var_of_qualid (fst l) i in
+    b p :: List.map (pat_var_of_pp_cast (fst l)) (snd l) }
+| b=binder_flags i=lident_nq a=attr+ l=proto_var+ COLON
+  { let pd = PPident (add_attr_id i a) in
+    b (mk_ppat pd $startpos(i) $endpos(a)) :: l }
+| b=binder_flags UNDERSCORE l=proto_var+ COLON
+  { b (mk_ppat PPwild $startpos($2) $endpos($2)) :: l }
+
+proto_out_param_tail:
+| t=pat_ty(ty_arg) l=proto_out_param_tail
+  { fst l, t :: snd l }
+| t=pat_ty(ty_arg) COLON
+  { floc $startpos($2) $endpos($2), [t] }
+| AT f=ref_flags p=pat_var l=proto_var* COLON
+  { let loc = floc $startpos($1) $endpos($1) in
+    loc, mk_ppat (PPghost (f p)) $startpos $endpos(p) :: l }
+| f=ref_flags i=lident_nq a=attr al=attr* l=proto_var* COLON
+  { let loc = floc $startpos(a) $endpos(a) in
+    let pd = PPident (add_attr_id i (a::al)) in
+    loc, f (mk_ppat pd $startpos(i) $endpos(al)) :: l }
+| f=ref_flags UNDERSCORE l=proto_var* COLON
+  { let loc = floc $startpos($2) $endpos($2) in
+    loc, f (mk_ppat PPwild $startpos($2) $endpos($2)) :: l }
+
+proto_out_param_fun:
+| FUN l=proto_out_param+ c=proto_out_param_cast
+  { { ps_name = None; ps_lval = false; ps_ghost = false;
+      ps_params = List.concat l; ps_cast = Some c; ps_spec = [] } }
 
 proto_out_param_cast:
-| RARROW BAR? l=separated_nonempty_list(BAR, proto_out_param_cast_line)  { l }
-| RARROW                                                                { [] }
-| (* epsilon *)      { Loc.errorm ~loc:(floc $startpos $endpos) no_ret_error }
-
-proto_out_param_cast_line:
-| p=proto_out_param_cast_normal     { POpat (mk_ppat p $startpos $endpos) }
-| i=named_out l=proto_out_param*    { POnamed (i, l) }
-
-proto_out_param_cast_normal:
-| q=qLPAR l=proto_ret_with_ghost RPAR { pp_tuple (List.map (mk_ppscope q) l) }
-| l=comma_list(proto_ret)                                       { pp_tuple l }
+| l=proto_cast  { l }
+| (* epsilon *) { Loc.errorm ~loc:(floc $startpos $endpos) no_ret_error }
 
 proto_ret_with_ghost:
 | t=pat_ty(ty)  COMMA l=proto_ret_with_ghost      { t :: l }
@@ -708,9 +750,7 @@ proto_ghost: AT t=pat_ty(ty_ptr)  { mk_ppat (PPghost t) $startpos $endpos }
 %inline pat_ty(X): t=X  { cast_ppat t @@ mk_ppat PPwild $startpos $endpos }
 
 proto_var_cast:
-| AMP p=proto_var_cast  { mk_ppat (PPptr p) $startpos $endpos }
-| AT p=proto_var_cast   { mk_ppat (PPghost p) $startpos $endpos }
-| p=pat_var COLON t=ty  { cast_ppat t p }
+| f=binder_flags p=pat_var COLON t=ty             { f (cast_ppat t p) }
 
 proto_spec:
 | EXPECTS c=condition                             { PSexpects c }
@@ -757,14 +797,14 @@ pat_as:
 | v=proto_var               { v }
 
 %inline pattern:
-| b=pattern_binder_flags p=pat_app  { b p }
+| b=binder_flags p=pat_app  { b p }
 
 %inline pat_app:
 | c=qualid(uident) a=pat_arg+   { mk_ppat (PPapp (c, a)) $startpos $endpos }
 | p=pat_head                    { p }
 
 pat_arg:
-| b=pattern_binder_flags p=pat_head     { b p }
+| b=binder_flags p=pat_head     { b p }
 
 %inline pat_head:
 | v=pat_var
@@ -817,23 +857,23 @@ pat_cast_list:
 
 (* Binder flags *)
 
-%inline pattern_binder_flags:
-| l=binder_flag+
-  { let flag (f,b) p = { pp_loc  = Loc.join (floc b $endpos) p.pp_loc;
-                         pp_desc = if f then PPptr p else PPghost p } in
-    fun p -> List.fold_right flag l p }
-| (* epsilon *)        { fun p -> p }
+field_binder_flags:
+| AT AMP          { mk_pefield true  true }
+| AT              { mk_pefield true  false }
+|    AMP          { mk_pefield false true  }
+| (* epsilon *)   { mk_pefield false false }
 
-%inline field_binder_flags:
-| l = binder_flag+
-  { let flag (f, _) d = if f then { d with pf_muta = true }
-                             else { d with pf_ghst = true } in
-    fun n t -> List.fold_right flag l @@ mk_pefield n t }
-| (* epsilon *)        { mk_pefield }
+%inline binder_flags:
+| AT f=ref_flags  { fun p -> mk_ppat (PPghost (f p)) $startpos $endpos }
+| f=ref_flags     { f }
 
-binder_flag:
-| AMP   { true, $startpos }
-| AT   { false, $startpos }
+%inline ref_flags:
+| l=ref_flag+
+  { let put b p = { pp_loc  = Loc.join (floc b $endpos) p.pp_loc;
+                    pp_desc = PPptr p } in List.fold_right put l }
+| (* epsilon *)   { fun p -> p }
+
+ref_flag: AMP     { $startpos }
 
 (* Type annotations *)
 
@@ -842,7 +882,7 @@ ty:
 | t=ty_ptr                    { t }
 
 ty_ptr:
-| AMP t=ty_ptr                { PTptr t }
+| l=ref_flag+ t=ty_single     { List.fold_right (fun _ t -> PTptr t) l t }
 | t=ty_single                 { t }
 
 ty_single:
@@ -850,7 +890,7 @@ ty_single:
 | t=ty_head                   { t }
 
 ty_arg:
-| AMP t=ty_arg                { PTptr t }
+| l=ref_flag+ t=ty_head       { List.fold_right (fun _ t -> PTptr t) l t }
 | t=ty_head                   { t }
 
 ty_head:

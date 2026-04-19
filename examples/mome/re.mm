@@ -4,7 +4,6 @@
 - TODO: comprehension terms ?
 
 - TODO: a different syntax for first-order mappings (binder-based or {x => ...}?)
-- TODO: admit ": ret-type | out name param-types ..."? what about functional results?
 
 - should we drop "try ... with ..." and only use "try ... { ... }" (like with loops)?
   I think "try ... with ..." is used ofthen enough just before "}", ")" or "in" to
