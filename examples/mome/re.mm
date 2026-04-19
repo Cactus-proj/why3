@@ -5,6 +5,9 @@
 
 - TODO: a different syntax for first-order mappings (binder-based or {x => ...}?)
 
+- TODO: admit record shorthand { fld; } -- accept binder flags in patterns? how to qualify?
+- TODO: handle properly "@&x", "&&x", "&&&x" in patterns and elsewhere
+
 - should we drop "try ... with ..." and only use "try ... { ... }" (like with loops)?
   I think "try ... with ..." is used ofthen enough just before "}", ")" or "in" to
   not enforce an additional pair of brackets.
