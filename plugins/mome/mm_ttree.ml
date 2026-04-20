@@ -119,11 +119,11 @@ let ts_string : tsym = mk_tsym (id_fresh "string") [] ()
 
 let ts_tuple : int -> tsym = Hint.memo 17 @@ fun n ->
   let a = List.init n @@ fun _ -> mk_tvar @@ id_fresh "a" in
-  mk_tsym (id_fresh @@ "tuple" ^ string_of_int n) a ()
+  mk_tsym (id_fresh ("tuple" ^ string_of_int n)) a ()
 
 let ts_arrow : tsym =
   let a = [mk_tvar @@ id_fresh "a"; mk_tvar @@ id_fresh "b"] in
-  mk_tsym (id_fresh @@ op_infix "->") a ()
+  mk_tsym (id_fresh (op_infix "->")) a ()
 
 let te_int    : texp = mk_tapp ts_int    []
 let te_bool   : texp = mk_tapp ts_bool   []
