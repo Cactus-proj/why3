@@ -64,7 +64,11 @@ let rec cast_ppat t p = match p.pp_desc with
   | _ ->         { p with pp_desc = PPcast  (p, t) }
 
 let is_core_ident id =
-  List.exists (fun s -> s <> String.empty && Char.Ascii.is_letter s.[0])
+  (* let is_alpha = Char.Ascii.is_letter in *)
+  let is_alpha c = let c = Char.code c in
+    (Char.code 'a' <= c && c <= Char.code 'z') ||
+    (Char.code 'A' <= c && c <= Char.code 'Z') in
+  List.exists (fun s -> s <> "" && is_alpha s.[0])
               (List.tl @@ String.split_on_char '\'' id.id_str)
 
 let pat_var_of_qualid loc = function
