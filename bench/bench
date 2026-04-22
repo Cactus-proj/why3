@@ -582,7 +582,7 @@ coma_rac () {
 
     echo -n "=== Testing $1 -- "
     echo "=== $file $main $1" > $output
-    (bin/why3"$suffix" execute "$file" "$1" 2>&1) >> "$output"
+    (bin/why3"$suffix" execute --rac-prover z3 --rac-timelimit 1 "$file" "$1" 2>&1) >> "$output"
 
     if [ ! -f "$oracle" ]; then
       touch "$oracle"

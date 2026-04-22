@@ -11,6 +11,8 @@ type config = {
   conf_kn_mod : Decl.known_map;
   conf_th_mod : Theory.theory;
   conf_why3_config : Whyconf.config;
+  conf_why3_env : Env.env;
+  conf_opt_rac_prover : (string * Driver.driver * Call_provers.resource_limits) option;
 }
 
 
@@ -190,8 +192,7 @@ module Env = struct
       l_env : term Mvs.t;                 (* terms *)
       r_env : term ref Mvs.t;             (* references *)
       r_eng : Reduction_engine.engine;
-      th_env: Theory.theory;
-      why3_env : Why3.Env.env;
+      env_config : config;
       task_env : Why3.Task.task;
       task_subst : term Mvs.t}
 
@@ -205,13 +206,13 @@ module Env = struct
       compute_max_quantifier_domain = 10
     }
 
-  let make_engine env config =
+  let make_engine config =
     let decl =
       Decl.(
         merge_known config.conf_kn_std @@
         merge_known config.conf_kn_lst config.conf_kn_mod)
     in
-    Reduction_engine.create reduction_engine_params env decl
+    Reduction_engine.create reduction_engine_params config.conf_why3_env decl
 
   let make_henv env defns prims =
     Mhs.fold (fun hs (_, _, pl, b) e ->
@@ -221,31 +222,29 @@ module Env = struct
         Mhs.add hs (Vlam (env, [], pl, b)) e)
     defns prims
 
-  let empty_env why3_env config = {
+  let empty_env config = {
     h_env = Mhs.empty;
     t_env = Mtv.empty;
     l_env = Mvs.empty;
     r_env = Mvs.empty;
-    r_eng = make_engine why3_env config;
-    th_env= config.conf_th_mod;
-    why3_env = why3_env;
+    r_eng = make_engine config;
+    env_config = config;
     task_env = Task.use_export None config.conf_th_mod;
     task_subst = Mvs.empty
   }
       (* let task = None in
       let task = Task.use_export task (Env.get_theory env) in
  *)
-  let make why3_env prims config defns =
+  let make prims config defns =
     init_debug_flags ();
-    let dummy = ref (empty_env why3_env config) in
+    let dummy = ref (empty_env config) in
     let res = {
       h_env = make_henv dummy defns prims;
       t_env = Mtv.empty;
       l_env = Mvs.empty;
       r_env = Mvs.empty;
-      r_eng = make_engine why3_env config;
-      th_env= config.conf_th_mod;
-      why3_env = why3_env;
+      r_eng = make_engine config;
+      env_config = config;
       task_env = Task.use_export None config.conf_th_mod;
       task_subst = Mvs.empty
       } in
@@ -301,6 +300,11 @@ module Env = struct
       (Pp.print_list Pp.comma pp_bindings)
       (Mvs.bindings l_env)
 
+  let print_task_subst fmt { task_subst; _ } =
+    Format.fprintf fmt "@[(task subst): {@ @[<hv 4>%a@]@]@.}@."
+      (Pp.print_list Pp.comma pp_bindings)
+      (Mvs.bindings task_subst)
+
   let print_handlers fmt { h_env; _ } =
     Format.fprintf fmt "@[<hv 2>(handlers): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.space pp_closure)
@@ -316,7 +320,8 @@ module Env = struct
       if Debug.test_flag debug_coma_env then
         (print_types fmt env;
          print_terms fmt env;
-         print_refs fmt env)
+         print_refs fmt env;
+         print_task_subst fmt env)
       else
         Format.fprintf fmt ""
     end;
@@ -347,10 +352,12 @@ module Env = struct
       (Mvs.map (!) r_env)
 
 
-  let get_theory {th_env} = th_env
   let get_task {task_env} = task_env
+
   let get_task_subst {task_subst} = task_subst
-  let get_why3env {why3_env} = why3_env
+
+  let get_env_config {env_config} = env_config
+
   let normalize_term term env =
     Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in type env @[%a@]@ and env @[%a@]@ and ref env @[%a@]@."
       Pretty.print_term term print_types env print_terms env print_refs env;
@@ -643,7 +650,7 @@ let build_task env term =
           let task = Task.add_logic_decl task [Decl.make_ls_defn lsym [] t'] in
           (task, term_subst)) (task, term_subst) env
       in
-      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_task task;
+      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task;
       let subst_goal = Term.t_ty_subst type_subst term_subst term in
       Debug.dprintf debug_coma_task "@[The term: %a @became after substitution :%a @]@."
       Pretty.print_term term  Pretty.print_term subst_goal;
@@ -652,78 +659,23 @@ let build_task env term =
       Debug.dprintf debug_coma_task "@[task is:@ %a@]@." Pretty.print_task task;
       task, subst_goal  *)
 
-let call_provers task subst_goal env =
+let call_prover (command,driver,limits) task goal env =
       let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
-      let task_goal = Task.add_prop_decl task Decl.Pgoal goal_id subst_goal in
-      (* reads the default config file *)
-      let config : Whyconf.config = Whyconf.init_config None in
-      (* the [main] section of the config file *)
-      let main : Whyconf.main = Whyconf.get_main config in
-      (* all the provers detected, from the config file *)
-      (* let provers : Whyconf.config_prover Whyconf.Mprover.t =
-        Whyconf.get_provers config in *)
-      (* default resource limits *)
-      let limits =
-        Call_provers.{empty_limits with
-                      limit_time = Whyconf.timelimit main;
-                      limit_mem = Whyconf.memlimit main } in
-      let fp = Whyconf.parse_filter_prover "Alt-Ergo" in
-      let provers = Whyconf.filter_provers config fp in
-      if Whyconf.Mprover.is_empty provers then begin
-          Debug.dprintf debug_coma_prover "Prover Alt-Ergo not installed or not configured@.";
-          false
-      end
-      else begin
-        (* One prover named Alt-Ergo in the config file, pick one random *)
-         let alt_ergo = snd (Whyconf.Mprover.max_binding provers) in
-        (* loading the Alt-Ergo driver *)
-        let alt_ergo_driver : Driver.driver =
-          try
-            Driver.load_driver_for_prover main (Env.get_why3env env) alt_ergo
-          with e ->
-            Debug.dprintf debug_coma_prover "Failed to load driver for alt-ergo: %a@."
-              Exn_printer.exn_printer e;
-            exit 1 in
-        (* END{getdriver} *)
-
-        (* BEGIN{callprover} *)
-        (* calls Alt-Ergo *)
-        let result : Call_provers.prover_result =
-          Call_provers.wait_on_call
-            (Driver.prove_task
-              ~limits
-              ~config:main
-              ~command:alt_ergo.Whyconf.command
-              alt_ergo_driver
-              task_goal) in
-
-        (* prints Alt-Ergo answer *)
-        Debug.dprintf debug_coma_prover "@[On task @[%a@], Alt-Ergo answers %a@]@." Pretty.print_term subst_goal
-        (Call_provers.print_prover_result ?json:None) result;
-
-        match result.Call_provers.pr_answer with
-          | Call_provers.Valid   -> true
-          | Call_provers.Invalid -> false
-          | _                    ->
-            (*Calling prover on negation of goal to try to prove it*)
-            let subst_goal_neg = Term.t_not subst_goal in
-            let task_goal_neg = Task.add_prop_decl task Decl.Pgoal goal_id subst_goal_neg in
-            let result : Call_provers.prover_result =
-            Call_provers.wait_on_call
-              (Driver.prove_task
-                ~limits
-                ~config:main
-                ~command:alt_ergo.Whyconf.command
-                alt_ergo_driver
-                task_goal_neg) in
-            (* prints Alt-Ergo answer *)
-            Debug.dprintf debug_coma_prover "@[On task @[%a@], Alt-Ergo answers %a@]@." Pretty.print_term subst_goal_neg
-            (Call_provers.print_prover_result ?json:None) result;
-            match result.Call_provers.pr_answer with
-              | Call_provers.Valid   -> false
-              | Call_provers.Invalid -> true
-              | _                    -> false
-      end
+      let task_goal = Task.add_prop_decl task Decl.Pgoal goal_id goal in
+      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task_goal;
+      let config = Env.get_env_config env in
+      let why3_config = config.conf_why3_config in
+      let main = Whyconf.get_main why3_config in
+      let result : Call_provers.prover_result =
+        Call_provers.wait_on_call
+          (Driver.prove_task
+             ~limits
+             ~config:main
+             ~command
+             driver
+             task_goal)
+      in
+      result.Call_provers.pr_answer
 
 type env = Env.t
 
@@ -761,7 +713,6 @@ let rec eval_expr expr env =
   | Eset (cont, assigns) ->
       List.map  (fun (vsym, term) -> (vsym, Env.normalize_term term env)) assigns |>
       List.iter (fun (vsym, term) -> (Env.rfind vsym env) := term);
-
       eval_cont cont env
 
   | Elet (cont, bindings) ->
@@ -782,36 +733,56 @@ let rec eval_expr expr env =
       eval_cont cont env'
 
   | Ecut (term, _assumes, next) ->
-      let t = Env.normalize_term term env in
       begin
-        if t_equal t t_true then
-          Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
-            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-        else if t_equal t t_false then
-          execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
-            Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-        else
-          record_event (Log_assertion_undecided term)
-      end;
-      (* let task = Env.get_task env in
-      let type_subst, _ = Env.get_subst env in
-      let subst_goal = Term.t_ty_subst type_subst (Env.get_task_subst env) term in
-      let passed = call_provers task subst_goal env in
-      if passed then begin
-        let goal_proven = Decl.create_prsymbol (Ident.id_fresh "proved") in
-        let task = Task.add_prop_decl task Decl.Paxiom goal_proven subst_goal in
-        let env' = { env with Env.task_env = task } in
-        eval_expr next env'
+        let config = Env.get_env_config env in
+        let result,new_env =
+          match config.conf_opt_rac_prover with
+          | None -> Env.normalize_term term env, env
+          | Some p ->
+              Debug.dprintf debug_coma_prover "@[Environment:@ @[%a@]@."
+                     Env.dprint_env env;
+              let task = Env.get_task env in
+              Debug.dprintf debug_coma_prover "@[Task context:@ @[%a@]@."
+                Pretty.print_sequent task;
+              Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
+                Pretty.print_term term;
+              let type_subst, _ = Env.get_subst env in
+              let subst_goal = Term.t_ty_subst type_subst (Env.get_task_subst env) term in
+              Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
+                Pretty.print_term subst_goal;
+              let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
+              let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
+              let new_env = { env with Env.task_env = next_task } in
+              begin
+                match call_prover p task subst_goal env with
+                | Call_provers.Valid -> t_true,new_env
+                | _ ->
+                    Debug.dprintf debug_coma_prover "@[Prover result not valid@.";
+                    let neg_goal = Term.t_not subst_goal in
+                    match call_prover p task neg_goal env with
+                    | Call_provers.Valid -> t_false,new_env
+                    | _ -> term,new_env
+              end
+        in
+        begin
+          if t_equal result t_true then
+            Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
+              Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
+          else if t_equal result t_false then
+            execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
+              Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
+          else
+            record_event (Log_assertion_undecided term)
+        end;
+        eval_expr next new_env
       end
-      else *)
-      eval_expr next env
 
   | Ebox exp ->
-      (*      record_event (Log_info "Entering black box");*)
+      (* record_event (Log_info "Entering black box");*)
       eval_expr exp env
 
   | Ewox exp ->
-      (*      record_event (Log_info "Entering white box"); *)
+      (* record_event (Log_info "Entering white box"); *)
       eval_expr exp env
 
   | Eany ->
@@ -890,11 +861,11 @@ and eval_app_body local_env args body env =
       eval_cont body new_env
 
 
-let env_from_defns why3_env config defns =
+let env_from_defns (config:config) defns =
   let std_prims = Primitives.make_std config eval_cont in
   let lst_prims = Primitives.make_list config eval_cont in
   let prims = Mhs.union (fun _ _ a -> Some a) std_prims lst_prims in
-  Env.make why3_env prims config defns
+  Env.make prims config defns
 
 let find_from_name name env =
   match Env.find_hname name env with

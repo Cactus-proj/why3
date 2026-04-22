@@ -181,3 +181,16 @@ val wait_on_call : prover_call -> prover_result
 
 val debug_attrs : Debug.flag
 (** Print attributes in model *)
+
+
+
+(** {2 allowing to access coma interpreter} *)
+
+type coma_interpreter =
+  Whyconf.config -> Env.env ->
+  (string * resource_limits) option ->
+  Env.pathname -> Env.filename -> string -> unit
+
+val register_coma_interpreter : coma_interpreter -> unit
+
+val get_coma_interpreter : unit -> coma_interpreter

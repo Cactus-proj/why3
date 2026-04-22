@@ -98,6 +98,18 @@ let find_module env file q =
      (try Wstdlib.Mstr.find nm file with Not_found -> read_module env [] nm)
   | nm :: p -> read_module env (List.rev p) nm
 
+let get_rac_prover config =
+  let main = Whyconf.get_main config in
+  let limit_time = Whyconf.timelimit main in
+  let limit_time = Opt.fold (fun _ s -> s) limit_time !opt_rac_timelimit in
+  let limit_mem = Whyconf.memlimit main in
+  let limit_mem = Opt.fold (fun _ s -> s) limit_mem !opt_rac_memlimit in
+  let limit_steps = Opt.fold (fun _ s -> s) 0 !opt_rac_steplimit in
+  let limits = Call_provers.{ limit_time ; limit_mem ; limit_steps } in
+  match !opt_rac_prover with
+  | None -> None, limits
+  | Some p -> Some(p,limits),limits
+
 
 let execute_mlw mm =
   let muc = create_module env (Ident.id_fresh "") in
@@ -133,18 +145,7 @@ let execute_mlw mm =
   Option.iter Pinterp.init_real !prec;
   try
     let compute_term = Rac.Why.mk_compute_term_lit env () in
-    let main = Whyconf.get_main config in
-    let limit_time = Whyconf.timelimit main in
-    let limit_time = Opt.fold (fun _ s -> s) limit_time !opt_rac_timelimit in
-    let limit_mem = Whyconf.memlimit main in
-    let limit_mem = Opt.fold (fun _ s -> s) limit_mem !opt_rac_memlimit in
-    let limit_steps = Opt.fold (fun _ s -> s) 0 !opt_rac_steplimit in
-    let limits = Call_provers.{ limit_time ; limit_mem ; limit_steps } in
-    let why_prover =
-      match !opt_rac_prover with
-      | None -> None
-      | Some p -> Some(p,limits)
-    in
+    let why_prover,limits = get_rac_prover config in
     let metas = !opt_metas in
     let rac = Pinterp.mk_rac ~ignore_incomplete:!opt_rac_ignore_incomplete
         (Rac.Why.mk_check_term_lit config env ~metas ~why_prover ()) in
@@ -184,7 +185,9 @@ let do_input f =
   | "coma" ->
       begin
         try
-          let interp = Whyconf.get_coma_interpreter () in interp config env [] f !opt_exec
+          let interp = Call_provers.get_coma_interpreter () in
+          let opt_rac_prover,_ = get_rac_prover config in
+          interp config env opt_rac_prover [] f !opt_exec
         with Not_found ->
           eprintf "No info registered for executing coma files@."
       end

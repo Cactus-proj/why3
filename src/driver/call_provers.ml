@@ -627,3 +627,22 @@ let call_editor ~config ~command fin =
   let pid = Unix.create_process exec argarray fd_in Unix.stdout Unix.stderr in
   if use_stdin then Unix.close fd_in;
   EditorCall pid
+
+
+
+
+(** register access to coma interpreter *)
+
+type coma_interpreter =
+  Whyconf.config -> Env.env ->
+  (string * resource_limits) option ->
+  Env.pathname -> Env.filename -> string -> unit
+
+let coma_info = ref None
+
+let register_coma_interpreter f = coma_info := Some f
+
+let get_coma_interpreter () =
+  match !coma_info with
+  | None -> raise Not_found
+  | Some f -> f

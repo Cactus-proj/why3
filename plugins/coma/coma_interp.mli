@@ -17,7 +17,11 @@ type config = {
   conf_th_mod : Theory.theory;
     (** The theory of the main input module *)
   conf_why3_config : Whyconf.config;
-    (** The Why3 config *)
+  (** The Why3 config *)
+  conf_why3_env : Why3.Env.env;
+  conf_opt_rac_prover :
+    (string * Why3.Driver.driver * Why3.Call_provers.resource_limits)
+      option;
 }
 
 (** {2 Error handling} *)
@@ -65,7 +69,7 @@ val find_from_name : string -> env -> value
 (** [find_from_name name env] returns the value associated to [name] in [env] if there is one,
     otherwise raises Eval_error (None, Internal). *)
 
-val env_from_defns : Why3.Env.env -> config -> defn Mhs.t -> env
+val env_from_defns : config -> defn Mhs.t -> env
 (** [env_from_defns why3_env config defns] creates a new interpreter environment.
     For every definition [d] in [defns], if [d] is a primitive then its given body
     is shadowed by the internal implementation. *)
