@@ -10,6 +10,7 @@
 (********************************************************************)
 
 %{
+open Lexing
 open Why3
 open Ptree
 open Mm_ptree
@@ -57,6 +58,8 @@ let rec qv_of_pat t p = match p.pp_desc with
 
 let pe_tuple = function [p] -> p.pe_desc | l -> PEtup l
 let pp_tuple = function [p] -> p.pp_desc | l -> PPtup l
+
+let rec ghost_ppat p = { p with pp_desc = PPghost p }
 
 let rec cast_ppat t p = match p.pp_desc with
   | PPghost q -> { p with pp_desc = PPghost (cast_ppat t q) }
@@ -114,7 +117,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %}
 
 %token <string> LIDENT CORE_LIDENT QUOTE_LIDENT UIDENT CORE_UIDENT
-%token <string> OP0 OP1 OP2 OP3 OP4
+%token <string> OP0 OP1 OP2 OP3 OP4 AMPS
 %token <Why3.Number.int_constant> INTEGER
 %token <Why3.Number.real_constant> REAL
 %token <string> STRING
@@ -128,14 +131,14 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token  AND ANY AS ASSERT ASSUME
         DEF DO ELSE END ENSURES
         EXISTS EXPECTS
-        FALSE FUN FOR FORALL
+        FALSE FUN FOR FORALL GHOST
         IF IMPORT IN INVARIANT
         LET MODULE NOT OUT
         REC REPLIES RETURN RETURNS
         THEN TRUE TRY TYPE USE VAL
         VARIANT WHEN WHERE WHILE WITH
 
-%token  AMP AMPAMP AT
+%token  AMP AMPAMP
         BAR BARBAR
         COLON COMMA
         DOT DOTDOT
@@ -175,7 +178,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %right OP4 EQUAL (*TILDE LT GT*)
 %left OP3 MINUS
 %left OP2
-%left OP1
+%left OP1 AMPS
 %nonassoc above_infix
 %nonassoc INTEGER REAL (* stronger than MINUS *)
 %nonassoc AMP
@@ -586,7 +589,7 @@ quant_prefix:
 quant_vars:
 | v=proto_var              c=quant_vars_cast t=quant_vars_tail
   { c v :: t }
-| v=proto_var l=proto_var+ c=quant_vars_cast t=quant_vars_tail
+| v=proto_var l=proto_arg+ c=quant_vars_cast t=quant_vars_tail
   { c v :: List.map c l @ t }
 
 %inline quant_vars_cast:
@@ -654,8 +657,9 @@ prototype:
 %inline defn_left_side: p=pat_short | p=pat_short_cast
                                     | p=proto_op  { p }
 %inline proto_name:     p=proto_var | p=proto_op  { p }
-%inline proto_var:      b=binder_flags p=pat_var  { b p }
 %inline proto_op:       b=binder_flags p=pat_op   { b p }
+%inline proto_var:      b=binder_flags p=pat_var  { b p }
+%inline proto_arg:      b=ref_flags    p=pat_var  { b p }
 
 proto_signature:
 | p=proto_param* c=proto_cast? s=proto_spec*
@@ -665,8 +669,11 @@ proto_signature:
 proto_param:
 | p=pat_arg
   { [None, PApat p] }
-| q=qLPAR v=proto_var l=proto_var+ COLON t=ty s=pat_spec* RPAR
+| q=qLPAR v=proto_arg l=proto_arg+ COLON t=ty s=pat_spec* RPAR
   { let cast p = q, PApat (cast_ppat t p) in
+    List.map cast (v::l) @ List.map (fun s -> q, PAspec s) s }
+| q=qLPAR GHOST v=proto_arg l=proto_arg+ COLON t=ty s=pat_spec* RPAR
+  { let cast p = q, PApat (ghost_ppat (cast_ppat t p)) in
     List.map cast (v::l) @ List.map (fun s -> q, PAspec s) s }
 | q=qLPAR v=proto_name COLON FUN s=proto_signature RPAR
   { [q, PAfun (update_psig v s)] }
@@ -694,11 +701,8 @@ proto_cast_normal:
 proto_out_param:
 | p=pat_ty(ty_arg)                      { [None, PApat p] }
 | q=qLPAR p=proto_ghost RPAR            { [   q, PApat p] }
-| AT p=pat_ty(ty_arg)
-  { [None, PApat (mk_ppat (PPghost p) $startpos $endpos)] }
 | q=qLPAR s=proto_out_param_fun RPAR       { [q, PAfun s] }
-| q=qLPAR AT s=proto_out_param_fun RPAR
-| AT q=qLPAR s=proto_out_param_fun RPAR
+| q=qLPAR GHOST s=proto_out_param_fun RPAR
   { [q, PAfun { s with ps_ghost = true }] }
 | q=qLPAR v=proto_name COLON s=proto_out_param_fun RPAR
   { [q, PAfun (update_psig v s)] }
@@ -706,15 +710,17 @@ proto_out_param:
   { [q, PApat (cast_ppat t v)] }
 | q=qLPAR l=proto_out_params t=ty RPAR
   { List.map (fun p -> q, PApat (cast_ppat t p)) l }
+| q=qLPAR GHOST l=proto_out_params t=ty RPAR
+  { List.map (fun p -> q, PApat (ghost_ppat (cast_ppat t p))) l }
 
 proto_out_params:
-| b=binder_flags i=qualid(lident) l=proto_out_param_tail
+| b=ref_flags i=qualid(lident) l=proto_out_param_tail
   { let p = pat_var_of_qualid (fst l) i in
     b p :: List.map (pat_var_of_pp_cast (fst l)) (snd l) }
-| b=binder_flags i=lident_nq a=attr+ l=proto_var+ COLON
+| b=ref_flags i=lident_nq a=attr+ l=proto_arg+ COLON
   { let pd = PPident (add_attr_id i a) in
     b (mk_ppat pd $startpos(i) $endpos(a)) :: l }
-| b=binder_flags UNDERSCORE l=proto_var+ COLON
+| b=ref_flags UNDERSCORE l=proto_arg+ COLON
   { b (mk_ppat PPwild $startpos($2) $endpos($2)) :: l }
 
 proto_out_param_tail:
@@ -722,14 +728,11 @@ proto_out_param_tail:
   { fst l, t :: snd l }
 | t=pat_ty(ty_arg) COLON
   { floc $startpos($2) $endpos($2), [t] }
-| AT f=ref_flags p=pat_var l=proto_var* COLON
-  { let loc = floc $startpos($1) $endpos($1) in
-    loc, mk_ppat (PPghost (f p)) $startpos $endpos(p) :: l }
-| f=ref_flags i=lident_nq a=attr al=attr* l=proto_var* COLON
+| f=ref_flags i=lident_nq a=attr al=attr* l=proto_arg* COLON
   { let loc = floc $startpos(a) $endpos(a) in
     let pd = PPident (add_attr_id i (a::al)) in
     loc, f (mk_ppat pd $startpos(i) $endpos(al)) :: l }
-| f=ref_flags UNDERSCORE l=proto_var* COLON
+| f=ref_flags UNDERSCORE l=proto_arg* COLON
   { let loc = floc $startpos($2) $endpos($2) in
     loc, f (mk_ppat PPwild $startpos($2) $endpos($2)) :: l }
 
@@ -749,12 +752,12 @@ proto_ret_with_ghost:
 
 proto_ret: t=proto_ghost | t=pat_ty(ty)           { t }
 
-proto_ghost: AT t=pat_ty(ty_ptr)  { mk_ppat (PPghost t) $startpos $endpos }
+proto_ghost: GHOST t=pat_ty(ty)   { mk_ppat (PPghost t) $startpos $endpos }
 
 %inline pat_ty(X): t=X  { cast_ppat t @@ mk_ppat PPwild $startpos $endpos }
 
 proto_var_cast:
-| f=binder_flags p=pat_var COLON t=ty             { f (cast_ppat t p) }
+| p=proto_var COLON t=ty                          { cast_ppat t p }
 
 proto_spec:
 | EXPECTS c=condition                             { PSexpects c }
@@ -808,7 +811,7 @@ pat_as:
 | p=pat_head                    { p }
 
 pat_arg:
-| b=binder_flags p=pat_head     { b p }
+| b=ref_flags p=pat_head    { b p }
 
 %inline pat_head:
 | v=pat_var
@@ -862,22 +865,28 @@ pat_cast_list:
 (* Binder flags *)
 
 field_binder_flags:
-| AT AMP          { mk_pefield true  true }
-| AT              { mk_pefield true  false }
-|    AMP          { mk_pefield false true  }
+| GHOST AMP       { mk_pefield true  true }
+| GHOST           { mk_pefield true  false }
+|       AMP       { mk_pefield false true  }
 | (* epsilon *)   { mk_pefield false false }
 
 %inline binder_flags:
-| AT f=ref_flags  { fun p -> mk_ppat (PPghost (f p)) $startpos $endpos }
-| f=ref_flags     { f }
+| GHOST f=ref_flags   { fun p -> mk_ppat (PPghost (f p)) $startpos $endpos }
+|       f=ref_flags   { f }
 
 %inline ref_flags:
+| (* epsilon *)   { fun p -> p }
 | l=ref_flag+
   { let put b p = { pp_loc  = Loc.join (floc b $endpos) p.pp_loc;
-                    pp_desc = PPptr p } in List.fold_right put l }
-| (* epsilon *)   { fun p -> p }
+                    pp_desc = PPptr p } in
+    List.fold_right put @@ List.concat l }
 
-ref_flag: AMP     { $startpos }
+ref_flag:
+| AMP     { let p = $startpos in [p] }
+| AMPAMP  { let p = $startpos in [p; { p with pos_cnum = p.pos_cnum + 1 } ] }
+| s=AMPS  { let p = $startpos in
+            let pos i _ = { p with pos_cnum = p.pos_cnum + i } in
+            List.mapi pos @@ List.tl @@ String.split_on_char '&' s }
 
 (* Type annotations *)
 
@@ -886,16 +895,18 @@ ty:
 | t=ty_ptr                    { t }
 
 ty_ptr:
-| l=ref_flag+ t=ty_single     { List.fold_right (fun _ t -> PTptr t) l t }
 | t=ty_single                 { t }
+| l=ref_flag+ t=ty_single
+  { List.fold_left (fun t _ -> PTptr t) t @@ List.concat l }
 
 ty_single:
 | i=qualid(lident) l=ty_arg+  { PTapp (i, l) }
 | t=ty_head                   { t }
 
 ty_arg:
-| l=ref_flag+ t=ty_head       { List.fold_right (fun _ t -> PTptr t) l t }
 | t=ty_head                   { t }
+| l=ref_flag+ t=ty_head
+  { List.fold_left (fun t _ -> PTptr t) t @@ List.concat l }
 
 ty_head:
 | i=qualid(lident)            { PTapp (i, []) }
@@ -987,6 +998,7 @@ lident_op_str:
 | op_symbol UNDERSCORE          { Ident.op_prefix $1 }
 | MINUS     UNDERSCORE          { Ident.op_prefix "-" }
 | MINUS                         { Ident.op_infix "-" }
+| AMPS                          { Ident.op_infix $1 }
 | EQUAL                         { Ident.op_infix "=" }
 | OP0 UNDERSCORE?               { Ident.op_prefix $1 }
 | LSQB rsqb                     { Ident.op_get $2 }
@@ -1019,6 +1031,7 @@ prefix_op:
 | OP1       { mk_id (Ident.op_infix $1)   $startpos $endpos }
 | OP2       { mk_id (Ident.op_infix $1)   $startpos $endpos }
 | OP3       { mk_id (Ident.op_infix $1)   $startpos $endpos }
+| AMPS      { mk_id (Ident.op_infix $1)   $startpos $endpos }
 | MINUS     { mk_id (Ident.op_infix "-")  $startpos $endpos }
 
 %inline infix_op_4:

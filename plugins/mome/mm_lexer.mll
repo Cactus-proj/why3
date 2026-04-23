@@ -35,6 +35,7 @@
     "for", FOR;
     "forall", FORALL;
     "fun", FUN;
+    "ghost", GHOST;
     "if", IF;
     "in", IN;
     "invariant", INVARIANT;
@@ -81,7 +82,6 @@
     "float", FLOAT; (* contextual *)
     "for", FOR;
     "function", FUNCTION;
-    "ghost", GHOST;
     "goal", GOAL;
     "inductive", INDUCTIVE;
     "label", LABEL;
@@ -257,7 +257,6 @@ rule token = parse
   | "..=" { RANGE (mk_range true  true  true) }
   | "=.." { RANGE (mk_range true  false true) }
   | "-.." { RANGE (mk_range false false true) }
-  | "@"   { AT }
   | "&"   { AMP }
   | "|"   { BAR }
   | "="   { EQUAL }
@@ -288,6 +287,8 @@ rule token = parse
       { OP3 s }
   | op_char_123* op_char_4 op_char_1234* quote* as s
       { OP4 s }
+  | ("&&&" '&'* as s)
+      { AMPS s }
   | "\""
       { STRING (Lexlib.string lexbuf) }
   | "--" [^ '\n' ]*

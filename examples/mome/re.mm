@@ -6,16 +6,9 @@
 - TODO: a different syntax for first-order mappings (binder-based or {x => ...}?)
 
 - TODO: admit record shorthand { fld; } -- accept binder flags in patterns? how to qualify?
-- TODO: handle properly "@&x", "&&x", "&&&x" in patterns and elsewhere
-
-- should we drop "try ... with ..." and only use "try ... { ... }" (like with loops)?
-  I think "try ... with ..." is used ofthen enough just before "}", ")" or "in" to
-  not enforce an additional pair of brackets.
 
 - should we forbid one "try with" inside another or always require a "try { }" inside
   branches to avoid ambiguity?
-
-- should we allow omitting semicolons after blocks, like in C?
 
 - should we forbid writing "=> fun_body" after a "replies" clause? This would make
   it look "fun ... replies outcome => postcondition => function_body" which is awful.
@@ -45,7 +38,7 @@ def accept (r: regexp) (w: word) (n = length w) -> bool
       | Star p  => k i; a p i (fun j => i < j && cons w r ck j)
                               (fun j => if i < j then a r j ck k) }
 
-def pigeonhole (n m: int) (f: int -> int) -> (@int, @int)
+def pigeonhole (n m: int) (f: int -> int) -> ghost int, ghost int
   expects 0 <= m < n
       and forall i [f i]. 0 <= i < n -> 0 <= f i < m
   replies i1, i2 => 0 <= i1 < i2 < n and f i1 = f i2

@@ -89,8 +89,8 @@ syn keyword  momeBoolean  true false
 syn keyword  momeType     bool float int list map option real range
 syn keyword  momeType     array ref unit
 
-syn keyword  momeSpec     absurd alias decides diverges ensures expects invariant
-syn keyword  momeSpec     reads replies requires returns variant writes
+syn keyword  momeSpec     absurd alias decides diverges ensures expects ghost
+syn keyword  momeSpec     invariant reads replies requires returns variant writes
 syn keyword  momeSpec     at old
 
 syn match    momeConstructor  "(\s*)"
