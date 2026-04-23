@@ -88,6 +88,7 @@ and pexpr_desc =
   | PEexists of quant_prefix * pexpr   (** existential quantifier             *)
   | PEassert of pexpr * pexpr          (** assertion                          *)
   | PEassume of pexpr * pexpr          (** hypothesis                         *)
+  | PEghost  of pexpr                  (** ghost expression                   *)
   | PEfun    of psig * pexpr           (** anonymous/incognito function       *)
   | PEany    of ppatt * pexpr          (** condition introduction             *)
   | PEeps    of quant_prefix * pexpr   (** condition Hilbert epsilon          *)

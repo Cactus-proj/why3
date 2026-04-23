@@ -384,12 +384,16 @@ and comment_alt = parse
     let take () = let tk,sp,cp = Queue.take q in
                   lb.lex_start_p <- sp; lb.lex_curr_p <- cp; tk in
     let rec seek c = let n = token lb in save n; match c, n with
+      | LCBR, (GHOST | AMP | AMPAMP | AMPS _ |
+              UIDENT _ | CORE_UIDENT _ | LIDENT _ | CORE_LIDENT _)
+      | (GHOST | AMP | AMPAMP | AMPS _), (AMP | AMPAMP | AMPS _ |
+              UIDENT _ | CORE_UIDENT _ | LIDENT _ | CORE_LIDENT _)
       | DOT, (UIDENT _ | CORE_UIDENT _ | LIDENT _ | CORE_LIDENT _)
       | (UIDENT _ | CORE_UIDENT _), DOT -> seek n
       | (LIDENT _ | CORE_LIDENT _), (COLON | SEMI) -> take ()
       | _ -> ignore (take ()); LCBR (* not a record *) in
     try take () with Queue.Empty -> match token lb with
-      | LCBR -> save LCBR_RECORD; seek DOT
+      | LCBR -> save LCBR_RECORD; seek LCBR
       | tk -> tk
 
 (*
