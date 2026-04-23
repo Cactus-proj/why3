@@ -180,6 +180,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %left OP2
 %left OP1 AMPS
 %nonassoc above_infix
+%nonassoc GHOST
 %nonassoc INTEGER REAL (* stronger than MINUS *)
 %nonassoc AMP
 %nonassoc LSQB
@@ -349,6 +350,10 @@ expr:
 | OUT i=ident a=expr_args
   { let o = mk_pexpr (PEout i) $startpos $endpos(i) in
     mk_peapp $startpos o a }
+| GHOST COLON e=expr_seq
+  { mk_pexpr (PEghost e) $startpos $endpos }
+| GHOST e=expr_block
+  { mk_pexpr (PEghost e) $startpos $endpos }
 | e=expr_lambda
   { mk_pexpr e $startpos $endpos }
 | e=expr_ltt
@@ -380,6 +385,8 @@ expr_common(E,R,A,C):
   { mk_pexpr (PEor (e, r)) $startpos $endpos }
 | NOT r=R
   { mk_pexpr (PEnot r) $startpos $endpos }
+| GHOST r=R
+  { mk_pexpr (PEghost r) $startpos $endpos }
 | l=expr_left o=infix_op_4 r=R
   { let o = mk_pexpr (PEident (Qident o)) $startpos(o) $endpos(o) in
     let c = match r.pe_desc with
@@ -453,18 +460,32 @@ expr_gtt:
     fun e -> PEapp (mk_peapp $startpos o a, e) }
 | o=expr_head a=expr_args
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
+| GHOST o=expr_gtt
+  { fun e -> match o e with
+    | PEapp (o, e) -> PEapp (mk_pexpr (PEghost o) $startpos $endpos, e)
+    | d ->  let loc = Loc.join e.pe_loc (floc $startpos(o) $endpos) in
+            PEghost { pe_desc = d; pe_loc = loc; pe_ats = [] } }
 | o=expr_gtt_common
   { o }
 
 expr_gtt_l:
 | o=expr_head a=expr_args_l
   { fun e -> PEapp (mk_peapp $startpos o a, e) }
+| GHOST o=expr_gtt_l
+  { fun e -> match o e with
+    | PEapp (o, e) -> PEapp (mk_pexpr (PEghost o) $startpos $endpos, e)
+    | d ->  let loc = Loc.join e.pe_loc (floc $startpos(o) $endpos) in
+            PEghost { pe_desc = d; pe_loc = loc; pe_ats = [] } }
+| o=expr_gtt_common
+  { o }
 
 expr_gtt_common:
 | NOT
   { fun e -> PEnot e }
 | AMP
   { fun e -> PEptr e }
+| GHOST
+  { fun e -> PEghost e }
 | o=prefix_op
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos in
     fun e -> PEapp (o, e) }
