@@ -411,20 +411,14 @@ module Env = struct
           { env with t_env = Mtv.add tvsym ty env.t_env }
       | Pv vsym, Av term ->
         let l_env = Mvs.add vsym term env.l_env in
-        let task, task_subst = update_task { env with l_env = l_env} term vsym in
-          { env with
-            l_env = l_env;
-            task_env  = task;
-            task_subst = task_subst}
+        let task_env, task_subst = update_task { env with l_env = l_env} term vsym in
+          { env with l_env; task_env; task_subst }
       | Pr psym, Ar asym ->
           begin match Mvs.find_opt asym env.r_env with
           | Some rt ->
               let r_env = Mvs.add psym rt env.r_env in
-              let task, task_subst = update_task { env with r_env = r_env} ((!) rt) psym in
-              { env with
-                r_env = r_env;
-                task_env  = task;
-                task_subst = task_subst}
+              let task_env, task_subst = update_task { env with r_env = r_env} ((!) rt) psym in
+              { env with r_env; task_env; task_subst }
           | None ->
               raise_unbound_ref asym
           end
@@ -441,20 +435,14 @@ module Env = struct
   let add_log vsym term env =
     let term = normalize_term term env in
     let l_env = Mvs.add vsym term env.l_env in
-    let task, task_subst = update_task { env with l_env = l_env} term vsym in
-    { env with
-      l_env = l_env;
-      task_env  = task;
-      task_subst = task_subst}
+    let task_env, task_subst = update_task { env with l_env = l_env} term vsym in
+    { env with l_env; task_env; task_subst }
 
   let add_ref vsym term env =
     let term = normalize_term term env in
     let r_env = Mvs.add vsym (ref term) env.r_env in
-    let task, task_subst = update_task { env with r_env = r_env} term vsym in
-    { env with
-      r_env = r_env;
-      task_env  = task;
-      task_subst = task_subst}
+    let task_env, task_subst = update_task { env with r_env = r_env} term vsym in
+    { env with r_env; task_env; task_subst }
 
   let add_lam local_env hsym args params body env =
     { env with
