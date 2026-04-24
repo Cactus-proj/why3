@@ -792,7 +792,8 @@ and eval_app expr arg env =
   | Vlam (local_env, args, [p], body) ->
       (* Total application, compute result *)
       Debug.dprintf debug_coma_state "eval app : total app@.";
-      eval_app_body !local_env ((p, arg) :: args) body env
+      let args = List.rev ((p, arg) :: args) in
+      eval_app_body !local_env args body env
 
   | Vlam (local_env, args, ph::pt, body) ->
       (* Partial application, compute new closure *)
