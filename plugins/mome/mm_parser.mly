@@ -183,7 +183,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc GHOST
 %nonassoc INTEGER REAL (* stronger than MINUS *)
 %nonassoc AMP
-%nonassoc LSQB
+%nonassoc LSQB LCBR_RECORD
 %nonassoc OP0
 
 %start <Mm_ptree.pfile> top_level
@@ -540,8 +540,6 @@ expr_sub:
   { mk_pexpr (PEtup []) $startpos $endpos }
 | q=qLPAR e=expr_paren RPAR (* PEscope breaks chains *)
   { mk_pescope q e }
-| q=qualid(uident) LCBR_RECORD l=field_list(expr_line) RCBR
-  { mk_pexpr (PErecord (q, l)) $startpos $endpos }
 | e=expr_head o=expr_access
   { mk_pexpr (o e) $startpos $endpos }
 
@@ -559,16 +557,18 @@ expr_field:
   { fun e -> mk_pexpr (o e) $startpos $endpos }
 
 expr_access:
-| LSQB l=field_list(expr_line) RSQB
-  { fun e -> PEupdate (e, l) }
+| LCBR_RECORD l=semi_list(expr_field_bind) RCBR
+  { fun e -> PErecord (e, l) }
 | LSQB l=semi_list(expr_line_or_half_range) rb=rsqb
   { let i = mk_id rb $startpos $endpos in
     let o = mk_pexpr (PEident (Qident i)) $startpos $endpos in
     fun e -> PEaccess (e, o, l) }
 
-field_list(X):
-| i=qualid(lident) COLON r=X ioption(SEMI)          { [i, r] }
-| i=qualid(lident) COLON r=X SEMI l=field_list(X)   { (i, r) :: l }
+expr_field_bind:
+| f=qualid(lident) COLON r=expr_line            { f, r }
+| f=qualid(lident)
+  { let (Qident i | Qdot (_, i)) = f in
+    f, mk_pexpr (PEident (Qident i)) $startpos $endpos }
 
 field_list_flags(X):
 | b=field_binder_flags n=lident COLON r=X ioption(SEMI)
@@ -835,25 +835,26 @@ pat_arg:
 | b=ref_flags p=pat_head    { b p }
 
 %inline pat_head:
-| v=pat_var
-  { v }
-| i=qualid(uident)
-  { mk_ppat (PPapp (i, [])) $startpos $endpos }
-| qLPAR RPAR
-  { mk_ppat (PPtup []) $startpos $endpos }
-| q=qLPAR p=pat_paren RPAR
-  { mk_ppscope q p }
-| c=qualid(uident) LCBR_RECORD l=field_list(pat_short) RCBR
-  { mk_ppat (PPfield (c, l)) $startpos $endpos }
-(*
-| c=qualid(uident) LCBR l=field_list(pat_short) RCBR
-  { mk_ppat (PPfield (c, l)) $startpos $endpos }
-*)
+| p=pat_sub                 { p }
+| qLPAR RPAR                { mk_ppat (PPtup []) $startpos $endpos }
+| q=qLPAR p=pat_paren RPAR  { mk_ppscope q p }
+| p=pat_sub LCBR_RECORD l=semi_list(pat_field_bind) RCBR
+  { mk_ppat (PPfield (p, l)) $startpos $endpos }
+
+%inline pat_sub:
+| v=pat_var         { v }
+| i=qualid(uident)  { mk_ppat (PPapp (i, [])) $startpos $endpos }
 
 pat_paren:
 | p=pat_line BAR l=separated_nonempty_list(BAR, pat_line)
   { mk_ppat (PPor (p::l)) $startpos $endpos }
-| p=pat_line | p=pat_line_cast  { p }
+| p=pat_line | p=pat_line_cast          { p }
+
+pat_field_bind:
+| f=qualid(lident) COLON r=pat_short      { f, r }
+| b=binder_flags f=qualid(lident)
+  { let (Qident i | Qdot (_, i)) = f in
+    f, b (mk_ppat (PPident i) $startpos $endpos) }
 
 pat_var:
 | UNDERSCORE                    { mk_ppat PPwild $startpos $endpos }

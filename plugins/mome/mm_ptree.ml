@@ -70,8 +70,7 @@ and pexpr_desc =
   | PEfield  of pexpr * qualid         (** field access                       *)
   | PEwhere  of pexpr * pintr list     (** where-definition                   *)
   | PEletin  of pintr list * pexpr     (** local definition                   *)
-  | PErecord of qualid * pfields       (** record construction                *)
-  | PEupdate of pexpr * pfields        (** record update                      *)
+  | PErecord of pexpr * pfields        (** record construction or update      *)
   | PErange  of range                  (** from, range, to                    *)
   | PEaccess of pexpr * pexpr * pexpr list  (** container,accessor,index list *)
   | PEassign of pexpr * pexpr          (** assignment                         *)
@@ -173,7 +172,7 @@ and ppat_desc =
   | PPspec  of ppatt * ppat_spec       (** specification                      *)
   | PPghost of ppatt                   (** ghost pattern                      *)
   | PPptr   of ppatt                   (** pointer pattern                    *)
-  | PPfield of qualid * (qualid * ppatt) list   (** record pattern            *)
+  | PPfield of ppatt * (qualid * ppatt) list    (** record pattern            *)
   | PPscope of qualid option * ppat_desc  (** pattern under scope             *)
 
 (** pattern specification *)
