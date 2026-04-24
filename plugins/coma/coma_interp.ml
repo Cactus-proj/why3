@@ -391,15 +391,19 @@ module Env = struct
   let update_task env term vsym =
     let type_subst, _ = get_subst env in
     let term_subst = get_task_subst env in
-    let term_subst = Mvs.add vsym term term_subst in
+
     let id = Ident.id_clone vsym.vs_name in
     let vs_ty = Ty.ty_inst type_subst vsym.vs_ty in
     let lsym = Term.create_fsymbol id [] vs_ty in
     let term_subst = Mvs.add vsym (Term.t_app lsym [] (Some vs_ty)) term_subst in
+
     let t' =  Term.t_ty_subst type_subst term_subst term in
     let task = Task.add_logic_decl (get_task env) [Decl.make_ls_defn lsym [] t'] in
     task, term_subst
 
+    (*There should be a cleaner way to do this, it's to remove a warning*)
+  let update_env_with_task env task task_subst =
+  { env with task_env = task; task_subst = task_subst }
 
   let extend_with_args args env =
     let extend env = function
@@ -636,28 +640,6 @@ module Primitives =
 
 
 (** {2 Interpretation engine} *)
-(* TO DELETE
-let build_task env term =
-      let task = None in
-      let task = Task.use_export task (Env.get_theory env) in
-      let type_subst, term_subst = Env.get_subst env in
-      let task, term_subst = Env.fold_term
-        (fun (task, term_subst) vsym t ->
-          let id = Ident.id_clone vsym.vs_name in
-          let lsym = Term.create_fsymbol id [] vsym.vs_ty in
-          let term_subst = Mvs.add vsym (Term.t_app lsym [] (Some vsym.vs_ty)) term_subst in
-          let t' =  Term.t_ty_subst type_subst term_subst t in
-          let task = Task.add_logic_decl task [Decl.make_ls_defn lsym [] t'] in
-          (task, term_subst)) (task, term_subst) env
-      in
-      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task;
-      let subst_goal = Term.t_ty_subst type_subst term_subst term in
-      Debug.dprintf debug_coma_task "@[The term: %a @became after substitution :%a @]@."
-      Pretty.print_term term  Pretty.print_term subst_goal;
-      let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
-      let task = Task.add_prop_decl task Decl.Pgoal goal_id subst_goal in
-      Debug.dprintf debug_coma_task "@[task is:@ %a@]@." Pretty.print_task task;
-      task, subst_goal  *)
 
 let call_prover (command,driver,limits) task goal env =
       let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
@@ -711,9 +693,15 @@ let rec eval_expr expr env =
       eval_cont cont !new_env
 
   | Eset (cont, assigns) ->
-      List.map  (fun (vsym, term) -> (vsym, Env.normalize_term term env)) assigns |>
-      List.iter (fun (vsym, term) -> (Env.rfind vsym env) := term);
-      eval_cont cont env
+      let env' = List.fold_left
+        (fun env (vsym, term) ->
+          let term' = Env.normalize_term term env in
+          (Env.rfind vsym env) := term';
+          let task, task_subst = Env.update_task env term' vsym in
+          Env.update_env_with_task env task task_subst)
+        env assigns
+      in
+      eval_cont cont env'
 
   | Elet (cont, bindings) ->
       let bindings' =
