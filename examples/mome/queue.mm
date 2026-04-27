@@ -25,33 +25,33 @@ module Seq
   [== Polymorphic sequences ==]
   type t 'a
 
-  val @length (s: t 'a) -> (len: int)
+  val ghost length (s: t 'a) -> (len: int)
     ensures len >= 0
 
-  val @get (s: t 'a) (i: int) -> 'a
+  val ghost get (s: t 'a) (i: int) -> 'a
     expects 0 <= i <= length s
 
   [= FIXME: typeclass instance =]
-  def @([]) (s: t 'a) (i: int) -> 'a:
+  def ghost ([]) (s: t 'a) (i: int) -> 'a:
     get s i
 
-  val @init (len: int) (f: int -> 'a) -> (res: t 'a)
+  val ghost init (len: int) (f: int -> 'a) -> (res: t 'a)
     expects 0 <= len
     ensures length res = len
     ensures forall i. 0 <= i < len -> res[i] = f i
 
-  def @singleton (v: 'a) -> (res: t 'a)
+  def ghost singleton (v: 'a) -> (res: t 'a)
     ensures length res = 1
     ensures res[0] = v
   : init 1 << fun _: v
 
   [= FIXME: typeclass instance =]
-  val @(==) (s1 s2: t 'a) -> (res: bool)
+  val ghost (==) (s1 s2: t 'a) -> (res: bool)
     ensures res <-> length s1 = length s2 &&
                     forall i. 0 <= i < length s1 -> s1[i] = s2[i]
     ensures res -> s1 = s2 [= FIXME: relation between `=` and `==`? =]
 
-  def @set (s: t 'a) (i: int) (v: 'a) -> (res: t 'a)
+  def ghost set (s: t 'a) (i: int) (v: 'a) -> (res: t 'a)
     expects 0 <= i < length s
     ensures length res = length s
     ensures res[i] = v
@@ -59,7 +59,7 @@ module Seq
   : init (length s) << fun j: if j = i then v else s[j]
 
   [= FIXME: typeclass instance =]
-  def @([<-]) (s: t 'a) (i: int) (v: 'a) -> t 'a:
+  def ghost ([<-]) (s: t 'a) (i: int) (v: 'a) -> t 'a:
     set s i v
 end
 
@@ -70,7 +70,7 @@ module Queue
     | Nil
     | Cons { value: 'a; &next: cell 'a }
 
-  [= def @llist (x y: cell 'a) (len: int) -> bool                             =]
+  [= def ghost llist (x y: cell 'a) (len: int) -> bool                        =]
   [=   variant len                                                            =]
   [= : try x with                                                             =]
   [=   | Nil => y = Nil && len = 0                                            =]
@@ -82,7 +82,7 @@ module Queue
   use Seq as Seq [= `use Seq`?  =]
 
   [= Linked list predicate on model =]
-  def @llist (cells: Seq.t (cell 'a)) (len: int) -> bool:
+  def ghost llist (cells: Seq.t (cell 'a)) (len: int) -> bool:
     Seq.length cells = size + 1 && cells[size] = Nil &&
     forall i. 0 <= i < size [= i in 0..size =] ->
       let Cons { next: &next } = cells[i] in cells[i + 1] = next
@@ -96,17 +96,17 @@ module Queue
     +-+-+   +-+-+        +-+-+   +-+-+
     |_|o--->|_|o--->...->|_|o--->|_|N|
     +-+-+   +-+-+        +-+-+   +-+-+ =]
-  type queue 'a = Queue {
-     &head: cell 'a;
-     &size: int;
-     &tail: cell 'a;
-     [= FIXME: syntax error on `@&cells: Seq.t (cell 'a);` =]
+
+  type queue 'a = Queue { &head:  cell 'a;
+                          &size:  int;
+                          &tail:  cell 'a;
+                    ghost &cells: Seq.t (cell 'a);
   } [= alias head.next+, tail.next+ =]
     invariant llist cells size
     invariant head == cells[0]
     invariant tail == cells[if size == 0 then size else size - 1]
 
-  def @queue_tail_nil(q: queue 'a)
+  def ghost queue_tail_nil(q: queue 'a)
     ensures if q.size = 0 then q.tail = Nil
             else let Cons { next: &next } = q.tail in next = Nil
   : () [= `: ()`, `{}` is annoying; syntax for lemmas? =]
@@ -132,12 +132,12 @@ module Queue
       next, q.tail, q.size <- c, c, q.size + 1
 
   def peek(q: queue 'a) -> 'a | out Empty:
-    try q.head with
+    ask q.head with
     | Nil                   => out Empty
     | Cons { value: value } => return value
 
   def pop(q: queue 'a) -> 'a | out Empty:
-    try q.head with
+    ask q.head with
     | Nil => out Empty
     | Cons { value: value; next: &next } =>
         q.head, q.size <- next, q.size - 1;
