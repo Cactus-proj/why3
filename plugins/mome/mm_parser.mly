@@ -218,6 +218,7 @@ module_name:
   { i }
 
 (* Types *)
+
 type_decl:
 | n=attrs(lident_nq) a=quote_lident* t=type_defn? i=type_invariant*
   { { pt_name = n; pt_args = a; pt_defn = t; pt_invt = i; } }
@@ -229,9 +230,29 @@ type_defn:
 type_case: i=attrs(uident_nq) b=type_case_body { i, b }
 
 type_case_body:
-| p = ty_head*                            { PBarg p }
-| LCBR f=field_list_flags(ty) RCBR        { PBrec f }
-| LCBR_RECORD f=field_list_flags(ty) RCBR { PBrec f }
+| LCBR        f=type_fields RCBR  { PBrec f }
+| LCBR_RECORD f=type_fields RCBR  { PBrec f }
+| l=type_alt_fields*              { PBrec (List.concat l) }
+
+type_fields:
+| b=field_flags n=field_name COLON t=ty ioption(SEMI)       { [b n t] }
+| b=field_flags n=field_name COLON t=ty SEMI l=type_fields  { b n t :: l }
+
+field_flags:
+| GHOST AMP       { mk_pefield true  true }
+| GHOST           { mk_pefield true  false }
+|       AMP       { mk_pefield false true  }
+| (* epsilon *)   { mk_pefield false false }
+
+type_alt_fields:
+| q=qLPAR l=ty_alt_field+ COLON t=ty RPAR
+  { List.map (fun (m,n) -> mk_pefield false m n (PTscp(q, t))) l }
+| q=qLPAR GHOST l=ty_alt_field+ COLON t=ty RPAR
+  { List.map (fun (m,n) -> mk_pefield true m n (PTscp (q,t))) l }
+
+ty_alt_field: m=boption(AMP) n=field_name   { m, n }
+
+field_name: i=attrs(lident_nq)  { i }
 
 type_invariant:
 | INVARIANT e=expr { e }
@@ -582,12 +603,6 @@ expr_field_bind:
   { let (Qident i | Qdot (_, i)) = f in
     f, mk_pexpr (PEident (Qident i)) $startpos $endpos }
 
-field_list_flags(X):
-| b=field_binder_flags n=lident COLON r=X ioption(SEMI)
-  { [b n r] }
-| b=field_binder_flags n=lident COLON r=X SEMI l=field_list_flags(X)
-  { b n r :: l }
-
 expr_line_or_half_range:
 | e=expr_line  { e }
 | l=expr_tuple s=range
@@ -897,12 +912,6 @@ pat_cast_list:
 | p=pattern COLON t=ty  { cast_ppat t p }
 
 (* Binder flags *)
-
-field_binder_flags:
-| GHOST AMP       { mk_pefield true  true }
-| GHOST           { mk_pefield true  false }
-|       AMP       { mk_pefield false true  }
-| (* epsilon *)   { mk_pefield false false }
 
 %inline binder_flags:
 | GHOST f=ref_flags   { fun p -> mk_ppat (PPghost (f p)) $startpos $endpos }

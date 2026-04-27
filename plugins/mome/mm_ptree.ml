@@ -35,7 +35,6 @@ type ptfield =
 (** ADT constructor payloads *)
 type ptbody =
   | PBrec of ptfield list              (** record                             *)
-  | PBarg of ptexp list                (** simple types                       *)
 
 (** type definition body *)
 type ptdef =
