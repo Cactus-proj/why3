@@ -22,6 +22,7 @@
     "and", AND;
     "any", ANY;
     "as", AS;
+    "ask", ASK;
     "assert", ASSERT;
     "assume", ASSUME;
     "def", DEF;
@@ -50,7 +51,6 @@
     "returns", RETURNS;
     "then", THEN;
     "true", TRUE;
-    "try", TRY;
     "type", TYPE;
     "use", USE;
     "val", VAL;
@@ -198,11 +198,6 @@ rule token = parse
         Loc.warning warn_bad_keyword ~loc
           "The use of the `requires' keyword is discouraged, use `expects' instead.";
         EXPECTS }
-  | "match"
-      { let loc = Loc.extract (lexbuf.lex_start_p, lexbuf.lex_curr_p) in
-        Loc.warning warn_bad_keyword ~loc
-          "The use of the `match' keyword is discouraged, use `try' instead.";
-        TRY }
   | lident as id
       { try Hstr.find keywords id with Not_found -> LIDENT id }
   | core_lident as id

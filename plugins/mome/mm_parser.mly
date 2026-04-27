@@ -129,14 +129,14 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RSQB_QUOTE (* ]' *)
 %token <int> DOT_INT
 
-%token  AND ANY AS ASSERT ASSUME
+%token  AND ANY AS ASK ASSERT ASSUME
         DEF DO ELSE END ENSURES
         EXISTS EXPECTS
         FALSE FUN FOR FORALL GHOST
         IF IMPORT IN INVARIANT
         LET MODULE NOT OUT
         REC REPLIES RETURN RETURNS
-        THEN TRUE TRY TYPE USE VAL
+        THEN TRUE TYPE USE VAL
         VARIANT WHEN WHERE WHILE WITH
 
 %token  AMP AMPAMP
@@ -338,8 +338,8 @@ expr:
   { mk_pexpr (PEwhile (c, (s, e))) $startpos $endpos }
 | FOR i=ident IN c=expr_line s=loop_spec* e=expr_do
   { mk_pexpr (PEfor (i, c, (s, e))) $startpos $endpos }
-| TRY e=expr_seq l=expr_with
-  { mk_pexpr (PEtry (e, l)) $startpos $endpos }
+| ASK e=expr_seq l=expr_with
+  { mk_pexpr (PEask (e, l)) $startpos $endpos }
 | FORALL v=quant_prefix DOT e=expr_right
   { mk_pexpr (PEforall (v, e)) $startpos $endpos }
 | EXISTS v=quant_prefix DOT e=expr_right

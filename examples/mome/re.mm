@@ -30,7 +30,7 @@ def accept (r: regexp) (w: word) (n = length w) -> bool
       expects 0 <= i <= n
       variant n - j
       ensures not cons w r ck i
-    { try r with
+    { ask r with
       | Empty   => ()
       | Epsilon => k i
       | Char x  => if i < n and w[i] = x { k (i+1) }

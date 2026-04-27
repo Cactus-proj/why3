@@ -83,7 +83,7 @@ and pexpr_desc =
   | PEseq    of pexpr list             (** sequence                           *)
   | PEwhile  of pexpr * ploop          (** while loop                         *)
   | PEfor    of ident * pexpr * ploop  (** for-in loop                        *)
-  | PEtry    of pexpr * poutdefs       (** try-with                           *)
+  | PEask    of pexpr * poutdefs       (** ask-with                           *)
   | PEforall of quant_prefix * pexpr   (** universal quantifier               *)
   | PEexists of quant_prefix * pexpr   (** existential quantifier             *)
   | PEassert of pexpr * pexpr          (** assertion                          *)

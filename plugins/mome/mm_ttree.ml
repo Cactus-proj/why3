@@ -74,7 +74,7 @@ and edsc =
   | Ecst of Constant.constant          (** constants                          *)
   | Eapp of fsym * expr list           (** function application               *)
   | Ecnd of expr * expr * expr         (** if-then-else                       *)
-  | Emat of expr * (patt * expr) list  (** pattern-matching                   *)
+  | Eask of expr * (patt * expr) list  (** ask-with                           *)
   | Elet of patt * expr * expr         (** local definitions                  *)
   | Eset of patt * expr                (** assignments                        *)
   | Eght of expr                       (** ghost expressions                  *)

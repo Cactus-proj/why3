@@ -54,7 +54,7 @@ syn region   momeLineComment matchgroup=momeCommentToken start="--" end="\n" con
 syn keyword  momeTodo contained TODO FIXME XXX NOTE ERROR FAIL NEW
 
 " Blocks
-"syn region   momeNone matchgroup=momeKeyword start="\<\(try\|match\)\>" matchgroup=momeKeyword end="\<with\>\|{" contains=ALLBUT,@momeContained,momeWithErr
+"syn region   momeNone matchgroup=momeKeyword start="\<\(ask\)\>" matchgroup=momeKeyword end="\<with\>\|{" contains=ALLBUT,@momeContained,momeWithErr
 "syn region   momeNone matchgroup=momeKeyword start="\<if\>" matchgroup=momeKeyword end="\<then\>\|{" contains=ALLBUT,@momeContained,momeThenErr
 "syn region   momeNone matchgroup=momeKeyword start="\<\(while\|for\)\>" matchgroup=momeKeyword end="{" contains=ALLBUT,@momeContained,momeDoErr
 
@@ -75,13 +75,13 @@ syn region   momeNone matchgroup=momeKeyword start="\<import\>" matchgroup=momeM
 
 syn region   momeNone matchgroup=momeKeyword start="\<\(axiom\|lemma\|goal\)\>" matchgroup=momeNone end="\<\w\(\w\|'\)\>\|" contains=@momeAllErrs,momeComment
 
-syn keyword  momeKeyword  and any as assert assume break by
+syn keyword  momeKeyword  and any as ask assert assume break by
 syn keyword  momeKeyword  coinductive continue def
 syn keyword  momeKeyword  else exists for forall fun
 syn keyword  momeKeyword  if in inductive let label
-syn keyword  momeKeyword  match meta not
+syn keyword  momeKeyword  meta not
 syn keyword  momeKeyword  partial predicate
-syn keyword  momeKeyword  rec return so then try type
+syn keyword  momeKeyword  rec return so then type
 syn keyword  momeKeyword  val when where while with
 
 syn keyword  momeBoolean  true false
