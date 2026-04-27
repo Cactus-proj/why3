@@ -229,7 +229,6 @@ rule token = parse
         INTEGER (Number.(int_literal ILitHex ~neg:false s)) }
   | (dec+ as i)     ("" as f)    ['e' 'E'] (['-' '+']? dec+ as e)
   | (dec+ as i) '.' (dec* as f) (['e' 'E'] (['-' '+']? dec+ as e))?
-  | (dec* as i) '.' (dec+ as f) (['e' 'E'] (['-' '+']? dec+ as e))?
       { let e = Option.map Lexlib.remove_leading_plus e in
         REAL (Number.real_literal ~radix:10 ~neg:false ~int:i ~frac:f ~exp:e) }
   | '0' ['x' 'X'] (hex+ as i) ("" as f) ['p' 'P'] (['-' '+']? dec+ as e)
@@ -237,6 +236,11 @@ rule token = parse
   | '0' ['x' 'X'] (hex* as i) '.' (hex+ as f) (['p' 'P'] (['-' '+']? dec+ as e))?
       { let e = Option.map Lexlib.remove_leading_plus e in
         REAL (Number.real_literal ~radix:16 ~neg:false ~int:i ~frac:f ~exp:e) }
+  | '.' (dec+ as i)
+      { try let i = int_of_string i in
+            if i < 4194303 then DOT_INT i else failwith "" with Failure _ ->
+        let loc = Loc.extract (lexbuf.lex_start_p, lexbuf.lex_curr_p) in
+        Loc.errorm ~loc "field index out of bounds" }
   | "_"   { UNDERSCORE }
   | ","   { COMMA }
   | "("   { LPAR }

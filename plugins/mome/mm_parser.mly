@@ -127,6 +127,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %token <string> RPAR_USCORE (* )_spec *)
 %token <string> RPAR_QUOTE (* )'spec *)
 %token <string> RSQB_QUOTE (* ]' *)
+%token <int> DOT_INT
 
 %token  AND ANY AS ASSERT ASSUME
         DEF DO ELSE END ENSURES
@@ -183,7 +184,7 @@ let () = Exn_printer.register (fun fmt exn -> match exn with
 %nonassoc GHOST
 %nonassoc INTEGER REAL (* stronger than MINUS *)
 %nonassoc AMP
-%nonassoc LSQB LCBR_RECORD
+%nonassoc DOT_INT LSQB LCBR_RECORD
 %nonassoc OP0
 
 %start <Mm_ptree.pfile> top_level
@@ -512,6 +513,10 @@ expr_head:
   { mk_pexpr (PEident q) $startpos $endpos }
 | q=qualid(lident_op)
   { mk_pexpr (PEident q) $startpos $endpos }
+| q=qualid(preceded(LPAR,preceded(DOT,terminated(lident,RPAR))))
+  { mk_pexpr (PEfield q) $startpos $endpos }
+| qLPAR i=DOT_INT RPAR
+  { mk_pexpr (PEtupfld i) $startpos $endpos }
 | c=literal
   { mk_pexpr (PEconst c) $startpos $endpos }
 | TRUE
@@ -536,6 +541,9 @@ expr_dot:
 expr_sub:
 | e=expr_dot DOT o=expr_field
   { o e }
+| e=expr_dot f=DOT_INT
+  { let o = mk_pexpr (PEtupfld f) $startpos(f) $endpos in
+    mk_pexpr (PEapp (o, e)) $startpos $endpos }
 | qLPAR RPAR
   { mk_pexpr (PEtup []) $startpos $endpos }
 | q=qLPAR e=expr_paren RPAR (* PEscope breaks chains *)
@@ -550,11 +558,15 @@ expr_paren:
 expr_field:
 | o=prefix_op_0 f=expr_field
   { let o = mk_pexpr (PEident (Qident o)) $startpos $endpos(o) in
-    fun e -> mk_pexpr (PEapp (o, f e)) $startpos $endpos }
+    fun e -> let loc = Loc.join e.pe_loc (floc $startpos $endpos) in
+             { pe_desc = PEapp (o, f e); pe_loc = loc; pe_ats = [] } }
 | f=qualid(lident)
-  { fun e -> mk_pexpr (PEfield (e, f)) $startpos $endpos }
+  { let o = mk_pexpr (PEfield f) $startpos $endpos in
+    fun e -> let loc = Loc.join e.pe_loc (floc $startpos $endpos) in
+             { pe_desc = PEapp (o, e); pe_loc = loc; pe_ats = [] } }
 | o=expr_access
-  { fun e -> mk_pexpr (o e) $startpos $endpos }
+  { fun e -> let loc = Loc.join e.pe_loc (floc $startpos $endpos) in
+             { pe_desc = o e; pe_loc = loc; pe_ats = [] } }
 
 expr_access:
 | LCBR_RECORD l=semi_list(expr_field_bind) RCBR
