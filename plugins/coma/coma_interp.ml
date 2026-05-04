@@ -477,6 +477,9 @@ module Env = struct
     Mvs.fold_left (fun a v r -> fn a v !r) acc' r_env
   [@@ocaml.warning "-32"] (* TODO remove this *)
 
+  let get_rac_prover { env_config }  =
+    env_config.conf_opt_rac_prover
+
 end
 
 module Primitives =
@@ -710,48 +713,48 @@ let rec eval_expr expr env =
 
   | Ecut (term, _assumes, next) ->
       begin
-        let config = Env.get_env_config env in
-        let result,new_env =
-          match config.conf_opt_rac_prover with
-          | None -> Env.normalize_term term env, env
+          match Env.get_rac_prover env with
+          | None ->
+              eval_cont next env
           | Some p ->
-              Debug.dprintf debug_coma_prover "@[Environment:@ @[%a@]@."
-                     Env.dprint_env env;
-              let task = Env.get_task env in
-              Debug.dprintf debug_coma_prover "@[Task context:@ @[%a@]@."
-                Pretty.print_sequent task;
-              Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
-                Pretty.print_term term;
-              let type_subst, _ = Env.get_subst env in
-              let subst_goal = Term.t_ty_subst type_subst (Env.get_task_subst env) term in
-              Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
-                Pretty.print_term subst_goal;
-              let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
-              let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
-              let new_env = { env with Env.task_env = next_task } in
-              begin
-                match call_prover p task subst_goal env with
-                | Call_provers.Valid -> t_true,new_env
-                | _ ->
-                    Debug.dprintf debug_coma_prover "@[Prover result not valid@.";
-                    let neg_goal = Term.t_not subst_goal in
-                    match call_prover p task neg_goal env with
-                    | Call_provers.Valid -> t_false,new_env
-                    | _ -> term,new_env
+              let result, new_env =
+                Debug.dprintf debug_coma_prover "@[Environment:@ @[%a@]@."
+                       Env.dprint_env env;
+                let task = Env.get_task env in
+                Debug.dprintf debug_coma_prover "@[Task context:@ @[%a@]@."
+                  Pretty.print_sequent task;
+                Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
+                  Pretty.print_term term;
+                let type_subst, _ = Env.get_subst env in
+                let subst_goal = Term.t_ty_subst type_subst (Env.get_task_subst env) term in
+                Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
+                  Pretty.print_term subst_goal;
+                let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
+                let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
+                let new_env = { env with Env.task_env = next_task } in
+                begin
+                  match call_prover p task subst_goal env with
+                  | Call_provers.Valid -> t_true,new_env
+                  | _ ->
+                      Debug.dprintf debug_coma_prover "@[Prover result not valid@.";
+                      let neg_goal = Term.t_not subst_goal in
+                      match call_prover p task neg_goal env with
+                      | Call_provers.Valid -> t_false,new_env
+                      | _ -> term,new_env
+                end
+                in
+                begin
+                  if t_equal result t_true then
+                    Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
+                      Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
+                  else if t_equal result t_false then
+                    execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
+                      Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
+                  else
+                    record_event (Log_assertion_undecided term)
+                end;
+                eval_expr next new_env
               end
-        in
-        begin
-          if t_equal result t_true then
-            Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
-              Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-          else if t_equal result t_false then
-            execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
-              Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-          else
-            record_event (Log_assertion_undecided term)
-        end;
-        eval_expr next new_env
-      end
 
   | Ebox exp ->
       (* record_event (Log_info "Entering black box");*)

@@ -1,7 +1,6 @@
 === examples/coma/basic.coma  Assert.failed_pre
+(- 1)
 
 Execution terminated, the log of execution is as follows:
-execution terminated:
-File "examples/coma/basic.coma", line 39, characters 16-22, assertion failed:
-  { n >= 0 }
-
+Printing term: { (- 1) }
+execution terminated: halt
