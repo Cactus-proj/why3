@@ -12,149 +12,79 @@
 open Why3
 open Wstdlib
 open Ident
+open Ty
 
-(** type variables *)
-type tvar =
-  { tv_name : ident; }
+(** entry and exit points
 
-(** type symbols *)
-type tsym =
-  { ts_name : ident;                   (** name                               *)
-    ts_args : tvar list;               (** type parameters                    *)
-    ts_expr : texp option; }           (** optional definition                *)
+    represents both input and output signatures for functions/outcomes *)
+type entry = param list                (** parameters                         *)
 
-(** type expressions *)
-and texp =
-  | Tvar of tvar                       (** type variable                      *)
-  | Tapp of tsym * texp list           (** type application                   *)
+(** continuation parameters *)
+and param =
+  { cp_kind  : param_kind;             (** parameter kind                     *)
+    cp_ghost : bool; }                 (** ghost status                       *)
 
-(** outcome symbols *)
-type osym =
-  { os_name : ident;                   (** outcome name                       *)
-    os_type : texp; }                  (** outcome payload type               *)
+and param_kind =
+  | Ptype of tvsymbol                  (** type parameter                     *)
+  | Pterm of ty                        (** term parameter                     *)
+  | Pcont of entry                     (** cont parameter                     *)
 
-module Osym = MakeMSHW(struct
-  type t = osym
-  let tag o = o.os_name.id_tag
-end)
+(** function symbols
 
-module Mos = Osym.M
-
-(** full types per outcome *)
-type ty =
-  texp Mos.t
+    functions have a single entry point [fs_entr] for their arguments,
+    and multiple exit points [fs_exit], indexed by the outcome name *)
+type fsymbol =
+  { fs_name  : ident;                  (** function name                      *)
+    fs_entry : entry;                  (** input                              *)
+    fs_exit  : entry Mid.t; }          (** outcomes                           *)
 
 (** program variables *)
-type vsym =
-  { vs_name : ident;                   (** name                               *)
-    vs_type : texp; }                  (** type                               *)
-
-(** function symbols *)
-type fsym =
-  { fs_name : ident;                   (** name                               *)
-    fs_args : vsym list;               (** argument list                      *)
-    fs_init : (vsym * expr) list;      (** initial values                     *)
-    fs_type : ty; }                    (** full type per outcome              *)
+type vsymbol =
+  { vs_name   : ident;                 (** name                               *)
+    vs_type   : ty;                    (** type                               *)
+    vs_ghost  : bool;                  (** ghost                              *)
+    vs_lvalue : bool; }                (** l-value                            *)
 
 (** patterns *)
-and patt =
-  | Pvar of vsym                       (** variable                           *)
-  | Papp of fsym * patt list           (** constructor application            *)
-  | Pout of osym * patt list           (** outcome matching                   *)
-  | Palt of patt list                  (** alternatives                       *)
+type pattern =
+  | Pvar of vsymbol                    (** variable                           *)
+  | Papp of fsymbol * pattern list     (** application                        *)
+  | Palt of pattern list               (** alternatives                       *)
 
 (** expressions *)
-and expr =
-  { e_desc : edsc;
-    e_type : ty; }
+type expr =
+  { e_desc : expr_desc;                (** expression kind                    *)
+    e_type : entry Mid.t; }            (** outcomes                           *)
 
 (** expression kinds *)
-and edsc =
-  | Evar of vsym                       (** variables                          *)
+and expr_desc =
+  | Evar of vsymbol                    (** variables                          *)
   | Ecst of Constant.constant          (** constants                          *)
-  | Eapp of fsym * expr list           (** function application               *)
-  | Ecnd of expr * expr * expr         (** if-then-else                       *)
-  | Eask of expr * (patt * expr) list  (** ask-with                           *)
-  | Elet of patt * expr * expr         (** local definitions                  *)
-  | Eset of patt * expr                (** assignments                        *)
+  | Eapp of fsymbol * expr list        (** function application               *)
+  | Eask of expr * branch list         (** ask-with                           *)
+  | Eset of pattern * expr             (** assignments                        *)
   | Eght of expr                       (** ghost expressions                  *)
-  | Eout of osym * expr list           (** outcome raise                      *)
+  | Erep of fsymbol * expr list        (** outcome raise                      *)
+(*
+  | Ecnd of expr * expr * expr         (** if-then-else                       *)
+  | Elet of pattern * expr * expr      (** local definitions                  *)
+*)
+
+(** filtering branches *)
+and branch = ident * pattern * expr    (** outcome, pattern, body             *)
 
 (* utilities *)
+let create_fsym name args outs : fsymbol =
+  { fs_name = id_register name; fs_entry = args; fs_exit = Mid.of_list outs }
 
-(* pretty-printing *)
-let pp_tvar fmt (v : tvar) : unit =
-  Format.fprintf fmt "'%s" v.tv_name.id_string
+let create_vsym name ty ghost mut : vsymbol =
+  { vs_name = id_register name; vs_type = ty; vs_ghost = ghost; vs_lvalue = mut }
 
-let pp_tsym fmt (s : tsym) : unit =
-  Format.fprintf fmt "%s" s.ts_name.id_string
+let ts_ptr : tysymbol =
+  let tv = create_tvsymbol @@ id_fresh "a" in
+  let id = id_fresh @@ op_prefix "&" in
+  create_tysymbol id [tv] NoDef
 
-(* equality *)
-let tvar_equal : tvar -> tvar -> bool = (==)
-let tsym_equal : tsym -> tsym -> bool = (==)
+let ty_ptr (t : ty) : ty = ty_app ts_ptr [t]
 
-(* constructors *)
-let mk_tvar (n : preid) : tvar =
-  { tv_name = id_register n }
-
-let mk_tsym (i : preid) (a : tvar list) ?(e : texp option) () : tsym =
-  { ts_name = id_register i; ts_args = a; ts_expr = e }
-
-let mk_tapp (t : tsym) (a : texp list) : texp =
-  let lt = List.length t.ts_args and la = List.length a in
-  if lt = la then Tapp (t, a)
-  else Loc.errorm "%s expects %d arguments; got %d" t.ts_name.id_string lt la
-
-let mk_osym (o : preid) (t : texp) : osym =
-  { os_name = id_register o; os_type = t }
-
-(* built-in symbols *)
-
-(* types *)
-let ts_int    : tsym = mk_tsym (id_fresh "int")    [] ()
-let ts_bool   : tsym = mk_tsym (id_fresh "bool")   [] ()
-let ts_unit   : tsym = mk_tsym (id_fresh "unit")   [] ()
-let ts_float  : tsym = mk_tsym (id_fresh "float")  [] ()
-let ts_string : tsym = mk_tsym (id_fresh "string") [] ()
-
-let ts_tuple : int -> tsym = Hint.memo 17 @@ fun n ->
-  let a = List.init n @@ fun _ -> mk_tvar @@ id_fresh "a" in
-  mk_tsym (id_fresh ("tuple" ^ string_of_int n)) a ()
-
-let ts_arrow : tsym =
-  let a = [mk_tvar @@ id_fresh "a"; mk_tvar @@ id_fresh "b"] in
-  mk_tsym (id_fresh (op_infix "->")) a ()
-
-let te_int    : texp = mk_tapp ts_int    []
-let te_bool   : texp = mk_tapp ts_bool   []
-let te_unit   : texp = mk_tapp ts_unit   []
-let te_float  : texp = mk_tapp ts_float  []
-let te_string : texp = mk_tapp ts_string []
-
-let te_tuple (a : texp list) : texp =
-  mk_tapp (ts_tuple @@ List.length a) a
-
-let te_arrow (ta : texp) (tb : texp) : texp =
-  mk_tapp ts_arrow [ta; tb]
-
-(* outcomes *)
-let os_normal : osym =
-  mk_osym (id_fresh "") @@ Tvar (mk_tvar @@ id_fresh "a")
-
-(* full types *)
-let mk_ty_normal (t : texp) : ty = Mos.of_list [os_normal, t]
-
-let ty_int_normal    : ty = mk_ty_normal te_int
-let ty_bool_normal   : ty = mk_ty_normal te_bool
-let ty_unit_normal   : ty = mk_ty_normal te_unit
-let ty_float_normal  : ty = mk_ty_normal te_float
-let ty_string_normal : ty = mk_ty_normal te_string
-
-let ty_tuple_normal (a : texp list) : ty = mk_ty_normal @@ te_tuple a
-
-let ty_arrow_normal (l : texp) (r : texp) : ty = mk_ty_normal @@ te_arrow l r
-
-let ty_of_constant : Constant.constant -> ty = function
-  | Constant.ConstInt _  -> ty_int_normal
-  | Constant.ConstReal _ -> ty_float_normal
-  | Constant.ConstStr _  -> ty_string_normal
+let os_normal : ident = id_register (id_fresh "")

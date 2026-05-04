@@ -25,20 +25,16 @@ type ptexp =
   | PTptr of ptexp                     (** pointer type                       *)
   | PTscp of qualid option * ptexp     (** type under scope                   *)
 
-(** record field definitions *)
-type ptfield =
+(** ADT field definitions *)
+type ptfld =
   { pf_name: ident;                    (** field name                         *)
     pf_ghst: bool;                     (** ghost status                       *)
     pf_muta: bool;                     (** mutable status                     *)
     pf_type: ptexp; }                  (** field type                         *)
 
-(** ADT constructor payloads *)
-type ptbody =
-  | PBrec of ptfield list              (** record                             *)
-
 (** type definition body *)
 type ptdef =
-  | PTadt of (ident * ptbody) list     (** algebraic data type                *)
+  | PTadt of (ident * ptfld list) list (** algebraic data type                *)
   | PTexp of ptexp                     (** type alias                         *)
 
 (** logical variables *)

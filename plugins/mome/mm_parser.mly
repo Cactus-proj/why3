@@ -230,9 +230,9 @@ type_defn:
 type_case: i=attrs(uident_nq) b=type_case_body { i, b }
 
 type_case_body:
-| LCBR        f=type_fields RCBR  { PBrec f }
-| LCBR_RECORD f=type_fields RCBR  { PBrec f }
-| l=type_alt_fields*              { PBrec (List.concat l) }
+| LCBR        f=type_fields RCBR  { f }
+| LCBR_RECORD f=type_fields RCBR  { f }
+| l=type_alt_fields*              { (List.concat l) }
 
 type_fields:
 | b=field_flags n=field_name COLON t=ty ioption(SEMI)       { [b n t] }
