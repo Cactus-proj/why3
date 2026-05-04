@@ -1,242 +1,438 @@
 
-module Heap
-
-  use map.Map
+module Loc
 
   type adr
   type ofs = int
-  type loc 'a = Loc adr ofs
+  type t 'a = Loc adr ofs
 
-  type heap 'a = {
-    dom: loc 'a -> bool;
-    map: loc 'a -> 'a;
-  }
+end
 
-  let function get (h: heap 'a) (l: loc 'a) : 'a
+module Heap
+
+  use map.Map
+  use Loc as Loc
+
+  type t 'a =
+    { dom: Loc.t 'a -> bool;
+      map: Loc.t 'a -> 'a; }
+
+  let ghost function mem (h: t 'a) (l: Loc.t 'a): (r: bool)
+    ensures { r <-> h.dom l }
+  = h.dom l
+
+  let function get (h: t 'a) (l: Loc.t 'a): 'a
     requires { h.dom l }
   = h.map l
 
-  val function set (h: heap 'a) (l: loc 'a) (v: 'a) : (r: heap 'a)
+  val function set (h: t 'a) (l: Loc.t 'a) (v: 'a): (r: t 'a)
     requires { h.dom l }
     ensures  { r.dom = h.dom }
     ensures  { r.map = Map.set h.map l v }
 
-  val new_heap () : (h: heap 'a)
-    ensures { forall l. not (h.dom l) }
+  val new (): (r: t 'a)
+    ensures { forall l. not (r.dom l) }
 
-  val alloc (h: heap 'a) : (l: loc 'a, r: heap 'a)
+  val alloc (h: t 'a): (l: Loc.t 'a, r: t 'a)
     ensures { not (h.dom l) }
     ensures { r.dom = Map.set h.dom l True }
     ensures { r.map = h.map }
 
-  val fusion (h1 h2: heap 'a) : (r: heap 'a)
+  val fusion (h1 h2: t 'a): (r: t 'a)
     ensures { forall l. r.dom l <-> h1.dom l \/ h2.dom l }
     ensures { forall l. h1.dom l -> r.map l = h1.map l }
     ensures { forall l. h2.dom l -> r.map l = h2.map l }
 
-  (* val predicate eq (loc 'a) (loc 'b) *)
+  (* val predicate eq (Loc.t 'a) (Loc.t 'b) *)
 
 end
 
-module Queue
+module Mome__Int
 
-  use int.Int
-  use Heap
+  use export int.Int
 
-  type elt
+  (* constant zero : int = 0 *)
+  (* constant one  : int = 1 *)
 
-  (*
-  type cell =
-  | Nil
-  | Cons [ value: elt; & next: cell; ]
-  *)
-  type cell =
-  | Nil
-  | Cons elt (loc cell)
+  (* val (==) (x y: int) -> (res: bool)
+       ensures res <-> x = y *)
+  val function (==) (x y: int): bool
+    ensures { result <-> x = y }
 
-  (*
-           front   +-+--+-+    rear
-          +---------o|sz|o------------+
-          |        +-+--+-+           |
-          v                           v
-        +-+-+   +-+-+       +-+-+   +-+-+
-        |_|o--->|_|o--->... |_|o--->|_|N|
-        +-+-+   +-+-+       +-+-+   +-+-+
-  *)
+  (* val (-_) (x: int) -> int *)
+  (* val function (-_) (x: int): int *)
+  (* val (+) (x y: int) -> int *)
+  (* val function (+) (x y: int): int *)
+  (* val ( * ) (x y: int) -> int *)
+  (* val function ( * ) (x y: int): int *)
+  (* def (-)  (x y: int): x + -y *)
+  (* let function (-) (x y: int) = x + -y *)
 
-  (*
-  def @llist (x y: cell) (len: int) -> bool
-    variant len
-  : match x with
-    | Nil => y = Nil && len = 0
-    | Cons _ n when len > 1 => llist n y (len - 1)
-    | Cons _ n => len = 1 && n = Nil && x == y
+  (* val (<)  (x y: int) -> bool *)
+  (* val predicate (<) (x y: int) *)
+  (* def (>)  (x y: int): y < x *)
+  (* let predicate (>) (x y: int) = y < x *)
+  (* def (<=) (x y: int): x < y || x == y *)
+  (* let predicate (<=) (x y: int) = x < y || x == y *)
+  (* def (>=) (x y: int): y <= x *)
+  (* let predicate (>=) (x y: int) = y <= x *)
 
-  type queue = Queue [
-    & front: cell;
-    &  size: int;
-    &  rear: cell;
-    &@model: seq elt;
-  ]
-  alias front.next+, rear.next+
-  invariant llist front rear size
-  invariant match rear with Nil => true | Cons _ n => n = Nil (* lemma? *)
-  invariant TODO "model and linked list coincide"
-  *)
-  type queue = {
-    front: loc cell;
-       sz: loc int;
-     rear: loc cell;
-   (* TODO ghost model: seq elt; *)
-  }
-  (* TODO invariant { ... } *)
-  (* TODO invariant { ... } *)
-  (* TODO invariant { ... } *)
+  (* clone export algebra.OrderedUnitaryCommutativeRing with *)
+    (* type t = int, constant zero = zero, constant one = one, *)
+    (* function (-_) = (-_), function (+) = (+), *)
+    (* function ( * ) = ( * ), predicate (<=) = (<=) *)
 
-  val acc_sz (hfront: heap cell)
-             (hsz   : heap int )
-             (hrear : heap cell)
-             (hnext : heap cell)
-             (q: queue) : unit
-    ensures { hsz.dom q.sz }
-  val acc_front (hfront: heap cell)
-                (hsz   : heap int )
-                (hrear : heap cell)
-                (hnext : heap cell)
-                (q: queue) : unit
-    ensures { hfront.dom q.front }
-  val acc_rear (hfront: heap cell)
-               (hsz   : heap int )
-               (hrear : heap cell)
-               (hnext : heap cell)
-               (q: queue) : unit
-    ensures { hrear.dom q.rear }
-  val acc_next (hnext : heap cell)
-               (c: cell) : unit
-    ensures { match c with Nil -> true | Cons _ l -> hnext.dom l end }
+end
 
-  (*
-  def create () -> queue
-  : Queue [ front: Nil; sz: 0; rear: Nil; ]
-  *)
-  let create () : (q: queue, hfront: heap cell,
-                             hsz   : heap int,
-                             hrear : heap cell,
-                             hnext : heap cell)
-    ensures { true } (* TODO *)
-  = let hfront = new_heap () in
-    let loc1, hfront = alloc hfront in
-    let hsz = new_heap () in
-    let loc2, hsz = alloc hsz in
-    let hrear = new_heap () in
-    let loc3, hrear = alloc hrear in
-    let hnext = new_heap () in
-    { front = loc1; sz = loc2; rear = loc3; }, hfront, hsz, hrear, hnext
+module Mome__Seq
 
-  (*
-  def size (q: queue) -> int
-  : q.size
-  *)
-  let size (hfront: heap cell)
-           (hsz   : heap int )
-           (hrear : heap cell)
-           (hnext : heap cell)
-           (q: queue) : (s: int)
-    ensures { s = get hsz q.sz }
-  = acc_sz hfront hsz hrear hnext q; get hsz q.sz
+  (* use Int *)
+  use Mome__Int
 
-  (*
-  def is_empty (q: queue) -> bool
-  : q.size = 0
-  *)
-  let is_empty (hfront: heap cell)
-               (hsz   : heap int)
-               (hrear : heap cell)
-               (hnext : heap cell)
-               (q: queue) : (b: bool)
-    ensures  { b <-> get hsz q.sz = 0 }
-  = acc_sz hfront hsz hrear hnext q; get hsz q.sz = 0
+  use export seq.Seq
 
-  (*
-  def clear (q: queue) -> ()
-  : q.sz, q.front, q.rear <- 0, Nil, Nil
-  *)
-  let clear (hfront: heap cell)
-            (hsz   : heap int)
-            (hrear : heap cell)
-            (hnext : heap cell)
-            (q: queue) :
-            (hfront': heap cell,
-             hsz'   : heap int,
-             hrear' : heap cell)
-    ensures { get hsz' q.sz = 0 }
-  = acc_front hfront hsz hrear hnext q;
-    acc_rear hfront hsz hrear hnext q;
-    acc_sz hfront hsz hrear hnext q;
-    let hfront' = set hfront q.front Nil in
-    let hrear'  = set hrear  q.rear  Nil in
-    let hsz'    = set hsz    q.sz    0   in
-    hfront', hsz', hrear'
+  (* type t 'a *)
+  type t 'a = seq 'a
 
-  (*
-  def push (q: queue) (v: elt) -> ()
-  : let c = Cons v Nil in
-    if q.sz = 0 then
-      q.front, q.rear, q.sz <- c, c, 1
+  (* val @length (s: t 'a) -> (len: int)
+       ensures len >= 0 *)
+  (* val ghost function length (_: t 'a): (len: int) *)
+    (* ensures { len >= 0 } *)
+
+  (* val @get (s: t 'a) (i: int) -> 'a
+       expects 0 <= i <= length s *)
+  (* val ghost function get (s: t 'a) (i: int): 'a *)
+    (* FIXME: requires { 0 <= i <= length s }
+       See [set] below *)
+
+  (* [= FIXME: typeclass instance =]
+     def @([]) (s: t 'a) (i: int) -> 'a:
+       get s i *)
+  (* let ghost function ([]) (s: t 'a) (i: int): 'a *)
+    (* requires { 0 <= i <= length s } *)
+  (* = get s i *)
+
+
+  (* val @init (len: int) (f: int -> 'a) -> (res: t 'a)
+       expects 0 <= len
+       ensures length res = len
+       ensures forall i. 0 <= i < len -> res[i] = f i *)
+  (* val ghost function init (len: int) (f: int -> 'a): (res: t 'a) *)
+    (* requires { 0 <= len } *)
+    (* ensures { length res = len } *)
+    (* ensures { forall i. 0 <= i < len -> res[i] = f i } *)
+
+  (* def @singleton (v: 'a) -> (res: t 'a)
+       ensures length res = 1
+       ensures res[0] = v
+     : init 1 << fun _: v *)
+  (* let ghost function singleton (v: 'a): (res: t 'a) *)
+    (* ensures { length res = 1 } *)
+    (* ensures { res[0] = v     } *)
+  (* = init 1 (fun _ -> v) *)
+
+  (* [= FIXME: typeclass instance =]
+     val @(==) (s1 s2: t 'a) -> (res: bool)
+       ensures res <-> length s1 = length s2 &&
+                       forall i. 0 <= i < length s1 -> s1[i] = s2[i]
+       ensures res -> s1 = s2 [= FIXME: relation between `=` and `==`? =] *)
+  (* val ghost function (==) (s1 s2: t 'a): (res: bool) *)
+    (* ensures { res <-> length s1 = length s2 && *)
+                      (* forall i. 0 <= i < length s1 -> s1[i] = s2[i] } *)
+    (* ensures { res -> s1 = s2 } *)
+
+  (* def @set (s: t 'a) (i: int) (v: 'a) -> (res: t 'a)
+       expects 0 <= i < length s
+       ensures length res = length s
+       ensures res[i] = v
+       ensures forall j. 0 <= j < length s && j <> i -> res[j] = s[j]
+     : init (length s) << fun j: if j = i then v else s[j] *)
+  (* let ghost function set (s: t 'a) (i: int) (v: 'a): (res: t 'a) *)
+    (* requires { 0 <= i < length s } *)
+    (* ensures { length res = length s } *)
+    (* ensures { res[i] = v } *)
+    (* ensures { forall j. 0 <= j < length s && j <> i -> res[j] = s[j] } *)
+  (* = init (length s) (fun j -> if j = i then v else s[j]) *)
+    (* NOTE: the proof obligation of `s[j]` above would
+             be unprovable; this is why we omit it. *)
+
+  (* [= FIXME: typeclass instance =]
+     def @([<-]) (s: t 'a) (i: int) (v: 'a) -> t 'a:
+       set s i v *)
+  (* let ghost function ([<-]) (s: t 'a) (i: int) (v: 'a): (res: t 'a) *)
+    (* requires { 0 <= i < length s } *)
+  (* = set s i v *)
+
+end
+
+module Mome__Queue
+
+  use Loc as Loc
+  use Heap as Heap
+
+  (* [== Linked list cells ==]
+     type cell 'a =
+       | Nil
+       | Cons (value: 'a) (&next: cell 'a) *)
+  type cell 'a =
+    | Nil
+    | Cons 'a (Loc.t (cell 'a))
+
+  type cell_heap 'a =
+    { hnext: Heap.t (cell 'a); }
+
+  (* [= def @llist (x y: cell 'a) (len: int) -> bool                       =] *)
+  (* [=   variant len                                                      =] *)
+  (* [= : try x with                                                       =] *)
+  (* [=   | Nil => y = Nil && len = 0                                      =] *)
+  (* [=   | Cons { &next } when len > 1 => llist next y (len - 1)          =] *)
+  (* [=   | Cons { &next } => len = 1 && next = Nil && x == y              =] *)
+
+  (* [= FIXME: modules not opened by default? `use` vs `open` =] *)
+  (* use Int        [= `open Int`? =] *)
+  use Mome__Int
+  (* use Seq as Seq [= `use Seq`?  =] *)
+  use Mome__Seq as Seq
+
+  (* [= Linked list predicate on model =]
+     def @llist (s: Seq.t (cell 'a)) (l: int) -> bool:
+       Seq.length s = l + 1 && s[l] = Nil &&
+       forall i. 0 <= i < l -> s[i + 1] = s[i].next *)
+  predicate llist (s: Seq.t (cell 'a)) (sh: cell_heap 'a) (l: int) =
+    0 < Seq.length s = l + 1 /\ Seq.get s l = Nil /\
+    forall i. 0 <= i < l -> match Seq.get s i with Nil -> false | Cons _ next ->
+      Heap.mem sh.hnext next /\ Seq.get s (i+1) = Heap.get sh.hnext next
+    end
+
+  (* [= Queues
+
+            head   +-+--+-+   tail
+        +-----------o|sz|o-----------+
+        |          +-+--+-+          |
+        v                            v
+       +-+-+   +-+-+        +-+-+   +-+-+
+       |_|o--->|_|o--->...->|_|o--->|_|N|
+       +-+-+   +-+-+        +-+-+   +-+-+ =]
+     type queue 'a =
+       Queue
+          (&head: cell 'a)
+          (&size: int)
+          (&tail: cell 'a)
+         (@&list: Seq.t (cell 'a))
+       [= alias head.next+, tail.next+ =]
+       invariant llist list size
+       invariant head == list[0]
+       invariant tail == list[if size == 0 then size else size - 1] *)
+  type queue 'a =
+    {       head: Loc.t (cell 'a);
+            size: Loc.t int;
+            tail: Loc.t (cell 'a);
+      ghost list: Loc.t (Seq.t (cell 'a)); }
+
+  type queue_heap 'a =
+    {       hhead: Heap.t (cell 'a);
+            hsize: Heap.t int;
+            htail: Heap.t (cell 'a);
+            chnxt: cell_heap 'a;
+      ghost hlist: Heap.t (Seq.t (cell 'a)); }
+
+  predicate queue_invariant (q: queue 'a) (qh: queue_heap 'a) =
+    Heap.mem qh.hhead q.head /\ let qhead = Heap.get qh.hhead q.head in
+    Heap.mem qh.hsize q.size /\ let qsize = Heap.get qh.hsize q.size in
+    Heap.mem qh.htail q.tail /\ let qtail = Heap.get qh.htail q.tail in
+    Heap.mem qh.hlist q.list /\ let qlist = Heap.get qh.hlist q.list in
+    (* invariant llist list size *)
+    llist qlist qh.chnxt qsize /\
+    (* invariant head == list[0] *)
+    qhead = Seq.get qlist 0 /\
+    (* invariant tail = list[if size = 0 then size else size - 1] *)
+    qtail = Seq.get qlist (if qsize = 0 then qsize else qsize - 1)
+
+  (* def @queue_tail_nil(q: queue 'a) -> bool
+       ensures if q.size = 0 then q.tail = Nil else q.tail.next = Nil
+     : () *)
+  let lemma queue_tail_nil
+    (q: queue 'a) (qh: queue_heap 'a)
+    requires { queue_invariant q qh }
+    ensures  { queue_invariant q qh }
+    ensures  {
+      let qsize = Heap.get qh.hsize q.size in
+      let qtail = Heap.get qh.htail q.tail in
+      if qsize = 0 then qtail = Nil else match qtail with
+        | Nil         -> false
+        | Cons _ next -> Heap.get qh.chnxt.hnext next = Nil
+      end
+    }
+  = ()
+
+  (* def create() -> queue 'a:
+       Queue { head: Nil; size: 0; rear: Nil; list: Seq.singleton Nil } *)
+  let create (): (q: queue 'a, qh: queue_heap 'a)
+    ensures { queue_invariant q qh }
+  = let head, hhead = Heap.alloc (Heap.new ()) in
+    let size, hsize = Heap.alloc (Heap.new ()) in
+    let tail, htail = Heap.alloc (Heap.new ()) in
+    let list, hlist = Heap.alloc (Heap.new ()) in
+    let chnxt = { hnext = Heap.new () } in
+    let hhead = Heap.set hhead head Nil in
+    let hsize = Heap.set hsize size 0   in
+    let htail = Heap.set htail tail Nil in
+    let hlist = Heap.set hlist list (Seq.singleton Nil) in
+    { head = head; size = size; tail = tail; list = list },
+    { hhead = hhead; hsize = hsize; htail = htail; chnxt = chnxt; hlist = hlist }
+
+  (* def length(q: queue 'a) -> int:
+       return q.size *)
+  let length (q: queue 'a) (qh: queue_heap 'a): int
+    requires { queue_invariant q qh }
+    ensures  { queue_invariant q qh }
+    ensures  { result = Heap.get qh.hsize q.size }
+  = Heap.get qh.hsize q.size
+
+  (* def is_empty(q: queue 'a) -> bool
+       replies r => r <-> q.size = 0
+     : return q.size == 0 *)
+  let predicate is_empty (q: queue 'a) (qh: queue_heap 'a): (r: bool)
+    requires { queue_invariant q qh }
+    ensures  { queue_invariant q qh }
+    ensures  { r <-> Heap.get qh.hsize q.size = 0 }
+  = Heap.get qh.hsize q.size == 0
+
+  (* def clear(q: queue):
+       q.size, q.head, q.tail, q.list <- 0, Nil, Nil, Seq.singleton Nil *)
+  let clear (q: queue 'a) (qh: queue_heap 'a): (qh': queue_heap 'a)
+    requires { queue_invariant q qh  }
+    ensures  { queue_invariant q qh' }
+  = let hsize' = Heap.set qh.hsize q.size 0   in
+    let hhead' = Heap.set qh.hhead q.head Nil in
+    let htail' = Heap.set qh.htail q.tail Nil in
+    let hlist' = Heap.set qh.hlist q.list (Seq.singleton Nil) in
+    { qh with hhead = hhead'; hsize = hsize'; htail = htail'; hlist = hlist' }
+
+  (* def push (q: queue 'a) (value: 'a):
+       let c = Cons { value; next: Nil; } in
+       if is_empty q then q.head, q.tail, q.size <- c, c, 1
+       else q.tail.next, q.tail, q.size <- c, c, q.size + 1 *)
+  let push (q: queue 'a) (qh: queue_heap 'a) (value: 'a): (qh': queue_heap 'a)
+    requires { queue_invariant q qh  }
+    ensures  { queue_invariant q qh' }
+  = let next, hnext' = Heap.alloc (Heap.new ()) in
+    let hnext' = Heap.set hnext' next Nil in
+    let c = Cons value next in
+    if is_empty q qh then
+      let hhead' = Heap.set qh.hhead q.head c in
+      let htail' = Heap.set qh.htail q.tail c in
+      let hsize' = Heap.set qh.hsize q.size 1 in
+      let hlist' = Heap.set qh.hlist q.list (Seq.create 2
+        (fun i -> if i == 0 then c else Nil)) in
+      let chnxt' = { hnext = hnext' } in
+      { hhead = hhead'; hsize = hsize'; htail = htail'; chnxt = chnxt'; hlist = hlist'; }
     else
-      let Cons _ n = q.rear in
-      n, q.rear, q.sz <- c, c, q.sz + 1
-  *)
-  let push (hfront: heap cell)
-           (hsz   : heap int)
-           (hrear : heap cell)
-           (hnext : heap cell)
-           (q: queue) (v: elt) :
-           (hfront': heap cell,
-            hsz'   : heap int,
-            hrear' : heap cell,
-            hnext' : heap cell)
-    ensures { true } (* TODO *)
-  =
-(* let c = Cons v Nil in *)
-    let hcnext = new_heap () in
-    let loc, hcnext = alloc hcnext in
-    let hcnext = set hcnext loc Nil in
-    let c = Cons v loc in
-(*  if q.sz = 0 then
-      q.front, q.rear, q.sz <- c, c, 1  *)
-    acc_sz hfront hsz hrear hnext q;
-    if get hsz q.sz = 0 then (
-      acc_front hfront hsz hrear hnext q;
-      let hfront  = set hfront q.front c in
-      acc_rear hfront hsz hrear hnext q;
-      let hrear   = set hrear q.rear c in
-      let hsz     = set hsz q.sz 1 in
-      hfront, hsz, hrear, hcnext
-(*  else
-      let Cons _ n = q.rear in
-      n, q.rear, q.sz <- c, c, q.sz + 1  *)
-    ) else (
-      acc_rear hfront hsz hrear hnext q;
-      let Cons _ n as c = get hrear q.rear in
-      (* the assignment n <- c triggers the fusion *)
-      let hnext = fusion hnext hcnext in
-      acc_next hnext c;
-      let hnext = set hnext n c in
-      (* q.rear <- c *)
-      acc_rear hfront hsz hrear hnext q;
-      let hrear = set hrear q.rear c in
-      (* q.sz <- s.qz + 1 *)
-      let hsz   = set hsz q.sz (get hsz q.sz + 1) in
-      hfront, hsz, hrear, hnext
-    )
+      let Cons _ next = Heap.get qh.htail q.tail in
+      let hnext' = Heap.fusion qh.chnxt.hnext hnext' in
+      let hnext' = Heap.set hnext' next c in
+      let chnxt' = { hnext = hnext' } in
+      let htail' = Heap.set qh.htail q.tail c in
+      let qsize  = Heap.get qh.hsize q.size in
+      let hsize' = Heap.set qh.hsize q.size (qsize + 1) in
+      let qlist  = Heap.get qh.hlist q.list in
+      let hlist' = Heap.set qh.hlist q.list (Seq.create (qsize + 2)
+        (fun i -> if i < qsize then Seq.get qlist i else
+                  if i == qsize then c else Nil)) in
+      { qh with hsize = hsize'; htail = htail'; chnxt = chnxt'; hlist = hlist' }
+
+  use option.Option as Option
+
+  (* def peek(q: queue 'a) -> 'a | out Empty
+       replies v         => q.head.value = v
+             | out Empty => is_empty q
+     : ask q.head with
+       | Nil                   => out Empty
+       | Cons { value: value } => return value *)
+  let peek (q: queue 'a) (qh: queue_heap 'a): Option.option 'a
+    requires { queue_invariant q qh }
+    ensures  { queue_invariant q qh }
+    ensures  {
+      match result with
+      | Option.None -> is_empty q qh
+      | Option.Some v ->
+          match Heap.get qh.hhead q.head with
+          | Cons value _ -> v = value
+          | Nil -> false
+      end end 
+    }
+  = match Heap.get qh.hhead q.head with
+    | Nil      -> Option.None
+    | Cons v _ -> Option.Some v
+    end
+
+  (* def pop(q: queue 'a) -> 'a | out Empty:
+       ask q.head with
+       | Nil => out Empty
+       | Cons { value: value; next: &next } =>
+           q.head, q.size <- next, q.size - 1;
+           return value *)
+  let pop (q: queue 'a) (qh: queue_heap 'a): (r: Option.option 'a, qh': queue_heap 'a)
+    requires { queue_invariant q qh  }
+    ensures  { queue_invariant q qh' }
+  = match Heap.get qh.hhead q.head with
+    | Nil -> Option.None, qh
+    | Cons value next ->
+        let hhead'  = Heap.set qh.hhead q.head (Heap.get qh.chnxt.hnext next) in
+        let hsize'  = Heap.set qh.hsize q.size (Heap.get qh.hsize q.size - 1) in
+        let hlist' = Heap.set qh.hlist q.list (Seq.create
+          (Heap.get qh.hsize q.size) (fun i ->
+            Seq.get (Heap.get qh.hlist q.list) (i + 1))) in
+        let htail' =
+          if Heap.get hsize' q.size == 0 then Heap.set qh.htail q.tail Nil
+          else qh.htail in
+        Option.Some value,
+        { qh with hhead = hhead'; hsize = hsize'; htail = htail'; hlist = hlist' }
+    end
+
+  (* def transfer(l r: queue 'a):
+       (if is_empty(l) then l.head else l.tail.next) <- r.head;
+       l.size, l.tail, l.list <-
+         (l.size + r.size, r.tail, Seq.create (l.size + r.size + 1) << fun i:
+           if i < l.size then l.list[i]
+           else if i < l.size + r.size then r.list[i - l.size]
+           else Nil);
+       r.head, r.size, r.tail, r.list <- Nil, 0, Nil, Seq.singleton Nil *)
+  let transfer
+    (l: queue 'a) (lh: queue_heap 'a)
+    (r: queue 'a) (rh: queue_heap 'a)
+  : (lh': queue_heap 'a, rh': queue_heap 'a)
+    requires { queue_invariant l lh } requires { queue_invariant r rh }
+    ensures { queue_invariant l lh' } ensures { queue_invariant r rh' }
+  = let lhhead', lhnext' =
+      let rhead = Heap.get rh.hhead r.head in
+      if is_empty l lh then
+        Heap.set lh.hhead l.head rhead, Heap.fusion lh.chnxt.hnext rh.chnxt.hnext
+      else match Heap.get lh.htail l.tail with Cons _ next ->
+        lh.hhead, Heap.fusion rh.chnxt.hnext (Heap.set lh.chnxt.hnext next rhead)
+      end in
+    let lchnxt' = { hnext = lhnext' } in
+    let lsize = Heap.get lh.hsize l.size in
+    let rsize = Heap.get rh.hsize r.size in
+    let lhsize' = Heap.set lh.hsize l.size (lsize + rsize) in
+    let rtail = Heap.get rh.htail r.tail in
+    let lhtail' = Heap.set lh.htail l.tail rtail in
+    let lhlist' = Heap.set lh.hlist l.list (Seq.create (lsize + rsize + 1) (fun i ->
+      if i < lsize then
+        let llist = Heap.get lh.hlist l.list in
+        Seq.get llist i
+      else if i < lsize + rsize then
+        let rlist = Heap.get rh.hlist r.list in
+        Seq.get rlist (i - lsize)
+      else Nil
+    )) in
+    let rhhead' = Heap.set rh.hhead r.head Nil in
+    let rhsize' = Heap.set rh.hsize r.size 0 in
+    let rhtail' = Heap.set rh.htail r.tail Nil in
+    let rhlist' = Heap.set rh.hlist r.list (Seq.singleton Nil) in
+    { hhead = lhhead'; hsize = lhsize'; htail = lhtail'; chnxt = lchnxt'; hlist = lhlist' },
+    { rh with hhead = rhhead'; hsize = rhsize'; htail = rhtail'; hlist = rhlist' }
 
   (*
-  peek
-  pop
-  transfer
-  *)
-
   (*
   def client ()
   : let q = create () in
@@ -252,4 +448,5 @@ module Queue
     (* assert { s = 0 }; *)
     ()
 
+  *)
 end
