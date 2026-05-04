@@ -72,7 +72,7 @@ why3.conf
 /bench-sessions
 /bench/cvc5_no_remove_unused
 /bench/coma_rac/*.output
-/bench/coma_rac/tmp_log
+/bench/coma_rac.log
 
 /examples/tests/*.out
 /examples/coma/coma_rac.out

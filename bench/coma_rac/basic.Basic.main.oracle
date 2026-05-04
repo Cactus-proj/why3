@@ -1,8 +1,0 @@
-=== examples/coma/basic.coma  Basic.main
-4
-True
-
-Execution terminated, the log of execution is as follows:
-Printing term: { 4 }
-Printing term: { True }
-execution terminated: halt

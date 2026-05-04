@@ -1,0 +1,7 @@
+=== examples/coma/ce.coma Call.test ===
+
+Execution terminated, the log of execution is as follows:
+execution terminated:
+File "examples/coma/ce.coma", line 28, characters 49-54, assertion failed:
+  { x > n }
+

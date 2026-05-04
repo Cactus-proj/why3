@@ -1,6 +1,0 @@
-=== examples/coma/basic.coma  Assert.failed_pre
-(- 1)
-
-Execution terminated, the log of execution is as follows:
-Printing term: { (- 1) }
-execution terminated: halt

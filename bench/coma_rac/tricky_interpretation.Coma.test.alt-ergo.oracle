@@ -1,0 +1,7 @@
+=== examples/coma/tricky_interpretation.coma Coma.test ===
+
+Execution terminated, the log of execution is as follows:
+execution terminated:
+File "examples/coma/tricky_interpretation.coma", line 10, characters 43-54,
+  assertion failed: { r = (l ++ l2) }
+

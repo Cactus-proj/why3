@@ -1,6 +1,0 @@
-=== examples/coma/basic.coma  Strings.main
-"Hello World"
-
-Execution terminated, the log of execution is as follows:
-Printing term: { "Hello World" }
-execution terminated: halt

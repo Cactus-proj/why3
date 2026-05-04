@@ -16,8 +16,6 @@ shopt -s nullglob
 
 suffix=
 
-blessing=
-
 categories="badfiles bddinfer drivers execution extraction_ocaml extraction_c extraction_java goodfiles inferloop invalidgoals list mlwprinter rac coma_rac realizations replay replay-without-shapes stdlib steplimit memlimit validgoals validsplitgoals stackify"
 
 enabled_categories=""
@@ -28,23 +26,10 @@ while [ $# != 0 ]; do
             suffix="$2"
             shift 2
             ;;
-        "-bless")
-            blessing="$blessing $2"
-            shift 2
-            ;;
-        "--help-bless")
-            echo "usage: $0 [-suffix s] [categories...] -bless [all|file|file.test...]"
-            echo "'all'          updates every test in coma_rac"
-            echo "'file'         is a file name in examples/coma (without the .coma extension)"
-            echo "''file.test'  'test' is of the form [moduleName.handlerName]"
-            echo ""
-            echo "examples:"
-            echo "$0 coma_rac -bless all                  # every test in coma_rac are update"
-            echo "$0 coma_rac -bless basic-all            # every test in examples/coma/basic.coma are updated"
-            echo "$0 coma_rac -bless basic.Strings.main   # only Strings.main in examples/coma/basic.coma is updated"
-            echo ""
-            echo "Warning: This currently only work with coma_rac."
-            exit 1
+        "coma")
+              shift 1
+              FROMBENCH=1 WHY3CMD="bin/why3$suffix" COMADIR="examples/coma" BENCHDIR="bench" bench/coma_rac.py $@
+              exit "$?"
             ;;
         *)
             if [[ ! " $categories " =~ " $1 " ]]; then
@@ -52,7 +37,6 @@ while [ $# != 0 ]; do
                 echo "The suffix for calling bin/why3 is either '.opt' or '.byte' or ''."
                 echo "Specific tests can be selected using some of the following categories:"
                 echo "  $categories"
-                echo "In coma_rac, you can update a test using the flag '-bless' (try $0 --help-bless for more info)"
                 exit 1
             fi
             enabled_categories="$enabled_categories $1"
@@ -60,10 +44,6 @@ while [ $# != 0 ]; do
             ;;
     esac
 done
-
-if [[ "$blessing" == *"all"* ]]; then
-  blessing="all"
-fi
 
 enabled () {
     [[ -z "$enabled_categories" || " $enabled_categories " =~ " $1 " ]]
@@ -566,57 +546,6 @@ rac () {
     echo >&2
 }
 
-coma_rac () {
-  name="$1"
-  file="examples/coma/$name.coma"
-
-  echo "Coma exec: $1" >&2
-  shift 1
-
-  while [ $# != 0 ]; do
-    oracle="bench/coma_rac/$name.$1.oracle"
-    output="bench/coma_rac/$name.$1.output"
-    log_file="bench/coma_rac/tmp_log"
-    do_bless="no"
-    new_file="no"
-
-    echo -n "=== Testing $1 -- "
-    echo "=== $file $main $1" > $output
-    #(bin/why3"$suffix" execute --rac-prover z3 --rac-timelimit 1 "$file" "$1" 2>&1) >> "$output"
-    (bin/why3"$suffix" execute "$file" "$1" 2>&1) >> "$output"
-
-    if [ ! -f "$oracle" ]; then
-      touch "$oracle"
-      new_file="yes"
-    fi
-
-    if [[ "$blessing" == *"$name-all"* ]] || \
-       [[ "$blessing" == *"$name.$1"* ]]  || \
-       [ "$blessing" = "all" ];
-    then
-      log_file="/dev/null"
-      do_bless="yes"
-    fi
-
-    if diff "$oracle" "$output" > "$log_file"; then
-      echo "ok"
-    elif [ "$new_file" = "yes" ]; then
-      rm -f "$oracle"
-      cp "$output" "$oracle"
-      echo "created"
-    elif [ "$do_bless" = "yes" ]; then
-      rm -f "$oracle"
-      cp "$output" "$oracle"
-      echo "blessed"
-    else
-      echo "failed"
-      cat "$log_file"
-    fi
-
-    shift 1
-  done
-}
-
 if enabled stdlib; then
 echo "=== Checking stdlib ==="
 goods stdlib
@@ -751,6 +680,10 @@ fi
 echo ""
 fi
 
+if enabled coma_rac; then
+  FROMBENCH=1 WHY3CMD="bin/why3$suffix" COMADIR="examples/coma" BENCHDIR="bench" bench/coma_rac.py run
+fi
+
 if enabled execution; then
 echo "=== Checking execution ==="
 execute examples/euler001.mlw "bench ()" --use=Euler001
@@ -817,47 +750,6 @@ else
     echo "MPFR not installed, skipping tests"
 fi
 echo ""
-fi
-
-if [ "$1" = "$0" ]; then
-    echo "=== Coma RAC ==="
-    output="bench/coma_rac.out"
-    oracle="bench/coma_rac.oracle"
-    (
-        coma_rac basic Basic.main
-        coma_rac basic Basic.main_with_exit
-        coma_rac basic Strings.main
-        coma_rac basic Assert.ok
-        coma_rac basic Assert.failed_pre
-        coma_rac basic Assert.failed_post
-        coma_rac basic Incr.test
-        coma_rac tricky_interpretation Coma.test
-        coma_rac mult Coma.test1
-        coma_rac fact Fact.main
-        coma_rac map Map.main2
-        coma_rac map Map.main3
-        coma_rac rev_append Coma.test
-        coma_rac re Coma.test1
-        coma_rac re Coma.test2
-        coma_rac re Coma.test3
-        coma_rac re Coma.test4
-    ) > "$output"
-    if diff "$oracle" "$output"; then
-        echo "Coma RAC: ok"
-    else
-        echo "Coma RAC: differences detected as shown above"
-        echo "To validate the differences, please manually copy file $output to $oracle"
-        exit 1
-    fi
-    echo ""
-fi
-
-if enabled coma_rac; then
-  while read -r line; do
-    if [[ "$line" != *"#"* ]]; then
-      coma_rac $line
-    fi
-  done < "bench/coma_rac.tests"
 fi
 
 if enabled extraction_ocaml; then

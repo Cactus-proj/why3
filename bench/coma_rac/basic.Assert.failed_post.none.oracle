@@ -1,0 +1,6 @@
+=== examples/coma/basic.coma Assert.failed_post ===
+57
+
+Execution terminated, the log of execution is as follows:
+Printing term: { 57 }
+execution terminated: halt
