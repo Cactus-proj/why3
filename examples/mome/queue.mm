@@ -1,18 +1,19 @@
+
 module Int
 
   [= FIXME: typeclass instance =]
   val (==) (x y: int) -> (res: bool)
     ensures res <-> x = y
 
-  [= FIXME: syntax error on `val (-_) (x:   int) -> int` =]
-  val (+)  (x y: int) -> int
-  val (*)  (x y: int) -> int
+  [= FIXME: syntax error on `val (-_) (x: int) -> int` =]
+  val (+) (x y: int) -> int
+  val (*) (x y: int) -> int
 
-  def (-)  (x y: int): x + -y
+  def (-) (x y: int): x + -y
 
   [= FIXME: typeclass instance =]
-  val (<)  (x y: int) -> bool
-  def (>)  (x y: int): y < x
+  val (<) (x y: int) -> bool
+  def (>) (x y: int): y < x
   def (<=) (x y: int): x < y || x == y
   def (>=) (x y: int): y <= x
 
@@ -68,7 +69,7 @@ module Queue
   [== Linked list cells ==]
   type cell 'a =
     | Nil
-    | Cons { value: 'a; &next: cell 'a }
+    | Cons { value: 'a; &next: cell 'a; }
 
   [= def ghost llist (x y: cell 'a) (len: int) -> bool                        =]
   [=   variant len                                                            =]
@@ -77,15 +78,22 @@ module Queue
   [=   | Cons { &next } when len > 1 => llist next y (len - 1)                =]
   [=   | Cons { &next } => len = 1 && next = Nil && x == y                    =]
 
-  [= FIXME: modules not opened by default? `use` vs `open` =]
+  [= FIXME: modules not opened by default? `use` vs `open`? =]
   use Int        [= `open Int`? =]
   use Seq as Seq [= `use Seq`?  =]
 
+  [== FIXME: automatic typeclass instance ==]
+  def (==) (l r: cell 'a) -> (res: bool)
+    [= `ensures res <-> l = r` Not necessarily, depends on `(==)` for `'a` =]
+  : ask l, r with
+    | Nil, Nil => true
+    | Cons _, Cons _ => l.value == r.value && l.next == r.next
+    | Nil, Cons _ | Cons _, Nil => false
+
   [= Linked list predicate on model =]
   def ghost llist (cells: Seq.t (cell 'a)) (len: int) -> bool:
-    Seq.length cells = size + 1 && cells[size] = Nil &&
-    forall i. 0 <= i < size [= i in 0..size =] ->
-      let Cons { next: &next } = cells[i] in cells[i + 1] = next
+    Seq.length cells = len + 1 && cells[len] = Nil &&
+    forall i. 0 <= i < len -> cells[i + 1] = cells[i].next
 
   [= Queues
 
@@ -103,50 +111,54 @@ module Queue
                     ghost &cells: Seq.t (cell 'a);
   } [= alias head.next+, tail.next+ =]
     invariant llist cells size
-    invariant head == cells[0]
-    invariant tail == cells[if size == 0 then size else size - 1]
+    invariant head = cells[0]
+    invariant tail = cells[if size = 0 then size else size - 1]
 
-  def ghost queue_tail_nil(q: queue 'a)
-    ensures if q.size = 0 then q.tail = Nil
-            else let Cons { next: &next } = q.tail in next = Nil
+  def ghost queue_tail_nil (q: queue 'a)
+    ensures Nil = if q.size = 0 then q.tail else q.tail.next
   : () [= `: ()`, `{}` is annoying; syntax for lemmas? =]
 
-  def create() -> queue 'a:
-    return Queue { head: Nil; size: 0; tail: Nil; }
+  def create () -> queue 'a:
+    Queue { head: Nil; size: 0; tail: Nil; cells: Seq.singleton Nil }
 
-  def size(q: queue 'a) -> int:
-    return q.size
+  def size (q: queue 'a) -> int:
+    q.size
 
-  def is_empty(q: queue 'a) -> bool:
-    return q.size == 0
+  def is_empty (q: queue 'a) -> bool:
+    q.size == 0
 
-  def clear(q: queue 'a):
-    q.size, q.head, q.tail <- 0, Nil, Nil
+  def clear (q: queue 'a):
+    q.size, q.head, q.tail, q.cells <- 0, Nil, Nil, Seq.singleton Nil
 
-  def push(q: queue 'a, value: 'a):
+  def push (q: queue 'a, value: 'a):
     let c = Cons { value: value; next: Nil; } in
-    if is_empty(q) then
-      q.head, q.tail, q.size <- c, c, 1
+    if is_empty q then
+      q.head, q.tail, q.size, q.cells <- c, c, 1,
+        Seq.create 2 << fun i: if i == 0 then c else Nil
     else
-      let Cons { next: &next } = q.tail in
-      next, q.tail, q.size <- c, c, q.size + 1
+      q.tail.next, q.tail, q.size, q.cells <- c, c, q.size + 1,
+        Seq.create (q.size + 2) << fun i:
+          if i < q.size then q.cells[i] else if i == q.size then c else Nil
 
-  def peek(q: queue 'a) -> 'a | out Empty:
-    ask q.head with
+  def peek (q: queue 'a) -> 'a | out Empty
+    replies v         => q.head.value = v
+          | out Empty => is_empty q
+  : ask q.head with
     | Nil                   => out Empty
-    | Cons { value: value } => return value
+    | Cons { value: value } => value
 
-  def pop(q: queue 'a) -> 'a | out Empty:
+  def pop (q: queue 'a) -> 'a | out Empty:
     ask q.head with
     | Nil => out Empty
     | Cons { value: value; next: &next } =>
-        q.head, q.size <- next, q.size - 1;
-        return value
+        q.head, q.size, q.cells <-
+          next, q.size - 1, Seq.create q.size << fun i: q.cells[i + 1];
+        if q.size == 0 then q.tail <- Nil;
+        value
 
-  def transfer(l r: queue 'a):
-    if is_empty(l) then l.head <- r.head else (
-      let Cons { next: &next } = l.tail in
-      next <- r.head
-    ); l.size, l.tail <- l.size + r.size, r.tail
+  def transfer (l r: queue 'a):
+    (if is_empty(l) then l.head else l.tail.next) <- r.head;
+    l.size, l.tail <- l.size + r.size, r.tail;
+    r.head, r.size, r.tail <- Nil, 0, Nil
 
 end
