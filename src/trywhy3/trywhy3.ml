@@ -402,6 +402,7 @@ module FormatList = struct
     let mode =
       match lang with
       | "python" -> !!"python"
+      | "coma" -> !!"coma"
       | "micro-C" -> !!"c_cpp"
       | _ -> !!"why3" in
     let mode = !!"ace/mode/" ## concat mode in

@@ -78,11 +78,11 @@ module Task =
 
     type task_info = {
         task : task_kind;
-	parent_id : id;
-	mutable status : status;
-	mutable subtasks : id list;
-	loc : why3_loc list;
-	expl : string;
+    parent_id : id;
+    mutable status : status;
+    mutable subtasks : id list;
+    loc : why3_loc list;
+    expl : string;
         pretty : string;
       }
 
@@ -101,7 +101,6 @@ module Task =
         Some (a,b,c,d)
       else None
 
-
     let warnings = ref []
     let clear_warnings () = warnings := []
     let () =
@@ -109,7 +108,6 @@ module Task =
         (fun ?(loc=(Loc.user_position "" 1 0 1 0)) msg ->
           let _, a, b,_, _ = Loc.get loc in
           warnings := ((a-1,b), msg) :: !warnings)
-
 
     let premise_kind = function
       | { Term. t_node = Term.Tnot _; t_locs = [] } -> "why3-loc-neg-premise"
@@ -169,11 +167,11 @@ module Task =
       in
       let task_info =
         { task = Task task;
-	  parent_id = parent_id;
-	  status = StNew;
-	  subtasks = [];
-	  loc = id_loc @  (collect_locs task);
-	  expl = expl;
+      parent_id = parent_id;
+      status = StNew;
+      subtasks = [];
+      loc = id_loc @  (collect_locs task);
+      expl = expl;
           pretty = task_text task;
         }
       in
@@ -184,8 +182,8 @@ module Task =
       let th_id = gen_id () in
       let tasks = Why3Task.split_theory th None None in
       let task_ids = List.fold_left (fun acc t ->
-				     let tid = register_task th_id t in
-				     tid:: acc) [] tasks in
+                     let tid = register_task th_id t in
+                     tid:: acc) [] tasks in
       Hashtbl.add task_table th_id  {
           task = Theory th;
           parent_id = 0;
@@ -205,26 +203,26 @@ module Task =
       let rec loop id st acc =
         match get_info_opt id with
         | Some info when info.status <> st ->
-	   info.status <- st;
+       info.status <- st;
            let acc = (UpdateStatus (st, id)) :: acc in
            begin
              match get_info_opt info.parent_id with
                None -> acc
              | Some par_info ->
-	        let has_new, has_unknown =
-	          List.fold_left
-	            (fun (an, au) id ->
-	             let info = Hashtbl.find task_table id in
-	             (an || info.status = StNew), (au || info.status = StUnknown))
-	            (false, false) par_info.subtasks
-	        in
-	        let par_status =
+            let has_new, has_unknown =
+              List.fold_left
+                (fun (an, au) id ->
+                 let info = Hashtbl.find task_table id in
+                 (an || info.status = StNew), (au || info.status = StUnknown))
+                (false, false) par_info.subtasks
+            in
+            let par_status =
                   if has_new then StNew
                   else if has_unknown then StUnknown
                   else StValid
-	        in
-	        if par_info.status <> par_status then
-	          loop info.parent_id par_status acc
+            in
+            if par_info.status <> par_status then
+              loop info.parent_id par_status acc
                 else acc
            end
         | _ -> acc
@@ -265,12 +263,12 @@ let rec why3_prove ?(steps= ~-1) id =
 let rec why3_split t orig id steps unfold =
   let open Task in
   match Trans.apply split_trans orig with
-    | [] -> ()
-    | [ child ] when Why3.Task.task_equal child orig ->
-        if unfold then why3_split t (Trans.apply Inlining.goal orig) id steps false
-    | subtasks ->
-        t.subtasks <- List.map (fun t -> register_task id t) subtasks;
-        List.iter (fun i -> why3_prove i ~steps) t.subtasks
+  | [] -> ()
+  | [ child ] when Why3.Task.task_equal child orig ->
+      if unfold then why3_split t (Trans.apply Inlining.goal orig) id steps false
+  | subtasks ->
+      t.subtasks <- List.map (fun t -> register_task id t) subtasks;
+      List.iter (fun i -> why3_prove i ~steps) t.subtasks
 
 let why3_split steps id =
   let open Task in
@@ -368,14 +366,14 @@ let why3_run f format lang code =
   | Loc.Located(loc,e') ->
      let msg =
        Pp.sprintf "error %a: %a" Loc.pp_position_no_file loc
-	 Exn_printer.exn_printer e'
+     Exn_printer.exn_printer e'
      in
      let _, bl, bc, el, ec = Loc.get loc in
      W.send (ErrorLoc ((bl-1, bc, el-1, ec),msg))
   | e ->
      W.send (Error (Pp.sprintf
-		      "unexpected exception: %a (%s)" Exn_printer.exn_printer e
-		      (Printexc.to_string e)))
+              "unexpected exception: %a (%s)" Exn_printer.exn_printer e
+              (Printexc.to_string e)))
 
 let handle_message = function
   | Transform (Split steps, id) -> why3_split steps id
