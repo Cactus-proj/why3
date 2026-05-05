@@ -10,9 +10,9 @@ type config = {
   conf_kn_lst : Decl.known_map;
   conf_kn_mod : Decl.known_map;
   conf_th_mod : Theory.theory;
-  conf_why3_config : Whyconf.config;
-  conf_why3_env : Env.env;
-  conf_opt_rac_prover : (string * Driver.driver * Call_provers.resource_limits) option;
+  conf_why3_c : Whyconf.config;
+  conf_why3_e : Env.env;
+  conf_rac_pv : (string * Driver.driver * Call_provers.resource_limits) option;
 }
 
 
@@ -186,15 +186,18 @@ module Env = struct
     | Vlam of env ref * (param * argument) list * param list * expr
     | Vfun of bool * (env -> argument list -> value)
 
+  and task =
+    { task_obj : Why3.Task.task;            (* The actual task to bend sent to the prover            *)
+      task_env : term Mvs.t }               (* Binds identifiers in a task with terms in the program *)
+
   and env =
-    { h_env : value Mhs.t;               (* closures and primitives *)
-      t_env : ty Mtv.t;
-      l_env : term Mvs.t;                 (* terms *)
-      r_env : term ref Mvs.t;             (* references *)
-      r_eng : Reduction_engine.engine;
-      env_config : config;
-      task_env : Why3.Task.task;
-      task_subst : term Mvs.t}
+    { env_func : value Mhs.t;               (* closures and primitives          *)
+      env_type : ty Mtv.t;                  (* type substitutions               *)
+      env_term : term Mvs.t;                (* terms                            *)
+      env_tref : term ref Mvs.t;            (* references                       *)
+      env_reng : Reduction_engine.engine;   (* reduction engine                 *)
+      env_conf : config;                    (* configuration informations       *)
+      env_task : task  }                    (* a task to be sent to the prover  *)
 
   type t = env
 
@@ -212,7 +215,7 @@ module Env = struct
         merge_known config.conf_kn_std @@
         merge_known config.conf_kn_lst config.conf_kn_mod)
     in
-    Reduction_engine.create reduction_engine_params config.conf_why3_env decl
+    Reduction_engine.create reduction_engine_params config.conf_why3_e decl
 
   let make_henv env defns prims =
     Mhs.fold (fun hs (_, _, pl, b) e ->
@@ -222,15 +225,19 @@ module Env = struct
         Mhs.add hs (Vlam (env, [], pl, b)) e)
     defns prims
 
+  let empty_task { conf_th_mod; _ } = {
+    task_obj = Task.use_export None conf_th_mod;
+    task_env = Mvs.empty
+  }
+
   let empty_env config = {
-    h_env = Mhs.empty;
-    t_env = Mtv.empty;
-    l_env = Mvs.empty;
-    r_env = Mvs.empty;
-    r_eng = make_engine config;
-    env_config = config;
-    task_env = Task.use_export None config.conf_th_mod;
-    task_subst = Mvs.empty
+    env_func = Mhs.empty;
+    env_type = Mtv.empty;
+    env_term = Mvs.empty;
+    env_tref = Mvs.empty;
+    env_reng = make_engine config;
+    env_conf = config;
+    env_task = empty_task config;
   }
       (* let task = None in
       let task = Task.use_export task (Env.get_theory env) in
@@ -239,14 +246,13 @@ module Env = struct
     init_debug_flags ();
     let dummy = ref (empty_env config) in
     let res = {
-      h_env = make_henv dummy defns prims;
-      t_env = Mtv.empty;
-      l_env = Mvs.empty;
-      r_env = Mvs.empty;
-      r_eng = make_engine config;
-      env_config = config;
-      task_env = Task.use_export None config.conf_th_mod;
-      task_subst = Mvs.empty
+      env_func = make_henv dummy defns prims;
+      env_type = Mtv.empty;
+      env_term = Mvs.empty;
+      env_tref = Mvs.empty;
+      env_reng = make_engine config;
+      env_conf = config;
+      env_task = empty_task config;
       } in
     dummy := res;
     res
@@ -290,30 +296,30 @@ module Env = struct
         Format.fprintf fmt "@[<hv 4> (let %a = <primitive>)@]@."
           Coma_syntax.PP.pp_hs id
 
-  let print_types fmt { t_env; _ } =
+  let print_types fmt { env_type; _ } =
     Format.fprintf fmt "@[(types): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.comma pp_type_bindings)
-      (Mtv.bindings t_env)
+      (Mtv.bindings env_type)
 
-  let print_terms fmt { l_env; _ } =
+  let print_terms fmt { env_term; _ } =
     Format.fprintf fmt "@[(terms): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.comma pp_bindings)
-      (Mvs.bindings l_env)
+      (Mvs.bindings env_term)
 
-  let print_task_subst fmt { task_subst; _ } =
-    Format.fprintf fmt "@[(task subst): {@ @[<hv 4>%a@]@]@.}@."
+  let print_task_env fmt { env_task = { task_env; _ }; _ } =
+    Format.fprintf fmt "@[(task env): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.comma pp_bindings)
-      (Mvs.bindings task_subst)
+      (Mvs.bindings task_env)
 
-  let print_handlers fmt { h_env; _ } =
+  let print_handlers fmt { env_func; _ } =
     Format.fprintf fmt "@[<hv 2>(handlers): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.space pp_closure)
-      (Mhs.bindings h_env)
+      (Mhs.bindings env_func)
 
-  let print_refs fmt { r_env; _ } =
+  let print_refs fmt { env_tref; _ } =
     Format.fprintf fmt "@[<hv2>(references): {@ @[<hv 4>%a@]@]@.}@."
       (Pp.print_list Pp.space pp_bindings3)
-      (Mvs.bindings r_env)
+      (Mvs.bindings env_tref)
 
   let dprint_env fmt env =
     begin
@@ -321,7 +327,7 @@ module Env = struct
         (print_types fmt env;
          print_terms fmt env;
          print_refs fmt env;
-         print_task_subst fmt env)
+         print_task_env fmt env)
       else
         Format.fprintf fmt ""
     end;
@@ -344,24 +350,24 @@ module Env = struct
           dprint_env env
       end
 
-  let get_subst { t_env; l_env; r_env } =
-    t_env,
+  let get_subst { env_type; env_term; env_tref } =
+    env_type,
     Mvs.union
       (fun _ _ _ -> raise_internal_error "get_subst" "Symbol appears both in l_env and r_env")
-      l_env
-      (Mvs.map (!) r_env)
+      env_term
+      (Mvs.map (!) env_tref)
 
 
-  let get_task {task_env} = task_env
+  let get_task { env_task = { task_obj; _}; _ } = task_obj
 
-  let get_task_subst {task_subst} = task_subst
+  let get_task_env { env_task = { task_env; _}; _ } = task_env
 
-  let get_env_config {env_config} = env_config
+  let get_env_config { env_conf; _ } = env_conf
 
   let normalize_term term env =
     Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in type env @[%a@]@ and env @[%a@]@ and ref env @[%a@]@."
       Pretty.print_term term print_types env print_terms env print_refs env;
-    let res = Reduction_engine.normalize ~limit:1000 env.r_eng (get_subst env) term in
+    let res = Reduction_engine.normalize ~limit:1000 env.env_reng (get_subst env) term in
     Debug.dprintf debug_coma_normalize "@[Normalized term is @[%a@]@]@."
       Pretty.print_term res;
     res
@@ -369,7 +375,7 @@ module Env = struct
   let normalize_args args env =
     let extend env = function
       | Pt tvsym, At ty ->
-          { env with t_env = Mtv.add tvsym ty env.t_env }
+          { env with env_type = Mtv.add tvsym ty env.env_type }
       | _ -> env
     in
     let env = List.fold_left extend env args in
@@ -389,42 +395,42 @@ module Env = struct
     List.map norm_arg args
 
   let update_task env term vsym =
-    let type_subst, _ = get_subst env in
-    let term_subst = get_task_subst env in
+    let type_env, _ = get_subst env in
+    let task_env = get_task_env env in
 
     let id = Ident.id_clone vsym.vs_name in
-    let vs_ty = Ty.ty_inst type_subst vsym.vs_ty in
+    let vs_ty = Ty.ty_inst type_env vsym.vs_ty in
     let lsym = Term.create_fsymbol id [] vs_ty in
-    let term_subst = Mvs.add vsym (Term.t_app lsym [] (Some vs_ty)) term_subst in
+    let task_env = Mvs.add vsym (Term.t_app lsym [] (Some vs_ty)) task_env in
 
-    let t' =  Term.t_ty_subst type_subst term_subst term in
+    let t' =  Term.t_ty_subst type_env task_env term in
     let task = Task.add_logic_decl (get_task env) [Decl.make_ls_defn lsym [] t'] in
-    task, term_subst
+    { task_obj = task; task_env }
 
     (*There should be a cleaner way to do this, it's to remove a warning*)
-  let update_env_with_task env task task_subst =
-  { env with task_env = task; task_subst = task_subst }
+  let update_env_with_task env env_task =
+    { env with env_task }
 
   let extend_with_args args env =
     let extend env = function
       | Pt tvsym, At ty ->
-          { env with t_env = Mtv.add tvsym ty env.t_env }
+          { env with env_type = Mtv.add tvsym ty env.env_type }
       | Pv vsym, Av term ->
-        let l_env = Mvs.add vsym term env.l_env in
-        let task_env, task_subst = update_task { env with l_env = l_env} term vsym in
-          { env with l_env; task_env; task_subst }
+          let env_term = Mvs.add vsym term env.env_term in
+          let env_task = update_task { env with env_term } term vsym in
+          { env with env_term; env_task }
       | Pr psym, Ar asym ->
-          begin match Mvs.find_opt asym env.r_env with
+          begin match Mvs.find_opt asym env.env_tref with
           | Some rt ->
-              let r_env = Mvs.add psym rt env.r_env in
-              let task_env, task_subst = update_task { env with r_env = r_env} ((!) rt) psym in
-              { env with r_env; task_env; task_subst }
+              let env_tref = Mvs.add psym rt env.env_tref in
+              let env_task = update_task { env with env_tref } ((!) rt) psym in
+              { env with env_tref; env_task }
           | None ->
               raise_unbound_ref asym
           end
       | (Pc (hsym, _, params), Ac expr) ->
           { env with
-            h_env = Mhs.add hsym (Vlam (ref env, [], params, expr)) env.h_env }
+            env_func = Mhs.add hsym (Vlam (ref env, [], params, expr)) env.env_func }
       | p, a ->
           raise_bad_application p a
     in
@@ -434,22 +440,22 @@ module Env = struct
 
   let add_log vsym term env =
     let term = normalize_term term env in
-    let l_env = Mvs.add vsym term env.l_env in
-    let task_env, task_subst = update_task { env with l_env = l_env} term vsym in
-    { env with l_env; task_env; task_subst }
+    let env_term = Mvs.add vsym term env.env_term in
+    let env_task = update_task { env with env_term } term vsym in
+    { env with env_term; env_task }
 
   let add_ref vsym term env =
     let term = normalize_term term env in
-    let r_env = Mvs.add vsym (ref term) env.r_env in
-    let task_env, task_subst = update_task { env with r_env = r_env} term vsym in
-    { env with r_env; task_env; task_subst }
+    let env_tref = Mvs.add vsym (ref term) env.env_tref in
+    let env_task = update_task { env with env_tref } term vsym in
+    { env with env_tref; env_task }
 
   let add_lam local_env hsym args params body env =
     { env with
-      h_env = Mhs.add hsym (Vlam (local_env, args, params, body)) env.h_env }
+      env_func = Mhs.add hsym (Vlam (local_env, args, params, body)) env.env_func }
 
   let hfind hsym env =
-    match Mhs.find_opt hsym env.h_env with
+    match Mhs.find_opt hsym env.env_func with
     | Some (Vlam (lenv, args, params, body)) ->
         Vlam (lenv, args, params, body)
     | Some (Vfun (ha, fn)) ->
@@ -458,27 +464,27 @@ module Env = struct
         raise_unbound_handler hsym
 
   let rfind vsym env =
-    match Mvs.find_opt vsym env.r_env with
+    match Mvs.find_opt vsym env.env_tref with
     | Some rt ->
         rt
     | None ->
         raise_unbound_ref vsym
 
-  let find_hname name { h_env; _ } =
+  let find_hname name { env_func; _ } =
     Mhs.fold_left (fun acc hsym lam ->
       if hsym.hs_name.Ident.id_string = name then
         Some lam
       else
         acc)
-    None h_env
+    None env_func
 
-  let fold_term fn acc { l_env; r_env } =
-    let acc' = Mvs.fold_left fn acc l_env in
-    Mvs.fold_left (fun a v r -> fn a v !r) acc' r_env
+  let fold_term fn acc { env_term; env_tref } =
+    let acc' = Mvs.fold_left fn acc env_term in
+    Mvs.fold_left (fun a v r -> fn a v !r) acc' env_tref
   [@@ocaml.warning "-32"] (* TODO remove this *)
 
-  let get_rac_prover { env_config }  =
-    env_config.conf_opt_rac_prover
+  let get_rac_prover { env_conf }  =
+    env_conf.conf_rac_pv
 
 end
 
@@ -637,7 +643,7 @@ let call_prover (command,driver,limits) task goal env =
       let task_goal = Task.add_prop_decl task Decl.Pgoal goal_id goal in
       Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task_goal;
       let config = Env.get_env_config env in
-      let why3_config = config.conf_why3_config in
+      let why3_config = config.conf_why3_c in
       let main = Whyconf.get_main why3_config in
       let result : Call_provers.prover_result =
         Call_provers.wait_on_call
@@ -688,8 +694,8 @@ let rec eval_expr expr env =
         (fun env (vsym, term) ->
           let term' = Env.normalize_term term env in
           (Env.rfind vsym env) := term';
-          let task, task_subst = Env.update_task env term' vsym in
-          Env.update_env_with_task env task task_subst)
+          let task = Env.update_task env term' vsym in
+          Env.update_env_with_task env task)
         env assigns
       in
       eval_cont cont env'
@@ -726,12 +732,13 @@ let rec eval_expr expr env =
                 Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
                   Pretty.print_term term;
                 let type_subst, _ = Env.get_subst env in
-                let subst_goal = Term.t_ty_subst type_subst (Env.get_task_subst env) term in
+                let subst_goal = Term.t_ty_subst type_subst (Env.get_task_env env) term in
                 Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
                   Pretty.print_term subst_goal;
                 let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
                 let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
-                let new_env = { env with Env.task_env = next_task } in
+                let env_task = Env.{ env.env_task with task_obj = next_task } in
+                let new_env = Env.{ env with env_task } in
                 begin
                   match call_prover p task subst_goal env with
                   | Call_provers.Valid -> t_true,new_env

@@ -142,9 +142,9 @@ let make_config why3_config why3_env opt_rac_prover ctx_mod pmod =
     conf_kn_lst;
     conf_kn_mod;
     conf_th_mod;
-    conf_why3_config = why3_config;
-    conf_why3_env = why3_env;
-    conf_opt_rac_prover = opt_rac_prover;
+    conf_why3_c = why3_config;
+    conf_why3_e = why3_env;
+    conf_rac_pv = opt_rac_prover;
   }
 
 let pp_context fmt _c =

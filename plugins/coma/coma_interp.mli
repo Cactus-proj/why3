@@ -16,12 +16,13 @@ type config = {
     (** The definitions in the main input module *)
   conf_th_mod : Theory.theory;
     (** The theory of the main input module *)
-  conf_why3_config : Whyconf.config;
-  (** The Why3 config *)
-  conf_why3_env : Why3.Env.env;
-  conf_opt_rac_prover :
-    (string * Why3.Driver.driver * Why3.Call_provers.resource_limits)
-      option;
+  conf_why3_c : Whyconf.config;
+    (** The Why3 configuration *)
+  conf_why3_e : Why3.Env.env;
+    (** The Why3 environment *)
+  conf_rac_pv :
+    (string * Why3.Driver.driver * Why3.Call_provers.resource_limits) option;
+    (** The prover to use for checking assertions *)
 }
 
 (** {2 Error handling} *)
