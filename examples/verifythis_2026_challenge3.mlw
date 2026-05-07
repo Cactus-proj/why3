@@ -26,6 +26,9 @@ module U32
   } invariant { 0 <= u32_to_int < max_mem }
   meta coercion function u32_to_int
 
+  val constant h_start_u32 : u32
+    ensures { result = h_start }
+
 end
 
 module Machine
@@ -42,6 +45,7 @@ module Machine
     mutable h_next: u32;
   }
   invariant { h_start <= h_next < max_mem }
+  by { mem = (fun _ -> any byte); h_next = h_start_u32 }
 
   predicate defined (m: machine) (v: vaddr)
 
@@ -114,7 +118,7 @@ module U32parts
     ensures  { get_o r = o }
 
   val constant zero: u32
-    (* ensures { result = 0 } *)
+    ensures { result = 0 }
     ensures { get_k result = 0 }
     ensures { get_i result = 0 }
     ensures { get_j result = 0 }
@@ -126,6 +130,7 @@ module U32parts
     ensures  { get_i r = get_i p }
     ensures  { get_j r = get_j p }
     ensures  { get_o r = 4 * k }
+    ensures  { r = p + 4 * k }
 
   val function add4i (p: u32) (i: u8) : (r: u32)
     requires { get_o p = 0 }
@@ -133,6 +138,11 @@ module U32parts
     ensures  { get_i r = get_i p }
     ensures  { get_j r = get_j p }
     ensures  { get_o r = 4 * i }
+    ensures  { r = p + 4 * i }
+
+  val constant h_start_u32 : u32
+    ensures { result = h_start }
+    ensures { get_o result = 0 }
 
   clone U32 with type u32 = u32
 
@@ -141,10 +151,7 @@ end
 module Pages: Machine
 
   use Constants
-  clone export U32parts
-
-  val constant m_start: u32
-    ensures { result = page_size }
+  clone export U32parts with axiom ext, axiom all_bits
 
   type byte
   type paddr = u32
@@ -153,7 +160,11 @@ module Pages: Machine
   predicate is_page (p: paddr) =
     get_o p = 0
 
-  type page = int
+  val constant m_start: u32
+    ensures { result = page_size }
+    ensures { is_page result }
+
+  type page = int (* logical page number *)
 
   type entry = abstract {
     present: bool;
@@ -162,6 +173,16 @@ module Pages: Machine
   } invariant { is_page addr }
     invariant { 0 <= page < max_meta_pages }
     invariant { addr = page * page_size }
+  by { present = false; addr = zero; page = 0 }
+
+  val constant zero_entry : entry
+    ensures { result.present = false }
+    ensures { result.addr    = zero  }
+    ensures { result.page    = 0     }
+
+  predicate good_meta_page (table: int -> entry) (size: int) (nmp: int) =
+    forall i. 0 <= i < size -> let e = table i in
+    e.present -> 1 <= e.page < nmp
 
   type machine = abstract {
     mutable    mem: u32 -> byte;
@@ -173,8 +194,15 @@ module Pages: Machine
   invariant { h_start <= h_next < max_mem }
   invariant { is_page h_next }
   invariant { is_page m_next }
-  invariant { 0 <= nmp <= max_meta_pages }
+  invariant { 1 <= nmp <= max_meta_pages }
   invariant { m_next = nmp * page_size <= h_start }
+  invariant { good_meta_page (pages 0) 64 nmp }
+  invariant { forall p. 1 <= p < nmp -> good_meta_page (pages p) 256 nmp }
+  (* (\* page 0 -> other pages *\) *)
+  (* invariant { forall i. 0 <= i < 64 -> let e = pages 0 i in *)
+  (*             e.present -> 1 <= e.page } *)
+  by { mem = (fun _ -> any byte); h_next = h_start_u32;
+       m_next = m_start; nmp = 1; pages = (fun _ _ -> zero_entry); }
 
   predicate defined (m: machine) (v: vaddr) =
     let k = get_k v in
@@ -192,7 +220,7 @@ module Pages: Machine
     let i = get_i v in
     let j = get_j v in
     let o = get_o v in
-    let p0 = m.pages 0 k in
+    let p0 = m.pages 0       k in
     let p1 = m.pages p0.page i in
     let p2 = m.pages p1.page j in
     add_offset p2.addr o
@@ -213,7 +241,7 @@ module Pages: Machine
     requires { 0 <= page < m.nmp }
     requires { page = 0 -> 0 <= i <  64 }
     requires { page > 0 -> 0 <= i < 256 }
-    ensures  { e = m.pages p i }
+    ensures  { e = m.pages page i }
 
   val not_present (e: entry) : (b: bool)
      ensures { b <-> not e.present }
