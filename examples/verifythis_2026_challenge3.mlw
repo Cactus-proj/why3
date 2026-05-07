@@ -1,8 +1,52 @@
 (** {VerifyThis 2026, challenge 3 "Multi-Level Page Tables"}
 
   Team YYY (Jean-Christophe Filliâtre)
+
+  Below is a specification and implementation of (some parts) of the
+  challenge uses several modules that use/refine each others as follows:
+
+       +---------+                   +----------+
+       | Machine |  ---- uses ---->  |    U32   |
+       +---------+                   +----------+
+            ^                             ^
+    refines |                             | refines
+            |                             |
+       +---------+                   +----------+
+       |  Pages  |  ---- uses ---->  | U32parts |
+       +---------+                   +----------+
+            ^                             ^
+    refines |                             | refines
+            |                             |
+       +---------+                   +----------+
+       |  Impl   |  ---- uses ---->  |   Bits   |
+       +---------+                   +----------+
+
+  At the outer level,
+
+  - `U32` introduces 32-bit unsigned integers in a highly abstract way,
+    solely with a range of values.
+
+  - `Machine`
+
+  At the intermediate level,
+
+  - `U32parts` refines `U32` by adding extraction functions for
+    components `k`, `i`, `j`, and `o`.
+
+  - `Pages` refines `Machine` by introducing logical pages and page
+    entries.
+
+  At the (yet to be done) implementation level,
+
+  - `Bits` implements `U32parts` using bit vectors i.e. actual 32-bit
+    unsigned integers.
+
+  - `Impl` implements `Pages`
+
+
 *)
 
+(** A few constants, conveniently given in hexadecimal notation *)
 module Constants
 
   use export int.Int
@@ -13,10 +57,13 @@ module Constants
 
   constant max_mem: int = 0x1_0000_0000 (* 4 GiB *)
 
-  constant max_meta_pages: int = 0x8000 (* 32768 meta pages *)
+  constant max_meta_pages: int = 0x8000 (* there are 32768 meta pages *)
+
+  constant max_pages: int = 0x40_0000 (* total number of pages *)
 
 end
 
+(** 32-bit unsigned integers *)
 module U32
 
   use Constants
@@ -31,6 +78,8 @@ module U32
 
 end
 
+(** High-level specification of the machine, with translation operation
+    and expected properties *)
 module Machine
 
   use Constants
@@ -65,13 +114,30 @@ module Machine
   val translate (m: machine) (v: vaddr) : (p: paddr)
     ensures { defined m v }
     ensures { p = translate m v }
-    ensures { h_start <= p < m.h_next }
     raises  { None -> not defined m v }
 
-  (* TODO: add read/write ops? *)
+  val alloc (m: machine) : (v: vaddr)
+    writes  { m }
+    ensures { defined m v }
+    raises  { None -> true (* out of memory *) }
+
+  (* of course, we would also provide read/write operations, e.g. *)
+  (*
+  val read (m: machine) (v: vaddr) : (b: byte)
+    ensures { defined m v }
+    ensures { b = m.mem (translate m v) }
+    raises  { None -> not defined m v }
+
+  val write (m: machine) (v: vaddr) (b: byte) : unit
+    writes  { m.mem }
+    ensures { defined m v }
+    ensures { m.mem = (old m.mem)[translate m v <- b] }
+    raises  { None -> not defined m v }
+  *)
 
 end
 
+(** Extracting the components `k,i,j,o` from a `u32` *)
 module U32parts
 
   use Constants
@@ -96,19 +162,20 @@ module U32parts
   } invariant { 0 <= u10_to_int < page_size }
   meta coercion function u10_to_int
 
-  val function get_k (v: u32) : u6
-  val function get_i (v: u32) : u8
-  val function get_j (v: u32) : u8
-  val function get_o (v: u32) : u10
+  val function get_k (v: u32) : u6  (* bits 26..31 *)
+  val function get_i (v: u32) : u8  (* bits 18..25 *)
+  val function get_j (v: u32) : u8  (* bits 10..17 *)
+  val function get_o (v: u32) : u10 (* bits  0.. 9 *)
 
   axiom ext:
     forall x y. x = y <-> u32_to_int x = u32_to_int y
 
   axiom all_bits:
-    forall x y. x = y <-> get_k x = get_k y
-                       /\ get_i x = get_i y
-                       /\ get_j x = get_j y
-                       /\ get_o x = get_o y
+    forall x y: u32. (x:int) = (y:int) <->
+                     (get_k x: int) = get_k y
+                  /\ (get_i x: int) = get_i y
+                  /\ (get_j x: int) = get_j y
+                  /\ (get_o x: int) = get_o y
 
   val function add_offset (p: u32) (o: u10) : (r: u32)
     requires { get_o p = 0 }
@@ -116,6 +183,7 @@ module U32parts
     ensures  { get_i r = get_i p }
     ensures  { get_j r = get_j p }
     ensures  { get_o r = o }
+    ensures  { r = p + o }
 
   val constant zero: u32
     ensures { result = 0 }
@@ -165,13 +233,13 @@ module Pages: Machine
     ensures { is_page result }
 
   type page = int (* logical page number *)
+  type level = L0 | L1 | L2 | H
 
   type entry = abstract {
     present: bool;
        addr: u32;
        page: int;
   } invariant { is_page addr }
-    invariant { 0 <= page < max_meta_pages }
     invariant { addr = page * page_size }
   by { present = false; addr = zero; page = 0 }
 
@@ -180,29 +248,42 @@ module Pages: Machine
     ensures { result.addr    = zero  }
     ensures { result.page    = 0     }
 
-  predicate good_meta_page (table: int -> entry) (size: int) (nmp: int) =
-    forall i. 0 <= i < size -> let e = table i in
-    e.present -> 1 <= e.page < nmp
-
   type machine = abstract {
     mutable    mem: u32 -> byte;
     mutable h_next: u32;
     mutable m_next: u32;
     mutable    nmp: int; (* next meta page *)
+    mutable    nhp: int; (* next heap page *)
     mutable  pages: page -> int -> entry;
+    mutable  level: page -> level;
   }
   invariant { h_start <= h_next < max_mem }
   invariant { is_page h_next }
   invariant { is_page m_next }
-  invariant { 1 <= nmp <= max_meta_pages }
+  invariant { 1 <= nmp <= max_meta_pages <= nhp <= max_pages }
   invariant { m_next = nmp * page_size <= h_start }
-  invariant { good_meta_page (pages 0) 64 nmp }
-  invariant { forall p. 1 <= p < nmp -> good_meta_page (pages p) 256 nmp }
-  (* (\* page 0 -> other pages *\) *)
-  (* invariant { forall i. 0 <= i < 64 -> let e = pages 0 i in *)
-  (*             e.present -> 1 <= e.page } *)
+  invariant { h_next = nhp * page_size }
+  invariant { level 0 = L0 }
+  invariant { forall k. 0 <= k < 64 -> let e = pages 0 k in
+              e.present -> 1 <= e.page < nmp /\ level e.page = L1 }
+  invariant { forall p. 1 <= p < nmp -> forall i. 0 <= i < 256 ->
+              let e = pages p i in e.present ->
+              match level p with
+              | L0 | H -> false
+              | L1 -> level e.page = L2 /\ 1 <= e.page < nmp
+              | L2 -> level e.page = H  /\ h_start <= e.addr < h_next
+              end }
+  invariant { forall p. max_meta_pages <= p < nhp -> level p = H }
+  (* injectivity of meta pages *)
+  invariant { forall p1 p2. 0 <= p1 < nmp -> 0 <= p2 < nmp ->
+              forall i1 i2. 0 <= i1 < 256 -> 0 <= i2 < 256 ->
+              let e1 = pages p1 i1 in let e2 = pages p2 i2 in
+              e1.present -> e2.present -> e1.page = e2.page ->
+              p1 = p2 /\ i1 = i2 }
   by { mem = (fun _ -> any byte); h_next = h_start_u32;
-       m_next = m_start; nmp = 1; pages = (fun _ _ -> zero_entry); }
+       m_next = m_start; nmp = 1; nhp = max_meta_pages;
+       pages = (fun _ _ -> zero_entry);
+       level = (fun _ -> L0); }
 
   predicate defined (m: machine) (v: vaddr) =
     let k = get_k v in
@@ -220,10 +301,10 @@ module Pages: Machine
     let i = get_i v in
     let j = get_j v in
     let o = get_o v in
-    let p0 = m.pages 0       k in
-    let p1 = m.pages p0.page i in
-    let p2 = m.pages p1.page j in
-    add_offset p2.addr o
+    let e0 = m.pages 0       k in
+    let e1 = m.pages e0.page i in
+    let e2 = m.pages e1.page j in
+    add_offset e2.addr o
 
   lemma translate_range:
     forall m: machine, v: vaddr.
@@ -270,4 +351,128 @@ module Pages: Machine
     let a, _ = clear_low_bits e in
     add_offset a o
 
+  val alloc (m: machine) : (v: vaddr)
+    writes  { m }
+    ensures { defined m v }
+    raises  { None -> true (* out of memory *) }
+
 end
+
+(* TODO: implements U32parts using bit vectors *)
+(*
+module Bits : U32parts
+
+  use Constants
+  use bv.BV32
+
+  type bv32 = t
+
+  type u32 = {
+    value: bv32;
+    ghost u32_to_int: int
+  } invariant { 0 <= u32_to_int = t'int value < max_mem }
+  meta coercion function u32_to_int
+
+  type u6 = {
+    value6: bv32;
+    ghost u6_to_int: int
+  } invariant { 0 <= u6_to_int = t'int value6 < 64 }
+  meta coercion function u6_to_int
+
+  type u8 = {
+    value8: bv32;
+    ghost u8_to_int: int
+  } invariant { 0 <= u8_to_int = t'int value8 < 256 }
+  meta coercion function u8_to_int
+
+  type u10 = {
+    value10: bv32;
+    ghost u10_to_int: int
+  } invariant { 0 <= u10_to_int = t'int value10 < page_size }
+  meta coercion function u10_to_int
+
+  let function get_k (v: u32) : u6 =
+    { value6    = lsr_bv v.value (26:bv32);
+      u6_to_int = t'int (lsr_bv v.value (26:bv32)); }
+
+  let constant mask8: bv32 = 0xFF
+  let function get_i (v: u32) : u8 =
+    { value8    = bw_and (lsr_bv v.value (18:bv32)) mask8;
+      u8_to_int = t'int (bw_and (lsr_bv v.value (18:bv32)) mask8); }
+
+  let function get_j (v: u32) : u8 =
+    { value8    = bw_and (lsr_bv v.value (10:bv32)) mask8;
+      u8_to_int = t'int (bw_and (lsr_bv v.value (10:bv32)) mask8); }
+
+  let constant mask10: bv32 = 0x3FF
+  let function get_o (v: u32) : u10 =
+    { value10    = bw_and v.value mask10;
+      u10_to_int = t'int (bw_and v.value mask10); }
+
+  lemma decompose_u32:
+    forall x: u32. x.value = bw_or (lsl_bv (get_k x).value6 (26:bv32)) (
+                             bw_or (lsl_bv (get_i x).value8 (18:bv32)) (
+                             bw_or (lsl_bv (get_j x).value8 (10:bv32)) (get_o x).value10))
+
+  (** note: we cannot prove extensionality, because `u32` is a type
+      with an invariant *)
+  axiom ext:
+    forall x y. x = y <-> u32_to_int x = u32_to_int y
+
+  lemma all_bits:
+    forall x y: u32. (x:int) = (y:int) <->
+                     (get_k x: int) = get_k y
+                  /\ (get_i x: int) = get_i y
+                  /\ (get_j x: int) = get_j y
+                  /\ (get_o x: int) = get_o y
+
+  let function add_offset (p: u32) (o: u10) : (r: u32)
+    requires { get_o p = 0 }
+    ensures  { get_k r = get_k p }
+    ensures  { get_i r = get_i p }
+    ensures  { get_j r = get_j p }
+    ensures  { get_o r = o }
+    ensures  { r = p + o }
+  = assert { bw_and p.value mask10 = zeros };
+    assert { bw_and p.value o.value10 = zeros };
+    assert { p.u32_to_int + o.u10_to_int < max_mem };
+    assert { add p.value o.value10 = bw_and p.value o.value10 };
+    { value = add p.value o.value10;
+      u32_to_int = p.u32_to_int + o.u10_to_int }
+
+  (* FIXME: defining `zero` would require `let constant` *)
+  val constant zero: u32
+    ensures { result = 0 }
+    ensures { get_k result = 0 }
+    ensures { get_i result = 0 }
+    ensures { get_j result = 0 }
+    ensures { get_o result = 0 }
+
+  lemma zero_is_zero:
+    zero.value = BV32.zeros
+
+  let function add4k (p: u32) (k: u6) : (r: u32)
+    requires { get_o p = 0 }
+    ensures  { get_k r = get_k p }
+    ensures  { get_i r = get_i p }
+    ensures  { get_j r = get_j p }
+    ensures  { get_o r = 4 * k }
+    ensures  { r = p + 4 * k }
+  = { value = add p.value (lsl_bv k.value6 (2:bv32));
+      u32_to_int = p.u32_to_int + 4 * k.u6_to_int }
+
+  let function add4i (p: u32) (i: u8) : (r: u32)
+    requires { get_o p = 0 }
+    ensures  { get_k r = get_k p }
+    ensures  { get_i r = get_i p }
+    ensures  { get_j r = get_j p }
+    ensures  { get_o r = 4 * i }
+    ensures  { r = p + 4 * i }
+  = { value = add p.value (lsl_bv i.value8 (2:bv32));
+      u32_to_int = p.u32_to_int + 4 * i.u8_to_int }
+
+  let constant h_start_u32 : u32
+  = { value = 0x200_0000; u32_to_int = h_start; }
+
+end
+*)
