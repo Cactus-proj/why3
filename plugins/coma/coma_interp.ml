@@ -260,6 +260,11 @@ module Env = struct
 
 (** {2 Pretty-printing} *)
 
+  let pp_coma fmt expr =
+    if Debug.test_flag debug_coma_raw then
+      Coma_syntax.PPraw.pp_expr fmt expr
+    else
+      Coma_syntax.PP.pp_expr fmt expr
 
   let pp_type_bindings fmt (tvsym, ty) =
     Format.fprintf fmt "@[%a ->@ %a@]"
@@ -284,10 +289,7 @@ module Env = struct
     Coma_syntax.PP.pp_hs id
     (Pp.print_list Pp.space pp_bindings2) args
     (Pp.print_list Pp.space Coma_syntax.PP.pp_param) params
-    (if Debug.test_flag debug_coma_raw
-      then Coma_syntax.PPraw.pp_expr
-      else Coma_syntax.PP.pp_expr)
-    body
+    pp_coma body
 
   let pp_closure fmt = function
     | (id, Vlam (_, args, params, body)) -> (* TODO: print env *)
@@ -342,10 +344,7 @@ module Env = struct
     if Debug.test_flag debug_coma_state then
       begin
         Debug.dprintf debug_coma_state "@[evaluating expression:@ %a@ %s@ %a@]@."
-          (if Debug.test_flag debug_coma_raw
-            then Coma_syntax.PPraw.pp_expr
-            else Coma_syntax.PP.pp_expr)
-          expr
+          pp_coma expr
           (if Debug.test_flag debug_coma_env then "in environment: " else "")
           dprint_env env
       end
@@ -805,29 +804,25 @@ and eval_app expr arg env =
   | _ ->
       raise_bad_arity 0 1
 
-and eval_app_body local_env args body env =
-  let args' = Env.normalize_args args env in
-  let new_env = Env.extend_with_args args' env in
-  Debug.dprintf debug_coma_state "eval body `%a` in env {%a}@."
-    (if Debug.test_flag debug_coma_raw
-      then Coma_syntax.PPraw.pp_expr
-      else Coma_syntax.PP.pp_expr)
-    body
-    (if Debug.test_flag debug_coma_env then
-      fun fmt env -> Env.dprint_env fmt env
-    else
-      fun fmt _ -> Format.fprintf fmt "..."
-    ) new_env;
+and eval_app_body local_env args body caller_env =
+  let args' = Env.normalize_args args caller_env in
+  let local_env' = Env.extend_with_args args' caller_env in
+
+  Debug.dprintf debug_coma_state
+    "@[eval body `%a`@ with args @[{%a}@]@ in env @[{%a@]@]"
+    Env.pp_coma body
+    (Pp.print_list Pp.comma Env.pp_bindings2) args'
+    Env.dprint_env local_env;
 
   match body with
   | Esym (hs, _) ->
-      begin match Env.hfind hs new_env with
-      | Vlam (local_env2, [], params, body2) ->
+      begin match Env.hfind hs local_env' with
+      | Vlam (lam_env, [], lam_params, lam_body) ->
           Debug.dprintf debug_coma_state "eval_app_body : lambda@.";
-          let args2 = List.map2 (fun (_, a) p -> (p, a)) args params in
-          let args2' = Env.normalize_args args2 new_env in
-          let env' = Env.extend_with_args args2' !local_env2 in
-          eval_app_body !local_env2 args2' body2 env'
+          let lam_args = List.map2 (fun (_, a) p -> (p, a)) args' lam_params in
+          let lam_args' = Env.normalize_args lam_args local_env' in
+          let lam_env' = Env.extend_with_args lam_args' !lam_env in
+          eval_app_body !lam_env lam_args' lam_body lam_env'
 
       | Vlam _ ->
           raise_internal_error "eval_app_body" "sub-lambda with args"
@@ -835,17 +830,17 @@ and eval_app_body local_env args body env =
       | Vfun (_, fn) ->
           Debug.dprintf debug_coma_state "eval app body : primitive@.";
           let args' = List.map (fun (_, a) -> a) args in
-          fn new_env args'
+          fn local_env' args'
 
       end
-  | Elam (params, body') ->
-      let args2 = List.map2 (fun p (_, a) -> (p, a)) params args in
-      let args2' = Env.normalize_args args2 new_env in
-      let env' = Env.extend_with_args args2' local_env in
-      eval_cont body' env'
+  | Elam (lam_params, lam_body) ->
+      let lam_args = List.map2 (fun p (_, a) -> (p, a)) lam_params args in
+      let lam_args' = Env.normalize_args lam_args local_env' in
+      let lam_env = Env.extend_with_args lam_args' local_env in
+      eval_cont lam_body lam_env
 
   | _ ->
-      eval_cont body new_env
+      eval_cont body local_env'
 
 
 let env_from_defns (config:config) defns =
