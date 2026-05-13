@@ -92,8 +92,12 @@ let debug_coma_env =
           ~desc:"Coma@ debug@ logs@ also@ prints@ interpreter@ environment@ informations."
 let debug_coma_handlers =
   Debug.register_flag
-"coma_ihandlers"
+          "coma_ihandlers"
           ~desc:"Coma@ debug@ logs@ also@ prints@ known@ handlers@."
+let debug_coma_closures =
+  Debug.register_flag
+          "coma_iclosures"
+          ~desc:"Display@ closure@ env@ during@ application@."
 let debug_coma_state =
   Debug.register_flag
           "coma_istate"
@@ -135,7 +139,8 @@ let init_debug_flags () =
       Debug.set_flag debug_coma_handlers;
       Debug.set_flag debug_coma_state;
       Debug.set_flag debug_coma_prim;
-      Debug.set_flag debug_coma_normalize
+      Debug.set_flag debug_coma_normalize;
+      Debug.set_flag debug_coma_closures
     end;
   if Debug.test_flag debug_coma_verbose then
     begin
@@ -340,6 +345,18 @@ module Env = struct
         Format.fprintf fmt ""
     end
 
+  let print_env fmt env =
+    Format.fprintf fmt "@[";
+    print_types fmt env;
+    print_terms fmt env;
+    print_refs fmt env;
+    print_task_env fmt env;
+
+    if Debug.test_flag debug_coma_handlers then
+      print_handlers fmt env;
+
+    Format.fprintf fmt "@]"
+
   let print_state expr env =
     if Debug.test_flag debug_coma_state then
       begin
@@ -363,10 +380,29 @@ module Env = struct
 
   let get_env_config { env_conf; _ } = env_conf
 
+  let call_reduction_engine term env =
+    Reduction_engine.normalize ~step_limit:1000 ~limit:1000 env.env_reng (get_subst env) term
+
+  let basic_subst term env =
+    (* FIXME(Mael & Claude) why isn't reduction_engine capable of doing this by itself ?
+       See test "rev_append.Coma.test" for an example (l -> r4; r4 -> <some list>, but l is always
+       normalized to r4) *)
+    match term.t_node with
+    | Tvar vsym ->
+        let res = Mvs.find_opt vsym env.env_term in
+        if Option.is_some res then res
+        else Option.map (!) @@ Mvs.find_opt vsym env.env_tref
+    | _ ->
+        None
+
   let normalize_term term env =
     Debug.dprintf debug_coma_normalize "@[About to normalize term @[%a@]@ in type env @[%a@]@ and env @[%a@]@ and ref env @[%a@]@."
       Pretty.print_term term print_types env print_terms env print_refs env;
-    let res = Reduction_engine.normalize ~limit:1000 env.env_reng (get_subst env) term in
+    let term' = call_reduction_engine term env in
+    let res = match basic_subst term' env with
+    | Some t -> call_reduction_engine t env
+    | None   -> term' in
+
     Debug.dprintf debug_coma_normalize "@[Normalized term is @[%a@]@]@."
       Pretty.print_term res;
     res
@@ -410,8 +446,8 @@ module Env = struct
   let update_env_with_task env env_task =
     { env with env_task }
 
-  let extend_with_args args env =
-    let extend env = function
+  let extend_with_args caller_env args env =
+    let extend_vals env = function
       | Pt tvsym, At ty ->
           { env with env_type = Mtv.add tvsym ty env.env_type }
       | Pv vsym, Av term ->
@@ -419,7 +455,7 @@ module Env = struct
           let env_task = update_task { env with env_term } term vsym in
           { env with env_term; env_task }
       | Pr psym, Ar asym ->
-          begin match Mvs.find_opt asym env.env_tref with
+          begin match Mvs.find_opt asym caller_env.env_tref with
           | Some rt ->
               let env_tref = Mvs.add psym rt env.env_tref in
               let env_task = update_task { env with env_tref } ((!) rt) psym in
@@ -427,13 +463,23 @@ module Env = struct
           | None ->
               raise_unbound_ref asym
           end
-      | (Pc (hsym, _, params), Ac expr) ->
-          { env with
-            env_func = Mhs.add hsym (Vlam (ref env, [], params, expr)) env.env_func }
+      | (Pc _, Ac _) ->
+          raise_internal_error "extend_with_args" "continuation argument after partition"
       | p, a ->
           raise_bad_application p a
     in
-    List.fold_left extend env args
+    let extend_conts cenv env = function
+      | Pc (hsym, _, params), Ac expr ->
+          { env with
+            env_func = Mhs.add hsym (Vlam (cenv, [], params, expr)) env.env_func }
+      | _, _ ->
+          raise_internal_error "extend_with_args" "value argument after partition"
+    in
+    let cargs, vargs = List.partition (function Pc _, Ac _ -> true | _ -> false) args in
+    let extended_env = List.fold_left extend_vals env vargs in
+    let extended_caller_env = List.fold_left extend_vals caller_env vargs in
+    List.fold_left (extend_conts (ref extended_caller_env)) extended_env cargs
+
 
 
 
@@ -525,6 +571,7 @@ module Primitives =
       in
       let _exit env = function
         | [Av term] ->
+            Debug.dprintf debug_coma_state "@[stdlib.exit %a@]@." Pretty.print_term term;
             let t = Env.normalize_term term env in
             execution_terminated "@[exit @[%a@]@]" Pretty.print_term t
         | [c] ->
@@ -590,7 +637,7 @@ module Primitives =
                       in
                       begin match eval_cont body new_env with
                       | Vlam (local_env, [], [Pv ph; Pv pt], body) ->
-                          let env' = Env.extend_with_args [(Pv ph, Av h); (Pv pt, Av t)] !local_env in
+                          let env' = Env.extend_with_args new_env [(Pv ph, Av h); (Pv pt, Av t)] !local_env in
                           eval_cont body env'
                       | Vlam _ ->
                           raise_internal_error "unList" "sub-lambda with wrong arity"
@@ -634,6 +681,19 @@ module Primitives =
   end
 
 
+let combine_partial_lists l1 l2 =
+  let rec aux l1 l2 acc =
+    match l1, l2 with
+    | h1::t1, h2::t2 ->
+        aux t1 t2 ((h1, h2) :: acc)
+
+    | l1, [] ->
+        List.rev acc, l1
+
+    | [], _ ->
+        raise (Invalid_argument "combine_partial_lists")
+  in
+  aux l1 l2 []
 
 (** {2 Interpretation engine} *)
 
@@ -668,8 +728,9 @@ let rec eval_expr expr env =
       (* FIXME: one should eval the obtained handler if it has no argument ? *)
       Env.hfind hsym env
 
-  | Eapp (exp, arg) ->
-      eval_app exp arg env
+  | Eapp _ ->
+      let expr, args = uncurry_app expr [] in
+      eval_app expr args env
 
   | Elam (params, exp) ->
       Vlam (ref env, [], params, exp)
@@ -784,62 +845,78 @@ and eval_cont expr env =
   | v ->
       v
 
-and eval_app expr arg env =
-  match eval_expr expr env with
-  | Vlam (local_env, args, [p], body) ->
-      (* Total application, compute result *)
-      Debug.dprintf debug_coma_state "eval app : total app@.";
-      let args = List.rev ((p, arg) :: args) in
-      eval_app_body !local_env args body env
+and uncurry_app expr args =
+  match expr with
+  | Eapp(lhs, rhs) ->
+      uncurry_app lhs (rhs :: args)
 
-  | Vlam (local_env, args, ph::pt, body) ->
-      (* Partial application, compute new closure *)
-      Debug.dprintf debug_coma_state "eval app : partial app@.";
-      Vlam (local_env, (ph, arg) :: args, pt, body)
+  | other ->
+      other, args
+
+and eval_app expr args env =
+  match eval_expr expr env with
+  | Vlam (local_env, largs, params, body) ->
+      let alen = List.(length args + length largs) in
+      let plen = List.length params in
+
+      if alen = plen then (
+        (* Total application, compute result *)
+        Debug.dprintf debug_coma_state "@[eval app: total app@]@.";
+        let args' = List.map2 (fun p a -> (p, a)) params args in
+        eval_app_body !local_env (largs @ args') body env
+      ) else if alen < plen then (
+        (* Partial application, return new closure *)
+        Debug.dprintf debug_coma_state "@[eval app: partial app@]@.";
+        let (args', params') = combine_partial_lists params args in
+        let args'' = Env.normalize_args args' env in
+        Vlam (local_env, largs @ args'', params', body)
+      ) else
+        raise_bad_arity plen alen
 
   | Vfun (_, fn) ->
-      Debug.dprintf debug_coma_state "eval app: primitive@.";
-      fn env [arg]
-
-  | _ ->
-      raise_bad_arity 0 1
+      fn env args
 
 and eval_app_body local_env args body caller_env =
   let args' = Env.normalize_args args caller_env in
-  let local_env' = Env.extend_with_args args' caller_env in
+  let local_env' = Env.extend_with_args caller_env args' local_env in
 
   Debug.dprintf debug_coma_state
     "@[eval body `%a`@ with args @[{%a}@]@ in env @[{%a@]@]"
     Env.pp_coma body
     (Pp.print_list Pp.comma Env.pp_bindings2) args'
-    Env.dprint_env local_env;
+    Env.dprint_env local_env';
 
   match body with
   | Esym (hs, _) ->
       begin match Env.hfind hs local_env' with
       | Vlam (lam_env, [], lam_params, lam_body) ->
           Debug.dprintf debug_coma_state "eval_app_body : lambda@.";
+          Debug.dprintf debug_coma_closures "@[closure env: @[{%a}@]@]@." Env.print_env !lam_env;
           let lam_args = List.map2 (fun (_, a) p -> (p, a)) args' lam_params in
           let lam_args' = Env.normalize_args lam_args local_env' in
-          let lam_env' = Env.extend_with_args lam_args' !lam_env in
-          eval_app_body !lam_env lam_args' lam_body lam_env'
+          let lam_env' = Env.extend_with_args local_env' lam_args' !lam_env in
+          Debug.dprintf debug_coma_closures "@[extended closure env: @[{%a}@]@]@." Env.print_env lam_env';
+          eval_app_body lam_env' lam_args' lam_body local_env'
 
       | Vlam _ ->
           raise_internal_error "eval_app_body" "sub-lambda with args"
 
       | Vfun (_, fn) ->
           Debug.dprintf debug_coma_state "eval app body : primitive@.";
-          let args' = List.map (fun (_, a) -> a) args in
+          let args' = List.map (fun (_, a) -> a) args' in
+          Debug.dprintf debug_coma_state "@[Vfun(%a)@]@." (Pp.print_list Pp.comma Coma_syntax.PP.pp_arg) args';
           fn local_env' args'
 
       end
   | Elam (lam_params, lam_body) ->
+      Debug.dprintf debug_coma_state "eval_app_body : elam@.";
       let lam_args = List.map2 (fun p (_, a) -> (p, a)) lam_params args in
-      let lam_args' = Env.normalize_args lam_args local_env' in
-      let lam_env = Env.extend_with_args lam_args' local_env in
-      eval_cont lam_body lam_env
+      let lam_args' = Env.normalize_args lam_args caller_env in
+      let lam_env = Env.extend_with_args local_env' lam_args' local_env' in
+      eval_app_body lam_env lam_args' lam_body local_env'
 
   | _ ->
+      Debug.dprintf debug_coma_state "eval_app_body : expr@.";
       eval_cont body local_env'
 
 

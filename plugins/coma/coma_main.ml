@@ -154,10 +154,18 @@ let pp_defs fmt (hs,d) =
   Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
     hs.hs_name.Ident.id_string PPraw.pp_def d
 
+let pp_defs' fmt (hs,d) =
+  Format.fprintf fmt "@[<hv 2>{ %s ->@ %a }@]"
+    hs.hs_name.Ident.id_string (PP.pp_def false) d
+
 
 let debug_coma_print_asts =
   Debug.register_flag "coma_print_ast"
     ~desc:"Display internal ASTs of coma handlers"
+
+let debug_coma_pprint_asts =
+  Debug.register_flag "coma_pprint_ast"
+    ~desc:"Pretty print internal ASTs of coma handlers"
 
 let load_rac_prover why3_config why3_env opt_rac_prover =
   let aux (name,limits) =
@@ -178,6 +186,11 @@ let coma_run_handler why3_config why3_env opt_rac_prover mm modu handler =
       handler modu
       pp_context ctx_mod
       (Pp.print_list Pp.newline pp_defs) (Mhs.bindings defs);
+    Debug.dprintf debug_coma_pprint_asts
+      "@[<hv 0>About to execute handler `%s` of module `%s`@ from context %a@ and the following definitions@ @[%a@]@]@."
+        handler modu
+        pp_context ctx_mod
+        (Pp.print_list Pp.newline pp_defs') (Mhs.bindings defs);
     let env = Coma_interp.env_from_defns config defs in
     try
       let v = Coma_interp.find_from_name handler env in

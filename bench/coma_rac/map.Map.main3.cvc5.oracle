@@ -1,7 +1,6 @@
 === examples/coma/map.coma Map.main3 ===
+Cons 1 (Cons 1 (Cons 1 (Nil: list int)))
 
 Execution terminated, the log of execution is as follows:
-execution terminated:
-File "examples/coma/map.coma", line 15, characters 48-59, assertion failed:
-  { r = map f l }
-
+Printing term: { Cons 1 (Cons 1 (Cons 1 (Nil: list int))) }
+execution terminated: halt
