@@ -271,28 +271,34 @@ module Env = struct
     else
       Coma_syntax.PP.pp_expr fmt expr
 
-  let pp_type_bindings fmt (tvsym, ty) =
+  let pp_binding ppl ppr fmt (lhs, rhs) =
     Format.fprintf fmt "@[%a ->@ %a@]"
-      Pretty.print_tv tvsym
-      Pretty.print_ty ty
+      ppl lhs
+      ppr rhs
 
-  let pp_bindings fmt (vsym, term) =
-    Format.fprintf fmt "@[%a ->@ %a@]"
-      Pretty.print_vs vsym
-      Pretty.print_term term
+  let pp_bindings ppl ppr fmt bindings =
+    Format.fprintf fmt "@[%a@]"
+      (Pp.print_list Pp.semi (pp_binding ppl ppr))
+      bindings
 
-  let pp_bindings2 fmt (param, arg) =
-    Format.fprintf fmt "@[%a ->@ %a@]"
-      Coma_syntax.PP.pp_param param
-      Coma_syntax.PP.pp_arg arg
+  let pp_type_bindings =
+    pp_bindings Pretty.print_tv Pretty.print_ty
 
-  let pp_bindings3 fmt (vsym, rt) =
-    pp_bindings fmt (vsym, !rt)
+  let pp_term_bindings =
+    pp_bindings Pretty.print_vs Pretty.print_term
+
+  let pp_param_bindings =
+    pp_bindings Coma_syntax.PP.pp_param Coma_syntax.PP.pp_arg
+
+  let pp_ref_bindings =
+    pp_bindings Pretty.print_vs
+      (fun fmt r -> Pretty.print_term fmt !r)
+
 
   let pp_vclosure fmt id args params body =
     Format.fprintf fmt "@[<hv 4> (let %a @[%a@] @[%a@] = %a@]@."
     Coma_syntax.PP.pp_hs id
-    (Pp.print_list Pp.space pp_bindings2) args
+    pp_param_bindings args
     (Pp.print_list Pp.space Coma_syntax.PP.pp_param) params
     pp_coma body
 
@@ -305,18 +311,20 @@ module Env = struct
 
   let print_types fmt { env_type; _ } =
     Format.fprintf fmt "@[(types): {@ @[<hv 4>%a@]@]@.}@."
-      (Pp.print_list Pp.comma pp_type_bindings)
-      (Mtv.bindings env_type)
+      pp_type_bindings (Mtv.bindings env_type)
 
   let print_terms fmt { env_term; _ } =
     Format.fprintf fmt "@[(terms): {@ @[<hv 4>%a@]@]@.}@."
-      (Pp.print_list Pp.comma pp_bindings)
-      (Mvs.bindings env_term)
+      pp_term_bindings (Mvs.bindings env_term)
 
   let print_task_env fmt { env_task = { task_env; _ }; _ } =
     Format.fprintf fmt "@[(task env): {@ @[<hv 4>%a@]@]@.}@."
-      (Pp.print_list Pp.comma pp_bindings)
-      (Mvs.bindings task_env)
+      pp_term_bindings (Mvs.bindings task_env)
+
+  let print_task_ctx fmt { env_task = { task_obj; _ }; _ } =
+    Format.fprintf fmt "@[(task context): {@ @[<hv 4>%a@]@]@.}@."
+      (Pp.print_list Pp.comma Pretty.print_decl)
+      (Task.task_decls task_obj)
 
   let print_handlers fmt { env_func; _ } =
     Format.fprintf fmt "@[<hv 2>(handlers): {@ @[<hv 4>%a@]@]@.}@."
@@ -325,25 +333,20 @@ module Env = struct
 
   let print_refs fmt { env_tref; _ } =
     Format.fprintf fmt "@[<hv2>(references): {@ @[<hv 4>%a@]@]@.}@."
-      (Pp.print_list Pp.space pp_bindings3)
-      (Mvs.bindings env_tref)
+      pp_ref_bindings (Mvs.bindings env_tref)
 
   let dprint_env fmt env =
-    begin
       if Debug.test_flag debug_coma_env then
         (print_types fmt env;
          print_terms fmt env;
          print_refs fmt env;
-         print_task_env fmt env)
-      else
-        Format.fprintf fmt ""
-    end;
-    begin
+         print_task_env fmt env);
+      if Debug.test_flag debug_coma_task then
+        Format.fprintf fmt "@[%a@]" print_task_ctx env;
       if Debug.test_flag debug_coma_handlers then
         print_handlers fmt env
       else
         Format.fprintf fmt ""
-    end
 
   let print_env fmt env =
     Format.fprintf fmt "@[";
@@ -351,11 +354,19 @@ module Env = struct
     print_terms fmt env;
     print_refs fmt env;
     print_task_env fmt env;
+    print_task_ctx fmt env;
 
     if Debug.test_flag debug_coma_handlers then
       print_handlers fmt env;
 
     Format.fprintf fmt "@]"
+
+  let print_task fmt env =
+      Format.fprintf fmt "@[Task Environment:@ @[{%a}@]@."
+        dprint_env env;
+      let task = env.env_task.task_obj in
+      Format.fprintf fmt "@[Task context:@ @[%a@]@."
+        Pretty.print_sequent task
 
   let print_state expr env =
     if Debug.test_flag debug_coma_state then
@@ -700,6 +711,7 @@ let combine_partial_lists l1 l2 =
 let call_prover (command,driver,limits) task goal env =
       let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
       let task_goal = Task.add_prop_decl task Decl.Pgoal goal_id goal in
+      Debug.dprintf debug_coma_prover "@[%a@]@." Env.print_task Env.{ env with env_task = { env.env_task with task_obj = task_goal } };
       Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task_goal;
       let config = Env.get_env_config env in
       let why3_config = config.conf_why3_c in
@@ -784,26 +796,27 @@ let rec eval_expr expr env =
               eval_cont next env
           | Some p ->
               let result, new_env =
-                Debug.dprintf debug_coma_prover "@[Environment:@ @[%a@]@."
-                       Env.dprint_env env;
                 let task = Env.get_task env in
-                Debug.dprintf debug_coma_prover "@[Task context:@ @[%a@]@."
-                  Pretty.print_sequent task;
+
                 Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
                   Pretty.print_term term;
+
                 let type_subst, _ = Env.get_subst env in
                 let subst_goal = Term.t_ty_subst type_subst (Env.get_task_env env) term in
+
                 Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
                   Pretty.print_term subst_goal;
+
                 let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
                 let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
                 let env_task = Env.{ env.env_task with task_obj = next_task } in
                 let new_env = Env.{ env with env_task } in
+
                 begin
                   match call_prover p task subst_goal env with
                   | Call_provers.Valid -> t_true,new_env
                   | _ ->
-                      Debug.dprintf debug_coma_prover "@[Prover result not valid@.";
+                      Debug.dprintf debug_coma_prover "@[Prover result not valid. Retry with negation@.";
                       let neg_goal = Term.t_not subst_goal in
                       match call_prover p task neg_goal env with
                       | Call_provers.Valid -> t_false,new_env
@@ -883,7 +896,7 @@ and eval_app_body local_env args body caller_env =
   Debug.dprintf debug_coma_state
     "@[eval body `%a`@ with args @[{%a}@]@ in env @[{%a@]@]"
     Env.pp_coma body
-    (Pp.print_list Pp.comma Env.pp_bindings2) args'
+    Env.pp_param_bindings args'
     Env.dprint_env local_env';
 
   match body with
