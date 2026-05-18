@@ -192,8 +192,10 @@ module Env = struct
     | Vfun of bool * (env -> argument list -> value)
 
   and task =
-    { task_obj : Why3.Task.task;            (* The actual task to bend sent to the prover            *)
-      task_env : term Mvs.t }               (* Binds identifiers in a task with terms in the program *)
+    { task_obj : Why3.Task.task;              (* The actual task to be sent to the prover *)
+      task_env : term Mvs.t;                  (* The task's term environment *)
+      task_map : lsymbol Mvs.t;               (* Bindings from program symbols to task symbols *)
+      task_ref : (lsymbol * term) ref Mvs.t } (* The task's ref environment *)
 
   and env =
     { env_func : value Mhs.t;               (* closures and primitives          *)
@@ -232,7 +234,9 @@ module Env = struct
 
   let empty_task { conf_th_mod; _ } = {
     task_obj = Task.use_export None conf_th_mod;
-    task_env = Mvs.empty
+    task_env = Mvs.empty;
+    task_map = Mvs.empty;
+    task_ref = Mvs.empty
   }
 
   let empty_env config = {
@@ -244,9 +248,7 @@ module Env = struct
     env_conf = config;
     env_task = empty_task config;
   }
-      (* let task = None in
-      let task = Task.use_export task (Env.get_theory env) in
- *)
+
   let make prims config defns =
     init_debug_flags ();
     let dummy = ref (empty_env config) in
@@ -361,10 +363,9 @@ module Env = struct
 
     Format.fprintf fmt "@]"
 
-  let print_task fmt env =
+  let print_task fmt (env, task) =
       Format.fprintf fmt "@[Task Environment:@ @[{%a}@]@."
         dprint_env env;
-      let task = env.env_task.task_obj in
       Format.fprintf fmt "@[Task context:@ @[%a@]@."
         Pretty.print_sequent task
 
@@ -386,8 +387,6 @@ module Env = struct
 
 
   let get_task { env_task = { task_obj; _}; _ } = task_obj
-
-  let get_task_env { env_task = { task_env; _}; _ } = task_env
 
   let get_env_config { env_conf; _ } = env_conf
 
@@ -440,37 +439,72 @@ module Env = struct
     in
     List.map norm_arg args
 
-  let update_task env term vsym =
-    let type_env, _ = get_subst env in
-    let task_env = get_task_env env in
-
+  let fresh_lsym env vsym =
     let id = Ident.id_clone vsym.vs_name in
-    let vs_ty = Ty.ty_inst type_env vsym.vs_ty in
-    let lsym = Term.create_fsymbol id [] vs_ty in
-    let task_env = Mvs.add vsym (Term.t_app lsym [] (Some vs_ty)) task_env in
+    let vs_ty = Ty.ty_inst (fst (get_subst env)) vsym.vs_ty in
+    Term.create_fsymbol id [] vs_ty
 
-    let t' =  Term.t_ty_subst type_env task_env term in
-    let task = Task.add_logic_decl (get_task env) [Decl.make_ls_defn lsym [] t'] in
-    { task_obj = task; task_env }
+  let add_log ?(normalize=true) vsym term env =
+    Debug.dprintf debug_coma_state "@[add_log(normalize=%s, %a)@]@."
+      (string_of_bool normalize) Pretty.print_term term;
+    let term' = if normalize
+                then normalize_term term env
+                else term
+    in
 
-    (*There should be a cleaner way to do this, it's to remove a warning*)
-  let update_env_with_task env env_task =
-    { env with env_task }
+    let lsym = fresh_lsym env vsym in
+
+    let task_map = Mvs.add vsym lsym env.env_task.task_map in
+    let task_env = Mvs.add vsym term env.env_task.task_env in
+    let task_obj = Task.add_logic_decl (get_task env) [Decl.make_ls_defn lsym [] term'] in
+
+    let env_task = { env.env_task with task_env; task_map; task_obj } in
+    let env_term = Mvs.add vsym term' env.env_term in
+
+    { env with env_term; env_task }
+
+  let add_ref vsym rterm env =
+    let lsym = fresh_lsym env vsym in
+
+    let task_map = Mvs.add vsym lsym env.env_task.task_map in
+    let task_ref = Mvs.add vsym (ref (lsym, !rterm)) env.env_task.task_ref in
+    let task_obj = Task.add_logic_decl (get_task env) [Decl.make_ls_defn lsym [] !rterm] in
+
+    let env_task = { env.env_task with task_map; task_obj; task_ref } in
+    let env_tref = Mvs.add vsym rterm env.env_tref in
+
+    { env with env_task; env_tref }
+
+  let add_lam local_env hsym args params body env =
+    { env with
+      env_func = Mhs.add hsym (Vlam (local_env, args, params, body)) env.env_func }
+
+  let update_ref vsym term env =
+    begin
+      match Mvs.find_opt vsym env.env_tref with
+      | Some r ->
+          r := term
+      | None ->
+          raise_unbound_ref ~hname:"update_ref" vsym
+    end;
+
+    match Mvs.find_opt vsym env.env_task.task_ref with
+    | Some r ->
+        r := (fresh_lsym env vsym, term)
+    | None ->
+        raise_internal_error "update_ref"
+        (Format.asprintf "symbol \"%a\" found in env_tref but not in task_ref" Pretty.print_vs vsym)
 
   let extend_with_args caller_env args env =
     let extend_vals env = function
       | Pt tvsym, At ty ->
           { env with env_type = Mtv.add tvsym ty env.env_type }
       | Pv vsym, Av term ->
-          let env_term = Mvs.add vsym term env.env_term in
-          let env_task = update_task { env with env_term } term vsym in
-          { env with env_term; env_task }
+          add_log ~normalize:false vsym term env
       | Pr psym, Ar asym ->
           begin match Mvs.find_opt asym caller_env.env_tref with
           | Some rt ->
-              let env_tref = Mvs.add psym rt env.env_tref in
-              let env_task = update_task { env with env_tref } ((!) rt) psym in
-              { env with env_tref; env_task }
+              add_ref psym rt env
           | None ->
               raise_unbound_ref asym
           end
@@ -492,23 +526,46 @@ module Env = struct
     List.fold_left (extend_conts (ref extended_caller_env)) extended_env cargs
 
 
+  (* Returns two task (one with 'goal', one with its negation), and the environment
+     where 'goal' is axiomatized. *)
+  let build_task env goal =
+    let { task_env; task_obj; task_ref; task_map } = env.env_task in
 
+    (* Check if any reference needs to be updated in the task *)
+    let task_obj', task_map =
+      Mvs.mapi_fold (fun vsym lsym task ->
+        match Mvs.find_opt vsym task_ref with
+        | Some { contents = (lsym', term) } ->
+            if lsym = lsym' then
+              (* Ref has not been modified, nothing to do *)
+              task, lsym
+            else
+              (* Ref has been modified, update task_map and extend task_obj *)
+              let task' = Task.add_logic_decl task [Decl.make_ls_defn lsym' [] term] in
+              task', lsym'
+        | None ->
+            (* Not a reference *)
+            task, lsym)
+      task_map task_obj
+    in
 
-  let add_log vsym term env =
-    let term = normalize_term term env in
-    let env_term = Mvs.add vsym term env.env_term in
-    let env_task = update_task { env with env_term } term vsym in
-    { env with env_term; env_task }
+    let task_res = (* The task to be sent *)
+      let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
+      Task.add_prop_decl task_obj' Decl.Pgoal goal_id goal
+    in
+    let task_neg = (* The task to be sent in case of failure *)
+      let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal_neg") in
+      Task.add_prop_decl task_obj' Decl.Pgoal goal_id (Term.t_not goal)
+    in
+    let task_obj = (* The task to be used after assertion *)
+      let goal_id = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
+      Task.add_prop_decl task_obj' Decl.Paxiom goal_id goal
+    in
 
-  let add_ref vsym term env =
-    let term = normalize_term term env in
-    let env_tref = Mvs.add vsym (ref term) env.env_tref in
-    let env_task = update_task { env with env_tref } term vsym in
-    { env with env_tref; env_task }
+    let env_task = { task_env; task_obj; task_map; task_ref; } in
+    let env_res = { env with env_task } in
 
-  let add_lam local_env hsym args params body env =
-    { env with
-      env_func = Mhs.add hsym (Vlam (local_env, args, params, body)) env.env_func }
+    task_res, task_neg, env_res
 
   let hfind hsym env =
     match Mhs.find_opt hsym env.env_func with
@@ -519,13 +576,6 @@ module Env = struct
     | None ->
         raise_unbound_handler hsym
 
-  let rfind vsym env =
-    match Mvs.find_opt vsym env.env_tref with
-    | Some rt ->
-        rt
-    | None ->
-        raise_unbound_ref vsym
-
   let find_hname name { env_func; _ } =
     Mhs.fold_left (fun acc hsym lam ->
       if hsym.hs_name.Ident.id_string = name then
@@ -533,11 +583,6 @@ module Env = struct
       else
         acc)
     None env_func
-
-  let fold_term fn acc { env_term; env_tref } =
-    let acc' = Mvs.fold_left fn acc env_term in
-    Mvs.fold_left (fun a v r -> fn a v !r) acc' env_tref
-  [@@ocaml.warning "-32"] (* TODO remove this *)
 
   let get_rac_prover { env_conf }  =
     env_conf.conf_rac_pv
@@ -706,26 +751,37 @@ let combine_partial_lists l1 l2 =
   in
   aux l1 l2 []
 
-(** {2 Interpretation engine} *)
 
-let call_prover (command,driver,limits) task goal env =
-      let goal_id = Decl.create_prsymbol (Ident.id_fresh "goal") in
-      let task_goal = Task.add_prop_decl task Decl.Pgoal goal_id goal in
-      Debug.dprintf debug_coma_prover "@[%a@]@." Env.print_task Env.{ env with env_task = { env.env_task with task_obj = task_goal } };
-      Debug.dprintf debug_coma_task "@[task is:@%a@]@." Pretty.print_sequent task_goal;
-      let config = Env.get_env_config env in
-      let why3_config = config.conf_why3_c in
-      let main = Whyconf.get_main why3_config in
-      let result : Call_provers.prover_result =
-        Call_provers.wait_on_call
-          (Driver.prove_task
-             ~limits
-             ~config:main
-             ~command
-             driver
-             task_goal)
-      in
-      result.Call_provers.pr_answer
+let call_prover (command,driver,limits) task env =
+  let config = Env.get_env_config env in
+  let why3_config = config.conf_why3_c in
+  let main = Whyconf.get_main why3_config in
+  let result : Call_provers.prover_result =
+    Call_provers.wait_on_call
+      (Driver.prove_task
+         ~limits
+         ~config:main
+         ~command
+         driver
+         task)
+  in
+  result.Call_provers.pr_answer
+
+let run_assertion prover task task_neg env =
+  Debug.dprintf debug_coma_prover "@[Running assertion:@ @[%a]@]@."
+    Env.print_task (env, task);
+  match call_prover prover task env with
+  | Call_provers.Valid -> Some true
+  | _ -> begin
+    Debug.dprintf debug_coma_prover "@[Prover result not valid. Retry with negation@ @[%a@]@]@."
+      Env.print_task (env, task_neg);
+    match call_prover prover task_neg env with
+    | Call_provers.Valid -> Some false
+    | _                  -> None
+  end
+
+
+(** {2 Interpretation engine} *)
 
 type env = Env.t
 
@@ -762,79 +818,46 @@ let rec eval_expr expr env =
       eval_cont cont !new_env
 
   | Eset (cont, assigns) ->
-      let env' = List.fold_left
-        (fun env (vsym, term) ->
-          let term' = Env.normalize_term term env in
-          (Env.rfind vsym env) := term';
-          let task = Env.update_task env term' vsym in
-          Env.update_env_with_task env task)
-        env assigns
-      in
-      eval_cont cont env'
+      List.iter (fun (vsym, term) ->
+        let term' = Env.normalize_term term env in
+        Env.update_ref vsym term' env)
+      assigns;
+      eval_cont cont env
 
   | Elet (cont, bindings) ->
-      let bindings' =
-        List.map
-          (fun (vsym, term, mut) -> (vsym, Env.normalize_term term env, mut))
-          bindings
-      in
-      let env' =
-        List.fold_left
-          (fun e (vsym, term, mut) ->
-            if mut then
-              Env.add_ref vsym term e
-            else
-              Env.add_log vsym term e)
-          env bindings'
+      let env' = List.fold_left
+        (fun e (vsym, term, mut) ->
+          let term' = Env.normalize_term term env in
+          if mut then
+            Env.add_ref vsym (ref term') e
+          else
+            Env.add_log vsym term' e)
+        env bindings
       in
       eval_cont cont env'
 
-  | Ecut (term, _assumes, next) ->
+  | Ecut (goal, run_assert, next) ->
       begin
-          match Env.get_rac_prover env with
-          | None ->
-              eval_cont next env
-          | Some p ->
-              let result, new_env =
-                let task = Env.get_task env in
+        match Env.get_rac_prover env with
+        | None ->
+            eval_cont next env
+        | Some p ->
+            let goal' = Env.normalize_term goal env in
+            let task, task_neg, next_env = Env.build_task env goal' in
 
-                Debug.dprintf debug_coma_prover "@[Goal before subst:@ @[%a@]@."
-                  Pretty.print_term term;
-
-                let type_subst, _ = Env.get_subst env in
-                let subst_goal = Term.t_ty_subst type_subst (Env.get_task_env env) term in
-
-                Debug.dprintf debug_coma_prover "@[Goal after subst:@ @[%a@]@."
-                  Pretty.print_term subst_goal;
-
-                let goal_assumed = Decl.create_prsymbol (Ident.id_fresh "Assumption") in
-                let next_task = Task.add_prop_decl task Decl.Paxiom goal_assumed subst_goal in
-                let env_task = Env.{ env.env_task with task_obj = next_task } in
-                let new_env = Env.{ env with env_task } in
-
-                begin
-                  match call_prover p task subst_goal env with
-                  | Call_provers.Valid -> t_true,new_env
-                  | _ ->
-                      Debug.dprintf debug_coma_prover "@[Prover result not valid. Retry with negation@.";
-                      let neg_goal = Term.t_not subst_goal in
-                      match call_prover p task neg_goal env with
-                      | Call_provers.Valid -> t_false,new_env
-                      | _ -> term,new_env
-                end
-                in
-                begin
-                  if t_equal result t_true then
-                    Debug.dprintf debug_coma_state "@[<hov 2>File %a,@ assertion passed:@ @[{ %a }@]@]@."
-                      Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-                  else if t_equal result t_false then
-                    execution_terminated "@[<hov 2>File %a,@ assertion failed:@ @[{ %a }@]@]@."
-                      Loc.pp_position (List.hd term.t_locs) Pretty.print_term term
-                  else
-                    record_event (Log_assertion_undecided term)
-                end;
-                eval_expr next new_env
-              end
+            if run_assert then (
+              match run_assertion p task task_neg env with
+              | Some true ->
+                  Debug.dprintf debug_coma_prover "@[<hov 2> File %a,@ assertion passed:@ @[{ %a }@]@]@."
+                    Loc.pp_position (List.hd goal'.t_locs) Pretty.print_term goal
+              | Some false ->
+                  execution_terminated "@[<hov 2> File %a,@ assertion failed:@ @[{ %a }@]@]@."
+                    Loc.pp_position (List.hd goal'.t_locs) Pretty.print_term goal
+              | None ->
+                  record_event (Log_assertion_undecided goal')
+            );
+            eval_cont next next_env
+      end
 
   | Ebox exp ->
       (* record_event (Log_info "Entering black box");*)

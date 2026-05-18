@@ -2,6 +2,6 @@
 
 Execution terminated, the log of execution is as follows:
 execution terminated:
-File "examples/coma/basic.coma", line 39, characters 16-22, assertion failed:
-  { n >= 0 }
+ File "examples/coma/basic.coma", line 39, characters 16-22,
+  assertion failed: { n >= 0 }
 
