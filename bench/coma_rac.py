@@ -495,7 +495,8 @@ def cmd_show(bench: str, args: list[str]):
 
 def cmd_check(bench):
     config = load_json(f"{bench}/coma_rac.config")
-    provers = [p for p in config["provers"]]
+    provers = [p["name"] for p in config["provers"].values()]
+
     provers.append("none")
 
     valid_tests = 0
