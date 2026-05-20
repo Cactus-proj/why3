@@ -127,6 +127,21 @@ def find_and_remove(elem: any, items: list[any], warn_if_many=False) -> bool:
     return count != 0
 
 
+def find_associated(elem: any, items: list[any]) -> Optional[str]:
+    count = items.count(elem)
+    if count == 0:
+        return None
+    elif count != 1:
+        failwith(f"Found several values for flag {elem}", "run")
+
+    idx = items.index(elem)
+
+    if idx == len(items) - 1:
+        failwith(f"Found flag {elem}, but not associated value")
+
+    return items[idx+1]
+
+
 def find_in_dict(key: any, value: any, items: dict[any]) -> bool:
     for (k, vs) in items.items():
         if k == key:
@@ -163,8 +178,23 @@ def store_json(path: str, data: any, header: Optional[str]):
         json.dump(data, indent=2, sort_keys=True, fp=file)
 
 
-def get_provers(why3: str, config: any) -> list[Prover]:
-    result = [Prover(None, False)]
+def get_provers(why3: str, config: any, args: list[str]) -> list[Prover]:
+    ignore_all = False
+
+    if find_and_remove("--no-prover", args):
+        if args.count("--prover") != 0:
+            failwith("Found both \"--prover\" and \"--no-prover\"", "run")
+        ignore_all = True
+
+    fp = find_associated("--prover", args)
+
+    result = [Prover(None, fp is not None)]
+
+    if fp is not None:
+        if fp not in config["provers"].keys():
+            failwith(f"Prover {fp} not found in config", "config")
+        find_and_remove("--prover", args)
+        find_and_remove(fp, args)
 
     with os.popen(f"{why3} config list-provers") as sub:
         why3conf = sub.read().lower()
@@ -174,7 +204,7 @@ def get_provers(why3: str, config: any) -> list[Prover]:
             print("Prover " + p["name"] + " not found, skipping...")
             ignored = True
         else:
-            ignored = False
+            ignored = ignore_all or (fp is not None and fp != p["name"])
 
         result.append(Prover((p["name"], p["time-limit"]), ignored))
 
@@ -373,7 +403,7 @@ def run(why3: str, coma: str, bench: str, path: str, bless: bool,
 
 def cmd_run(why3: str, coma: str, bench: str, args: list[str]):
     config = load_json("bench/coma_rac.config")
-    prover = get_provers(why3, config)
+    prover = get_provers(why3, config, args)
     tests = dict()
 
     bless = find_and_remove("--bless", args)
@@ -523,7 +553,7 @@ def cmd_check(bench):
             valid_files += 1
             print(f"Test {file} -- found")
 
-    store_json(f"{bench}/coma_rac.config", config, LOG_HEADER)
+    store_json(f"{bench}/coma_rac.config", config, CONFIG_HEADER)
     print("=== SANITY CHECK RESULTS ===", file=sys.stderr)
     print("Tests:", file=sys.stderr)
     print(f"\tValid:\t\t{valid_tests}", file=sys.stderr)
@@ -700,21 +730,101 @@ def cmd_config(bench: str, coma: str, args: list[str]):
 def cmd_help(args):
     pname = whoami()
 
+    USAGE_MSG = f"""\
+Usage: {pname} help [run|log|show|check]
+
+Environment variables:
+WHY3CMD  : The command to call why3 \t(default: bin/why3)
+COMADIR  : The path to coma files\t(default: examples/coma)
+BENCHDIR : The path to benchmark files\t(default: bench)
+    """
+
+    RUN_MSG = f"""\
+Commands:
+{pname} run                       : Runs all the tests
+{pname} run <$file...>            : Runs all the tests from the given file(s)
+{pname} run <$file.$mod.$test...> : Runs all the given tests
+
+Flags:
+--bless         : Update oracle files if test fails
+--prover $pname : Only run tests with given prover
+--no-prover     : Disable tests with provers
+
+$file  : A filename in "examples/coma" (without the ".coma" extension)
+$mod   : A module name in a given file  (must start with an uppercase letter)
+$test  : A handler name in a given file
+$pname : A prover name (must be registered in config file first,
+         see "help config" for details)
+    """
+
+    LOG_MSG = f"""\
+Commands:
+{pname} log             : Show logs from previous session
+{pname} log [f|failed]  : Show tests that failed in previous session
+{pname} log [s|success] : Show tests that succeeded in previous session
+{pname} log [i|ignored] : Show tests that have been ignored in previous session
+{pname} log [b|blessed] : Show tests that have been updated in previous session
+{pname} log [c|created] : Show tests that have been created in previous session
+    """
+
+    SHOW_MSG = f"""\
+{pname} show <$file.$mod.$test> :
+Shows the diff between oracle and previous session's output for a given test
+
+$file  : A filename in "examples/coma" (without the ".coma" extension)
+$mod   : A module name in a given file  (must start with an uppercase letter)
+$test  : A handler name in a given file
+    """
+
+    CHECK_MSG = f"""\
+{pname} check : Checks if configuration file is consistent, that is,
+checks that for every test in config file there is a corresponding oracle
+file in the bench folder, and for every oracle file in the bench folder
+there is a corresponding test in the config.
+"""
+
+    CONFIG_MSG = f"""\
+Commands:
+
+{pname} config show :
+\tDisplays current configuration\n
+{pname} config add test $file $test... :
+\tAdds given tests to config file (don't run create oracle files)\n
+{pname} config del test $file :
+\tDelete every test in a given file from config\n
+{pname} config del test $file $test... :
+\tDelete every given test from config\n
+{pname} config add prover <name> <time_limit> :
+\tAdds prover <name> in config file with time limit <time_limit>\n
+{pname} config del prover <name...> :
+\tDelete prover(s) <name...> from config\n
+
+
+$file : A filename in "examples/coma" (without the ".coma" extension)
+$test : A test name of the form $mod.$tst
+$mod  : A module name in a given file  (must start with an uppercase letter)
+$tst  : A handler name in a given file
+
+"""
+
     if len(args) == 0:
-        print(f"Usage: {pname} help [run|log|show|check]")
-        print("Environment variables:")
-        print("WHY3CMD  : The command to call why \t(default: bin/why3)")
-        print("COMADIR  : The path to coma files\t(default: examples/coma)")
-        print("BENCHDIR : The path to benchmark files \t(default: bench)")
+        print(USAGE_MSG)
         exit(2)
 
     if args[0] == "run":
-        failwith("todo: help run")
+        print(RUN_MSG)
     elif args[0] == "log":
-        failwith("todo: help log")
+        print(LOG_MSG)
     elif args[0] == "show":
-        failwith("todo: help show")
-    failwith("cmd_help: not implemented")
+        print(SHOW_MSG)
+    elif args[0] == "check":
+        print(CHECK_MSG)
+    elif args[0] == "config":
+        print(CONFIG_MSG)
+    else:
+        failwith(f"Unknown subcommand {args[0]}")
+
+    exit(1)
 
 
 def usage():
