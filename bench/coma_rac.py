@@ -5,6 +5,7 @@ import sys
 import json
 import signal
 
+from typing import Tuple
 from typing import Optional
 
 
@@ -31,7 +32,7 @@ LOG_HEADER = """//
 
 
 class Prover:
-    def __init__(self, values: Optional[(str, int)], ignored: bool):
+    def __init__(self, values: Optional[Tuple[str, int]], ignored: bool):
         """values: Option(name, time_limit)"""
         self.values = values
         self.ignored = ignored
