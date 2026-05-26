@@ -397,6 +397,7 @@ val bisect_proof_attempt:
   callback_pa:(proofAttemptID -> proof_attempt_status -> unit) ->
   notification:notifier ->
   removed:notifier ->
+  bsdone:(bool -> string -> (Decl.decl * bool) array -> unit) ->
   controller -> proofAttemptID -> unit
   (** [bisect_proof_attempt ~callback_tr ~callback_pa ~notification
                             ~removed cont id] runs a bisection process
@@ -417,4 +418,17 @@ val bisect_proof_attempt:
       removed.
 
    *)
+
+exception TransIsNotRemove of string
+
+val evaluate_hyps:
+  callback_tr:(string -> string list -> transformation_status -> unit) ->
+  callback_pa:(proofAttemptID -> proof_attempt_status -> unit) ->
+  notification:notifier ->
+  removed:notifier ->
+  trans:(Loc.position * string) list ->
+  rem_str:string ->
+  evaldone:((Loc.position * int option) list -> unit) ->
+  controller -> proofAttemptID -> unit
+
 end

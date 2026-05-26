@@ -1348,7 +1348,7 @@ match pa.proof_state with
       C.bisect_proof_attempt d.cont id
                              ~callback_tr ~callback_pa
                              ~notification:(notify_change_proved d.cont)
-                             ~removed
+                             ~removed ~bsdone:(fun _ _ _ -> ())
     with Not_found ->
       P.notify
         (Message

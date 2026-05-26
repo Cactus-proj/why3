@@ -1389,8 +1389,8 @@ let create_rem_list =
 
 exception CannotRunBisectionOn of proofAttemptID
 
-
-let bisect_proof_attempt ~callback_tr ~callback_pa ~notification ~removed c pa_id =
+let bisect_proof_attempt ~callback_tr ~callback_pa ~notification ~removed
+    ~bsdone c pa_id =
   let ses = c.controller_session in
   let pa = get_proof_attempt_node ses pa_id in
   if not (proof_is_complete pa) then
@@ -1403,15 +1403,17 @@ let bisect_proof_attempt ~callback_tr ~callback_pa ~notification ~removed c pa_i
   let timelimit = ref limits.Call_provers.limit_time in
   let set_timelimit res =
     timelimit := res.Call_provers.pr_time in
-  let bisect_end rem =
+  let bisect_end rem rem_str a =
     if Decl.Spr.is_empty rem.Eliminate_definition.rem_pr &&
          Term.Sls.is_empty rem.Eliminate_definition.rem_ls &&
            Ty.Sts.is_empty rem.Eliminate_definition.rem_ts
-    then
-      Debug.dprintf debug "Bisecting didn't reduce the task.@."
+    then (
+      Debug.dprintf debug "Bisecting didn't reduce the task.@.";
+      bsdone false rem_str a)
     else
       begin
         Debug.dprintf debug "Bisecting done.@.";
+        bsdone true rem_str a;
         (* apply again the transformation *)
         let rem = create_rem_list rem in
         let callback st =
@@ -1458,18 +1460,18 @@ let bisect_proof_attempt ~callback_tr ~callback_pa ~notification ~removed c pa_i
           if result is some new rem, remove the previous transformation
            and recursively call bisect_step
      *)
-    let rem = create_rem_list rem in
+    let rem_str = create_rem_list rem in
     let callback st =
       begin match st with
       | TSscheduled ->
          Debug.dprintf
            debug
            "[Bisect] transformation 'remove' scheduled@.";
-         callback_tr "remove" [rem] st;
+         callback_tr "remove" [rem_str] st;
       | TSfatal (_, exn)
       | TSfailed(_,exn) ->
          (* may happen if removing a type or a lsymbol that is used
-later on. We do has if proof fails. *)
+later on. We do as if proof fails. *)
          begin
            Debug.dprintf
              debug
@@ -1477,14 +1479,14 @@ later on. We do has if proof fails. *)
            match kont false with
            | Eliminate_definition.BSstep (rem,kont) ->
               bisect_step rem kont
-           | Eliminate_definition.BSdone rem ->
-              bisect_end rem
+           | Eliminate_definition.BSdone (rem, a) ->
+              bisect_end rem rem_str a
          end
       | TSdone trid ->
          Debug.dprintf
            debug
            "[Bisect] transformation 'remove' succeeds@.";
-         callback_tr "remove" [rem] st;
+         callback_tr "remove" [rem_str] st;
          match get_sub_tasks ses trid with
          | [pn] ->
             let limits = { limits with Call_provers.limit_time = !timelimit; } in
@@ -1516,8 +1518,8 @@ later on. We do has if proof fails. *)
                  match kont b with
                  | Eliminate_definition.BSstep (rem,kont) ->
                     bisect_step rem kont
-                 | Eliminate_definition.BSdone rem ->
-                    bisect_end rem
+                 | Eliminate_definition.BSdone (rem,a) ->
+                    bisect_end rem rem_str a
               end
             in
             Debug.dprintf
@@ -1526,8 +1528,8 @@ later on. We do has if proof fails. *)
          | _ -> assert false
       end
     in
-    Debug.dprintf debug "To remove: %s@." rem;
-    schedule_transformation c goal_id "remove" [rem] ~callback ~notification
+    Debug.dprintf debug "To remove: %s@." rem_str;
+    schedule_transformation c goal_id "remove" [rem_str] ~callback ~notification
   in
   Debug.dprintf debug "Bisecting with %a started.@."
                 Whyconf.print_prover prover;
@@ -1536,4 +1538,110 @@ later on. We do has if proof fails. *)
   | Eliminate_definition.BSdone _ -> assert false
   | Eliminate_definition.BSstep(rem,kont) -> bisect_step rem kont
 
+  exception TransIsNotRemove of string
+
+  let evaluate_hyps ~callback_tr ~callback_pa ~notification ~removed
+      ~trans:trans_list ~rem_str ~evaldone c pa_id =
+    let notification _ = () in
+    let ses = c.controller_session in
+    let pa = get_proof_attempt_node ses pa_id in
+    let prover = pa.prover in
+    let goal_id = pa.parent in
+    (* proof attempt should be valid *)
+    if not (proof_is_complete pa) then raise (CannotRunBisectionOn pa_id);
+    let callback st =
+      match st with
+      | TSscheduled -> ()
+      | TSfailed (_, e)
+      | TSfatal (_, e) ->
+        Format.printf "Error when trying to apply transformation remove [%s]@."
+          rem_str
+      | TSdone trid ->
+        let goal_id =
+          match get_sub_tasks ses trid with
+          | [ pn ] -> pn
+          | _ -> assert false
+        in
+        let results = ref [] in
+        let t1 = Unix.time () in
+        let nb = ref (List.length trans_list) in
+        let callback loc trans_name i st =
+          match st with
+          | TSscheduled -> ()
+          | TSfailed (_, e)
+          | TSfatal (_, e) ->
+            nb := !nb - 1;
+            Format.printf
+              "Error when trying to apply transformation '%s' : %s@." trans_name
+              (Printexc.to_string e)
+          | TSdone trid' -> (
+            match get_sub_tasks ses trid' with
+            | [ pn ] ->
+              let callback paid st =
+                match st with
+                | UpgradeProver _
+                | Scheduled
+                | Running ->
+                  ()
+                | Detached
+                | Uninstalled _
+                | Removed _ ->
+                  nb := !nb - 1;
+                  assert false
+                | Undone
+                | Interrupted ->
+                  nb := !nb - 1;
+                  Format.printf "Hypothesis evaluation interrupted.@."
+                | InternalFailure exn ->
+                  (* Perhaps the test can be considered false in this case? *)
+                  Format.printf
+                    "Hypothesis evaluation interrupted by an error %a.@."
+                    Exn_printer.exn_printer exn;
+                  results := (loc, Some 0) :: !results;
+                  nb := !nb - 1
+                | Done res ->
+                  nb := !nb - 1;
+                  (match res.Call_provers.pr_answer with
+                  | Call_provers.Valid ->
+                    results := (loc, Some res.Call_provers.pr_steps) :: !results
+                  | Call_provers.Timeout
+                  | Call_provers.OutOfMemory
+                  | Call_provers.StepLimitExceeded
+                  | Call_provers.Unknown _ ->
+                    results := (loc, None) :: !results
+                  | _ -> assert false);
+                  remove_subtree ~notification ~removed c (APa paid);
+                  (* remove_subtree ~notification ~removed c (APn pn); *)
+                  if i = List.length trans_list - 1 then
+                    (* The thread of the last trans waits for the other to
+                       finish *)
+                    let rec wait _ =
+                      if !nb < 0 then (
+                        (* Format.printf "NB : %d@." !nb; *)
+                        Unix.sleep 1;
+                        schedule_transformation c goal_id "remove" [ "______" ]
+                          ~callback:wait ~notification
+                      ) else
+                        let t2 = Unix.time () in
+                        (* Format.printf "Done in %f@." (t2 -. t1); *)
+                        (* Format.printf "Len of results: %d@." *)
+                        (*   (List.length !results); *)
+                        remove_subtree ~removed ~notification c (ATn trid);
+                        Unix.sleep 5;
+                        evaldone !results
+                    in
+                    wait TSscheduled
+              in
+              call_one_prover c (prover, None, None, None) ~callback
+                ~notification pn
+            | _ -> assert false)
+        in
+        List.iteri
+          (fun i (loc, trans) ->
+            schedule_transformation c goal_id trans []
+              ~callback:(callback loc trans i) ~notification)
+          trans_list
+    in
+    schedule_transformation c goal_id "remove" [ rem_str ] ~callback
+      ~notification
 end

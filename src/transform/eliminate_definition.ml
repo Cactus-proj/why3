@@ -155,6 +155,8 @@ let eliminate_definition_pred  =
 let eliminate_definition       =
   eliminate_definition_gen Util.ttrue
 
+type def = | Ts of tysymbol | Ls of lsymbol
+
 let eliminate_recursion        = Trans.tdecl elim_recursion None
 let eliminate_non_struct_recursion = Trans.tdecl elim_non_struct_recursion None
 let eliminate_mutual_recursion = Trans.tdecl elim_mutual None
@@ -228,7 +230,7 @@ type rem = {
 }
 
 type bisect_step =
- | BSdone of rem
+ | BSdone of rem * (decl * bool) array
  | BSstep of rem * (bool -> bisect_step)
 
 let _print_rem fmt rem = Format.fprintf fmt
@@ -253,7 +255,7 @@ let add_rem rem decl =
 let fold_sub f acc a i1 i2 =
   let acc = ref acc in
   for i=i1 to i2-1 do
-    acc := f !acc a.(i)
+    acc := f !acc (fst (a.(i)))
   done;
   !acc
 
@@ -261,13 +263,13 @@ let rec bisect_aux task a i1 i2 rem cont       (* lt i lk *) =
   (* Format.eprintf "i1: %i, i2: %i@\nrem:%a@." i1 i2 *)
   (*   print_rem rem; *)
   let call rem valid invalid =
-    BSstep (rem, fun b -> if b then valid () else invalid ())
+    BSstep (rem, fun b -> if b then valid () else (Array.set a i1 (fst(a.(i1)), true);invalid ()))
   in
   if i2 - i1 < 2 then
-    let rem1 = add_rem rem a.(i1) in
+    let rem1 = add_rem rem (fst a.(i1)) in
     call rem1
-      (fun () -> assert (i2 - i1 = 1); cont rem1)
-      (fun () -> cont rem)
+      (fun () -> assert (i2 - i1 = 1); cont rem1 a)
+      (fun () -> cont rem a)
   else
     let m = (i1+i2)/2 in
     let rem1 = fold_sub add_rem rem a i1 m in
@@ -275,10 +277,10 @@ let rec bisect_aux task a i1 i2 rem cont       (* lt i lk *) =
       (fun () -> bisect_aux task a m i2 rem1 cont)
       (fun () ->
         bisect_aux task a i1 m rem
-          (fun rem1 -> (* rem c rem1 c \old(rem1) *)
+          (fun rem1 a -> (* rem c rem1 c \old(rem1) *)
             let rem2 = fold_sub add_rem rem1 a m i2 in
             call rem2
-              (fun () -> cont rem2)
+              (fun () -> cont rem2 a)
               (fun () -> bisect_aux task a m i2 rem1 cont)))
 
 let bisect_step task0 =
@@ -296,11 +298,11 @@ let bisect_step task0 =
   let rec init acc = function
     | Some {task_decl = {td_node = Decl ({d_node = Dlogic _ | Dind _ | Dprop _} as d)};
             task_prev = t} ->
-      a.(acc) <- d; init (acc - 1) t
+      a.(acc) <- (d, false); init (acc - 1) t
     | Some {task_prev = t} -> init acc t
     | None -> assert (acc = -1) in
   init (n-1) task;
   let namt = Args_wrapper.build_naming_tables task0 in
   let empty_rem = {rem_ts = Sts.empty; rem_ls = Sls.empty;
                    rem_pr = Spr.empty; rem_nt = namt} in
-  bisect_aux task0 a 0 n empty_rem (fun rem -> BSdone rem)
+  bisect_aux task0 a 0 n empty_rem (fun rem a -> BSdone(rem, a))
