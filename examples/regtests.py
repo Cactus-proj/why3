@@ -174,17 +174,18 @@ run_dir("numeric", "")
 
 print_info(f"\nScore on Examples and Case Studies: {success}/{total}\n")
 
+print_info("=== Standard Library ===\n")
+run_dir("stdlib", "")
+print_info("\n=== Logic ===\n")
+run_dir("logic", "")
+
 if REGTESTS_MODE == "":
-    print_info("=== Standard Library ===\n")
-    run_dir("stdlib", "")
     print_info("\n=== Tests ===\n")
     run_dir("tests-provers", "")
     print_info("\n=== Check Builtin translation ===\n")
     run_dir("check-builtin", "")
     print_info("\n=== BTS ===\n")
     run_dir("bts", "")
-    print_info("\n=== Logic ===\n")
-    run_dir("logic", "")
     run_dir("bitvectors", "-L bitvectors")
     print_info("\n=== MLCFG ===\n")
     run_dir("mlcfg", "")
