@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE why3session PUBLIC "-//Why3//proof session v5//EN"
+"https://www.why3.org/why3session.dtd">
+<why3session shape_version="6">
+<prover id="0" name="CVC4" version="1.8" timelimit="5" steplimit="0" memlimit="1000"/>
+<prover id="3" name="Z3" version="4.14.1" timelimit="1" steplimit="0" memlimit="1000"/>
+<file format="whyml" proved="true">
+<path name=".."/><path name="verifythis_2026_challenge3.mlw"/>
+<theory name="U32" proved="true">
+ <goal name="u32&#39;vc" expl="VC for u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.012502" steps="527"/></proof>
+ </goal>
+ <goal name="h_start_u32&#39;vc" expl="VC for h_start_u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.012914" steps="37"/></proof>
+ </goal>
+</theory>
+<theory name="Machine" proved="true">
+ <goal name="machine&#39;vc" expl="VC for machine" proved="true">
+ <proof prover="3"><result status="valid" time="0.005913" steps="104"/></proof>
+ </goal>
+</theory>
+<theory name="U32parts" proved="true">
+ <goal name="u32&#39;vc" expl="VC for u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.005890" steps="527"/></proof>
+ </goal>
+ <goal name="u6&#39;vc" expl="VC for u6" proved="true">
+ <proof prover="3"><result status="valid" time="0.007777" steps="930"/></proof>
+ </goal>
+ <goal name="u8&#39;vc" expl="VC for u8" proved="true">
+ <proof prover="3"><result status="valid" time="0.014930" steps="1259"/></proof>
+ </goal>
+ <goal name="u10&#39;vc" expl="VC for u10" proved="true">
+ <proof prover="3"><result status="valid" time="0.014193" steps="1588"/></proof>
+ </goal>
+ <goal name="zero&#39;vc" expl="VC for zero" proved="true">
+ <proof prover="3"><result status="valid" time="0.001958" steps="268"/></proof>
+ </goal>
+ <goal name="h_start_u32&#39;vc" expl="VC for h_start_u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.010846" steps="333"/></proof>
+ </goal>
+ <goal name="U32.u32&#39;refn&#39;vc" expl="VC for u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.007068" steps="386"/></proof>
+ </goal>
+</theory>
+<theory name="Pages&#39;impl" proved="true">
+ <goal name="m_start&#39;vc" expl="VC for m_start" proved="true">
+ <proof prover="3"><result status="valid" time="0.007953" steps="365"/></proof>
+ </goal>
+ <goal name="entry&#39;vc" expl="VC for entry" proved="true">
+ <proof prover="3"><result status="valid" time="0.015022" steps="670"/></proof>
+ </goal>
+ <goal name="zero_entry&#39;vc" expl="VC for zero_entry" proved="true">
+ <proof prover="3"><result status="valid" time="0.016861" steps="451"/></proof>
+ </goal>
+ <goal name="machine&#39;vc" expl="VC for machine" proved="true">
+ <proof prover="3"><result status="valid" time="0.012217" steps="11106"/></proof>
+ </goal>
+ <goal name="translate_range" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="translate_range.0" proved="true">
+  <proof prover="3" timelimit="5"><result status="valid" time="0.022852" steps="31496"/></proof>
+  </goal>
+  <goal name="translate_range.1" proved="true">
+  <proof prover="0"><result status="valid" time="0.395502" steps="31163"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="translate_distinct" proved="true">
+ <proof prover="3" timelimit="5"><result status="valid" time="0.127371" steps="658950"/></proof>
+ </goal>
+ <goal name="translate&#39;vc" expl="VC for translate" proved="true">
+ <transf name="split_vc" proved="true" >
+  <goal name="translate&#39;vc.0" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.005152" steps="2244"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.1" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.006991" steps="4125"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.2" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.016330" steps="28238"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.3" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.018024" steps="28624"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.4" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.007921" steps="2590"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.5" expl="exceptional postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.006915" steps="2673"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.6" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.014017" steps="28227"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.7" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.023288" steps="37196"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.8" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.022652" steps="36608"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.9" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.020280" steps="38057"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.10" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.029612" steps="35653"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.11" expl="exceptional postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.007718" steps="9018"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.12" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.028153" steps="34829"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.13" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.027781" steps="44508"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.14" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.024031" steps="44583"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.15" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.024111" steps="45383"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.16" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.024914" steps="40354"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.17" expl="exceptional postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.010085" steps="9604"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.18" expl="precondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.028087" steps="39398"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.19" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.011395" steps="18947"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.20" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.008189" steps="10045"/></proof>
+  </goal>
+  <goal name="translate&#39;vc.21" expl="postcondition" proved="true">
+  <proof prover="3"><result status="valid" time="0.028198" steps="44943"/></proof>
+  </goal>
+ </transf>
+ </goal>
+ <goal name="Pages&#39;impl_of.u32&#39;refn&#39;vc" expl="VC for u32" proved="true">
+ <proof prover="3"><result status="valid" time="0.008049" steps="2262"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.h_start_u32&#39;refn&#39;vc" expl="VC for h_start_u32&#39;refn" proved="true">
+ <proof prover="3"><result status="valid" time="0.013962" steps="2240"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.machine&#39;refn&#39;vc" expl="VC for machine" proved="true">
+ <proof prover="3"><result status="valid" time="0.016952" steps="23067"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.translate_range&#39;lemma&#39;refn&#39;vc" expl="VC for translate_range&#39;lemma&#39;refn" proved="true">
+ <proof prover="3"><result status="valid" time="0.005920" steps="2232"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.translate_range" proved="true">
+ <proof prover="3"><result status="valid" time="0.007767" steps="2494"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.translate_distinct&#39;lemma&#39;refn&#39;vc" expl="VC for translate_distinct&#39;lemma&#39;refn" proved="true">
+ <proof prover="3" timelimit="5"><result status="valid" time="0.012046" steps="2495"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.translate_distinct" proved="true">
+ <proof prover="3"><result status="valid" time="0.006725" steps="2891"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.translate&#39;refn&#39;vc" expl="VC for translate&#39;refn" proved="true">
+ <proof prover="3"><result status="valid" time="0.008840" steps="23346"/></proof>
+ </goal>
+ <goal name="Pages&#39;impl_of.alloc&#39;refn&#39;vc" expl="VC for alloc&#39;refn" proved="true">
+ <proof prover="3"><result status="valid" time="0.009007" steps="2892"/></proof>
+ </goal>
+</theory>
+</file>
+</why3session>
