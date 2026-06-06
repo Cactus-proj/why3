@@ -189,7 +189,7 @@ let ident_printer () =
   let san = sanitizer char_to_alpha char_to_alnumus in
   create_ident_printer bls ~sanitizer:san
 
-type version = V20 | V26 | V26Par
+type version = V20 | V26 | V26Par | V27
 
 type info = {
   info_syn        : syntax_map;
@@ -236,18 +236,32 @@ let print_ident info fmt id =
 let print_tv info fmt tv =
   pp_print_string fmt (id_unique info.info_printer tv.tv_name)
 
+let print_declare_params info fmt tvs =
+  match info.info_version with
+  | V27 ->
+  let print_declare_param tv =
+    if not (Ident.known_id info.info_printer tv.tv_name) then
+        Format.fprintf fmt "(declare-sort-parameter %a)@." (print_tv info) tv
+    else 
+      Format.fprintf fmt "; use sort-parameter %a:%i@." (print_tv info) tv (Ident.id_hash tv.tv_name)
+  in
+  Ty.Stv.iter print_declare_param tvs
+  | _ -> (* will be printed later *) () 
+
+
 (** print `(par ...)` around the given body to print *)
 let print_par info (* body *) =
   (* Format.kdprintf *) (fun print_body ->
       (fun fmt tvs ->
          if Ty.Stv.is_empty tvs
          then print_body fmt
-         else if info.info_version = V26Par
-         then
+         else match info.info_version with
+         | V26Par ->
            Format.fprintf fmt "(par (%a)@ %t)"
              (print_iter1 Ty.Stv.iter pp_print_space (print_tv info)) tvs
              print_body
-         else
+         | V27 -> print_body fmt
+         | _ ->
            unsupported "smt: polymorphism must be encoded"
       ) ) (* body *)
 
@@ -255,7 +269,7 @@ let rec print_type info fmt ty = match ty.ty_node with
   | Tyvar s ->
       begin match info.info_version with
       | V20 -> unsupported "smtv2: you must encode type polymorphism"
-      | V26 | V26Par -> print_tv info fmt s
+      | V26 | V26Par | V27 -> print_tv info fmt s
       end
   | Tyapp (ts, l) ->
       begin match query_syntax info.info_syn ts.ts_name, l with
@@ -347,7 +361,7 @@ let unambig_fs version fs =
   in
   match version with
   | V20 -> true
-  | V26 | V26Par ->  inspect (Option.get fs.ls_value)
+  | V26 | V26Par | V27 ->  inspect (Option.get fs.ls_value)
 
 (** expr *)
 let rec print_term info fmt t =
@@ -545,7 +559,7 @@ and print_tcase info t pr fmt bl =
         print_boolean_branches info t pr fmt bl
      | _ ->
         match info.info_version with
-        | V20 | V26Par -> begin
+        | V20 | V26Par | V27 -> begin
             (* Use a chain of if-then-else constructs. *)
             match t.t_node with
             | Tvar v -> print_branches info v pr fmt bl
@@ -615,7 +629,7 @@ and print_branches info subject pr fmt bl = match bl with
             begin match info.info_version with
               | V20 (* It was not defined at that time in the standard *) ->
                   fprintf fmt "@[<hv2>(ite (is-%a %a) %a %a)@]"
-              | V26 | V26Par ->
+              | V26 | V26Par | V27->
                   fprintf fmt "@[<hv2>(ite ((_ is %a) %a) %a %a)@]"
             end
               (print_ident info) cs.ls_name (print_var info) subject
@@ -664,7 +678,8 @@ let print_param_decl info fmt ls =
     | _  ->
         let tvs = Term.ls_ty_freevars ls in
         fprintf fmt ";; %S@\n@[<v2>(declare-fun %a %a)@]@\n@\n"
-          ls.ls_name.id_string (print_ident info) ls.ls_name
+          ls.ls_name.id_string
+          (print_ident info) ls.ls_name
           (print_par info
              (fun fmt -> Format.fprintf fmt "(%a) %a"
                  (print_list space (print_type info)) ls.ls_args
@@ -685,8 +700,8 @@ let print_logic_decl_aux flag info fmt (ls,def) =
     end else
       let tvs = Term.ls_ty_freevars ls in
       fprintf fmt ";; %S@\n@[<v2>(define-fun%s %a %a)@]@\n@\n"
-        ls.ls_name.id_string flag
-        (print_ident info) ls.ls_name
+        ls.ls_name.id_string
+        flag (print_ident info) ls.ls_name
         (print_par info
            (fun fmt -> Format.fprintf fmt "@[<h>(%a) %a@]@ %a"
                (print_typed_var_list info) vsl
@@ -953,7 +968,7 @@ let print_decl vc_loc vc_attrs env printing_info info fmt d =
       | V20 ->
           fprintf fmt "@[<v2>(declare-datatypes ()@ (%a))@]@\n@\n"
             (print_list space (print_data_decl info)) dl
-      | V26 | V26Par ->
+      | V26 | V26Par | V27 ->
           fprintf fmt "@[<v2>(declare-datatypes (%a)@ (%a))@]@\n@\n"
             (print_list space (print_sort_decl info)) dl
             (print_list space (print_data_def info)) dl
@@ -965,7 +980,7 @@ let print_decl vc_loc vc_attrs env printing_info info fmt d =
       match info.info_version with
       | V20 | V26 ->
           print_list nothing (print_logic_decl info) fmt dl
-      | V26Par -> begin
+      | V26Par | V27 -> begin
           match dl with
           | ([(s,_) as dl])
             when not (Sid.mem s.ls_name (get_used_syms_decl d)) ->
@@ -983,6 +998,35 @@ let print_decl vc_loc vc_attrs env printing_info info fmt d =
   | Dprop (k,pr,f) ->
       if Mid.mem pr.pr_name info.info_syn then () else
       print_prop_decl vc_loc vc_attrs env printing_info info fmt k pr f
+
+let declare_tvs info fmt tasks =
+  let rec aux acc = function
+    | Some t ->
+        let acc = begin match t.Task.task_decl.Theory.td_node with
+        | Theory.Decl decl ->
+          (match decl.d_node with
+            | (Dtype _) -> acc
+            |  (Ddata _) -> acc
+            |  (Dparam ls) -> 
+                let tvs = Term.ls_ty_freevars ls in
+                Stv.union acc tvs
+            |  (Dlogic l) ->
+                List.fold_left (fun acc (ls,_) ->
+                  let tvs = Term.ls_ty_freevars ls in
+                  Stv.union acc tvs)
+              acc l
+            |  (Dind _) -> acc
+            |  (Dprop (_,_,f)) ->
+                Term.t_ty_freevars acc f       
+        )   
+        | _ -> acc end in
+      aux acc t.Task.task_prev
+    | None -> acc in
+  match info.info_version with
+  | V27 ->
+    let tvs = aux Stv.empty tasks in
+    print_declare_params info fmt tvs
+  | _ -> ()
 
 
 let print_task version args ?old:_ fmt task =
@@ -1047,6 +1091,7 @@ let print_task version args ?old:_ fmt task =
   set_produce_models fmt info;
   set_incremental fmt info;
   print_th_prelude task fmt args.th_prelude;
+  declare_tvs info fmt task;
   let rec print_decls = function
     | Some t ->
         print_decls t.Task.task_prev;
@@ -1065,3 +1110,5 @@ let () = register_printer "smtv2.6" (print_task V26)
   ~desc:"Printer@ for@ the@ SMTlib@ version@ 2.6@ format."
 let () = register_printer "smtv2.6par" (print_task V26Par)
   ~desc:"Printer@ for@ the@ SMTlib@ version@ 2.6@ format with (par construct from version 3."
+let () = register_printer "smtv2.7" (print_task V27)
+  ~desc:"Printer@ for@ the@ SMTlib@ version@ 2.7@ format."
