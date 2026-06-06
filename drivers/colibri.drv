@@ -5,7 +5,7 @@ prelude "(set-logic ALL)"
 prelude "(set-info :smt-lib-version 2.6)"
 
 import "smt-libv2.gen"
-filename "%f-%t-%g.smt2"
+filename "%f-%t-%g.psmt2"
 printer "smtv2.6par"
 import "smt-libv2-bv.gen"
 import "smt-libv2-bv-overflow-bv-def.gen"
