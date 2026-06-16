@@ -1,0 +1,7 @@
+
+use int.Int
+use map.Const
+
+goal g0 : (fun _ -> 17) 42 > 0
+
+goal g : (const 17) 42 > 0
